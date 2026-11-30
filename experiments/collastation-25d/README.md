@@ -28,7 +28,7 @@ The current homepage references the original artwork from the existing media CDN
 
 `https://d2ol7oe51mr4n9.cloudfront.net/user_3JjQ2WNhSz4pcpdIPCwGxVn24im/c66104b1-9186-461f-a3fe-01ac40a7bf8a.webp`
 
-The prototype uses that same source URL. It does not crop, rewrite, recolor, or re-export the source image. Visual treatment is applied through surrounding layers and CSS compositing.
+The prototype uses that same source URL. The source file is never modified or re-exported; visual presentation filters and blend modes are applied non-destructively by the browser, while the original asset bytes remain unchanged.
 
 The existing homepage contains 425 manually mapped star points over this artwork. Their normalized x/y positions and relative sizes are extracted into the prototype's local star map so those points remain aligned with the established composition.
 
