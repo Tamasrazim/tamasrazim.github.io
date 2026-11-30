@@ -103,6 +103,8 @@ for(const file of htmlFiles) checkLocalRefs(file);
 
 checkInlineScripts('projects/code-to-eps/workspace/index.html');
 
+checkScript('assets/js/site-redesign.js');
+
 checkScript('experiments/collastation-25d/scene.js');
 const collastationHtml=read('experiments/collastation-25d/index.html');
 const collastationCss=read('experiments/collastation-25d/scene.css');
@@ -170,7 +172,7 @@ must(homeIntegrationCss.includes('#webgpuCanvas {')&&homeIntegrationCss.includes
 must(homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready .v3-kinetic-readout'),'Main homepage hides the legacy stage readouts while WebGPU is active');
 must(siteRedesign.includes("!kineticStage.classList.contains('is-webgpu-ready')")&&siteRedesign.includes('rendererModeObserver'),'Legacy SVG orbit animation pauses while WebGPU is active and resumes on fallback');
 
-must(read('README.md').includes('experiments/homepage-webgpu/'),'Root documentation links to the isolated homepage WebGPU study');
+must(read('README.md').includes('experiments/homepage-webgpu/'),'Root documentation links to the shared homepage WebGPU renderer and isolated preview');
 
 const codeEps=read('projects/code-to-eps/workspace/index.html');
 must(codeEps.includes('id="allSvgBtn"'),'CODE-EPS exposes Export All SVG');
