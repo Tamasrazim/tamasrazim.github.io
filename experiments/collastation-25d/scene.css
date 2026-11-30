@@ -340,6 +340,25 @@ button { font: inherit; }
   background: radial-gradient(ellipse at 50% 48%, transparent 53%, rgba(0,0,0,.24) 83%, rgba(0,0,0,.42));
 }
 
+.image-unavailable .source-artwork,
+.image-unavailable .artwork-echo {
+  opacity: 0;
+}
+
+.image-unavailable .artwork-plane::before {
+  content: "ORIGINAL ARTWORK UNAVAILABLE";
+  position: absolute;
+  inset: 18%;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.16);
+  color: #aaa;
+  font: 8px var(--mono);
+  letter-spacing: .14em;
+  text-align: center;
+}
+
 .particle-canvas-front {
   z-index: 5;
   opacity: .76;
