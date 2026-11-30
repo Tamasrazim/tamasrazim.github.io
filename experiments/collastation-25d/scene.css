@@ -201,7 +201,7 @@ button { font: inherit; }
     linear-gradient(145deg, #090909, #030303 72%);
   perspective: 1250px;
   transform-style: preserve-3d;
-  contain: layout paint;
+  contain: layout;
   --px: 0;
   --py: 0;
 }
@@ -273,7 +273,7 @@ button { font: inherit; }
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center;
+  object-position: right center;
 }
 
 .artwork-echo {
