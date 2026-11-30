@@ -14,6 +14,7 @@ if (canvas instanceof HTMLCanvasElement && stage instanceof HTMLElement) {
   boot().catch((error) => {
     console.warn("[homepage-webgpu] The 3D layer could not start; the 2.5D layout remains active.", error);
     canvas.classList.remove("is-ready");
+    stage.classList.remove("is-webgpu-ready");
     canvas.dataset.state = "unavailable";
   });
 }
@@ -214,14 +215,13 @@ async function boot() {
     scroll: 0
   };
 
-  const maxDpr = window.innerWidth < 680 ? 1.1 : 1.4;
-
   function resize() {
     if (disposed) return;
     const width = Math.max(1, stage.clientWidth);
     const height = Math.max(1, stage.clientHeight);
     const aspect = width / height;
 
+    const maxDpr = width < 680 ? 1.1 : 1.4;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
 
@@ -337,6 +337,7 @@ async function boot() {
     console.warn("[homepage-webgpu] GPU device lost; the CSS 2.5D scene is still available.", info?.message || info);
     stopFrames();
     canvas.classList.remove("is-ready");
+    stage.classList.remove("is-webgpu-ready");
     canvas.dataset.state = "lost";
   }
 
@@ -396,6 +397,7 @@ async function boot() {
 
   resize();
   updateScrollTarget();
+  stage.classList.add("is-webgpu-ready");
   canvas.classList.add("is-ready");
   canvas.dataset.state = "ready";
   renderStatic();
