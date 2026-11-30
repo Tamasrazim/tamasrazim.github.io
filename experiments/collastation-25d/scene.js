@@ -321,7 +321,8 @@
   }
 
   function canAnimate() {
-    return !state.reducedMotion &&
+    return state.finePointer &&
+      !state.reducedMotion &&
       !state.pausedByUser &&
       state.inView &&
       state.visible;
@@ -396,7 +397,7 @@
     } else {
       if (fromUser && status) status.textContent = state.finePointer
         ? "Move your pointer gently to explore the depth."
-        : "The layered artwork is moving gently.";
+        : "Touch devices use the complete static composition.";
       startLoop();
     }
   }
