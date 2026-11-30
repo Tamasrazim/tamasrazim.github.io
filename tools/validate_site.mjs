@@ -107,7 +107,7 @@ const collastationCss=read('experiments/collastation-25d/scene.css');
 const collastationJs=read('experiments/collastation-25d/scene.js');
 const collastationMap=JSON.parse(read('experiments/collastation-25d/star-map.json'));
 must(collastationHtml.includes('id="sourceArtwork"')&&collastationHtml.includes('id="constellationCanvas"'),'Collastation scene keeps the original artwork and mapped-point canvas');
-must(collastationHtml.includes('./scene.css')&&collastationHtml.includes('./scene.js')&&collastationHtml.includes('./star-map.json'),'Collastation route uses only its local scene files');
+must(collastationHtml.includes('./scene.css')&&collastationHtml.includes('./scene.js')&&collastationJs.includes('fetch("./star-map.json"'),'Collastation route loads its local stylesheet, renderer, and star map');
 must(collastationMap.count===425&&collastationMap.stars.length===425,'Collastation preserves all 425 mapped star points');
 must(collastationMap.brightCount===39&&collastationMap.stars.filter(star=>star.bright).length===39,'Collastation preserves the 39 original bright nodes');
 must(collastationMap.stars.every(star=>Number.isFinite(star.x)&&Number.isFinite(star.y)&&star.x>=0&&star.x<=100&&star.y>=0&&star.y<=100),'Collastation star coordinates remain normalized and valid');
