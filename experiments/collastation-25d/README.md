@@ -45,7 +45,7 @@ The scene is built from independent 2D planes:
 7. **Near field** — a sparse group of foreground particles with slightly stronger parallax.
 8. **Lighting** — soft monochrome edge illumination and restrained local glints; no colored glow or decorative text.
 
-The visual depth comes from relative movement, scale, contrast, blur, and occlusion—not from a fabricated 3D mesh.
+The visual depth comes from relative movement, scale, contrast, blur, and occlusion—not from a fabricated 3D mesh. The current connector lines are inferred between nearby bright mapped nodes because the source map contains point coordinates, not an authored edge graph.
 
 ## Interaction
 
