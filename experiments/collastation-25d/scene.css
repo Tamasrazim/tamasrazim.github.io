@@ -496,5 +496,5 @@ button { font: inherit; }
   .scene-void,
   .pixel-canvas,
   .particle-canvas,
-  .artwork-plane { transform: none !important; }
+  .artwork-plane { transform: translate(-50%, -50%) !important; }
 }
