@@ -166,7 +166,8 @@ const siteRedesign=read('assets/js/site-redesign.js');
 must(rootHomepage.includes('id="kineticStage"')&&rootHomepage.includes('<canvas id="webgpuCanvas" aria-hidden="true"></canvas>'),'Main homepage mounts the WebGPU canvas inside the existing kinetic hero');
 must(rootHomepage.includes('./assets/css/homepage-webgpu.css')&&rootHomepage.includes('./experiments/homepage-webgpu/engine.bundle.js'),'Main homepage loads its same-origin WebGPU styles and generated bundle');
 must(homeWebgpuEngine.includes('document.getElementById("depthStage") || document.getElementById("kineticStage")'),'One renderer source supports both the standalone preview and main homepage');
-must(homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready > svg')&&homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready .v3-kinetic-readout'),'Main homepage SVG and prototype readouts only fade after WebGPU readiness');
+must(homeIntegrationCss.includes('#webgpuCanvas {')&&homeIntegrationCss.includes('position: absolute')&&homeIntegrationCss.includes('width: 100%')&&homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready > svg'),'Main homepage canvas fills the kinetic stage and only replaces the SVG after WebGPU readiness');
+must(homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready .v3-kinetic-readout'),'Main homepage hides the legacy stage readouts while WebGPU is active');
 must(siteRedesign.includes("!kineticStage.classList.contains('is-webgpu-ready')")&&siteRedesign.includes('rendererModeObserver'),'Legacy SVG orbit animation pauses while WebGPU is active and resumes on fallback');
 
 must(read('README.md').includes('experiments/homepage-webgpu/'),'Root documentation links to the isolated homepage WebGPU study');
