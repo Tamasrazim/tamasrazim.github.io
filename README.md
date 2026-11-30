@@ -33,7 +33,8 @@ The former mass-generated one-page utility collection has been removed so the si
 | Experiment | Preview | Notes |
 | --- | --- | --- |
 | Collastation — 2.5D | [Open study](https://tamasrazim.github.io/experiments/collastation-25d/) · [Source folder](experiments/collastation-25d/) | Layered 2D depth planes, the original collastation artwork, and its 425 mapped star points. The experiment is isolated from the homepage. |
-| Homepage — 2.5D concept | [Preview](https://tamasrazim.github.io/experiments/homepage-25d/) · [Design notes](experiments/homepage-25d/README.md) | Isolated main-homepage redesign study with a typographic depth stack, restrained parallax, and no personal portrait or 3D engine. |
+| Homepage — WebGPU / 2.5D | [Preview](https://tamasrazim.github.io/experiments/homepage-webgpu/) · [Design notes](experiments/homepage-webgpu/README.md) | Locally hosted Three.js WebGPU + TSL prototype. The main mark stays layered and 2.5D; the renderer is isolated from the live homepage. |
+| Homepage — 2.5D concept | [Preview](https://tamasrazim.github.io/experiments/homepage-25d/) · [Design notes](experiments/homepage-25d/README.md) | Original CSS-only homepage study, preserved unchanged as the baseline. |
 
 ## Repository layout
 

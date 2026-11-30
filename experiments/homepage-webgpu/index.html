@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="author" content="Robiul Rumman Razim">
+  <meta name="description" content="A locally hosted Three.js WebGPU and TSL study for a layered 2.5D homepage environment.">
+  <title>Homepage WebGPU Study — Robiul Rumman Razim | Tamasrazim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./scene.css">
+  <script defer src="./scene.js"></script>
+  <script type="module" src="./engine.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Tamasrazim homepage concept">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span class="brand-name">tamasrazim</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#approach">Approach</a>
+        <a href="#elsewhere">Elsewhere</a>
+        <a href="/licences/">Licences</a>
+      </nav>
+
+      <a class="header-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero page-shell" id="top" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> DEVELOPER / TECHNICAL EXPERIMENTER</p>
+        <h1 id="heroTitle">Robiul Rumman<br><span>Razim</span><i>.</i></h1>
+        <p class="hero-role">I make software, games, and creative tools.</p>
+        <p class="hero-description">I work across native applications, browser tools, game systems, and procedural motion. Some ideas become real projects; others are experiments worth keeping.</p>
+        <p class="alias-line"><span>ONLINE AS</span><strong>TAMASRAZIM</strong></p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#work">Explore the work <span aria-hidden="true">↘</span></a>
+          <a class="button button-quiet" href="#about">A bit about me</a>
+        </div>
+      </div>
+
+      <div class="depth-stage is-fallback" id="depthStage" aria-hidden="true" data-engine-state="fallback">
+        <canvas class="gpu-canvas" id="webgpuCanvas"></canvas>
+        <div class="depth-space">
+          <div class="depth-plane grid-plane" data-depth="0.25"><span class="grid-surface"></span></div>
+          <div class="depth-plane orbit-plane orbit-plane-back" data-depth="0.5">
+            <span class="orbit-shape orbit-shape-a"></span><span class="orbit-shape orbit-shape-b"></span>
+          </div>
+          <div class="depth-plane orbit-plane orbit-plane-front" data-depth="1.05">
+            <span class="orbit-arc orbit-arc-a"></span><span class="orbit-arc orbit-arc-b"></span>
+          </div>
+          <div class="depth-plane mark-plane" data-depth="1.45">
+            <div class="depth-mark">
+              <span class="depth-slice" style="--slice-x:14px;--slice-y:18px;--slice-z:-52px">T</span>
+              <span class="depth-slice" style="--slice-x:13px;--slice-y:16px;--slice-z:-48px">T</span>
+              <span class="depth-slice" style="--slice-x:12px;--slice-y:15px;--slice-z:-44px">T</span>
+              <span class="depth-slice" style="--slice-x:11px;--slice-y:14px;--slice-z:-40px">T</span>
+              <span class="depth-slice" style="--slice-x:10px;--slice-y:13px;--slice-z:-36px">T</span>
+              <span class="depth-slice" style="--slice-x:9px;--slice-y:12px;--slice-z:-32px">T</span>
+              <span class="depth-slice" style="--slice-x:8px;--slice-y:10px;--slice-z:-28px">T</span>
+              <span class="depth-slice" style="--slice-x:7px;--slice-y:9px;--slice-z:-24px">T</span>
+              <span class="depth-slice" style="--slice-x:6px;--slice-y:8px;--slice-z:-20px">T</span>
+              <span class="depth-slice" style="--slice-x:5px;--slice-y:6px;--slice-z:-16px">T</span>
+              <span class="depth-slice" style="--slice-x:4px;--slice-y:5px;--slice-z:-12px">T</span>
+              <span class="depth-slice" style="--slice-x:3px;--slice-y:4px;--slice-z:-8px">T</span>
+              <span class="depth-face">T</span>
+            </div>
+          </div>
+          <div class="depth-plane foreground-plane" data-depth="1.9">
+            <span class="depth-point point-one"></span><span class="depth-point point-two"></span>
+            <span class="depth-point point-three"></span><span class="depth-point point-four"></span>
+            <span class="depth-line"></span>
+          </div>
+        </div>
+        <div class="engine-badge"><span class="engine-indicator"></span><span id="engineState">CSS 2.5D / FALLBACK</span></div>
+        <span class="visual-signature">tamasrazim</span>
+      </div>
+      <div class="hero-bottom" aria-label="Areas of work">
+        <span>Software</span>
+        <span>Games</span>
+        <span>Creative tools</span>
+        <a href="#work">Scroll to explore <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="work-section page-shell section-space" id="work" aria-labelledby="workTitle">
+      <div class="section-top">
+        <p class="eyebrow">SELECTED WORK</p>
+        <a class="section-side-link" href="/projects/">All projects <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="section-heading reveal">
+        <h2 id="workTitle">Things I've<br><em>been building.</em></h2>
+        <p>Real projects, tools, and experiments. The status is part of the story, so unfinished work stays labelled.</p>
+      </div>
+
+      <div class="project-grid">
+        <article class="project-card project-card-large reveal" data-card-tilt>
+          <a class="project-card-link" href="/projects/trilyva/" aria-label="Explore TRILYVA">
+            <div class="project-art art-trilyva" aria-hidden="true">
+              <span class="art-index">01</span><span class="art-core"></span><span class="art-orbit"></span><span class="art-grid"></span>
+              <span class="art-word">TRILYVA</span>
+            </div>
+            <div class="project-meta"><span>CREATIVE / BROWSER</span><span>WORKSPACE</span></div>
+            <h3>TRILYVA</h3>
+            <p>A frame-driven animation workspace for writing procedural motion, previewing it, and rendering the frames you asked for.</p>
+            <div class="project-bottom"><span>Procedural motion</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-card-link" href="/projects/neo/" aria-label="Open NEO game page">
+            <div class="project-art art-neo" aria-hidden="true">
+              <span class="art-index">02</span><span class="neo-frame"></span><span class="neo-core"></span><span class="art-word">NEO</span>
+            </div>
+            <div class="project-meta"><span>NATIVE / WINDOWS</span><span>GAME</span></div>
+            <h3>NEO</h3>
+            <p>A first-person puzzle game built around deterministic floors and long-term progression.</p>
+            <div class="project-bottom"><span>Windows x64</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-card-link" href="/projects/tunrun/" aria-label="Open TUNRUN project page">
+            <div class="project-art art-tunrun" aria-hidden="true">
+              <span class="art-index">03</span><span class="tunnel tunnel-one"></span><span class="tunnel tunnel-two"></span><span class="tunnel tunnel-three"></span>
+              <span class="art-word">TUNRUN</span>
+            </div>
+            <div class="project-meta"><span>NATIVE / C++20</span><span>IN DEVELOPMENT</span></div>
+            <h3>TUNRUN</h3>
+            <p>A tunnel-flight prototype: steer a spacecraft through a curved, seed-generated course and learn from every run.</p>
+            <div class="project-bottom"><span>Game development</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-card-link" href="/projects/code-to-svg/" aria-label="Open CODE to SVG project page">
+            <div class="project-art art-vector" aria-hidden="true">
+              <span class="art-index">04</span><span class="vector-frame"></span><span class="vector-path"></span>
+              <span class="art-word">SVG / EPS</span>
+            </div>
+            <div class="project-meta"><span>CREATIVE / BROWSER</span><span>VECTOR TOOLS</span></div>
+            <h3>CODE → SVG / EPS</h3>
+            <p>Two browser workspaces for building vector artwork, with SVG output and a separate EPS workflow.</p>
+            <div class="project-bottom"><span>SVG · EPS</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-card-link" href="/projects/format-forge/" aria-label="Open Format Forge project page">
+            <div class="project-art art-forge" aria-hidden="true">
+              <span class="art-index">05</span><span class="forge-sheet forge-sheet-a"></span><span class="forge-sheet forge-sheet-b"></span><span class="forge-sheet forge-sheet-c"></span>
+              <span class="art-word">FORMAT</span>
+            </div>
+            <div class="project-meta"><span>DEVELOPER / BROWSER</span><span>TOOL</span></div>
+            <h3>Format Forge</h3>
+            <p>A browser toolbox for the file jobs I wanted in one place; available conversions depend on the format.</p>
+            <div class="project-bottom"><span>Local-first workflows</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-card-link" href="/projects/kynestra/" aria-label="Open KYNESTRA project page">
+            <div class="project-art art-kynestra" aria-hidden="true">
+              <span class="art-index">06</span><span class="kynestra-panel"></span><span class="kynestra-edge"></span>
+              <span class="art-word">KYNESTRA</span>
+            </div>
+            <div class="project-meta"><span>NATIVE / RUST</span><span>DESKTOP ALPHA</span></div>
+            <h3>KYNESTRA</h3>
+            <p>A Windows desktop alpha built around a shared Rust core, project state, local metadata, and creative modules.</p>
+            <div class="project-bottom"><span>Rust / Tauri</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
+      </div>
+
+      <div class="work-note reveal">
+        <p>There is more in the project index, including smaller browser tools and work still in development.</p>
+        <a href="/projects/">Browse all projects <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="about-section page-shell section-space" id="about" aria-labelledby="aboutTitle">
+      <div class="section-top">
+        <p class="eyebrow">ABOUT</p>
+        <span class="section-side-note">ROBIUL RUMMAN RAZIM / TAMASRAZIM</span>
+      </div>
+
+      <div class="about-layout">
+        <h2 class="reveal" id="aboutTitle">A person<br>behind the<br><em>experiments.</em></h2>
+        <div class="about-copy reveal">
+          <p class="about-lead">I'm Robiul Rumman Razim. I use Tamasrazim online.</p>
+          <p>I build software across native Windows applications, games, browser tools, and creative work. Some projects are ready to use; others are unfinished. I'd rather show what's real than make unfinished work sound finished.</p>
+          <p>When existing tools do not meet my needs, I try building my own. It is a practical way to learn, solve a problem, and spend more time making things.</p>
+          <a class="text-link" href="/about/">More about me <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="focus-grid reveal" aria-label="Areas of focus">
+        <div><span>01</span><strong>Native software<br>and games</strong></div>
+        <div><span>02</span><strong>Browser tools<br>and workflows</strong></div>
+        <div><span>03</span><strong>Procedural motion<br>and visual systems</strong></div>
+        <div><span>04</span><strong>Local-first<br>where practical</strong></div>
+      </div>
+    </section>
+
+    <section class="approach-section page-shell section-space" id="approach" aria-labelledby="approachTitle">
+      <div class="section-top">
+        <p class="eyebrow">APPROACH</p>
+        <a class="section-side-link" href="/approach/">How I work <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="section-heading reveal">
+        <h2 id="approachTitle">Make it work.<br><em>Then make it better.</em></h2>
+        <p>I prefer useful progress over big claims. Build something, test what exists, and keep improving the parts that matter.</p>
+      </div>
+
+      <div class="approach-grid">
+        <article class="approach-item reveal"><span>01 / BUILD</span><h3>Make something real.</h3><p>Native software and games shaped around input, persistence, performance, packaging, and what happens at runtime.</p></article>
+        <article class="approach-item reveal"><span>02 / EXPERIMENT</span><h3>Try a different route.</h3><p>Creative and developer tools, file workflows, vector geometry, procedural motion, and small ideas worth exploring.</p></article>
+        <article class="approach-item reveal"><span>03 / TEST</span><h3>Check the actual result.</h3><p>Test real routes and features, keep unfinished work labelled, and fix the problems that show up.</p></article>
+      </div>
+    </section>
+
+    <section class="elsewhere-section page-shell section-space" id="elsewhere" aria-labelledby="elsewhereTitle">
+      <div class="section-top"><p class="eyebrow">ELSEWHERE</p><span class="section-side-note">PUBLIC PROFILES</span></div>
+      <div class="elsewhere-heading reveal">
+        <h2 id="elsewhereTitle">Around the<br><em>internet.</em></h2>
+        <p>Places where I share projects, videos, visual work, stock assets, and updates.</p>
+      </div>
+      <div class="social-list">
+        <a class="social-link reveal" href="https://github.com/Tamasrazim" target="_blank" rel="noopener noreferrer"><span>GitHub</span><small>Code and projects</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.youtube.com/@Tamasrazim" target="_blank" rel="noopener noreferrer"><span>YouTube</span><small>Videos</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.instagram.com/Tamasrazim" target="_blank" rel="noopener noreferrer"><span>Instagram</span><small>Visual work</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.tiktok.com/@Tamasrazim" target="_blank" rel="noopener noreferrer"><span>TikTok</span><small>Short videos</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.shutterstock.com/g/Tamasrazim" target="_blank" rel="noopener noreferrer"><span>Shutterstock</span><small>Stock media</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.facebook.com/people/Tamasrazim/61595660738949/" target="_blank" rel="noopener noreferrer"><span>Facebook</span><small>Social profile</small><b aria-hidden="true">↗</b></a>
+      </div>
+    </section>
+
+    <section class="contact-section page-shell section-space" id="contact" aria-labelledby="contactTitle">
+      <div class="section-top"><p class="eyebrow">CONTACT</p><span class="section-side-note">DIRECT EMAIL</span></div>
+      <div class="contact-layout reveal">
+        <div>
+          <h2 id="contactTitle">Have something<br><em>to discuss?</em></h2>
+          <p>For project questions, useful feedback, or bug reports, email is the simplest route.</p>
+        </div>
+        <div class="contact-action">
+          <a class="contact-email" href="mailto:admin@tamasrazim.anonaddy.com">admin@tamasrazim.anonaddy.com</a>
+          <button class="copy-button" id="copyEmail" type="button">Copy email address <span aria-hidden="true">⧉</span></button>
+          <p class="copy-status" id="copyStatus" aria-live="polite">No contact form. Just email.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner page-shell">
+      <span>© <span id="year">2026</span> Robiul Rumman Razim</span>
+      <a href="/licences/">Licences</a>
+      <a href="https://www.facebook.com/trilyva" target="_blank" rel="noopener noreferrer">TRILYVA</a>
+      <a href="/#top">Current site <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</body>
+</html>

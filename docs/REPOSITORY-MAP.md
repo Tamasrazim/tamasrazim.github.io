@@ -6,6 +6,7 @@
 - `/projects/` — curated project directory with search and category filters.
 - `/assets/` — shared site styles, scripts, images, and branding.
 - `/asset-vault/` — Stock Asset Vault application.
+- `/experiments/homepage-webgpu/` — isolated Three.js WebGPU / TSL homepage renderer study.
 - `/renderer/` — legacy renderer route retained for compatibility.
 
 ## Maintained projects

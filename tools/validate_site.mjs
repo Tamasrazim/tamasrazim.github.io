@@ -96,6 +96,7 @@ const htmlFiles=[
   'projects/neo/download/index.html',
   'experiments/collastation-25d/index.html',
   'experiments/homepage-25d/index.html',
+  'experiments/homepage-webgpu/index.html',
 ];
 for(const file of htmlFiles) must(exists(file),file+' exists');
 for(const file of htmlFiles) checkLocalRefs(file);
@@ -732,3 +733,20 @@ must(siteCss.includes('.v6-hero-scene{position:absolute;z-index:0;'),'homepage p
 must(siteCss.includes('#projectCanvas{position:absolute;z-index:0;'),'project spotlight canvas remains visible beneath its lighting overlay');
 must(siteJs.includes('time*.32*(r+1)')&&siteJs.includes('time*.22*(r+1)'),'3D orbital rings rotate at an observable rate');
 must(siteJs.includes('time*.24*(ring.index+1)')&&siteJs.includes('Math.sin(time*2.4)'),'moving highlight arcs and pulsing core provide visible animation cues');
+
+
+checkScript('experiments/homepage-webgpu/engine.mjs');
+checkScript('experiments/homepage-webgpu/scene.mjs');
+const webgpuHtml=read('experiments/homepage-webgpu/index.html');
+const webgpuEngine=read('experiments/homepage-webgpu/engine.mjs');
+const webgpuScene=read('experiments/homepage-webgpu/scene.mjs');
+const webgpuReadme=read('experiments/homepage-webgpu/README.md');
+must(webgpuHtml.includes('id="webgpuCanvas"')&&webgpuHtml.includes('id="depthStage"'),'Homepage WebGPU experiment has its canvas and hero-stage mount');
+must(webgpuHtml.includes('./scene.css')&&webgpuHtml.includes('./scene.js')&&webgpuHtml.includes('./engine.mjs'),'Homepage WebGPU experiment loads only its local page assets');
+must(webgpuEngine.includes('WebGPURenderer')&&webgpuEngine.includes('compileAsync'),'Homepage WebGPU engine initializes Three.js and warms shaders before reveal');
+must(webgpuEngine.includes('IntersectionObserver')&&webgpuEngine.includes('visibilitychange')&&webgpuEngine.includes('prefers-reduced-motion'),'Homepage WebGPU engine pauses offscreen and hidden rendering and honors reduced motion');
+must(webgpuEngine.includes('initialPixelRatio')&&webgpuEngine.includes('sampleFrames'),'Homepage WebGPU engine caps pixel density and can step it down under poor frame pacing');
+must(webgpuScene.includes('MeshBasicNodeMaterial')&&webgpuScene.includes('TSL.time')&&webgpuScene.includes('TSL.uv'),'Homepage WebGPU scene uses procedural TSL node materials');
+must(webgpuScene.includes('ShapeGeometry')&&webgpuScene.includes('depthTones')&&!webgpuScene.includes('GLTFLoader'),'Homepage WebGPU scene stays a layered 2.5D vector composition');
+must(webgpuReadme.includes('Codevember 2026')&&webgpuReadme.includes('MIT License'),'Homepage WebGPU experiment records its architectural reference and dependency licensing');
+must(exists('assets/vendor/three/r187/three.webgpu.js')&&exists('assets/vendor/three/r187/three.core.js')&&exists('assets/vendor/three/r187/three.tsl.js')&&exists('assets/vendor/three/r187/LICENSE'),'Homepage WebGPU experiment has its self-hosted Three.js modules and license');
