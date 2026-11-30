@@ -160,6 +160,15 @@ must(homeWebgpuEngine.includes('Math.min(window.devicePixelRatio || 1, maxDpr)')
 must(homeWebgpuEngine.includes('stage.classList.add("is-webgpu-ready")')&&homeWebgpuEngine.includes('stage.classList.remove("is-webgpu-ready")'),'Homepage 3D mark only replaces the CSS fallback after renderer readiness and restores it on failure');
 must(homeWebgpuCss.includes('.depth-stage.is-webgpu-ready .mark-plane')&&homeWebgpuCss.includes('.depth-stage.is-webgpu-ready .orbit-plane'),'Homepage 3D scene blends with the existing layered 2.5D composition');
 must(homeWebgpuCss.includes('pointer-events: none')&&homeWebgpuCss.includes('.depth-space')&&homeWebgpuCss.includes('z-index: 1'),'Homepage WebGPU canvas stays decorative behind the accessible 2.5D layers');
+const rootHomepage=read('index.html');
+const homeIntegrationCss=read('assets/css/homepage-webgpu.css');
+const siteRedesign=read('assets/js/site-redesign.js');
+must(rootHomepage.includes('id="kineticStage"')&&rootHomepage.includes('<canvas id="webgpuCanvas" aria-hidden="true"></canvas>'),'Main homepage mounts the WebGPU canvas inside the existing kinetic hero');
+must(rootHomepage.includes('./assets/css/homepage-webgpu.css')&&rootHomepage.includes('./experiments/homepage-webgpu/engine.bundle.js'),'Main homepage loads its same-origin WebGPU styles and generated bundle');
+must(homeWebgpuEngine.includes('document.getElementById("depthStage") || document.getElementById("kineticStage")'),'One renderer source supports both the standalone preview and main homepage');
+must(homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready > svg')&&homeIntegrationCss.includes('.v3-kinetic-stage.is-webgpu-ready .v3-kinetic-readout'),'Main homepage SVG and prototype readouts only fade after WebGPU readiness');
+must(siteRedesign.includes("!kineticStage.classList.contains('is-webgpu-ready')")&&siteRedesign.includes('rendererModeObserver'),'Legacy SVG orbit animation pauses while WebGPU is active and resumes on fallback');
+
 must(read('README.md').includes('experiments/homepage-webgpu/'),'Root documentation links to the isolated homepage WebGPU study');
 
 const codeEps=read('projects/code-to-eps/workspace/index.html');
