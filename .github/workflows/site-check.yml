@@ -6,7 +6,9 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'experiments/homepage-webgpu/**'
       - '404.html'
+      - 'experiments/homepage-webgpu/**'
       - 'code-motion-tamasrazim*.html'
       - 'KYNESTRA/**'
       - 'licences/**'
