@@ -139,12 +139,18 @@ must(home25dJs.includes('IntersectionObserver')&&home25dJs.includes('visibilityc
 must(!/getContext\(["']webgl2?["']\)/i.test(home25dJs)&&!home25dJs.includes('THREE.'),'Homepage concept uses DOM/CSS depth planes instead of a 3D engine');
 must(read('README.md').includes('experiments/homepage-25d/'),'Root documentation links to the homepage 2.5D concept');
 
+checkScript('scripts/build-homepage-engine.mjs');
 checkScript('experiments/homepage-webgpu/engine.mjs');
+checkScript('experiments/homepage-webgpu/engine.bundle.js');
+const homeEnginePackage=JSON.parse(read('scripts/package.json'));
+must(homeEnginePackage.devDependencies?.three==='0.187.0'&&homeEnginePackage.devDependencies?.esbuild==='0.25.11','Homepage WebGPU build dependencies are pinned exactly');
+const homeBundle=read('experiments/homepage-webgpu/engine.bundle.js');
+must(homeBundle.length>100000&&!homeBundle.includes('cdn.jsdelivr.net/npm/three'),'Homepage WebGPU runtime is a substantive local bundle with no Three.js CDN import');
 const homeWebgpuHtml=read('experiments/homepage-webgpu/index.html');
 const homeWebgpuCss=read('experiments/homepage-webgpu/engine.css');
 const homeWebgpuEngine=read('experiments/homepage-webgpu/engine.mjs');
 must(homeWebgpuHtml.includes('id="webgpuCanvas"')&&homeWebgpuHtml.includes('id="depthStage"'),'Homepage WebGPU study includes its transparent canvas inside the existing 2.5D hero');
-must(homeWebgpuHtml.includes('three@0.187.0')&&homeWebgpuHtml.includes('three/webgpu')&&homeWebgpuHtml.includes('three/tsl'),'Homepage WebGPU study pins the Three.js ESM entry points to the Codevember version');
+must(homeWebgpuHtml.includes('./engine.bundle.js')&&!homeWebgpuHtml.includes('type="importmap"')&&!homeWebgpuHtml.includes('cdn.jsdelivr.net'),'Homepage WebGPU study loads only its same-origin bundled runtime');
 must(homeWebgpuHtml.includes('../homepage-25d/scene.css')&&homeWebgpuHtml.includes('../homepage-25d/scene.js'),'Homepage WebGPU study reuses the existing 2.5D layout and accessible page interactions');
 must(homeWebgpuEngine.includes('new THREE.WebGPURenderer')&&homeWebgpuEngine.includes('forceWebGL: true'),'Homepage renderer attempts WebGPU and explicitly falls back to WebGL2');
 must(homeWebgpuEngine.includes('MeshBasicNodeMaterial')&&homeWebgpuEngine.includes('colorNode')&&homeWebgpuEngine.includes('compileAsync'),'Homepage renderer uses a TSL node material and attempts shader warm-up before reveal');
