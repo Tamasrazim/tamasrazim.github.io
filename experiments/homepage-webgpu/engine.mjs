@@ -68,6 +68,8 @@ async function boot() {
     curveSegments: 4
   });
   glyphGeometry.computeVertexNormals();
+  const sceneGeometries = [glyphGeometry];
+  const sceneMaterials = [];
 
   for (let layer = 7; layer >= 0; layer -= 1) {
     const isFront = layer === 0;
@@ -77,6 +79,7 @@ async function boot() {
       metalness: isFront ? 0.48 : 0.28,
       roughness: isFront ? 0.3 : 0.43
     });
+    sceneMaterials.push(material);
     const slice = new THREE.Mesh(glyphGeometry, material);
     slice.position.set(-layer * 0.018, layer * 0.014, -layer * 0.045);
     mark.add(slice);
@@ -101,6 +104,8 @@ async function boot() {
     );
   })();
 
+  sceneMaterials.push(ringMaterial);
+
   const ringSpecs = [
     { radius: 2.68, tube: 0.012, rotation: [1.12, 0.12, -0.38] },
     { radius: 2.28, tube: 0.008, rotation: [0.46, 1.08, 0.54] },
@@ -109,6 +114,7 @@ async function boot() {
 
   for (const spec of ringSpecs) {
     const geometry = new THREE.TorusGeometry(spec.radius, spec.tube, 8, 220);
+    sceneGeometries.push(geometry);
     const ring = new THREE.Mesh(geometry, ringMaterial);
     ring.rotation.set(...spec.rotation);
     orbitSystem.add(ring);
@@ -120,6 +126,8 @@ async function boot() {
     opacity: 0.8
   });
   const satelliteGeometry = new THREE.SphereGeometry(0.034, 12, 10);
+  sceneGeometries.push(satelliteGeometry);
+  sceneMaterials.push(satelliteMaterial);
   const satellitePositions = [
     [2.55, 1.18, 0.52],
     [-2.45, -0.92, -0.24],
@@ -146,6 +154,7 @@ async function boot() {
   }
 
   const pointGeometry = new THREE.BufferGeometry();
+  sceneGeometries.push(pointGeometry);
   pointGeometry.setAttribute("position", new THREE.Float32BufferAttribute(pointPositions, 3));
   const pointMaterial = new THREE.PointsMaterial({
     color: 0xd9d9d2,
@@ -155,6 +164,7 @@ async function boot() {
     sizeAttenuation: true,
     depthWrite: false
   });
+  sceneMaterials.push(pointMaterial);
   particles.add(new THREE.Points(pointGeometry, pointMaterial));
 
   const rendererOptions = {
@@ -380,12 +390,8 @@ async function boot() {
     document.removeEventListener("visibilitychange", onVisibilityChange);
     reducedQuery.removeEventListener?.("change", onMotionPreferenceChange);
     renderer.dispose();
-    glyphGeometry.dispose();
-    ringMaterial.dispose();
-    satelliteGeometry.dispose();
-    satelliteMaterial.dispose();
-    pointGeometry.dispose();
-    pointMaterial.dispose();
+    for (const geometry of sceneGeometries) geometry.dispose();
+    for (const material of sceneMaterials) material.dispose();
   }
 
   resize();
