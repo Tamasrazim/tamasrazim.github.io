@@ -15,7 +15,7 @@ explicit file-level license says otherwise.
 
 ## Three.js — homepage WebGPU study
 
-The isolated `experiments/homepage-webgpu/` prototype loads Three.js `0.187.0` from the version-pinned npm CDN build. Three.js is MIT licensed; its license remains with the Three.js project:
+The isolated `experiments/homepage-webgpu/` prototype bundles Three.js `0.187.0` locally at build time using esbuild `0.25.11`. The generated runtime is served from this website; it does not load Three.js from a third-party CDN. Three.js is MIT licensed; its license remains with the Three.js project:
 https://github.com/mrdoob/three.js/blob/r187/LICENSE
 
-The prototype does not copy Three.js source into this repository. A locally bundled dependency is required before the renderer is promoted into the production homepage.
+The generated bundle preserves third-party legal comments at the end of the file. The esbuild build tool is also MIT licensed: https://github.com/evanw/esbuild/blob/v0.25.11/LICENSE.md
