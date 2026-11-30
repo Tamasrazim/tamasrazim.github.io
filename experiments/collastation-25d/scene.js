@@ -458,13 +458,18 @@
       applyParallax(0, 0);
     }
     stage.classList.toggle("is-still", state.reducedMotion || state.pausedByUser || !state.finePointer);
+    if (!state.reducedMotion) scheduleScrollDepth();
     startLoop();
   }
 
   function setVisibility() {
     state.visible = document.visibilityState !== "hidden";
-    if (state.visible) startLoop();
-    else stopLoop();
+    if (state.visible) {
+      scheduleScrollDepth();
+      startLoop();
+    } else {
+      stopLoop();
+    }
   }
 
   function loadStarMap() {
