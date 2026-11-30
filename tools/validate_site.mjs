@@ -94,11 +94,28 @@ const htmlFiles=[
   'projects/razim-fps/download.html',
   'projects/neo/index.html',
   'projects/neo/download/index.html',
+  'experiments/collastation-25d/index.html',
 ];
 for(const file of htmlFiles) must(exists(file),file+' exists');
 for(const file of htmlFiles) checkLocalRefs(file);
 
 checkInlineScripts('projects/code-to-eps/workspace/index.html');
+
+checkScript('experiments/collastation-25d/scene.js');
+const collastationHtml=read('experiments/collastation-25d/index.html');
+const collastationCss=read('experiments/collastation-25d/scene.css');
+const collastationJs=read('experiments/collastation-25d/scene.js');
+const collastationMap=JSON.parse(read('experiments/collastation-25d/star-map.json'));
+must(collastationHtml.includes('id="sourceArtwork"')&&collastationHtml.includes('id="constellationCanvas"'),'Collastation scene keeps the original artwork and mapped-point canvas');
+must(collastationHtml.includes('./scene.css')&&collastationHtml.includes('./scene.js')&&collastationHtml.includes('./star-map.json'),'Collastation route uses only its local scene files');
+must(collastationMap.count===425&&collastationMap.stars.length===425,'Collastation preserves all 425 mapped star points');
+must(collastationMap.brightCount===39&&collastationMap.stars.filter(star=>star.bright).length===39,'Collastation preserves the 39 original bright nodes');
+must(collastationMap.stars.every(star=>Number.isFinite(star.x)&&Number.isFinite(star.y)&&star.x>=0&&star.x<=100&&star.y>=0&&star.y<=100),'Collastation star coordinates remain normalized and valid');
+must(collastationJs.includes('prefers-reduced-motion: reduce')&&collastationJs.includes('IntersectionObserver')&&collastationJs.includes('visibilitychange'),'Collastation pauses for reduced motion, offscreen state, and hidden documents');
+must(collastationJs.includes('FRAME_INTERVAL = 1000 / 30')&&collastationJs.includes('MAX_DPR = 1.5'),'Collastation caps animation cadence and canvas pixel ratio');
+must(!/getContext\(["']webgl2?["']\)/i.test(collastationJs)&&!collastationJs.includes('THREE.'),'Collastation uses layered 2D rendering rather than a 3D engine');
+must(collastationCss.includes('@media (max-width: 560px)')&&collastationCss.includes('@media (prefers-reduced-motion: reduce)'),'Collastation includes mobile and reduced-motion styling');
+must(read('README.md').includes('experiments/collastation-25d/'),'Root documentation links to the Collastation experiment');
 
 const codeEps=read('projects/code-to-eps/workspace/index.html');
 must(codeEps.includes('id="allSvgBtn"'),'CODE-EPS exposes Export All SVG');
