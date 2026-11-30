@@ -146,15 +146,17 @@
     const step = tile + gap;
     const columns = Math.ceil(width / step);
     const rows = Math.ceil(height / step);
-    const stageRect = stage.getBoundingClientRect();
-    const artRect = artworkPlane.getBoundingClientRect();
+    const artWidth = artworkPlane.offsetWidth || 1;
+    const artHeight = artworkPlane.offsetHeight || 1;
+    const artLeft = (width - artWidth) * 0.5;
+    const artTop = (height - artHeight) * 0.5;
 
     // The pixel field is shaped by the existing star map rather than by a
-    // generic centered blob. This keeps the dissolving cells registered to
-    // the original subject as the composition changes size.
+    // generic centered blob. Use untransformed layout dimensions so pointer
+    // perspective cannot skew the registered points during a resize.
     const mappedPoints = state.stars.map(star => ({
-      x: artRect.left - stageRect.left + (star.x / 100) * artRect.width,
-      y: artRect.top - stageRect.top + (star.y / 100) * artRect.height
+      x: artLeft + (star.x / 100) * artWidth,
+      y: artTop + (star.y / 100) * artHeight
     }));
 
     ctx.clearRect(0, 0, width, height);
@@ -518,7 +520,6 @@
         starConnections = [];
         if (state.stars.length !== 425) throw new Error("Some mapped points were outside the valid coordinate range.");
         resize();
-        drawPixelField();
         startLoop();
 
         if (status) {
