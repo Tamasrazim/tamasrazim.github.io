@@ -96,6 +96,7 @@ const htmlFiles=[
   'projects/neo/download/index.html',
   'experiments/collastation-25d/index.html',
   'experiments/homepage-25d/index.html',
+  'experiments/homepage-webgpu/index.html',
 ];
 for(const file of htmlFiles) must(exists(file),file+' exists');
 for(const file of htmlFiles) checkLocalRefs(file);
@@ -137,6 +138,20 @@ must(home25dCss.includes('@media (max-width: 680px)')&&home25dCss.includes('@med
 must(home25dJs.includes('IntersectionObserver')&&home25dJs.includes('visibilitychange')&&home25dJs.includes('prefers-reduced-motion'),'Homepage concept respects visibility and motion preferences');
 must(!/getContext\(["']webgl2?["']\)/i.test(home25dJs)&&!home25dJs.includes('THREE.'),'Homepage concept uses DOM/CSS depth planes instead of a 3D engine');
 must(read('README.md').includes('experiments/homepage-25d/'),'Root documentation links to the homepage 2.5D concept');
+
+checkScript('experiments/homepage-webgpu/engine.mjs');
+const homeWebgpuHtml=read('experiments/homepage-webgpu/index.html');
+const homeWebgpuCss=read('experiments/homepage-webgpu/engine.css');
+const homeWebgpuEngine=read('experiments/homepage-webgpu/engine.mjs');
+must(homeWebgpuHtml.includes('id="webgpuCanvas"')&&homeWebgpuHtml.includes('id="depthStage"'),'Homepage WebGPU study includes its transparent canvas inside the existing 2.5D hero');
+must(homeWebgpuHtml.includes('three@0.187.0')&&homeWebgpuHtml.includes('three/webgpu')&&homeWebgpuHtml.includes('three/tsl'),'Homepage WebGPU study pins the Three.js ESM entry points to the Codevember version');
+must(homeWebgpuHtml.includes('../homepage-25d/scene.css')&&homeWebgpuHtml.includes('../homepage-25d/scene.js'),'Homepage WebGPU study reuses the existing 2.5D layout and accessible page interactions');
+must(homeWebgpuEngine.includes('new THREE.WebGPURenderer')&&homeWebgpuEngine.includes('forceWebGL: true'),'Homepage renderer attempts WebGPU and explicitly falls back to WebGL2');
+must(homeWebgpuEngine.includes('MeshBasicNodeMaterial')&&homeWebgpuEngine.includes('colorNode')&&homeWebgpuEngine.includes('compileAsync'),'Homepage renderer uses a TSL node material and attempts shader warm-up before reveal');
+must(homeWebgpuEngine.includes('IntersectionObserver')&&homeWebgpuEngine.includes('visibilitychange')&&homeWebgpuEngine.includes('prefers-reduced-motion'),'Homepage renderer pauses offscreen and hidden-page work and respects reduced motion');
+must(homeWebgpuEngine.includes('Math.min(window.devicePixelRatio || 1, maxDpr)'),'Homepage renderer caps device pixel ratio');
+must(homeWebgpuCss.includes('pointer-events: none')&&homeWebgpuCss.includes('.depth-space')&&homeWebgpuCss.includes('z-index: 1'),'Homepage WebGPU canvas stays decorative behind the accessible 2.5D layers');
+must(read('README.md').includes('experiments/homepage-webgpu/'),'Root documentation links to the isolated homepage WebGPU study');
 
 const codeEps=read('projects/code-to-eps/workspace/index.html');
 must(codeEps.includes('id="allSvgBtn"'),'CODE-EPS exposes Export All SVG');
