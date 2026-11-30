@@ -1,0 +1,5 @@
+# Local build dependencies
+/scripts/node_modules/
+
+# Generated in CI and included in the GitHub Pages artifact
+/experiments/homepage-webgpu/engine.bundle.js
