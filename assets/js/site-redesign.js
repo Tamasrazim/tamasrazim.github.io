@@ -190,7 +190,7 @@
     }
 
     function canAnimateOrbit() {
-      return orbitReady && fine && !reduce && !d.hidden;
+      return orbitReady && !kineticStage.classList.contains('is-webgpu-ready') && fine && !reduce && !d.hidden;
     }
     function stopOrbit() {
       if (orbitFrameId) w.cancelAnimationFrame(orbitFrameId);
@@ -214,6 +214,16 @@
       if (canAnimateOrbit() && !orbitFrameId) {
         orbitFrameId = w.requestAnimationFrame(orbitFrame);
       }
+    }
+
+    // The legacy SVG orbit remains the fallback, but stops updating while the WebGPU scene is active.
+    // If the GPU is unavailable or its device is lost, the SVG orbit resumes automatically.
+    if (kineticStage && 'MutationObserver' in w) {
+      var rendererModeObserver = new MutationObserver(function () {
+        if (kineticStage.classList.contains('is-webgpu-ready')) stopOrbit();
+        else startOrbit();
+      });
+      rendererModeObserver.observe(kineticStage, { attributes: true, attributeFilter: ['class'] });
     }
 
     var canvas = q('#field');
