@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Keep the package entry separate from its generated, same-origin browser output.
 const entry = "experiments/homepage-webgpu/engine.mjs";
 const output = "experiments/homepage-webgpu/engine.bundle.js";
 
