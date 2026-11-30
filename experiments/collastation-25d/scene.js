@@ -113,7 +113,8 @@
 
   function resize() {
     const stageRect = stage.getBoundingClientRect();
-    const artRect = artworkPlane.getBoundingClientRect();
+    const artWidth = artworkPlane.clientWidth || 1;
+    const artHeight = artworkPlane.clientHeight || 1;
 
     state.width = Math.max(1, stageRect.width);
     state.height = Math.max(1, stageRect.height);
@@ -122,7 +123,7 @@
     state.contexts.pixel = sizeCanvas(pixelCanvas, state.width, state.height);
     state.contexts.back = sizeCanvas(particleBackCanvas, state.width, state.height);
     state.contexts.front = sizeCanvas(particleFrontCanvas, state.width, state.height);
-    state.contexts.stars = sizeCanvas(constellationCanvas, Math.max(1, artRect.width), Math.max(1, artRect.height));
+    state.contexts.stars = sizeCanvas(constellationCanvas, artWidth, artHeight);
 
     const compact = state.width < 560;
     state.particlesBack = makeParticles(compact ? 30 : 58, 17, 0.12, false);
@@ -324,7 +325,7 @@
 
   function updateScrollDepth() {
     state.scrollFrameId = 0;
-    if (!state.inView || state.reducedMotion) return;
+    if (!state.inView || state.reducedMotion || !state.finePointer) return;
     const rect = stage.getBoundingClientRect();
     const viewportCenter = window.innerHeight * 0.5;
     const stageCenter = rect.top + rect.height * 0.5;
@@ -334,7 +335,7 @@
   }
 
   function scheduleScrollDepth() {
-    if (state.scrollFrameId || !state.inView || state.reducedMotion) return;
+    if (state.scrollFrameId || !state.inView || state.reducedMotion || !state.finePointer) return;
     state.scrollFrameId = requestAnimationFrame(updateScrollDepth);
   }
 
@@ -534,12 +535,16 @@
         state.targetY = 0;
         state.pointerX = 0;
         state.pointerY = 0;
+        state.scrollY = 0;
+        if (state.scrollFrameId) cancelAnimationFrame(state.scrollFrameId);
+        state.scrollFrameId = 0;
         applyParallax(0, 0);
       } else if (!state.reducedMotion) {
         stage.addEventListener("pointermove", onPointerMove, { passive: true });
         stage.addEventListener("pointerleave", onPointerLeave, { passive: true });
       }
       stage.classList.toggle("is-still", state.reducedMotion || state.pausedByUser || !state.finePointer);
+      if (state.finePointer) scheduleScrollDepth();
       startLoop();
     };
 
