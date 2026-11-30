@@ -1,9 +1,15 @@
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(scriptDirectory, "..");
+const packageMetadata = JSON.parse(await readFile(path.join(scriptDirectory, "package.json"), "utf8"));
+
+if (packageMetadata.devDependencies?.three !== "0.187.0" || packageMetadata.devDependencies?.esbuild !== "0.25.11") {
+  throw new Error("Homepage renderer dependencies must stay pinned to Three.js 0.187.0 and esbuild 0.25.11.");
+}
 // Keep the package entry separate from its generated, same-origin browser output.
 const entry = "experiments/homepage-webgpu/engine.mjs";
 const output = "experiments/homepage-webgpu/engine.bundle.js";
