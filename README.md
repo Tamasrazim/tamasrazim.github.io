@@ -27,11 +27,19 @@ The former mass-generated one-page utility collection has been removed so the si
 | PHASEBREAK | [Game page](https://tamasrazim.github.io/projects/phasebreak/) |
 | HOLLOW Texture Lab | [Texture workspace](https://tamasrazim.github.io/projects/hollow-texture-lab/) |
 
+
+## Visual experiments
+
+| Experiment | Preview | Notes |
+| --- | --- | --- |
+| Collastation — 2.5D | [Open study](https://tamasrazim.github.io/experiments/collastation-25d/) · [Source folder](experiments/collastation-25d/) | Layered 2D depth planes, the original collastation artwork, and its 425 mapped star points. The experiment is isolated from the homepage. |
+
 ## Repository layout
 
 - Root: personal website, not-found page, sitemap, verification, governance, and deployment support files.
 - assets: shared site styles, scripts, images, and branding; the original identity-card implementation remains in its existing styles and markup.
 - projects: curated browser tools, game pages, vector workspaces, and business applications.
+- experiments: isolated visual and interaction studies that can be evaluated before homepage integration.
 - asset-vault: standalone stock-asset workspace.
 - KYNESTRA: product architecture, modules, desktop work, formats, and release material.
 - renderer: legacy route kept for compatibility.
@@ -48,7 +56,8 @@ The former mass-generated one-page utility collection has been removed so the si
 4. Distinguish browser tools, native games, and unfinished projects.
 5. Preserve stable public paths for retained work.
 6. Keep shared assets and scripts outside individual product folders unless a product owns the asset.
-7. Run the site validation workflow before treating a structural change as complete.
+7. Keep unapproved visual experiments isolated; promote them into shared site sections only after reviewing the rendered result.
+8. Run the site validation workflow before treating a structural change as complete.
 
 ## Validation
 
