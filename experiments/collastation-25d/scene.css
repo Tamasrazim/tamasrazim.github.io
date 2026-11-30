@@ -216,7 +216,7 @@ button { font: inherit; }
   inset: -7%;
   z-index: 0;
   pointer-events: none;
-  transform: translate3d(var(--void-x, 0px), var(--void-y, 0px), -95px) scale(1.12);
+  transform: translate3d(var(--void-x, 0px), calc(var(--void-y, 0px) + var(--void-scroll-y, 0px)), -95px) scale(1.12);
   background:
     radial-gradient(ellipse at 50% 46%, rgba(255,255,255,.045), transparent 43%),
     radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.88), transparent 58%);
@@ -237,14 +237,14 @@ button { font: inherit; }
   z-index: 1;
   opacity: .88;
   mix-blend-mode: screen;
-  transform: translate3d(var(--pixel-x, 0px), var(--pixel-y, 0px), -48px) scale(1.07);
+  transform: translate3d(var(--pixel-x, 0px), calc(var(--pixel-y, 0px) + var(--pixel-scroll-y, 0px)), -48px) scale(1.07);
   will-change: transform;
 }
 
 .particle-canvas-back {
   z-index: 2;
   opacity: .72;
-  transform: translate3d(var(--far-x, 0px), var(--far-y, 0px), -27px);
+  transform: translate3d(var(--far-x, 0px), calc(var(--far-y, 0px) + var(--far-scroll-y, 0px)), -27px);
   will-change: transform;
 }
 
@@ -256,7 +256,7 @@ button { font: inherit; }
   width: min(64%, 630px);
   aspect-ratio: 1 / 1;
   transform:
-    translate3d(calc(-50% + var(--art-x, 0px)), calc(-50% + var(--art-y, 0px)), 0)
+    translate3d(calc(-50% + var(--art-x, 0px)), calc(-50% + var(--art-y, 0px) + var(--art-scroll-y, 0px)), 0)
     rotateX(var(--art-rx, 0deg))
     rotateY(var(--art-ry, 0deg));
   transform-style: preserve-3d;
@@ -362,7 +362,7 @@ button { font: inherit; }
 .particle-canvas-front {
   z-index: 5;
   opacity: .76;
-  transform: translate3d(var(--near-x, 0px), var(--near-y, 0px), 38px);
+  transform: translate3d(var(--near-x, 0px), calc(var(--near-y, 0px) + var(--near-scroll-y, 0px)), 38px);
   will-change: transform;
 }
 
