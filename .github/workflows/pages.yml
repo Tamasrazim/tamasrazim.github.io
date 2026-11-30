@@ -53,6 +53,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build the local homepage WebGPU bundle
+        if: steps.scope.outputs.vectyz_only != 'true'
+        run: |
+          npm install --prefix scripts --no-save --no-package-lock --no-audit --no-fund
+          npm run --prefix scripts build:homepage-engine
+          rm -rf scripts/node_modules
 
       - name: Validate Vectyz browser workspace
         if: steps.scope.outputs.vectyz_only == 'true'
