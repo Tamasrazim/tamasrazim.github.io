@@ -320,7 +320,11 @@
     stage.style.setProperty("--art-y", (y * -6).toFixed(2) + "px");
     stage.style.setProperty("--art-rx", (y * -1.05).toFixed(3) + "deg");
     stage.style.setProperty("--art-ry", (x * 1.2).toFixed(3) + "deg");
-    stage.style.setProperty("--scroll-y", state.scrollY.toFixed(2) + "px");
+    stage.style.setProperty("--void-scroll-y", (state.scrollY * 0.28).toFixed(2) + "px");
+    stage.style.setProperty("--pixel-scroll-y", (state.scrollY * 0.55).toFixed(2) + "px");
+    stage.style.setProperty("--far-scroll-y", (state.scrollY * 0.38).toFixed(2) + "px");
+    stage.style.setProperty("--art-scroll-y", (state.scrollY * 0.16).toFixed(2) + "px");
+    stage.style.setProperty("--near-scroll-y", (state.scrollY * -0.72).toFixed(2) + "px");
   }
 
   function updateScrollDepth() {
@@ -410,6 +414,9 @@
       state.targetY = 0;
       state.pointerX = 0;
       state.pointerY = 0;
+      state.scrollY = 0;
+      if (state.scrollFrameId) cancelAnimationFrame(state.scrollFrameId);
+      state.scrollFrameId = 0;
       applyParallax(0, 0);
       drawStatic();
       if (fromUser && status) status.textContent = "Motion paused. The full artwork remains visible.";
@@ -417,6 +424,7 @@
       if (fromUser && status) status.textContent = state.finePointer
         ? "Move your pointer gently to explore the depth."
         : "Touch devices use the complete static composition.";
+      scheduleScrollDepth();
       startLoop();
     }
   }
@@ -444,9 +452,12 @@
       state.targetY = 0;
       state.pointerX = 0;
       state.pointerY = 0;
+      state.scrollY = 0;
+      if (state.scrollFrameId) cancelAnimationFrame(state.scrollFrameId);
+      state.scrollFrameId = 0;
       applyParallax(0, 0);
     }
-    stage.classList.toggle("is-still", state.reducedMotion || state.pausedByUser);
+    stage.classList.toggle("is-still", state.reducedMotion || state.pausedByUser || !state.finePointer);
     startLoop();
   }
 
