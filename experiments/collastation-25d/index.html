@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="Robiul Rumman Razim">
+  <meta name="description" content="A monochrome 2.5D collastation study built from layered artwork, mapped constellation points and restrained parallax.">
+  <title>Collastation — 2.5D Study | Tamasrazim</title>
+  <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin>
+  <link rel="stylesheet" href="./scene.css">
+  <script defer src="./scene.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#scene">Skip to the artwork</a>
+
+  <main class="page-shell">
+    <header class="page-header">
+      <a class="wordmark" href="/" aria-label="Tamasrazim home"><span class="wordmark-mark">T</span><span>TAMASRAZIM</span></a>
+      <span class="header-note">VISUAL EXPERIMENT / 001</span>
+      <a class="back-link" href="/#about">RETURN TO ABOUT <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> COLLASTATION / 2.5D STUDY</p>
+      <h1 id="page-title">Depth, without<br><em>a third dimension.</em></h1>
+      <p class="intro-copy">The original artwork stays intact. Space comes from layered planes, mapped stars, soft light and restrained parallax.</p>
+    </section>
+
+    <section class="scene-section" aria-label="Interactive collastation artwork">
+      <div class="scene-toolbar">
+        <div class="scene-meta">
+          <span>ORIGINAL ARTWORK</span>
+          <span class="meta-divider" aria-hidden="true">/</span>
+          <span>425 MAPPED POINTS</span>
+        </div>
+        <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false" aria-controls="scene">
+          <span class="toggle-indicator" aria-hidden="true"></span>
+          <span id="motionToggleLabel">PAUSE MOTION</span>
+        </button>
+      </div>
+
+      <div class="scene-stage" id="scene" data-collastation-scene tabindex="0" role="group" aria-label="A layered monochrome constellation artwork with subtle pointer-controlled depth">
+        <div class="scene-void" data-depth="0.04" aria-hidden="true"></div>
+        <canvas class="pixel-canvas" id="pixelCanvas" aria-hidden="true"></canvas>
+        <canvas class="particle-canvas particle-canvas-back" id="particleCanvasBack" aria-hidden="true"></canvas>
+
+        <div class="artwork-plane" id="artworkPlane">
+          <div class="artwork-echo artwork-echo-back" aria-hidden="true">
+            <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3JjQ2WNhSz4pcpdIPCwGxVn24im/c66104b1-9186-461f-a3fe-01ac40a7bf8a.webp" alt="" loading="eager" decoding="async">
+          </div>
+          <div class="artwork-echo artwork-echo-mid" aria-hidden="true">
+            <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3JjQ2WNhSz4pcpdIPCwGxVn24im/c66104b1-9186-461f-a3fe-01ac40a7bf8a.webp" alt="" loading="eager" decoding="async">
+          </div>
+          <img
+            class="source-artwork"
+            id="sourceArtwork"
+            src="https://d2ol7oe51mr4n9.cloudfront.net/user_3JjQ2WNhSz4pcpdIPCwGxVn24im/c66104b1-9186-461f-a3fe-01ac40a7bf8a.webp"
+            alt="Monochrome constellation artwork depicting a person, surrounded by mapped points of light."
+            fetchpriority="high"
+            loading="eager"
+            decoding="async">
+          <canvas class="constellation-canvas" id="constellationCanvas" aria-hidden="true"></canvas>
+          <div class="artwork-rim" aria-hidden="true"></div>
+          <div class="artwork-vignette" aria-hidden="true"></div>
+        </div>
+
+        <canvas class="particle-canvas particle-canvas-front" id="particleCanvasFront" aria-hidden="true"></canvas>
+        <div class="scene-edge scene-edge-top-left" aria-hidden="true"></div>
+        <div class="scene-edge scene-edge-top-right" aria-hidden="true"></div>
+        <div class="scene-edge scene-edge-bottom-left" aria-hidden="true"></div>
+        <div class="scene-edge scene-edge-bottom-right" aria-hidden="true"></div>
+
+        <div class="scene-readout" aria-hidden="true">
+          <span>PARALLAX <b>02.5</b></span>
+          <span>DEPTH PLANES <b>06</b></span>
+          <span>COLOR <b>MONOCHROME</b></span>
+        </div>
+        <p class="scene-status" id="sceneStatus" role="status" aria-live="polite">Move your pointer gently to explore the depth.</p>
+      </div>
+
+      <div class="scene-caption">
+        <span>THE IMAGE IS UNCHANGED.</span>
+        <span>ONLY THE SPACE AROUND IT MOVES.</span>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>COLLASTATION / STUDY 01</span>
+      <span>BUILT WITH LAYERED 2D PLANES</span>
+      <a href="/#about">TAMASRAZIM <span aria-hidden="true">↑</span></a>
+    </footer>
+  </main>
+</body>
+</html>
