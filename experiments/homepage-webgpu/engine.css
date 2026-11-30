@@ -32,3 +32,30 @@
     transition: none;
   }
 }
+
+
+/* Let the actual extruded GPU mark become the hero once its renderer is ready.
+   Keep the grid and fine foreground details from the original 2.5D composition. */
+.depth-stage .mark-plane {
+  transition: opacity 1.05s ease;
+}
+
+.depth-stage.is-webgpu-ready .mark-plane {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.depth-stage .orbit-plane {
+  transition: opacity 1.05s ease;
+}
+
+.depth-stage.is-webgpu-ready .orbit-plane {
+  opacity: .18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth-stage .mark-plane,
+  .depth-stage .orbit-plane {
+    transition: none;
+  }
+}
