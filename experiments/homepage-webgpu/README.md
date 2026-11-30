@@ -1,6 +1,6 @@
 # Homepage — 2.5D + WebGPU study
 
-An isolated technical prototype for the main Tamasrazim homepage. The existing homepage and the original CSS-only 2.5D study remain untouched.
+A standalone preview route for the WebGPU scene now shared by the main Tamasrazim homepage. The preview keeps its own 2.5D composition so the renderer can be tested independently.
 
 ## Direction
 
@@ -32,7 +32,7 @@ This is an adaptation of the architecture, not a copy of Codevember source files
 - WebGPU is attempted first; the WebGL2 backend is requested if WebGPU initialization fails.
 - The source entry imports the exact npm dependencies pinned in `scripts/package.json`: Three.js `0.187.0` and esbuild `0.25.11`.
 - CI bundles the renderer into `engine.bundle.js` with esbuild. The generated bundle is served from this site, not from a runtime CDN.
-- The generated bundle is intentionally ignored by Git and recreated during both validation and GitHub Pages deployment. `npm install --prefix scripts --no-save --no-package-lock --no-audit --no-fund` followed by `npm run --prefix scripts build:homepage-engine` reproduces it.
+- The generated bundle is intentionally ignored by Git and recreated during both validation and GitHub Pages deployment. The same file is used by the main homepage and this preview route. `npm install --prefix scripts --no-save --no-package-lock --no-audit --no-fund` followed by `npm run --prefix scripts build:homepage-engine` reproduces it.
 - The production homepage's strict Content Security Policy remains same-origin for scripts; no CDN exception is needed.
 
 ## Files
