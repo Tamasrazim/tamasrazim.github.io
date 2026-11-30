@@ -41,6 +41,8 @@
     targetY: 0,
     pointerX: 0,
     pointerY: 0,
+    scrollY: 0,
+    scrollFrameId: 0,
     stars: [],
     particlesBack: [],
     particlesFront: [],
@@ -168,35 +170,34 @@
   }
 
   function prepareStarConnections() {
-    const stars = state.stars;
-    const bright = stars.filter(star => star.bright);
+    // The stored x/y values are percentages (0–100), so normalize before
+    // comparing distances. Connections are inferred from nearby bright nodes;
+    // the original map stores point positions, not an authored edge graph.
+    const bright = state.stars.filter(star => star.bright);
     const connections = [];
-    const maxDistance = 0.105;
+    const maxDistance = 0.145;
+    const maxNeighbors = 2;
 
-    bright.forEach((star, index) => {
-      let nearest = null;
-      let nearestDistance = Infinity;
+    bright.forEach(star => {
+      const nearest = bright
+        .filter(candidate => candidate !== star)
+        .map(candidate => {
+          const dx = (candidate.x - star.x) / 100;
+          const dy = (candidate.y - star.y) / 100;
+          return { candidate, distance: Math.hypot(dx, dy) };
+        })
+        .filter(entry => entry.distance <= maxDistance)
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, maxNeighbors);
 
-      for (let candidateIndex = 0; candidateIndex < stars.length; candidateIndex += 1) {
-        const candidate = stars[candidateIndex];
-        if (candidate === star) continue;
-        const dx = candidate.x - star.x;
-        const dy = candidate.y - star.y;
-        const distance = Math.hypot(dx, dy);
-
-        if (distance < nearestDistance && distance < maxDistance) {
-          nearest = candidate;
-          nearestDistance = distance;
-        }
-      }
-
-      if (nearest && index < bright.length) {
+      nearest.forEach(entry => {
+        const candidate = entry.candidate;
         const duplicate = connections.some(connection =>
-          (connection.a === star && connection.b === nearest) ||
-          (connection.a === nearest && connection.b === star)
+          (connection.a === star && connection.b === candidate) ||
+          (connection.a === candidate && connection.b === star)
         );
-        if (!duplicate) connections.push({ a: star, b: nearest });
-      }
+        if (!duplicate) connections.push({ a: star, b: candidate });
+      });
     });
 
     return connections;
@@ -318,6 +319,23 @@
     stage.style.setProperty("--art-y", (y * -6).toFixed(2) + "px");
     stage.style.setProperty("--art-rx", (y * -1.05).toFixed(3) + "deg");
     stage.style.setProperty("--art-ry", (x * 1.2).toFixed(3) + "deg");
+    stage.style.setProperty("--scroll-y", state.scrollY.toFixed(2) + "px");
+  }
+
+  function updateScrollDepth() {
+    state.scrollFrameId = 0;
+    if (!state.inView || state.reducedMotion) return;
+    const rect = stage.getBoundingClientRect();
+    const viewportCenter = window.innerHeight * 0.5;
+    const stageCenter = rect.top + rect.height * 0.5;
+    const distance = clamp((stageCenter - viewportCenter) / Math.max(1, window.innerHeight), -1.25, 1.25);
+    state.scrollY = distance * -7;
+    applyParallax(state.pointerX, state.pointerY);
+  }
+
+  function scheduleScrollDepth() {
+    if (state.scrollFrameId || !state.inView || state.reducedMotion) return;
+    state.scrollFrameId = requestAnimationFrame(updateScrollDepth);
   }
 
   function canAnimate() {
@@ -533,13 +551,21 @@
   }
 
   document.addEventListener("visibilitychange", setVisibility);
+  window.addEventListener("scroll", scheduleScrollDepth, { passive: true });
+  window.addEventListener("resize", scheduleScrollDepth, { passive: true });
 
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         state.inView = entry.isIntersecting;
-        if (state.inView) startLoop();
-        else stopLoop();
+        if (state.inView) {
+          scheduleScrollDepth();
+          startLoop();
+        } else {
+          stopLoop();
+          if (state.scrollFrameId) cancelAnimationFrame(state.scrollFrameId);
+          state.scrollFrameId = 0;
+        }
       });
     }, { threshold: 0.05 });
     observer.observe(stage);
