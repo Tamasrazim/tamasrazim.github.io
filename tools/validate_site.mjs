@@ -130,12 +130,12 @@ const home25dCss=read('experiments/homepage-25d/scene.css');
 const home25dJs=read('experiments/homepage-25d/scene.js');
 must(home25dHtml.includes('id="depthStage"')&&home25dHtml.includes('id="heroTitle"'),'Homepage concept includes its layered hero and heading');
 must(home25dHtml.includes('id="work"')&&home25dHtml.includes('id="about"')&&home25dHtml.includes('id="approach"')&&home25dHtml.includes('id="contact"'),'Homepage concept includes the main content sections');
-must(!/<img\\b/i.test(home25dHtml)&&!home25dHtml.includes('Tamanna'),'Homepage concept avoids portrait imagery and personal-story material');
+must(!/<img\b/i.test(home25dHtml)&&!home25dHtml.includes('Tamanna'),'Homepage concept avoids portrait imagery and personal-story material');
 must(home25dHtml.includes('/projects/trilyva/')&&home25dHtml.includes('/projects/neo/')&&home25dHtml.includes('/projects/tunrun/'),'Homepage concept links to existing project routes');
 must(home25dCss.includes('perspective: 1350px')&&home25dCss.includes('transform-style: preserve-3d'),'Homepage concept composes the hero from 2.5D flat layers');
 must(home25dCss.includes('@media (max-width: 680px)')&&home25dCss.includes('@media (prefers-reduced-motion: reduce)'),'Homepage concept includes mobile and reduced-motion styling');
 must(home25dJs.includes('IntersectionObserver')&&home25dJs.includes('visibilitychange')&&home25dJs.includes('prefers-reduced-motion'),'Homepage concept respects visibility and motion preferences');
-must(!/getContext\\(["']webgl2?["']\\)/i.test(home25dJs)&&!home25dJs.includes('THREE.'),'Homepage concept uses DOM/CSS depth planes instead of a 3D engine');
+must(!/getContext\(["']webgl2?["']\)/i.test(home25dJs)&&!home25dJs.includes('THREE.'),'Homepage concept uses DOM/CSS depth planes instead of a 3D engine');
 must(read('README.md').includes('experiments/homepage-25d/'),'Root documentation links to the homepage 2.5D concept');
 
 const codeEps=read('projects/code-to-eps/workspace/index.html');
