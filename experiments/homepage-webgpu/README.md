@@ -6,7 +6,7 @@ An isolated technical prototype for the main Tamasrazim homepage. The existing h
 
 Keep the interface typographic, monochrome, and readable. The hero remains a 2.5D composition of independent HTML layers; a transparent Three.js canvas adds a real 3D depth system behind those layers.
 
-The canvas is decorative. It never owns the name, navigation, project links, or page content. If WebGPU and WebGL2 both fail, the existing CSS composition remains visible.
+The canvas is decorative. It never owns the name, navigation, project links, or page content. Once the renderer is ready, its real extruded T takes over the hero mark while the original grid and foreground details remain. If WebGPU and WebGL2 both fail, the original CSS T and orbital composition remain visible.
 
 ## What is adapted from Codevember
 
@@ -21,6 +21,8 @@ This study follows the useful parts of its renderer architecture:
 - The render loop pauses when the hero is offscreen or the document is hidden.
 - Device pixel ratio is capped, and the scene respects reduced-motion settings.
 - Geometry is generated locally and deterministically; no downloaded 3D models or textures.
+- The CSS 2.5D T is only faded out after the 3D renderer is ready; it remains the visible fallback after initialization failure or GPU device loss.
+- Resolution limits are recalculated on resize, not fixed at initial page load.
 
 This is an adaptation of the architecture, not a copy of Codevember source files. Rapier, React Three Fiber, audio, and game controls are intentionally not included because this is a static portfolio.
 
