@@ -8,7 +8,7 @@ import * as THREE from "three/webgpu";
 import { Fn, mix, sin, time, uv, vec3 } from "three/tsl";
 
 const canvas = document.getElementById("webgpuCanvas");
-const stage = document.getElementById("depthStage");
+const stage = document.getElementById("depthStage") || document.getElementById("kineticStage");
 
 if (canvas instanceof HTMLCanvasElement && stage instanceof HTMLElement) {
   boot().catch((error) => {
@@ -304,6 +304,17 @@ async function boot() {
   function onPointerMove(event) {
     if (!finePointer || reducedMotion.value) return;
     const bounds = stage.getBoundingClientRect();
+    const outside =
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom;
+
+    if (outside) {
+      onPointerLeave();
+      return;
+    }
+
     motion.targetX = clamp((event.clientX - bounds.left - bounds.width / 2) / Math.max(1, bounds.width / 2), -1, 1);
     motion.targetY = clamp((event.clientY - bounds.top - bounds.height / 2) / Math.max(1, bounds.height / 2), -1, 1);
     requestFrame();
@@ -383,8 +394,10 @@ async function boot() {
 
   visibilityObserver?.observe(stage);
 
-  stage.addEventListener("pointermove", onPointerMove, { passive: true });
-  stage.addEventListener("pointerleave", onPointerLeave, { passive: true });
+  // Listen on the window so the renderer also responds when its parent is a decorative,
+  // pointer-transparent stage in the main homepage layout.
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("blur", onPointerLeave);
   window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
   reducedQuery.addEventListener?.("change", onMotionPreferenceChange);
@@ -399,8 +412,8 @@ async function boot() {
     resizeObserver?.disconnect();
     visibilityObserver?.disconnect();
     if (!resizeObserver) window.removeEventListener("resize", resize);
-    stage.removeEventListener("pointermove", onPointerMove);
-    stage.removeEventListener("pointerleave", onPointerLeave);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("blur", onPointerLeave);
     window.removeEventListener("scroll", scheduleScrollUpdate);
     window.removeEventListener("pagehide", onPageHide);
     window.removeEventListener("pageshow", onPageShow);
