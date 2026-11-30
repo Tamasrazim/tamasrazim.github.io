@@ -521,6 +521,7 @@
         stage.addEventListener("pointermove", onPointerMove, { passive: true });
         stage.addEventListener("pointerleave", onPointerLeave, { passive: true });
       }
+      stage.classList.toggle("is-still", state.reducedMotion || state.pausedByUser || !state.finePointer);
       startLoop();
     };
 
