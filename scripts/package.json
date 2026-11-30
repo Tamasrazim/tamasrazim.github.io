@@ -1,0 +1,12 @@
+{
+  "name": "tamasrazim-homepage-engine-build",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:homepage-engine": "node build-homepage-engine.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "three": "0.187.0"
+  }
+}
