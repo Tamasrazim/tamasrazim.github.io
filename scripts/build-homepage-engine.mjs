@@ -16,6 +16,7 @@ const output = "experiments/homepage-webgpu/engine.bundle.js";
 
 await build({
   absWorkingDir: root,
+  nodePaths: [path.join(scriptDirectory, "node_modules")],
   entryPoints: [entry],
   outfile: output,
   bundle: true,
