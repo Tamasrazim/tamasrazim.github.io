@@ -115,6 +115,8 @@ must(collastationJs.includes('prefers-reduced-motion: reduce')&&collastationJs.i
 must(collastationJs.includes('FRAME_INTERVAL = 1000 / 30')&&collastationJs.includes('MAX_DPR = 1.5'),'Collastation caps animation cadence and canvas pixel ratio');
 must(collastationJs.includes('(candidate.x - star.x) / 100')&&collastationJs.includes('const maxNeighbors = 2'),'Collastation builds bounded edges between nearby bright nodes using normalized coordinates');
 must(collastationJs.includes('window.addEventListener("scroll", scheduleScrollDepth')&&collastationJs.includes('--art-scroll-y'),'Collastation adds subtle scroll response across independent depth planes');
+must(collastationJs.includes('const mappedPoints = state.stars.map')&&collastationJs.includes('Math.exp(-nearest / (tile * 2.65))'),'Collastation pixel density follows the mapped subject points');
+must(collastationCss.includes('transform-style: preserve-3d')&&collastationCss.includes('overflow: clip'),'Collastation keeps its nested depth planes in a 3D-preserving clipped scene');
 must(collastationHtml.includes('JetBrains+Mono')&&collastationHtml.includes('Unbounded'),'Collastation loads the shared Tamasrazim interface and display fonts');
 must(collastationCss.includes('translate(-50%, -50%) !important'),'Collastation keeps its artwork centered under reduced motion');
 must(!/getContext\(["']webgl2?["']\)/i.test(collastationJs)&&!collastationJs.includes('THREE.'),'Collastation uses layered 2D rendering rather than a 3D engine');
