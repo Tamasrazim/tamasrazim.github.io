@@ -1,4 +1,5 @@
 # Publishes the website to GitHub Pages after the checks relevant to the changed scope pass.
+# Manual redeployment trigger: keep the published site in sync with main.
 
 name: Deploy static site to GitHub Pages
 
