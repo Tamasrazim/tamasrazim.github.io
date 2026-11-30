@@ -95,6 +95,7 @@ const htmlFiles=[
   'projects/neo/index.html',
   'projects/neo/download/index.html',
   'experiments/collastation-25d/index.html',
+  'experiments/homepage-25d/index.html',
 ];
 for(const file of htmlFiles) must(exists(file),file+' exists');
 for(const file of htmlFiles) checkLocalRefs(file);
@@ -122,6 +123,20 @@ must(collastationCss.includes('translate(-50%, -50%) !important'),'Collastation 
 must(!/getContext\(["']webgl2?["']\)/i.test(collastationJs)&&!collastationJs.includes('THREE.'),'Collastation uses layered 2D rendering rather than a 3D engine');
 must(collastationCss.includes('@media (max-width: 560px)')&&collastationCss.includes('@media (prefers-reduced-motion: reduce)'),'Collastation includes mobile and reduced-motion styling');
 must(read('README.md').includes('experiments/collastation-25d/'),'Root documentation links to the Collastation experiment');
+
+checkScript('experiments/homepage-25d/scene.js');
+const home25dHtml=read('experiments/homepage-25d/index.html');
+const home25dCss=read('experiments/homepage-25d/scene.css');
+const home25dJs=read('experiments/homepage-25d/scene.js');
+must(home25dHtml.includes('id="depthStage"')&&home25dHtml.includes('id="heroTitle"'),'Homepage concept includes its layered hero and heading');
+must(home25dHtml.includes('id="work"')&&home25dHtml.includes('id="about"')&&home25dHtml.includes('id="approach"')&&home25dHtml.includes('id="contact"'),'Homepage concept includes the main content sections');
+must(!/<img\\b/i.test(home25dHtml)&&!home25dHtml.includes('Tamanna'),'Homepage concept avoids portrait imagery and personal-story material');
+must(home25dHtml.includes('/projects/trilyva/')&&home25dHtml.includes('/projects/neo/')&&home25dHtml.includes('/projects/tunrun/'),'Homepage concept links to existing project routes');
+must(home25dCss.includes('perspective: 1350px')&&home25dCss.includes('transform-style: preserve-3d'),'Homepage concept composes the hero from 2.5D flat layers');
+must(home25dCss.includes('@media (max-width: 680px)')&&home25dCss.includes('@media (prefers-reduced-motion: reduce)'),'Homepage concept includes mobile and reduced-motion styling');
+must(home25dJs.includes('IntersectionObserver')&&home25dJs.includes('visibilitychange')&&home25dJs.includes('prefers-reduced-motion'),'Homepage concept respects visibility and motion preferences');
+must(!/getContext\\(["']webgl2?["']\\)/i.test(home25dJs)&&!home25dJs.includes('THREE.'),'Homepage concept uses DOM/CSS depth planes instead of a 3D engine');
+must(read('README.md').includes('experiments/homepage-25d/'),'Root documentation links to the homepage 2.5D concept');
 
 const codeEps=read('projects/code-to-eps/workspace/index.html');
 must(codeEps.includes('id="allSvgBtn"'),'CODE-EPS exposes Export All SVG');
