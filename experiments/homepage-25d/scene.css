@@ -427,6 +427,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
   transform: translate(-50%, -50%) rotateX(70deg) rotateZ(-17deg);
 }
 
+/* Ambient movement keeps the sculpture alive even before pointer interaction. */
+.orbit-plane-back .orbit-shape-a { animation: orbit-drift 46s linear infinite; }
+.orbit-plane-back .orbit-shape-b { animation: orbit-drift 58s linear infinite reverse; }
+.orbit-plane-front .orbit-arc-a { animation: orbit-drift 62s linear infinite reverse; }
+.orbit-plane-front .orbit-arc-b { animation: orbit-drift 74s linear infinite; }
+
+@keyframes orbit-drift {
+  to { rotate: 1turn; }
+}
+
 .mark-plane {
   --plane-z: 65px;
   display: grid;
@@ -440,6 +450,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   transform-style: preserve-3d;
   transform: rotateX(calc(var(--mark-tilt-y, 0deg) + 4deg)) rotateY(calc(var(--mark-tilt-x, 0deg) - 13deg)) rotateZ(-8deg);
   transition: transform .35s var(--ease);
+}
+.depth-mark { animation: mark-float 9s ease-in-out infinite alternate; }
+
+@keyframes mark-float {
+  from { translate: 0 -6px; }
+  to { translate: 0 7px; }
 }
 
 .depth-slice,
