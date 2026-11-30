@@ -146,6 +146,16 @@
     const step = tile + gap;
     const columns = Math.ceil(width / step);
     const rows = Math.ceil(height / step);
+    const stageRect = stage.getBoundingClientRect();
+    const artRect = artworkPlane.getBoundingClientRect();
+
+    // The pixel field is shaped by the existing star map rather than by a
+    // generic centered blob. This keeps the dissolving cells registered to
+    // the original subject as the composition changes size.
+    const mappedPoints = state.stars.map(star => ({
+      x: artRect.left - stageRect.left + (star.x / 100) * artRect.width,
+      y: artRect.top - stageRect.top + (star.y / 100) * artRect.height
+    }));
 
     ctx.clearRect(0, 0, width, height);
     for (let row = 0; row < rows; row += 1) {
@@ -158,13 +168,27 @@
 
         const dx = (nx - 0.52) / 0.58;
         const dy = (ny - 0.49) / 0.78;
-        const field = Math.exp(-((dx * dx) + (dy * dy)) * 1.35);
-        const threshold = 0.89 - field * 0.3;
+        const ambientField = Math.exp(-((dx * dx) + (dy * dy)) * 1.35);
+
+        let nearest = Infinity;
+        const sampleX = x + tile * 0.5;
+        const sampleY = y + tile * 0.5;
+        for (let index = 0; index < mappedPoints.length; index += 1) {
+          const point = mappedPoints[index];
+          const distance = Math.hypot(point.x - sampleX, point.y - sampleY);
+          if (distance < nearest) nearest = distance;
+        }
+
+        const starField = mappedPoints.length
+          ? Math.exp(-nearest / (tile * 2.65))
+          : 0;
+        const density = clamp(ambientField * 0.12 + starField * 0.72, 0, 0.82);
+        const threshold = 0.94 - density * 0.52;
         if (noise < threshold) continue;
 
-        const strength = 0.025 + (noise - threshold) * 0.2 + field * 0.025;
-        const side = tile * (0.5 + hash01(row, column, 9) * 0.42);
-        ctx.fillStyle = "rgba(238,238,232," + clamp(strength, 0.025, 0.12).toFixed(3) + ")";
+        const strength = 0.018 + density * 0.085 + (noise - threshold) * 0.08;
+        const side = tile * (0.46 + hash01(row, column, 9) * 0.46);
+        ctx.fillStyle = "rgba(238,238,232," + clamp(strength, 0.018, 0.105).toFixed(3) + ")";
         ctx.fillRect(x, y, side, side);
       }
     }
@@ -494,6 +518,7 @@
         starConnections = [];
         if (state.stars.length !== 425) throw new Error("Some mapped points were outside the valid coordinate range.");
         resize();
+        drawPixelField();
         startLoop();
 
         if (status) {
