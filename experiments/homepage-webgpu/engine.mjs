@@ -323,6 +323,19 @@ async function boot() {
     }
   }
 
+  // Do not destroy the renderer when the browser puts this page in the back/forward cache.
+  function onPageHide(event) {
+    if (event.persisted) {
+      stopFrames();
+      return;
+    }
+    dispose();
+  }
+
+  function onPageShow(event) {
+    if (event.persisted) requestFrame();
+  }
+
   function onMotionPreferenceChange(event) {
     reducedMotion.value = event.matches;
     if (reducedMotion.value) {
@@ -375,7 +388,8 @@ async function boot() {
   window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
   reducedQuery.addEventListener?.("change", onMotionPreferenceChange);
-  window.addEventListener("pagehide", dispose, { once: true });
+  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("pageshow", onPageShow);
 
   function dispose() {
     if (disposed) return;
@@ -388,6 +402,8 @@ async function boot() {
     stage.removeEventListener("pointermove", onPointerMove);
     stage.removeEventListener("pointerleave", onPointerLeave);
     window.removeEventListener("scroll", scheduleScrollUpdate);
+    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("pageshow", onPageShow);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     reducedQuery.removeEventListener?.("change", onMotionPreferenceChange);
     renderer.dispose();
