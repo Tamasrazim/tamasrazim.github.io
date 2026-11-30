@@ -149,7 +149,9 @@ must(homeWebgpuHtml.includes('../homepage-25d/scene.css')&&homeWebgpuHtml.includ
 must(homeWebgpuEngine.includes('new THREE.WebGPURenderer')&&homeWebgpuEngine.includes('forceWebGL: true'),'Homepage renderer attempts WebGPU and explicitly falls back to WebGL2');
 must(homeWebgpuEngine.includes('MeshBasicNodeMaterial')&&homeWebgpuEngine.includes('colorNode')&&homeWebgpuEngine.includes('compileAsync'),'Homepage renderer uses a TSL node material and attempts shader warm-up before reveal');
 must(homeWebgpuEngine.includes('IntersectionObserver')&&homeWebgpuEngine.includes('visibilitychange')&&homeWebgpuEngine.includes('prefers-reduced-motion'),'Homepage renderer pauses offscreen and hidden-page work and respects reduced motion');
-must(homeWebgpuEngine.includes('Math.min(window.devicePixelRatio || 1, maxDpr)'),'Homepage renderer caps device pixel ratio');
+must(homeWebgpuEngine.includes('Math.min(window.devicePixelRatio || 1, maxDpr)')&&homeWebgpuEngine.includes('const maxDpr = width < 680 ? 1.1 : 1.4;'),'Homepage renderer caps device pixel ratio and recalculates the cap on resize');
+must(homeWebgpuEngine.includes('stage.classList.add("is-webgpu-ready")')&&homeWebgpuEngine.includes('stage.classList.remove("is-webgpu-ready")'),'Homepage 3D mark only replaces the CSS fallback after renderer readiness and restores it on failure');
+must(homeWebgpuCss.includes('.depth-stage.is-webgpu-ready .mark-plane')&&homeWebgpuCss.includes('.depth-stage.is-webgpu-ready .orbit-plane'),'Homepage 3D scene blends with the existing layered 2.5D composition');
 must(homeWebgpuCss.includes('pointer-events: none')&&homeWebgpuCss.includes('.depth-space')&&homeWebgpuCss.includes('z-index: 1'),'Homepage WebGPU canvas stays decorative behind the accessible 2.5D layers');
 must(read('README.md').includes('experiments/homepage-webgpu/'),'Root documentation links to the isolated homepage WebGPU study');
 
