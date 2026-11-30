@@ -59,3 +59,43 @@
     transition: none;
   }
 }
+
+
+/* Main homepage hero: the canvas replaces the existing SVG only after renderer readiness. */
+body.home-v2 .v3-kinetic-stage {
+  isolation: isolate;
+}
+
+body.home-v2 .v3-kinetic-stage > #webgpuCanvas {
+  z-index: 0;
+}
+
+body.home-v2 .v3-kinetic-stage > svg {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 1.05s ease;
+}
+
+body.home-v2 .v3-kinetic-stage.is-webgpu-ready > svg {
+  opacity: 0;
+}
+
+body.home-v2 .v3-kinetic-stage .v3-kinetic-readout,
+body.home-v2 .v3-kinetic-stage .v3-kinetic-coordinates {
+  z-index: 2;
+  transition: opacity .5s ease;
+}
+
+body.home-v2 .v3-kinetic-stage.is-webgpu-ready .v3-kinetic-readout,
+body.home-v2 .v3-kinetic-stage.is-webgpu-ready .v3-kinetic-coordinates {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.home-v2 .v3-kinetic-stage > svg,
+  body.home-v2 .v3-kinetic-stage .v3-kinetic-readout,
+  body.home-v2 .v3-kinetic-stage .v3-kinetic-coordinates {
+    transition: none;
+  }
+}
