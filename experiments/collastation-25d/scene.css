@@ -194,7 +194,7 @@ button { font: inherit; }
   width: 100%;
   height: clamp(430px, 54vw, 710px);
   min-height: 430px;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid rgba(255,255,255,.15);
   background:
     radial-gradient(ellipse at 54% 47%, rgba(255,255,255,.055), transparent 39%),
