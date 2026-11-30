@@ -1064,6 +1064,23 @@ html.has-motion .reveal.is-visible {
 }
 
 @media (max-width: 680px) {
+  .no-js .header-inner { flex-wrap: wrap; padding-block: 10px; }
+  .no-js .menu-toggle { display: none; }
+  .no-js .site-nav {
+    position: static;
+    order: 3;
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 9px 0 0;
+    border: 0;
+    background: transparent;
+  }
+  .no-js .site-nav a { padding: 0; border: 0; }
+
+
   :root { --shell: calc(100% - 32px); }
   html { scroll-padding-top: 76px; }
   .header-inner { min-height: 66px; gap: 10px; }
