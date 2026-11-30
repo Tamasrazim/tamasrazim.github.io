@@ -30,15 +30,28 @@ This is an adaptation of the architecture, not a copy of Codevember source files
 
 - Three.js: `0.187.0`, matching the version pinned in Codevember 2026's lockfile.
 - WebGPU is attempted first; the WebGL2 backend is requested if WebGPU initialization fails.
-- The prototype currently uses the version-pinned jsDelivr ESM build so it can be previewed without adding a build system to the static site.
-- Before promotion into the live homepage, the dependency should be bundled and served locally. The production homepage's strict Content Security Policy should not be relaxed for a third-party runtime CDN.
+- The source entry imports the exact npm dependencies pinned in `scripts/package.json`: Three.js `0.187.0` and esbuild `0.25.11`.
+- CI bundles the renderer into `engine.bundle.js` with esbuild. The generated bundle is served from this site, not from a runtime CDN.
+- The generated bundle is intentionally ignored by Git and recreated during both validation and GitHub Pages deployment. `npm install --prefix scripts --no-save --no-package-lock --no-audit --no-fund` followed by `npm run --prefix scripts build:homepage-engine` reproduces it.
+- The production homepage's strict Content Security Policy remains same-origin for scripts; no CDN exception is needed.
 
 ## Files
 
 - `index.html` — standalone study page based on the existing homepage 2.5D concept.
-- `engine.mjs` — persistent renderer, procedural T geometry, orbit system, TSL material, adaptive sizing, and lifecycle controls.
+- `engine.mjs` — source entry: persistent renderer, procedural T geometry, orbit system, TSL material, adaptive sizing, and lifecycle controls.
+- `engine.bundle.js` — generated, minified same-origin runtime bundle (created by the build script; do not edit by hand).
+- `../../scripts/build-homepage-engine.mjs` and `../../scripts/package.json` — reproducible local build.
 - `engine.css` — canvas layering only.
 - `../homepage-25d/scene.css` and `scene.js` — shared 2.5D layout and accessible page interactions.
+
+## Build
+
+```bash
+npm install --prefix scripts --no-save --no-package-lock --no-audit --no-fund
+npm run --prefix scripts build:homepage-engine
+```
+
+The generated bundle is written beside this README's `index.html` and is not committed. CI creates it before validation and Pages packaging.
 
 ## Review checklist
 
