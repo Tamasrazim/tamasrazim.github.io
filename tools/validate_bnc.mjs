@@ -35,6 +35,7 @@ must(environment.includes("createGrassGeometry")&&environment.includes("25500")&
 must(environment.includes("createRootSystem")&&environment.includes("secondaryMaterial")&&environment.includes("createTaperedTube"),"seedling has tapered root branches and detailed leaf veins");
 must(environment.includes("createSoilSlice")&&environment.includes("stratumColors")&&environment.includes("pebbles"),"soil cutaway includes layered strata and embedded stones");
 must(environment.includes("cloudGeometry.computeVertexNormals")&&environment.includes("BNC / High Atmospheric Wisps")&&environment.includes("Distant Field Ridges"),"clouds have irregular volume, high wisps and a raised layered horizon");
+must(environment.includes("smoothstep(normal.y, -.12, .92)"),"cloud vertex shading places the brighter light on the cloud tops");
 must(environment.includes("bumpTexture")&&environment.includes("Surface Soil Aggregates"),"soil uses separate albedo and bump detail with surface clods");
 must(environment.includes("CircleGeometry(2.72, 160)")&&environment.includes("distance < 2.82"),"soil opening and grass exclusion use a tighter matching radius");
 must(experience.includes("visibilitychange")&&experience.includes("webglcontextlost")&&experience.includes("onReducedMotionChange"),"3D runtime pauses in hidden tabs and responds to motion/context changes");

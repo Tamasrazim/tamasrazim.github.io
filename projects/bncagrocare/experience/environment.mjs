@@ -98,8 +98,8 @@ export function createAtmosphere(THREE, scene, random) {
       Math.cos(normal.x * 8.6 + normal.y * 2.8);
     const radius = 1 + broad * .052 + fine * .018;
     cloudPositions.setXYZ(i, normal.x * radius, normal.y * radius, normal.z * radius);
-    const underside = THREE.MathUtils.smoothstep(-normal.y, -.12, .92);
-    const shade = .8 + underside * .2;
+    const upperLight = THREE.MathUtils.smoothstep(normal.y, -.12, .92);
+    const shade = .8 + upperLight * .2;
     cloudColors.push(shade, shade * .99, shade * .95);
   }
   cloudGeometry.setAttribute("color", new THREE.Float32BufferAttribute(cloudColors, 3));
