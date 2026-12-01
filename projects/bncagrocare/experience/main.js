@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+  const THREE_URLS = [\n    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",\n    "https://unpkg.com/three@0.180.0/build/three.module.js"\n  ];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, t) => {
     const x = clamp((t - a) / (b - a), 0, 1);
@@ -257,12 +257,18 @@
     const canvas = document.getElementById("world-canvas");
     if (!canvas) return;
     let THREE;
-    try {
-      THREE = await import(THREE_URL);
-    } catch (error) {
-      console.error("BNC 3D scene could not load Three.js.", error);
-      document.documentElement.classList.add("scene-unavailable");
-      return;
+    let importError = null;
+    for (const source of THREE_URLS) {
+      try {
+        THREE = await import(source);
+        break;
+      } catch (error) {
+        importError = error;
+        console.warn("BNC Three.js source failed; trying the next source.", source, error);
+      }
+    }
+    if (!THREE) {
+      throw new Error("Three.js could not be loaded from either CDN. Check the network connection or CDN access.", { cause: importError });
     }
     const scene = new THREE.Scene();
     scene.background = null;
@@ -306,7 +312,7 @@
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-03");
+    const detail = await import("./environment.mjs?v=20261202-04");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -452,5 +458,14 @@
   bootExperience().catch(error => {
     console.error("BNC field experience failed to initialise.", error);
     document.documentElement.classList.add("scene-unavailable");
+    let status = document.getElementById("scene-error");
+    if (!status) {
+      status = document.createElement("div");
+      status.id = "scene-error";
+      status.setAttribute("role", "status");
+      status.textContent = "The 3D field could not start. Check your connection and reload the page.";
+      document.body.appendChild(status);
+    }
+    status.hidden = false;
   });
 })();

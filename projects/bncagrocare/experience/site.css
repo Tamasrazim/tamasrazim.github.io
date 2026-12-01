@@ -238,6 +238,4 @@ h1 em,h2 em{font-style:normal;color:var(--gold-bright);font-weight:530}
   .js-ready .reveal{opacity:1;transform:none}
 }
 
-/* WebGL recovery: leave the HTML experience readable when the 3D context is unavailable. */
-html.scene-unavailable #world-canvas,
-html.scene-context-lost #world-canvas{visibility:hidden}
+#scene-error{position:fixed;z-index:120;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));padding:13px 17px;border:1px solid rgba(220,178,104,.42);border-radius:12px;background:rgba(12,14,10,.94);color:#f0dfb6;font:12px/1.55 var(--mono);text-align:center;box-shadow:0 16px 48px #0008;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}

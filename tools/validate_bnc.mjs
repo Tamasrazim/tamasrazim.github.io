@@ -29,7 +29,9 @@ must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoi
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
-must(experience.includes("new THREE.WebGLRenderer")&&experience.includes('import("./environment.mjs?v=20261202-03")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE"),"modular Three.js field renderer loads the full procedural environment");
+must(experience.includes("new THREE.WebGLRenderer")&&experience.includes('import("./environment.mjs?v=20261202-04")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE"),"modular Three.js field renderer loads the full procedural environment");
+must(experience.includes("unpkg.com/three@0.180.0")&&experience.includes("for (const source of THREE_URLS)"),"Three.js loader retries a second CDN when the primary source is unavailable");
+must(experience.includes('status.id = "scene-error"')&&experience.includes("could not start"),"3D initialisation failures are surfaced visibly instead of silently hiding the scene");
 must(environment.includes("createAtmosphere")&&environment.includes("Cloud Bank")&&environment.includes("Distant Field Ridges"),"procedural sky, animated clouds and layered horizon exist");
 must(environment.includes("createGrassGeometry")&&environment.includes("25500")&&environment.includes("15500"),"field uses detailed multi-blade grass clumps at foreground and distance");
 must(environment.includes("createRootSystem")&&environment.includes("secondaryMaterial")&&environment.includes("createTaperedTube"),"seedling has tapered root branches and detailed leaf veins");
