@@ -377,7 +377,6 @@ for (const [projectKey,pagePath] of [
   ['format-forge','projects/format-forge/index.html'],
   ['asset-vault','projects/asset-vault/index.html'],
   ['kynestra','projects/kynestra/index.html'],
-  ['bncagrocare','projects/bncagrocare/index.html'],
   ['repo-token-meter','projects/repo-token-meter/index.html']
 ]) {
   const page=read(pagePath);
@@ -402,7 +401,6 @@ const cinematicProjectPages = new Set([
   'projects/format-forge/index.html',
   'projects/asset-vault/index.html',
   'projects/kynestra/index.html',
-  'projects/bncagrocare/index.html',
   'projects/repo-token-meter/index.html'
 ]);
 const standaloneProjectPages = new Set([
@@ -417,12 +415,15 @@ const standaloneProjectPages = new Set([
   'projects/typing-lesson/index.html',
   'projects/vectyz/index.html'
 ]);
+const customExperienceProjectPages = new Set([
+  'projects/bncagrocare/index.html'
+]);
 const topLevelProjectIndexes = fs.readdirSync(path.join(ROOT,'projects'),{withFileTypes:true})
   .filter(entry=>entry.isDirectory())
   .map(entry=>path.join('projects',entry.name,'index.html').split(path.sep).join('/'))
   .filter(exists)
   .sort();
-must(topLevelProjectIndexes.length===cinematicProjectPages.size+standaloneProjectPages.size+legacyProjectRedirects.size,
+must(topLevelProjectIndexes.length===cinematicProjectPages.size+standaloneProjectPages.size+legacyProjectRedirects.size+customExperienceProjectPages.size,
   'every top-level project route has a registered experience or an explicit legacy redirect');
 for(const pagePath of topLevelProjectIndexes) {
   const page=read(pagePath);
@@ -434,6 +435,13 @@ for(const pagePath of topLevelProjectIndexes) {
       pagePath+' loads the matching cinematic intro assets');
   } else if(standaloneProjectPages.has(pagePath)) {
     must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' remains a direct standalone project page');
+  } else if(customExperienceProjectPages.has(pagePath)) {
+    const bncExperience=read('projects/bncagrocare/experience/main.js');
+    must(page.includes('id="world-canvas"')&&page.includes('experience/site.css')&&page.includes('experience/main.js')&&page.includes('experience/trilyva-field-film.js'),
+      pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
+    must(bncExperience.includes('new THREE.WebGLRenderer')&&bncExperience.includes('createPlant(THREE')&&bncExperience.includes('createGrassGeometry(THREE'),
+      pagePath+' builds the procedural plant and wind-driven 3D field');
+    must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' does not stack the generic project intro over its custom experience');
   } else {
     must(legacyProjectRedirects.has(pagePath),pagePath+' has an intro or an explicitly approved legacy redirect');
     must(/(?:window\.)?location\.replace\(/.test(page),pagePath+' legacy redirect has a client-side destination');
