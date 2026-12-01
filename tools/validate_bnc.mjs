@@ -17,7 +17,7 @@ const app=read(root+"/invoice/js/app.js");
 const products=read(root+"/reference/products.js");
 const experience=read(root+"/experience/main.js");
 const film=read(root+"/experience/trilyva-field-film.js");
-must(overview.includes('href="./catalog/"')&&overview.includes('href="./invoice/"'),"overview links to both workspaces");
+must(overview.includes('href="/projects/bncagrocare/catalog/"')&&overview.includes('href="/projects/bncagrocare/invoice/"'),"overview links to both workspaces");
 must(overview.includes('id="world-canvas"')&&overview.includes('id="fog-canvas"')&&overview.includes('experience/main.js'),"landing page includes the 3D scene and interactive glass");
 must(catalogue.includes('id="search"')&&catalogue.includes('id="products"')&&catalogue.includes("../reference/products.js"),"catalogue has search and shared product data");
 must(catalogue.includes('src="./FB_IMG_1789811611633.jpg"'),"catalogue cover image exists");
