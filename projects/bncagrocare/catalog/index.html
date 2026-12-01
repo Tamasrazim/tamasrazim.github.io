@@ -11,9 +11,26 @@
 @media(max-width:750px){.hero{grid-template-columns:1fr;padding-top:36px}.hero-image{height:220px}.grid{grid-template-columns:1fr}.product h2{font-size:29px}.top-links a:first-child{display:none}}
 @media(max-width:520px){.search-panel{align-items:stretch;flex-direction:column;gap:3px}.search-panel input{font-size:16px}.count{align-self:flex-start}.brand img{width:38px}.hero h1{font-size:57px}.product{padding:20px}footer{flex-direction:column}.top-links a{padding:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+/* BNC Botanical Motion / layered catalogue field */
+[data-bnc-botanical]{position:relative;isolation:isolate}
+.bnc-botanical-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.72}
+.hero-image img{z-index:0}
+.hero-image:after{z-index:1}
+.image-caption{z-index:3}
+.hero-image:before{content:"CANOPY / FIELD NOTES";position:absolute;z-index:3;top:18px;left:19px;padding:7px 9px;border:1px solid rgba(255,255,255,.23);border-radius:999px;background:rgba(9,33,19,.25);color:#eff6dc;font:800 7px ui-monospace,monospace;letter-spacing:.13em;backdrop-filter:blur(12px)}
+.product{position:relative;overflow:hidden;isolation:isolate;transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s,border-color .25s}
+.product:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0,rgba(217,239,156,.25),transparent 45%),linear-gradient(135deg,rgba(74,120,68,.045),transparent 55%);opacity:0;transition:opacity .3s}
+.product>*{position:relative;z-index:1}
+.product:hover:before{opacity:1}
+.product:hover{transform:translateY(-4px);box-shadow:0 22px 46px rgba(16,42,29,.09);border-color:#c2d1bc}
+.pack{transition:transform .22s,background .22s,border-color .22s}
+.pack:hover{transform:translateY(-2px);background:#e7f0dc;border-color:#b6cba8}
+@media(prefers-reduced-motion:reduce){.product,.pack{transition:none}.product:hover,.pack:hover{transform:none}}
+
 </style></head><body>
 <div class="top"><div class="wrap top-inner"><a class="brand" href="../" aria-label="Back to BNC AgroCare"><img src="./FB_IMG_1789811599210.jpg" alt=""><span>BNC AgroCare<small>Product catalogue</small></span></a><nav class="top-links" aria-label="Page navigation"><a href="../">Project home</a></nav></div></div>
-<main class="wrap"><section class="hero"><div><div class="eyebrow">Browse / Search / Select</div><h1>Products for<br><span>crop care.</span></h1><p>Search the current product list and see the pack formats recorded for each item. Contact BNC AgroCare for current pricing and availability.</p></div><div class="hero-image"><img src="./FB_IMG_1789811611633.jpg" alt="BNC AgroCare product information" fetchpriority="high"><div class="image-caption">PRODUCTS / PACK FORMATS</div></div></section>
+<main class="wrap"><section class="hero"><div><div class="eyebrow">Browse / Search / Select</div><h1>Products for<br><span>crop care.</span></h1><p>Search the current product list and see the pack formats recorded for each item. Contact BNC AgroCare for current pricing and availability.</p></div><div class="hero-image" data-bnc-botanical="catalogue"><img src="./FB_IMG_1789811611633.jpg" alt="BNC AgroCare product information" fetchpriority="high"><div class="image-caption">PRODUCTS / PACK FORMATS</div></div></section>
 <section aria-label="Product search"><div class="search-panel"><label><span>Search</span><input id="search" type="search" placeholder="Search product name, code or pack size…" autocomplete="off" aria-label="Search products"></label><span id="count" class="count" aria-live="polite">10 PRODUCTS</span></div><div id="products" class="grid" aria-live="polite"></div></section>
 <aside class="note"><div aria-hidden="true"><strong>NOTE</strong></div><div><strong>Confirm prices and availability</strong>Only the supplied names and pack formats are shown here. No prices or stock quantities have been invented.</div></aside></main>
 <footer class="wrap"><span>© Robiul Rumman Razim</span><span><a href="mailto:bncagrocare@gmail.com">Contact BNC AgroCare</a></span></footer>
@@ -29,4 +46,5 @@
   search.addEventListener("input",render);render();
   if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=3").catch(function(){});}
 })();
-</script></body></html>
+</script><script defer src="../assets/botanical-motion.js?v=1.0.0"></script>
+</body></html>

@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2019",
+    "lib": ["ES2019", "DOM"],
+    "strict": true,
+    "module": "none",
+    "outFile": "../assets/botanical-motion.js",
+    "removeComments": false,
+    "skipLibCheck": true
+  },
+  "files": ["botanical-motion.ts"]
+}
