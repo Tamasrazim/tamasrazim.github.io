@@ -1,7 +1,10 @@
 (() => {
   "use strict";
 
-  const THREE_URLS = [\n    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",\n    "https://unpkg.com/three@0.180.0/build/three.module.js"\n  ];
+  const THREE_URLS = [
+    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "https://unpkg.com/three@0.180.0/build/three.module.js"
+  ];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, t) => {
     const x = clamp((t - a) / (b - a), 0, 1);
