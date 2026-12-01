@@ -16,6 +16,8 @@
     const phase = t / loop * TAU;
     const w = Math.max(1, width), h = Math.max(1, height);
     ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#030403";
+    ctx.fillRect(0, 0, w, h);
     ctx.save();
 
     const glowX = w * (.68 + Math.sin(phase) * .025);
@@ -57,7 +59,8 @@
     const particleCount = Math.round(clamp(w * h / 10500, 50, 180));
     for (let i = 0; i < particleCount; i++) {
       const seed = i + 1;
-      const drift = t * (.018 + hash(seed + 19) * .035);
+      const cycles = 1 + Math.floor(hash(seed + 19) * 3);
+      const drift = (t / loop) * cycles;
       const x = fract(hash(seed * 1.73) + drift) * w;
       const y = fract(hash(seed * 7.31) + Math.sin(phase + seed) * .035 + .13) * h;
       const radius = .45 + hash(seed * 3.17) * 1.7;

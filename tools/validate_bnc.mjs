@@ -30,6 +30,7 @@ must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("d
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
 must(experience.includes("new THREE.WebGLRenderer")&&experience.includes("createPlant(THREE")&&experience.includes("createGrassGeometry(THREE"),"procedural 3D plant and field renderer exist");
 must(film.includes("window.renderFrame = function")&&film.includes("window.renderFrameGPU")&&film.includes("@fragment fn fsMain"),"TRILYVA-compatible Canvas and WGSL animation paths exist");
+must(film.includes('const drift = (t / loop) * cycles;')&&film.includes('ctx.fillStyle = "#030403"'),"TRILYVA field loop wraps particle motion cleanly and includes its opaque Canvas fallback");
 for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/trilyva-field-film.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
 const catalogueManifest=JSON.parse(read(root+"/catalog/manifest.webmanifest"));
 const invoiceManifest=JSON.parse(read(root+"/invoice/manifest.webmanifest"));
