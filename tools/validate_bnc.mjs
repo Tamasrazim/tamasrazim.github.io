@@ -16,6 +16,7 @@ const invoice=read(root+"/invoice/index.html");
 const app=read(root+"/invoice/js/app.js");
 const products=read(root+"/reference/products.js");
 const experience=read(root+"/experience/main.js");
+const environment=read(root+"/experience/environment.mjs");
 const film=read(root+"/experience/trilyva-field-film.js");
 must(overview.includes('href="/projects/bncagrocare/catalog/"')&&overview.includes('href="/projects/bncagrocare/invoice/"'),"overview links to both workspaces");
 must(overview.includes('id="world-canvas"')&&overview.includes('id="fog-canvas"')&&overview.includes('experience/main.js'),"landing page includes the 3D scene and interactive glass");
