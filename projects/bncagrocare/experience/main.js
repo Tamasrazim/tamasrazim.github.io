@@ -196,7 +196,8 @@
     if (!canvas || typeof window.renderFrame !== "function") return;
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
-    let width = 1, height = 1, dpr = 1, raf = 0, start = performance.now();
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let width = 1, height = 1, dpr = 1, raf = 0, start = performance.now(), running = false;
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = Math.max(1, window.innerWidth);
@@ -206,17 +207,50 @@
       canvas.style.width = width + "px";
       canvas.style.height = height + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(performance.now());
     }
-    function render(now) {
-      const time = ((now - start) / 1000) % 12;
+    function draw(now) {
+      const time = motionPreference.matches ? 0 : ((now - start) / 1000) % 12;
       const fps = 60;
       const frame = Math.floor(time * fps) % 720;
       window.renderFrame(time, frame, fps, ctx, width, height);
-      raf = requestAnimationFrame(render);
+    }
+    function tick(now) {
+      if (!running || document.hidden || motionPreference.matches) return;
+      draw(now);
+      raf = requestAnimationFrame(tick);
+    }
+    function startLoop() {
+      if (running || document.hidden || motionPreference.matches) {
+        if (motionPreference.matches) draw(performance.now());
+        return;
+      }
+      running = true;
+      start = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+    function stopLoop() {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function syncMotion() {
+      stopLoop();
+      if (motionPreference.matches) draw(performance.now());
+      else startLoop();
     }
     window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+    if (typeof motionPreference.addEventListener === "function") {
+      motionPreference.addEventListener("change", syncMotion);
+    } else if (typeof motionPreference.addListener === "function") {
+      motionPreference.addListener(syncMotion);
+    }
     resize();
-    raf = requestAnimationFrame(render);
+    startLoop();
   }
 
   async function bootExperience() {
@@ -231,8 +265,8 @@
       return;
     }
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050705);
-    scene.fog = new THREE.FogExp2(0x080b07, 0.034);
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(0x10160f, 0.018);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 160);
     camera.position.set(0, 2.65, 10.2);
     const renderer = new THREE.WebGLRenderer({
@@ -259,6 +293,9 @@
     sun.shadow.camera.right = 13;
     sun.shadow.camera.top = 13;
     sun.shadow.camera.bottom = -13;
+    sun.shadow.bias = -0.00012;
+    sun.shadow.normalBias = 0.028;
+    sun.shadow.radius = 3;
     scene.add(sun);
     const rim = new THREE.PointLight(0xdcb36a, 95, 25, 2);
     rim.position.set(3.5, 3.8, -2.5);
@@ -267,93 +304,30 @@
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const world = new THREE.Group();
-    scene.add(world);
-    const groundGeometry = new THREE.PlaneGeometry(180, 180, 100, 100);
-    const groundPositions = groundGeometry.attributes.position;
-    for (let i = 0; i < groundPositions.count; i++) {
-      const x = groundPositions.getX(i), y = groundPositions.getY(i);
-      groundPositions.setZ(i, Math.sin(x * .21) * .035 + Math.cos(y * .19) * .045 + Math.sin((x + y) * .07) * .06);
-    }
-    groundGeometry.computeVertexNormals();
-    const groundMaterial = new THREE.MeshStandardMaterial({
-      color: 0x15180d, roughness: .98, metalness: 0, side: THREE.DoubleSide,
-      transparent: true, opacity: 1, depthWrite: true
-    });
-    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -.045;
-    ground.receiveShadow = true;
-    world.add(ground);
-
-    const soilMaterial = new THREE.MeshStandardMaterial({
-      color: 0x3b2b19, roughness: 1, metalness: 0, transparent: true, opacity: .9, depthWrite: false
-    });
-    const soilDisk = new THREE.Mesh(new THREE.CircleGeometry(4.3, 96), soilMaterial);
-    soilDisk.rotation.x = -Math.PI / 2;
-    soilDisk.position.y = -.012;
-    soilDisk.receiveShadow = true;
-    world.add(soilDisk);
-
-    const grassGeometry = createGrassGeometry(THREE);
-    const grassMaterial = new THREE.MeshStandardMaterial({
-      color: 0xc2a05c, roughness: .78, metalness: 0, side: THREE.DoubleSide
-    });
-    grassMaterial.onBeforeCompile = shader => {
-      shader.uniforms.uFieldTime = { value: 0 };
-      shader.vertexShader = "uniform float uFieldTime;\n" + shader.vertexShader;
-      shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", [
-        "#include <begin_vertex>",
-        "#ifdef USE_INSTANCING",
-        "float bncPhase = instanceMatrix[3].x * 0.19 + instanceMatrix[3].z * 0.17;",
-        "float bncSway = sin(uFieldTime * 1.05 + bncPhase) * 0.17 + sin(uFieldTime * 0.53 + bncPhase * 1.7) * 0.08;",
-        "transformed.x += bncSway * uv.y * uv.y;",
-        "transformed.z += cos(uFieldTime * 0.82 + bncPhase) * 0.035 * uv.y * uv.y;",
-        "#endif"
-      ].join("\n"));
-      grassMaterial.userData.shader = shader;
-    };
-    grassMaterial.customProgramCacheKey = () => "bnc-instanced-grass-wind-v1";
-    const grass = new THREE.InstancedMesh(grassGeometry, grassMaterial, 24500);
-    grass.castShadow = true;
-    grass.receiveShadow = true;
-    const dummy = new THREE.Object3D();
-    const instanceColor = new THREE.Color();
+    const detail = await import("./environment.mjs?v=20261202-02");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 4294967296;
     };
-    let placed = 0;
-    while (placed < grass.count) {
-      const x = (random() - .5) * 54;
-      const z = (random() - .5) * 54;
-      const distance = Math.hypot(x, z);
-      if (distance < 2.7 || distance > 27) continue;
-      const angle = random() * Math.PI * 2;
-      const scale = .55 + random() * 1.7;
-      dummy.position.set(x, -.02, z);
-      dummy.rotation.set((random() - .5) * .12, angle, (random() - .5) * .09);
-      dummy.scale.set(.75 + random() * .7, scale, .65 + random() * .7);
-      dummy.updateMatrix();
-      grass.setMatrixAt(placed, dummy.matrix);
-      const hue = .105 + random() * .055;
-      const saturation = .28 + random() * .24;
-      const lightness = .34 + random() * .25;
-      instanceColor.setHSL(hue, saturation, lightness);
-      grass.setColorAt(placed, instanceColor);
-      placed++;
-    }
-    grass.instanceMatrix.needsUpdate = true;
-    if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
-    world.add(grass);
 
-    const plant = createPlant(THREE, random);
+    const world = new THREE.Group();
+    world.name = "BNC / Living Field";
+    scene.add(world);
+
+    const atmosphere = detail.createAtmosphere(THREE, scene, random);
+    const terrain = detail.createTerrain(THREE, random);
+    world.add(terrain.ground, terrain.surface, terrain.slice);
+
+    const grass = detail.createGrassField(THREE, world, random);
+    const fieldDetails = detail.createFieldDetails(THREE, world, random);
+
+    const plant = detail.createPlant(THREE, random);
     plant.position.set(0, 0, 0);
     plant.scale.setScalar(1.05);
     scene.add(plant);
 
-    const pollen = createPollen(THREE, random);
+    const pollen = detail.createPollen(THREE, random);
     scene.add(pollen.points);
 
     const cameraKeys = [
@@ -368,11 +342,19 @@
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
     let lastTime = 0;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduced = reducedQuery.matches;
+    const onReducedMotionChange = event => { reduced = event.matches; };
+    if (typeof reducedQuery.addEventListener === "function") {
+      reducedQuery.addEventListener("change", onReducedMotionChange);
+    } else if (typeof reducedQuery.addListener === "function") {
+      reducedQuery.addListener(onReducedMotionChange);
+    }
 
     function resize() {
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
     function sampleCamera(t) {
@@ -402,10 +384,12 @@
     updateScroll();
     resize();
 
+    let animationFrame = 0;
+    let running = false;
     function tick(now) {
-      requestAnimationFrame(tick);
+      if (!running) return;
+      animationFrame = requestAnimationFrame(tick);
       const time = now * .001;
-      const delta = Math.min(.05, Math.max(0, (now - lastTime) * .001));
       lastTime = now;
       const drift = reduced ? 0 : time;
       pointer.x = lerp(pointer.x, pointer.tx, .035);
@@ -417,208 +401,51 @@
         pose.pos[2]
       );
       camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
-      plant.rotation.y = .04 * Math.sin(drift * .25);
+      plant.rotation.y = reduced ? 0 : .04 * Math.sin(drift * .25);
       plant.userData.leaves.forEach((leaf, index) => {
-        const amount = reduced ? 0 : Math.sin(drift * (1.03 + index * .045) + leaf.userData.phase) * .035;
+        const amount = reduced ? 0 :
+          Math.sin(drift * (1.03 + index * .045) + leaf.userData.phase) * .035 * (leaf.userData.windWeight || 1);
         leaf.rotation.z = leaf.userData.baseZ + amount;
-        leaf.rotation.y = leaf.userData.baseY + Math.sin(drift * .7 + leaf.userData.phase) * .025;
+        leaf.rotation.y = leaf.userData.baseY + (reduced ? 0 : Math.sin(drift * .7 + leaf.userData.phase) * .025);
       });
-      const shader = grassMaterial.userData.shader;
-      if (shader) shader.uniforms.uFieldTime.value = drift;
-      const rootReveal = smooth(.68, .9, scrollProgress);
-      soilMaterial.opacity = lerp(.9, .26, rootReveal);
-      groundMaterial.opacity = lerp(1, .24, rootReveal);
-      groundMaterial.depthWrite = rootReveal < .74;
-      pollen.points.rotation.y += delta * .012;
-      pollen.material.opacity = lerp(.26, .54, smooth(.12, .5, scrollProgress));
+      atmosphere.update(drift, reduced);
+      grass.update(drift);
+      fieldDetails.update(drift, reduced);
+      terrain.update(scrollProgress);
+      pollen.update(drift, reduced);
       renderer.render(scene, camera);
     }
-    requestAnimationFrame(tick);
-    window.__BNC_FIELD_EXPERIENCE__ = { renderer, scene, camera, plant, grass, get progress() { return scrollProgress; } };
-  }
-
-  function createGrassGeometry(THREE) {
-    const positions = [], uvs = [], indices = [];
-    const rows = 6, cols = 2;
-    for (let row = 0; row <= rows; row++) {
-      const t = row / rows;
-      const width = .052 * (1 - t * .94);
-      for (let col = 0; col <= cols; col++) {
-        const side = col / cols * 2 - 1;
-        positions.push(side * width, t * .9, Math.sin(t * Math.PI) * .035);
-        uvs.push(col / cols, t);
-      }
+    function startRendering() {
+      if (running || document.hidden) return;
+      running = true;
+      lastTime = performance.now();
+      animationFrame = requestAnimationFrame(tick);
     }
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const a = row * (cols + 1) + col;
-        const b = a + cols + 1;
-        indices.push(a, b, a + 1, b, b + 1, a + 1);
-      }
+    function stopRendering() {
+      running = false;
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-    g.setIndex(indices);
-    g.computeVertexNormals();
-    return g;
-  }
-
-  function createPlant(THREE, random) {
-    const group = new THREE.Group();
-    group.userData.leaves = [];
-    const stemCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(.025, .52, -.015),
-      new THREE.Vector3(-.035, 1.12, 0),
-      new THREE.Vector3(.015, 1.72, .015),
-      new THREE.Vector3(.11, 2.35, 0)
-    ]);
-    const stem = new THREE.Mesh(
-      new THREE.TubeGeometry(stemCurve, 72, .035, 12, false),
-      new THREE.MeshStandardMaterial({ color: 0x58713a, roughness: .55, metalness: .02 })
-    );
-    stem.castShadow = true;
-    group.add(stem);
-
-    const leafSpecs = [
-      { y: .42, length: 1.42, width: .235, angle: -.2, z: -.24 },
-      { y: .72, length: 1.7, width: .265, angle: 2.8, z: -.13 },
-      { y: 1.02, length: 1.58, width: .245, angle: .82, z: -.04 },
-      { y: 1.34, length: 1.45, width: .22, angle: 4.25, z: .1 },
-      { y: 1.65, length: 1.15, width: .19, angle: 1.8, z: .27 },
-      { y: 1.93, length: .88, width: .15, angle: 5.1, z: .52 }
-    ];
-    leafSpecs.forEach((spec, index) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(0, spec.y, 0);
-      pivot.rotation.y = spec.angle;
-      pivot.rotation.z = spec.z;
-      pivot.userData.baseZ = spec.z;
-      pivot.userData.baseY = spec.angle;
-      pivot.userData.phase = random() * Math.PI * 2;
-      pivot.add(createLeaf(THREE, spec.length, spec.width, index));
-      pivot.userData.phase = random() * Math.PI * 2;
-      group.add(pivot);
-      group.userData.leaves.push(pivot);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopRendering();
+      else startRendering();
     });
-
-    const rootMaterial = new THREE.MeshStandardMaterial({
-      color: 0xb79a63, roughness: .92, metalness: 0, transparent: true, opacity: .76
-    });
-    const rootSpecs = [];
-    rootSpecs.push([[0, -.03, 0], [.01, -.46, .03], [-.025, -1.08, .02], [.08, -1.72, .05]]);
-    for (let i = 0; i < 22; i++) {
-      const angle = random() * Math.PI * 2;
-      const length = .58 + random() * 1.28;
-      const depth = .28 + random() * .98;
-      const startY = -.18 - random() * .62;
-      const bend = (random() - .5) * .32;
-      rootSpecs.push([
-        [0, startY, 0],
-        [Math.cos(angle) * length * .28, startY - depth * .35, Math.sin(angle) * length * .28],
-        [Math.cos(angle + bend) * length * .7, startY - depth * .78, Math.sin(angle + bend) * length * .7],
-        [Math.cos(angle + bend * 1.8) * length, startY - depth, Math.sin(angle + bend * 1.8) * length]
-      ]);
-    }
-    rootSpecs.forEach((points, index) => {
-      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-      const radius = index === 0 ? .026 : .006 + random() * .009;
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, radius, 7, false), rootMaterial);
-      mesh.castShadow = true;
-      group.add(mesh);
-    });
-
-    const rootCrown = new THREE.Mesh(
-      new THREE.SphereGeometry(.09, 18, 14),
-      new THREE.MeshStandardMaterial({ color: 0x987c48, roughness: .8 })
-    );
-    rootCrown.position.y = -.08;
-    rootCrown.scale.set(1.05, .55, 1.05);
-    group.add(rootCrown);
-    return group;
-  }
-
-  function createLeaf(THREE, length, width, index) {
-    const root = new THREE.Group();
-    const positions = [], uvs = [], indices = [];
-    const rows = 30, cols = 10;
-    for (let row = 0; row <= rows; row++) {
-      const t = row / rows;
-      const taper = Math.pow(Math.sin(Math.PI * Math.pow(t, .88)), .82);
-      const halfWidth = width * taper * .5;
-      const rise = Math.sin(t * Math.PI) * .13 + t * .16;
-      const curl = Math.sin(t * Math.PI * 1.2) * .025;
-      for (let col = 0; col <= cols; col++) {
-        const side = col / cols * 2 - 1;
-        positions.push(length * t, rise + Math.abs(side) * curl, side * halfWidth);
-        uvs.push(t, col / cols);
-      }
-    }
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const a = row * (cols + 1) + col;
-        const b = a + cols + 1;
-        indices.push(a, a + 1, b, a + 1, b + 1, b);
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    const palette = [0x78924a, 0x9aaa59, 0x5c7d3e, 0x8a9c4e, 0x6c8741, 0xa0a75e];
-    const material = new THREE.MeshStandardMaterial({
-      color: palette[index % palette.length], roughness: .47, metalness: .01, side: THREE.DoubleSide
-    });
-    const blade = new THREE.Mesh(geometry, material);
-    blade.castShadow = true;
-    blade.receiveShadow = true;
-    root.add(blade);
-
-    const veinPoints = [];
-    for (let i = 0; i <= 18; i++) {
-      const t = i / 18;
-      veinPoints.push(new THREE.Vector3(length * t, Math.sin(t * Math.PI) * .13 + t * .16 + .006, 0));
-    }
-    const centralVein = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(veinPoints), 36, .006, 5, false),
-      new THREE.MeshStandardMaterial({ color: 0xd4d49a, roughness: .72, transparent: true, opacity: .58 })
-    );
-    root.add(centralVein);
-
-    const veinMaterial = new THREE.LineBasicMaterial({ color: 0xd9d9a0, transparent: true, opacity: .2 });
-    const veinPositions = [];
-    for (let i = 3; i < 18; i += 2) {
-      const t = i / 20;
-      const x = length * t;
-      const y = Math.sin(t * Math.PI) * .13 + t * .16 + .008;
-      const spread = width * Math.pow(Math.sin(Math.PI * t), .82) * .45;
-      veinPositions.push(x, y, 0, x + length * .08, y + .025, spread);
-      veinPositions.push(x, y, 0, x + length * .08, y + .025, -spread);
-    }
-    const vg = new THREE.BufferGeometry();
-    vg.setAttribute("position", new THREE.Float32BufferAttribute(veinPositions, 3));
-    root.add(new THREE.LineSegments(vg, veinMaterial));
-    return root;
-  }
-
-  function createPollen(THREE, random) {
-    const count = 760, positions = [], phases = [], sizes = [];
-    for (let i = 0; i < count; i++) {
-      const radius = 2 + random() * 18;
-      const angle = random() * Math.PI * 2;
-      positions.push(Math.cos(angle) * radius, .2 + random() * 5.5, Math.sin(angle) * radius);
-      phases.push(random() * Math.PI * 2);
-      sizes.push(.6 + random() * 1.8);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(phases, 1));
-    geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
-    const material = new THREE.PointsMaterial({ color: 0xd5b76c, size: .028, transparent: true, opacity: .28, depthWrite: false, blending: THREE.AdditiveBlending });
-    const points = new THREE.Points(geometry, material);
-    return { points, material };
+    canvas.addEventListener("webglcontextlost", event => {
+      event.preventDefault();
+      stopRendering();
+      document.documentElement.classList.add("scene-context-lost");
+    }, false);
+    canvas.addEventListener("webglcontextrestored", () => {
+      document.documentElement.classList.remove("scene-context-lost");
+      startRendering();
+    }, false);
+    startRendering();
+    window.__BNC_FIELD_EXPERIENCE__ = {
+      renderer, scene, camera, plant, grass: grass.near,
+      atmosphere, terrain, fieldDetails,
+      get progress() { return scrollProgress; },
+      get running() { return running; }
+    };
   }
 
   bootExperience().catch(error => {

@@ -237,3 +237,7 @@ h1 em,h2 em{font-style:normal;color:var(--gold-bright);font-weight:530}
   *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
   .js-ready .reveal{opacity:1;transform:none}
 }
+
+/* WebGL recovery: leave the HTML experience readable when the 3D context is unavailable. */
+html.scene-unavailable #world-canvas,
+html.scene-context-lost #world-canvas{visibility:hidden}

@@ -1,21 +1,23 @@
 # BNC AgroCare
 
-BNC AgroCare includes the public-facing website, a searchable product catalogue and a local-first representative invoice workspace.
+BNC AgroCare includes the public website, searchable product catalogue and local-first representative invoice workspace.
 
 ## Public website
 
-- index.html — cinematic BNC landing page and public product overview.
-- experience/main.js — procedural Three.js field, crop seedling, leaf veins, branching root system, instanced grass and scroll-driven camera journey.
-- experience/site.css — black, warm-gold and deep-green visual system.
-- experience/trilyva-field-film.js — deterministic 12-second atmospheric animation using TRILYVA's renderFrame(time, frame, fps, ctx, width, height) contract. Includes an optional WGSL fragment descriptor for export through TRILYVA's WebGPU path.
-- The live 3D scene imports a pinned Three.js ES module from jsDelivr. The plant and field are procedural geometry rather than stock crop photographs.
-- The opening glass panel has an interactive fog-wipe layer. Scroll changes the camera position and target through the plant, then moves below the soil line to expose the procedural roots.
+- `index.html` — cinematic landing page, shared product overview and routes into the two workspaces.
+- `experience/main.js` — page interactions, scroll camera journey, Three.js renderer lifecycle and TRILYVA animation canvas.
+- `experience/environment.mjs` — procedural sky dome, sun halo, moving cloud banks, atmospheric horizon ridges, textured topsoil, soil profile, grass field, plant geometry, root network and field-floor details.
+- `experience/site.css` — the black, warm-gold and deep-green visual system.
+- `experience/trilyva-field-film.js` — deterministic 12-second atmospheric animation using TRILYVA's `window.renderFrame(time, frame, fps, ctx, width, height)` contract. Includes the optional WGSL fragment descriptor for TRILYVA's WebGPU export path.
+- The live 3D environment uses pinned Three.js `0.180.0` from jsDelivr. The crop seedling, vegetation, clouds, horizon and soil are procedurally built from geometry and shader/material systems rather than stock crop photographs.
+- The opening glass panel has an interactive fog-wipe layer. Scroll moves the camera through the seedling, then below the soil surface to reveal the root architecture and soil profile.
+- The renderer pauses when the tab is hidden, responds to reduced-motion preference changes and listens for WebGL context loss/restoration.
 
 ## Workspaces
 
-- catalog/index.html — searchable product and pack-format catalogue.
-- invoice/index.html — invoice editor, live preview, local drafts, XLSX and CSV export, and print/PDF workflow.
-- reference/products.js — shared product data used by the landing page and both workspaces.
+- `catalog/index.html` — searchable product and pack-format catalogue.
+- `invoice/index.html` — invoice editor, live preview, local drafts, XLSX and CSV export, and print/PDF workflow.
+- `reference/products.js` — shared product data used by the landing page and both workspaces.
 
 ## Product data and accuracy
 
@@ -27,7 +29,7 @@ Invoice details and line items are calculated in the browser. Current work is au
 
 ## Validation
 
-Run node tools/validate_bnc.mjs from the repository root. The catalogue also has a companion check at node projects/bncagrocare/catalog/tools/validate_bnc.mjs.
+Run `node tools/validate_bnc.mjs` from the repository root. The catalogue also has a companion check at `node projects/bncagrocare/catalog/tools/validate_bnc.mjs`.
 
 ## Privacy
 

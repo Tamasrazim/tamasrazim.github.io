@@ -437,10 +437,17 @@ for(const pagePath of topLevelProjectIndexes) {
     must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' remains a direct standalone project page');
   } else if(customExperienceProjectPages.has(pagePath)) {
     const bncExperience=read('projects/bncagrocare/experience/main.js');
+    const bncEnvironment=read('projects/bncagrocare/experience/environment.mjs');
     must(page.includes('id="world-canvas"')&&page.includes('experience/site.css')&&page.includes('experience/main.js')&&page.includes('experience/trilyva-field-film.js'),
       pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
-    must(bncExperience.includes('new THREE.WebGLRenderer')&&bncExperience.includes('createPlant(THREE')&&bncExperience.includes('createGrassGeometry(THREE'),
-      pagePath+' builds the procedural plant and wind-driven 3D field');
+    must(bncExperience.includes('new THREE.WebGLRenderer')&&bncExperience.includes('detail.createPlant(THREE')&&bncExperience.includes('detail.createGrassField(THREE'),
+      pagePath+' loads the modular procedural seedling and field systems');
+    must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('Distant Field Ridges'),
+      pagePath+' includes its procedural sky, clouds and distant horizon');
+    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('createRootSystem')&&bncEnvironment.includes('createSoilSlice'),
+      pagePath+' includes detailed grass clumps, branching roots and a soil cutaway');
+    must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
+      pagePath+' handles hidden tabs, WebGL context loss and reduced motion');
     must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' does not stack the generic project intro over its custom experience');
   } else {
     must(legacyProjectRedirects.has(pagePath),pagePath+' has an intro or an explicitly approved legacy redirect');
