@@ -286,13 +286,15 @@
 
     scene.add(new THREE.HemisphereLight(0xd7d9ab, 0x171a0e, 1.25));
     const sun = new THREE.DirectionalLight(0xffe1a0, 4.1);
-    sun.position.set(-5.5, 8.5, 4.2);
+    sun.position.set(-13.5, 10.5, -22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -13;
     sun.shadow.camera.right = 13;
     sun.shadow.camera.top = 13;
     sun.shadow.camera.bottom = -13;
+    sun.shadow.camera.near = .5;
+    sun.shadow.camera.far = 72;
     sun.shadow.bias = -0.00012;
     sun.shadow.normalBias = 0.028;
     sun.shadow.radius = 3;
@@ -304,7 +306,7 @@
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-02");
+    const detail = await import("./environment.mjs?v=20261202-03");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -317,7 +319,7 @@
 
     const atmosphere = detail.createAtmosphere(THREE, scene, random);
     const terrain = detail.createTerrain(THREE, random);
-    world.add(terrain.ground, terrain.surface, terrain.slice);
+    world.add(terrain.ground, terrain.surface, terrain.slice, terrain.clods);
 
     const grass = detail.createGrassField(THREE, world, random);
     const fieldDetails = detail.createFieldDetails(THREE, world, random);
@@ -335,13 +337,13 @@
       { at: .18, pos: [-3.6, 3.1, 7.6], target: [0, 1.05, 0] },
       { at: .38, pos: [4.2, 2.65, 6.7], target: [0, 1.05, 0] },
       { at: .58, pos: [2.7, 1.25, 5.2], target: [0, .55, 0] },
-      { at: .78, pos: [0.8, .28, 4.5], target: [0, -.12, 0] },
-      { at: .91, pos: [-1.8, -.85, 4.6], target: [0, -.78, 0] },
-      { at: 1, pos: [1.4, -.45, 5.2], target: [0, -.66, 0] }
+      { at: .73, pos: [.95, .18, 4.55], target: [0, -.22, -.2] },
+      { at: .84, pos: [1.8, -.72, 4.85], target: [0, -.82, -.78] },
+      { at: .93, pos: [-1.55, -1.55, 5.05], target: [0, -1.38, -1.22] },
+      { at: 1, pos: [1.15, -1.48, 5.2], target: [0, -1.42, -1.38] }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
-    let lastTime = 0;
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = reducedQuery.matches;
     const onReducedMotionChange = event => { reduced = event.matches; };
@@ -353,6 +355,7 @@
 
     function resize() {
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.fov = window.innerWidth < 700 ? 43 : 39;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -390,7 +393,6 @@
       if (!running) return;
       animationFrame = requestAnimationFrame(tick);
       const time = now * .001;
-      lastTime = now;
       const drift = reduced ? 0 : time;
       pointer.x = lerp(pointer.x, pointer.tx, .035);
       pointer.y = lerp(pointer.y, pointer.ty, .035);
@@ -418,7 +420,6 @@
     function startRendering() {
       if (running || document.hidden) return;
       running = true;
-      lastTime = performance.now();
       animationFrame = requestAnimationFrame(tick);
     }
     function stopRendering() {

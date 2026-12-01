@@ -446,6 +446,8 @@ for(const pagePath of topLevelProjectIndexes) {
       pagePath+' includes its procedural sky, clouds and distant horizon');
     must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('createRootSystem')&&bncEnvironment.includes('createSoilSlice'),
       pagePath+' includes detailed grass clumps, branching roots and a soil cutaway');
+    must(bncEnvironment.includes('High Atmospheric Wisps')&&bncEnvironment.includes('Surface Soil Aggregates')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
+      pagePath+' includes irregular cloud volumes, wispy atmosphere and soil-surface aggregates');
     must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
       pagePath+' handles hidden tabs, WebGL context loss and reduced motion');
     must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' does not stack the generic project intro over its custom experience');

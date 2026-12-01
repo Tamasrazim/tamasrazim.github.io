@@ -34,7 +34,11 @@ must(environment.includes("createAtmosphere")&&environment.includes("Cloud Bank"
 must(environment.includes("createGrassGeometry")&&environment.includes("25500")&&environment.includes("15500"),"field uses detailed multi-blade grass clumps at foreground and distance");
 must(environment.includes("createRootSystem")&&environment.includes("secondaryMaterial")&&environment.includes("createTaperedTube"),"seedling has tapered root branches and detailed leaf veins");
 must(environment.includes("createSoilSlice")&&environment.includes("stratumColors")&&environment.includes("pebbles"),"soil cutaway includes layered strata and embedded stones");
+must(environment.includes("cloudGeometry.computeVertexNormals")&&environment.includes("BNC / High Atmospheric Wisps")&&environment.includes("Distant Field Ridges"),"clouds have irregular volume, high wisps and a raised layered horizon");
+must(environment.includes("bumpTexture")&&environment.includes("Surface Soil Aggregates"),"soil uses separate albedo and bump detail with surface clods");
+must(environment.includes("CircleGeometry(2.72, 160)")&&environment.includes("distance < 2.82"),"soil opening and grass exclusion use a tighter matching radius");
 must(experience.includes("visibilitychange")&&experience.includes("webglcontextlost")&&experience.includes("onReducedMotionChange"),"3D runtime pauses in hidden tabs and responds to motion/context changes");
+must(experience.includes("terrain.clods")&&experience.includes("pos: [1.15, -1.48, 5.2]")&&experience.includes("target: [0, -1.42, -1.38]"),"soil aggregates are mounted and the final camera reveals the lower root profile");
 must(experience.includes('"02": "./catalog/IMG-20260713-WA0002.jpg"')&&experience.includes('"03": "./catalog/IMG-20260713-WA0000.jpg"')&&experience.includes('"07": "./catalog/IMG-20260713-WA0001.jpg"')&&experience.includes('"09": "./catalog/IMG-20260713-WA0003.jpg"'),"landing page uses the verified BNC product packshots");
 for(const path of ["catalog/IMG-20260713-WA0000.jpg","catalog/IMG-20260713-WA0001.jpg","catalog/IMG-20260713-WA0002.jpg","catalog/IMG-20260713-WA0003.jpg"])must(fs.existsSync(root+"/"+path),"product packshot exists: "+path);
 must(film.includes("window.renderFrame = function")&&film.includes("window.renderFrameGPU")&&film.includes("@fragment fn fsMain"),"TRILYVA-compatible Canvas and WGSL animation paths exist");
