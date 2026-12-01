@@ -25,11 +25,10 @@ Run node tools/validate_bnc.mjs from the repository root. The catalogue also has
 
 The static app does not send invoice fields to a BNC server. Drafts stay in local storage on the current device.
 
-## Botanical motion system
+## Main website experience
 
-- `motion/botanical-motion.ts` is the strict TypeScript source for the shared canvas renderer.
-- `assets/botanical-motion.js` is its browser-ready build.
-- Build from this project folder with `tsc -p motion/tsconfig.json`.
-- Add `data-bnc-botanical="canopy|catalogue|ledger"` to a visual container to choose a scene.
-- The renderer uses deterministic seeded geometry, layered leaves and veins, branch and root structures, field contours, pollen drift, and pointer parallax. It pauses off-screen and when the document is hidden, caps its frame rate, limits pixel ratio, and honours reduced-motion preferences.
-- No runtime library or server is required.
+- `index.html` is a scroll-driven four-scene landing page: canopy, product dimension, root system, ecosystem.
+- Scroll progresses through scenes and scales the scene; pointer movement adds restrained perspective/parallax.
+- Scene artwork uses CSS 3D transforms, without a remote 3D runtime dependency.
+- 60 FPS is a target, dependent on device/GPU/browser conditions; reduced-motion is respected.
+- Catalogue and invoice workspaces remain separate linked tools.
