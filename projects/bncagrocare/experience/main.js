@@ -132,12 +132,20 @@
       root.innerHTML = '<div class="product-loading">The product list could not be loaded. Open the full catalogue or contact BNC AgroCare.</div>';
       return;
     }
+    const packshots = {
+      "02": "./catalog/IMG-20260713-WA0002.jpg",
+      "03": "./catalog/IMG-20260713-WA0000.jpg",
+      "07": "./catalog/IMG-20260713-WA0001.jpg",
+      "09": "./catalog/IMG-20260713-WA0003.jpg"
+    };
     root.innerHTML = list.map(product => {
       const packs = Array.isArray(product.packs) ? product.packs : [];
-      return '<article class="product-card reveal">' +
+      const photo = packshots[product.code];
+      return '<article class="product-card reveal' + (photo ? ' has-image' : '') + '">' +
         '<div class="product-card-head"><span>PRODUCT / ' + escape(product.code) + '</span><span class="product-pack-count">' + packs.length + ' PACK FORMAT' + (packs.length === 1 ? "" : "S") + '</span></div>' +
-        '<h3>' + escape(product.name) + '</h3>' +
-        '<div class="pack-heading">SUPPLIED PACK FORMATS</div>' +
+        '<div class="product-main"><div class="product-copy"><h3>' + escape(product.name) + '</h3><div class="pack-heading">SUPPLIED PACK FORMATS</div></div>' +
+        (photo ? '<div class="product-visual"><img src="' + photo + '" alt="' + escape(product.name) + ' product pack" loading="lazy" decoding="async"></div>' : '') +
+        '</div>' +
         '<div class="product-packs">' + packs.map(pack => '<span class="product-pack">' + escape(pack) + '</span>').join("") + '</div>' +
         '</article>';
     }).join("");

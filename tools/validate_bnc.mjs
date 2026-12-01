@@ -29,6 +29,8 @@ must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice h
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
 must(experience.includes("new THREE.WebGLRenderer")&&experience.includes("createPlant(THREE")&&experience.includes("createGrassGeometry(THREE"),"procedural 3D plant and field renderer exist");
+must(experience.includes('"02": "./catalog/IMG-20260713-WA0002.jpg"')&&experience.includes('"03": "./catalog/IMG-20260713-WA0000.jpg"')&&experience.includes('"07": "./catalog/IMG-20260713-WA0001.jpg"')&&experience.includes('"09": "./catalog/IMG-20260713-WA0003.jpg"'),"landing page uses the verified BNC product packshots");
+for(const path of ["catalog/IMG-20260713-WA0000.jpg","catalog/IMG-20260713-WA0001.jpg","catalog/IMG-20260713-WA0002.jpg","catalog/IMG-20260713-WA0003.jpg"])must(fs.existsSync(root+"/"+path),"product packshot exists: "+path);
 must(film.includes("window.renderFrame = function")&&film.includes("window.renderFrameGPU")&&film.includes("@fragment fn fsMain"),"TRILYVA-compatible Canvas and WGSL animation paths exist");
 must(film.includes('const drift = (t / loop) * cycles;')&&film.includes('ctx.fillStyle = "#030403"'),"TRILYVA field loop wraps particle motion cleanly and includes its opaque Canvas fallback");
 for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/trilyva-field-film.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
