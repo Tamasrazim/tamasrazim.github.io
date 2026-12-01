@@ -710,7 +710,6 @@ const routeMenuPages=[
   'projects/format-forge/index.html',
   'projects/asset-vault/index.html',
   'projects/kynestra/index.html',
-  'projects/bncagrocare/index.html',
   'projects/repo-token-meter/index.html',
   'projects/webedyts/index.html',
   'projects/qalyvyron/index.html',
@@ -723,6 +722,9 @@ const routeMenuPages=[
   'asset-vault/index.html'
 ];
 const mainSiteRoutes=['/projects/','/work/','/about/','/approach/','/elsewere/','/licences/'];
+const bncLanding=read('projects/bncagrocare/index.html');
+for(const route of ['#field','#products','#workspace','#contact'])
+  must(bncLanding.includes('href="'+route+'"'),'BNC landing navigation includes '+route);
 for(const file of routeMenuPages){
   const page=read(file);
   const menuStart=page.indexOf('<details class="site-page-menu">');
