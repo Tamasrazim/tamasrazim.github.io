@@ -29,7 +29,7 @@ must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoi
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
-must(experience.includes("new THREE.WebGLRenderer")&&experience.includes('import("./environment.mjs?v=20261202-02")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE"),"modular Three.js field renderer loads the full procedural environment");
+must(experience.includes("new THREE.WebGLRenderer")&&experience.includes('import("./environment.mjs?v=20261202-03")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE"),"modular Three.js field renderer loads the full procedural environment");
 must(environment.includes("createAtmosphere")&&environment.includes("Cloud Bank")&&environment.includes("Distant Field Ridges"),"procedural sky, animated clouds and layered horizon exist");
 must(environment.includes("createGrassGeometry")&&environment.includes("25500")&&environment.includes("15500"),"field uses detailed multi-blade grass clumps at foreground and distance");
 must(environment.includes("createRootSystem")&&environment.includes("secondaryMaterial")&&environment.includes("createTaperedTube"),"seedling has tapered root branches and detailed leaf veins");
