@@ -20,12 +20,12 @@ The overview page links to the playable build at `FRACTURE.html`. The `play.html
 
 ## Game systems
 
-- 100 seeded, deterministic stages with a gradual difficulty ramp.
+- 100 seeded, deterministic stages with a smoother difficulty curve: the first stage teaches the core loop, then platform types and hazards are introduced progressively.
 - Three ordered relay objectives per stage, followed by sentry clearance and an escape gate.
 - First-person movement, sprinting, jumping, wall-kicks, gravity changes, moving platforms, timed bridges, collapsing slabs, launch pads, and environmental hazards.
-- Security sentries with health, strafing movement, telegraphed shots, and temporary EMP disruption.
-- A finite 12-round magazine and reserve ammunition, two dash charges, and two EMP charges.
-- Suit stability, checkpoints, collectible shards, supply caches, three lives in Standard mode, and one life in Hardcore mode.
+- Security sentries with health, strafing movement, telegraphed shots, and temporary EMP disruption. The opening ten stages use two-hit sentries; later stages step up to three-hit targets.
+- A finite 12-round magazine and reserve ammunition, two dash charges, and two EMP charges. Kills restore stability, ammunition, and a dash charge, helping aggressive play sustain itself.
+- Suit stability, checkpoints, collectible shards, supply caches, three lives in Standard mode, and one life in Hardcore mode. Passive stability drain and incoming damage are tuned to leave more room to recover.
 - A 100-stage selector, local campaign records, seven achievements, rank scoring, and a final campaign-completion state.
 - Eight biome variations with procedural scenery, sky treatment, fog, and ambient weather.
 
@@ -37,6 +37,7 @@ The game uses its own WebGL2 renderer. It is a real 3D perspective scene, not a 
 - World-space triplanar material sampling, avoiding stretched UVs at geometry edges.
 - A 4K vector-authored material atlas and a separate transparent surface-decals atlas. The browser scales uploads to the GPU limit and uses a smaller target on touch devices.
 - Procedural material wear, panel seams, surface markings, emissive accents, and distance fog.
+- Pulse-rifle tracers and hit / kill markers make shots easier to read; sentry destruction adds a particle burst and rewards.
 - Animated biome skies and GPU-batched snow, ember, spore, and dust particles.
 - Procedural landmarks, environmental props, animated hazards, weapon recoil, muzzle flash, impact particles, and EMP effects.
 - A lightweight 3D menu scene keeps the intro and menu responsive without rendering the full campaign environment behind the overlays.
@@ -73,7 +74,7 @@ Campaign progress, settings, achievements, and records are stored in browser loc
 
 ## Browser smoke test
 
-The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, rifle/sentry/crate model creation, initial gameplay, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
+The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, rifle/sentry/crate model creation, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
 
 ```bash
 npm install --no-save playwright
