@@ -26,20 +26,20 @@ export function createAtmosphere(THREE, scene, random) {
       "void main() {",
       "  vec3 d = normalize(vSkyDirection);",
       "  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);",
-      "  vec3 zenith = vec3(0.018, 0.032, 0.024);",
-      "  vec3 upper = vec3(0.045, 0.071, 0.052);",
-      "  vec3 horizon = vec3(0.205, 0.174, 0.115);",
+      "  vec3 zenith = vec3(0.012, 0.075, 0.16);",
+      "  vec3 upper = vec3(0.035, 0.22, 0.37);",
+      "  vec3 horizon = vec3(0.30, 0.48, 0.59);",
       "  vec3 sky = mix(horizon, upper, smoothstep(0.0, 0.4, h));",
       "  sky = mix(sky, zenith, smoothstep(0.3, 0.98, h) * 0.9);",
       "  float warmHorizon = exp(-abs(d.y - 0.075) * 7.0);",
-      "  sky += vec3(0.18, 0.105, 0.038) * warmHorizon;",
+      "  sky += vec3(0.32, 0.13, 0.045) * warmHorizon;",
       "  float sunDot = max(dot(d, normalize(uSunDirection)), 0.0);",
       "  float halo = pow(sunDot, 8.0);",
       "  float disc = pow(sunDot, 58.0);",
-      "  sky += vec3(0.32, 0.205, 0.088) * halo * 0.42;",
-      "  sky += vec3(0.95, 0.73, 0.42) * disc * 0.86;",
+      "  sky += vec3(0.72, 0.29, 0.09) * halo * 0.42;",
+      "  sky += vec3(1.0, 0.63, 0.34) * disc * 0.86;",
       "  float highVeil = exp(-abs(d.y - 0.36) * 3.8);",
-      "  sky += vec3(0.026, 0.031, 0.024) * highVeil;",
+      "  sky += vec3(0.045, 0.095, 0.14) * highVeil;",
       "  gl_FragColor = vec4(sky, 1.0);",
       "}"
     ].join("\n")
@@ -54,11 +54,11 @@ export function createAtmosphere(THREE, scene, random) {
   sunCanvas.width = sunCanvas.height = 384;
   const sunContext = sunCanvas.getContext("2d");
   const sunGradient = sunContext.createRadialGradient(192, 192, 2, 192, 192, 190);
-  sunGradient.addColorStop(0, "rgba(255,239,205,1)");
-  sunGradient.addColorStop(.055, "rgba(255,222,166,.96)");
-  sunGradient.addColorStop(.18, "rgba(252,199,126,.42)");
-  sunGradient.addColorStop(.42, "rgba(230,174,100,.15)");
-  sunGradient.addColorStop(1, "rgba(214,165,91,0)");
+  sunGradient.addColorStop(0, "rgba(255,246,235,1)");
+  sunGradient.addColorStop(.055, "rgba(255,207,165,.96)");
+  sunGradient.addColorStop(.18, "rgba(255,151,83,.48)");
+  sunGradient.addColorStop(.42, "rgba(243,135,49,.2)");
+  sunGradient.addColorStop(1, "rgba(243,135,49,0)");
   sunContext.fillStyle = sunGradient;
   sunContext.fillRect(0, 0, 384, 384);
   const sunTexture = new THREE.CanvasTexture(sunCanvas);
@@ -66,7 +66,7 @@ export function createAtmosphere(THREE, scene, random) {
 
   const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: sunTexture,
-    color: 0xffe6b7,
+    color: 0xffad70,
     transparent: true,
     opacity: .78,
     depthWrite: false,
@@ -80,7 +80,7 @@ export function createAtmosphere(THREE, scene, random) {
 
   const sunCore = new THREE.Mesh(
     new THREE.SphereGeometry(.7, 40, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffe9bf, fog: false })
+    new THREE.MeshBasicMaterial({ color: 0xffd1a9, fog: false })
   );
   sunCore.position.set(-13.5, 7.8, -37.6);
   sunCore.scale.set(1, 1, .34);
@@ -117,7 +117,7 @@ export function createAtmosphere(THREE, scene, random) {
     side: THREE.FrontSide
   });
   const cloudShadowMaterial = new THREE.MeshBasicMaterial({
-    color: 0x81745f,
+    color: 0x55728a,
     transparent: true,
     opacity: .12,
     depthWrite: false,
@@ -180,7 +180,7 @@ export function createAtmosphere(THREE, scene, random) {
   const cirrus = new THREE.Group();
   cirrus.name = "BNC / High Atmospheric Wisps";
   const wispMaterial = new THREE.MeshBasicMaterial({
-    color: 0xd7cdb0,
+    color: 0xdceefa,
     transparent: true,
     opacity: .065,
     depthWrite: false,
@@ -204,7 +204,7 @@ export function createAtmosphere(THREE, scene, random) {
 
   const horizonHaze = new THREE.Sprite(new THREE.SpriteMaterial({
     map: sunTexture,
-    color: 0xa68e5b,
+    color: 0xf28a3b,
     transparent: true,
     opacity: .14,
     depthWrite: false,
