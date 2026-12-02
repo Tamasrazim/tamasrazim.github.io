@@ -640,54 +640,54 @@ export function createGrassGeometry(THREE, random) {
 
 export function createGrassField(THREE, parent, random) {
   const geometry = createGrassGeometry(THREE, random);
-  const material = new THREE.MeshLambertMaterial({
-    color: 0xffffff, roughness: 1, side: THREE.DoubleSide, vertexColors: true, flatShading: true
+  const material = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    roughness: .88,
+    sheen: .18,
+    sheenRoughness: .9,
+    side: THREE.DoubleSide
   });
-  const near = new THREE.InstancedMesh(geometry, material, 9000);
-  const far = new THREE.InstancedMesh(geometry, material, 4500);
-  near.name = "BNC / Illustrated Foreground Grass";
-  far.name = "BNC / Illustrated Planet Grass";
+  const near = new THREE.InstancedMesh(geometry, material, 12500);
+  const far = new THREE.InstancedMesh(geometry, material, 5200);
+  near.name = "BNC / Natural Foreground Grasses";
+  far.name = "BNC / Field-edge Grasses";
   near.castShadow = false;
   near.receiveShadow = true;
   far.castShadow = false;
-  far.receiveShadow = true;
-  const dummy = new THREE.Object3D(), tint = new THREE.Color();
+  far.receiveShadow = false;
 
+  const dummy = new THREE.Object3D();
+  const tint = new THREE.Color();
   function populate(mesh, isFar) {
-    let placed = 0, attempts = 0;
-    while (placed < mesh.count && attempts < mesh.count * 4) {
-      attempts++;
-      const x = (random() - .5) * 84;
-      const z = (random() - .5) * 84;
-      const distance = Math.hypot(x, z);
-      if (distance < 2.82 || distance > 43.5) continue;
-      const scale = isFar ? .42 + random() * .78 : .68 + random() * 1.62;
-      dummy.position.set(x, planetHeight(x, z, .018), z);
-      dummy.quaternion.copy(planetRotation(THREE, x, z, random() * Math.PI * 2,
-        (random() - .5) * .06, (random() - .5) * .06));
-      dummy.scale.set(.76 + random() * .62, scale, .76 + random() * .62);
+    for (let i = 0; i < mesh.count; i++) {
+      const x = (random() - .5) * (isFar ? 160 : 142);
+      const z = -140 + random() * 150;
+      const height = isFar ? .18 + random() * .38 : .2 + random() * .62;
+      const yaw = random() * Math.PI * 2;
+      dummy.position.set(x, fieldHeight(x, z) + .005, z);
+      dummy.quaternion.copy(fieldRotation(THREE, x, z, yaw));
+      dummy.scale.set(.62 + random() * .72, height, .62 + random() * .72);
       dummy.updateMatrix();
-      mesh.setMatrixAt(placed, dummy.matrix);
-      tint.setHSL(.255 + random() * .055, .24 + random() * .23,
-        isFar ? .34 + random() * .12 : .32 + random() * .2);
-      mesh.setColorAt(placed, tint);
-      placed++;
+      mesh.setMatrixAt(i, dummy.matrix);
+      const hue = .235 + random() * .07;
+      tint.setHSL(hue, .24 + random() * .22, isFar ? .2 + random() * .1 : .23 + random() * .16);
+      mesh.setColorAt(i, tint);
     }
-    mesh.count = placed;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
-  populate(near, false);
   populate(far, true);
+  populate(near, false);
   parent.add(far, near);
+
   return {
     near, far, material,
     update(time) {
-      if (material.userData.shader) material.userData.shader.uniforms.uFieldTime.value = time;
+      material.userData.windTime = time;
     }
   };
 }
-
 function createLeaf(THREE, length, width, index) {
   const root = new THREE.Group();
   const positions = [], uvs = [], colors = [], indices = [];
@@ -990,45 +990,40 @@ export function createPlant(THREE, random) {
 
 export function createFieldDetails(THREE, parent, random) {
   const group = new THREE.Group();
-  group.name = "BNC / Illustrated Planet Details";
-  parent.add(group);
+  group.name = "BNC / Natural Field-floor Details";
 
-  const stoneGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const stones = new THREE.InstancedMesh(stoneGeometry, new THREE.MeshLambertMaterial({
-    color: 0xffffff, vertexColors: true, flatShading: true
-  }), 720);
-  const dummy = new THREE.Object3D(), tint = new THREE.Color();
-  let placed = 0, attempts = 0;
-  while (placed < stones.count && attempts < stones.count * 5) {
-    attempts++;
-    const x = (random() - .5) * 78, z = (random() - .5) * 78;
-    const distance = Math.hypot(x, z);
-    if (distance < 3.3 || distance > 43.2) continue;
-    const size = .025 + Math.pow(random(), 2.6) * .12;
-    dummy.position.set(x, planetHeight(x, z, .018), z);
-    dummy.quaternion.copy(planetRotation(THREE, x, z, random() * Math.PI * 2));
-    dummy.scale.set(size * (1.1 + random()), size * .55, size * .86);
+  const stoneGeometry = new THREE.DodecahedronGeometry(1, 0);
+  const stoneMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 1, vertexColors: true, flatShading: true
+  });
+  const stones = new THREE.InstancedMesh(stoneGeometry, stoneMaterial, 620);
+  const dummy = new THREE.Object3D();
+  const tint = new THREE.Color();
+  for (let i = 0; i < stones.count; i++) {
+    const x = (random() - .5) * 145;
+    const z = -135 + random() * 145;
+    const size = .018 + Math.pow(random(), 2.8) * .105;
+    dummy.position.set(x, fieldHeight(x, z) + size * .24, z);
+    dummy.rotation.set(random() * .6, random() * Math.PI, random() * .5);
+    dummy.scale.set(size * (1.2 + random()), size * (.5 + random() * .45), size);
     dummy.updateMatrix();
-    stones.setMatrixAt(placed, dummy.matrix);
-    tint.setHSL(.085 + random() * .045, .12 + random() * .13, .35 + random() * .22);
-    stones.setColorAt(placed, tint);
-    placed++;
+    stones.setMatrixAt(i, dummy.matrix);
+    tint.setHSL(.08 + random() * .055, .08 + random() * .15, .26 + random() * .23);
+    stones.setColorAt(i, tint);
   }
-  stones.count = placed;
   stones.instanceMatrix.needsUpdate = true;
   if (stones.instanceColor) stones.instanceColor.needsUpdate = true;
   group.add(stones);
 
-  const weedGeometry = new THREE.CylinderGeometry(.006, .013, 1, 5, 1);
-  const weedMaterial = new THREE.MeshLambertMaterial({ color: 0x7e9956, flatShading: true });
-  const weeds = new THREE.InstancedMesh(weedGeometry, weedMaterial, 270);
+  const weedStem = new THREE.CylinderGeometry(.004, .009, 1, 5, 1);
+  const weedMaterial = new THREE.MeshStandardMaterial({ color: 0x71804a, roughness: .93 });
+  const weeds = new THREE.InstancedMesh(weedStem, weedMaterial, 420);
   for (let i = 0; i < weeds.count; i++) {
-    let x = (random() - .5) * 76, z = (random() - .5) * 76;
-    if (Math.hypot(x, z) > 42 || Math.hypot(x, z) < 3.7) { x *= .74; z *= .74; }
-    const height = .16 + random() * .42;
-    dummy.position.set(x, planetHeight(x, z, height * .5), z);
-    dummy.quaternion.copy(planetRotation(THREE, x, z, random() * Math.PI * 2,
-      (random() - .5) * .16, (random() - .5) * .14));
+    const x = (random() - .5) * 150;
+    const z = -138 + random() * 148;
+    const height = .12 + random() * .44;
+    dummy.position.set(x, fieldHeight(x, z) + height * .5, z);
+    dummy.quaternion.copy(fieldRotation(THREE, x, z, random() * Math.PI * 2));
     dummy.scale.set(1, height, 1);
     dummy.updateMatrix();
     weeds.setMatrixAt(i, dummy.matrix);
@@ -1036,33 +1031,38 @@ export function createFieldDetails(THREE, parent, random) {
   weeds.instanceMatrix.needsUpdate = true;
   group.add(weeds);
 
+  parent.add(group);
   return {
     group,
     update(time, reducedMotion = false) {
-      const t = reducedMotion ? 0 : time;
-      group.rotation.y = Math.sin(t * .05) * .0018;
+      group.rotation.y = reducedMotion ? 0 : Math.sin(time * .09) * .00012;
     }
   };
 }
-
-
 function createMustardLeafGeometry(THREE) {
-  const positions = [], colors = [], indices = [];
-  const rows = 26, columns = 10;
-  const base = new THREE.Color(0x548442);
-  const highlight = new THREE.Color(0x91a94f);
+  const positions = [], colors = [], uvs = [], indices = [];
+  const rows = 34, columns = 14;
+  const base = new THREE.Color(0x47733b);
+  const highlight = new THREE.Color(0x819a4a);
+  const vein = new THREE.Color(0xb0b976);
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
-    const taper = Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .72);
-    const lobing = .76 + .24 * Math.cos(t * Math.PI * 8.5);
-    const halfWidth = .235 * taper * lobing;
+    const blade = Math.pow(Math.sin(Math.PI * Math.pow(t, .84)), .74);
+    const lobes = .73 + .27 * Math.cos(t * Math.PI * 10.5 + .2);
+    const halfWidth = .32 * blade * lobes;
+    const centerLift = .018 + Math.sin(t * Math.PI) * .045 + t * .018;
     for (let column = 0; column <= columns; column++) {
       const side = column / columns * 2 - 1;
       const folded = Math.abs(side);
-      const rib = Math.exp(-folded * 9) * .024;
-      const edge = Math.sin(t * 28) * folded * .012;
-      positions.push(t * 1.12, .025 + Math.sin(t * Math.PI) * .045 + rib + edge, side * halfWidth);
-      const color = base.clone().lerp(highlight, .13 + folded * .18 + .08 * Math.sin(t * Math.PI));
+      const rib = Math.exp(-folded * 8.5) * .025;
+      const curl = folded * Math.sin(t * Math.PI * 1.4) * .035;
+      const serration = Math.sin(t * 38 + side * 2.2) * folded * .006;
+      positions.push(t * 1.18, centerLift + rib + curl + serration, side * halfWidth);
+      uvs.push(t, column / columns);
+      const color = base.clone().lerp(highlight, .12 + folded * .15 + Math.sin(t * Math.PI) * .1);
+      color.lerp(vein, Math.exp(-folded * 33) * .12);
+      const mottling = .96 + .035 * Math.sin(t * 31 + column * 2.7) * Math.cos(row * .77 + column);
+      color.multiplyScalar(mottling);
       colors.push(color.r, color.g, color.b);
     }
   }
@@ -1076,158 +1076,142 @@ function createMustardLeafGeometry(THREE) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
 }
-
 export function createMustardField(THREE, parent, random) {
   const group = new THREE.Group();
-  group.name = "BNC / Flowering Mustard Planet";
+  group.name = "BNC / Dense Brassica juncea Crop";
 
-  const fieldColumns = 80;
-  const fieldRows = 62;
-  const plantCount = 4800;
-  const leavesPerPlant = 7;
-  const branchesPerPlant = 4;
-  const bloomsPerPlant = 13;
-  const bloomCount = plantCount * bloomsPerPlant;
+  const fieldColumns = 90;
+  const fieldRows = 80;
+  const plantCount = fieldColumns * fieldRows;
+  const leavesPerPlant = 6;
+  const branchesPerPlant = 3;
+  const bloomsPerPlant = 8;
   const leafCapacity = plantCount * leavesPerPlant;
   const branchCapacity = plantCount * branchesPerPlant;
-  const podCapacity = plantCount * 2;
+  const bloomCapacity = plantCount * bloomsPerPlant;
+  const podCapacity = Math.ceil(plantCount / 6) * 2;
 
-  const stemGeometry = new THREE.CylinderGeometry(.008, .02, 1, 7, 2);
-  const stemMaterial = new THREE.MeshLambertMaterial({
-    color: 0x648346, flatShading: true
+  const stemGeometry = new THREE.CylinderGeometry(.009, .023, 1, 8, 3);
+  const stemMaterial = new THREE.MeshStandardMaterial({
+    color: 0x6b8244, roughness: .9, vertexColors: true
   });
   const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, plantCount);
-  stems.name = "BNC / Mustard Main Stems";
-  stems.castShadow = false;
+  stems.name = "BNC / Mustard Central Stems";
+  stems.castShadow = true;
   stems.receiveShadow = true;
 
-  const branchGeometry = new THREE.CylinderGeometry(.0055, .013, 1, 6, 1);
-  const branchMaterial = new THREE.MeshLambertMaterial({
-    color: 0x6c8c47, flatShading: true
+  const branchGeometry = new THREE.CylinderGeometry(.0045, .012, 1, 7, 2);
+  const branchMaterial = new THREE.MeshStandardMaterial({
+    color: 0x72894a, roughness: .92, vertexColors: true
   });
   const branches = new THREE.InstancedMesh(branchGeometry, branchMaterial, branchCapacity);
-  branches.name = "BNC / Branched Mustard Stems";
-  branches.castShadow = false;
+  branches.name = "BNC / Flowering Side Branches";
+  branches.castShadow = true;
   branches.receiveShadow = true;
 
   const leafGeometry = createMustardLeafGeometry(THREE);
-  const leafMaterial = new THREE.MeshLambertMaterial({
+  const leafMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     vertexColors: true,
-    side: THREE.DoubleSide,
-    flatShading: true
+    roughness: .76,
+    metalness: 0,
+    sheen: .18,
+    sheenRoughness: .92,
+    side: THREE.DoubleSide
   });
   const leaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, leafCapacity);
-  leaves.name = "BNC / Lobed Mustard Leaves";
-  leaves.castShadow = false;
+  leaves.name = "BNC / Mature Lobed Mustard Leaves";
+  leaves.castShadow = true;
   leaves.receiveShadow = true;
 
-  const flowerGeometry = new THREE.SphereGeometry(1, 9, 7);
-  const flowerMaterial = new THREE.MeshLambertMaterial({
-    color: 0xffffff,
-    flatShading: true
+  const flowerGeometry = new THREE.SphereGeometry(1, 10, 8);
+  const flowerMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: .54, metalness: 0,
+    sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
   });
-  const petals = new THREE.InstancedMesh(flowerGeometry, flowerMaterial, bloomCount * 4);
-  petals.name = "BNC / Four-petal Mustard Flowers";
+  const petals = new THREE.InstancedMesh(flowerGeometry, flowerMaterial, bloomCapacity * 4);
+  petals.name = "BNC / Natural Four-petal Yellow Blossoms";
   petals.castShadow = false;
   petals.receiveShadow = true;
 
-  const centerGeometry = new THREE.SphereGeometry(1, 7, 5);
-  const centerMaterial = new THREE.MeshLambertMaterial({ color: 0xc79536, flatShading: true });
-  const centers = new THREE.InstancedMesh(centerGeometry, centerMaterial, bloomCount);
-  centers.name = "BNC / Mustard Flower Centers";
+  const centerGeometry = new THREE.SphereGeometry(1, 7, 6);
+  const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xc39a42, roughness: .78 });
+  const centers = new THREE.InstancedMesh(centerGeometry, centerMaterial, bloomCapacity);
+  centers.name = "BNC / Flower Centers";
 
-  const budGeometry = new THREE.IcosahedronGeometry(1, 0);
-  const budMaterial = new THREE.MeshLambertMaterial({ color: 0x9ba85b, flatShading: true });
+  const budGeometry = new THREE.IcosahedronGeometry(1, 1);
+  const budMaterial = new THREE.MeshStandardMaterial({ color: 0x8b9c51, roughness: .84 });
   const buds = new THREE.InstancedMesh(budGeometry, budMaterial, branchCapacity);
-  buds.name = "BNC / Unopened Flower Buds";
+  buds.name = "BNC / Green Flower Buds";
 
-  const podGeometry = new THREE.SphereGeometry(1, 7, 5);
-  const podMaterial = new THREE.MeshLambertMaterial({ color: 0xa8b66a, flatShading: true });
+  const podGeometry = new THREE.CapsuleGeometry(.012, .19, 3, 6);
+  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x8fa356, roughness: .82 });
   const pods = new THREE.InstancedMesh(podGeometry, podMaterial, podCapacity);
-  pods.name = "BNC / Young Mustard Seed Pods";
+  pods.name = "BNC / Mustard Siliqua Pods";
 
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
   const up = new THREE.Vector3(0, 1, 0);
-  const tangentX = new THREE.Vector3();
-  const tangentZ = new THREE.Vector3();
-  const normal = new THREE.Vector3();
-  const root = new THREE.Vector3();
-  const branchDirection = new THREE.Vector3();
   const branchStart = new THREE.Vector3();
   const branchEnd = new THREE.Vector3();
   const branchVector = new THREE.Vector3();
-  const flowerPosition = new THREE.Vector3();
-  const petalOffset = new THREE.Vector3();
-  const frame = new THREE.Quaternion();
-  const localQuaternion = new THREE.Quaternion();
-  const windQuaternion = new THREE.Quaternion();
-  const windAxis = new THREE.Vector3(0, 0, 1);
   const branchPoints = new Float32Array(branchCapacity * 6);
   // position(3), quaternion(4), scale(3), phase(1), strength(1)
   const leafBase = new Float32Array(leafCapacity * 12);
+  const baseQuaternion = new THREE.Quaternion();
+  const windQuaternion = new THREE.Quaternion();
+  const windAxis = new THREE.Vector3(0, 0, 1);
 
-  let plantIndex = 0;
   let leafIndex = 0;
   let branchIndex = 0;
   let bloomIndex = 0;
   let budIndex = 0;
   let podIndex = 0;
+  let plantIndex = 0;
 
-  for (let row = 0; row < fieldRows && plantIndex < plantCount; row++) {
-    for (let col = 0; col < fieldColumns && plantIndex < plantCount; col++) {
-      const x = -31.2 + col * .79 + (random() - .5) * .22 + (row % 2) * .395;
-      const z = -30.5 + row * .99 + (random() - .5) * .24;
-      if (Math.hypot(x, z) < 3.05) continue;
+  for (let row = 0; row < fieldRows; row++) {
+    for (let col = 0; col < fieldColumns; col++) {
+      const x = -57.5 + col * 1.29 + (row % 2) * .645 + (random() - .5) * .2;
+      const z = -112 + row * 1.48 + (random() - .5) * .2 + Math.sin(col * .13) * .12;
+      const groundY = fieldHeight(x, z);
+      const height = .92 + random() * .66;
+      const yaw = random() * Math.PI * 2;
+      baseQuaternion.copy(fieldRotation(THREE, x, z, yaw));
 
-      const groundY = planetHeight(x, z, .025);
-      root.set(x, groundY, z);
-      normal.copy(planetNormal(THREE, x, z));
-      const height = 1.08 + random() * .62;
-      const plantPhase = random() * Math.PI * 2;
-      frame.copy(planetRotation(THREE, x, z, plantPhase));
-      tangentX.set(1, 0, 0).applyQuaternion(frame).normalize();
-      tangentZ.set(0, 0, 1).applyQuaternion(frame).normalize();
-
-      // Upright central stem follows the normal of the curved ground.
-      dummy.position.copy(root).addScaledVector(normal, height * .5);
-      dummy.quaternion.copy(frame);
-      dummy.scale.set(.9 + random() * .2, height, .9 + random() * .2);
+      dummy.position.set(x, groundY + height * .5, z);
+      dummy.quaternion.copy(baseQuaternion);
+      dummy.scale.set(.8 + random() * .24, height, .8 + random() * .24);
       dummy.updateMatrix();
       stems.setMatrixAt(plantIndex, dummy.matrix);
-      tint.setHSL(.265 + random() * .035, .27 + random() * .16, .34 + random() * .11);
+      tint.setHSL(.25 + random() * .05, .22 + random() * .2, .25 + random() * .12);
       stems.setColorAt(plantIndex, tint);
 
-      // Four real branch segments support the lower foliage and flower racemes.
-      const thisPlantBranches = [];
+      const localBranches = [];
       for (let branch = 0; branch < branchesPerPlant; branch++) {
-        const branchAngle = plantPhase + branch * Math.PI * .5 + (random() - .5) * .42;
-        const startHeight = height * (.3 + branch * .105);
-        const length = .3 + random() * .25;
-        const rise = height * (.09 + random() * .045);
-
-        branchDirection.copy(tangentX).multiplyScalar(Math.cos(branchAngle))
-          .addScaledVector(tangentZ, Math.sin(branchAngle)).normalize();
-        branchStart.copy(root).addScaledVector(normal, startHeight);
-        branchEnd.copy(branchStart)
-          .addScaledVector(branchDirection, length)
-          .addScaledVector(normal, rise);
+        const angle = yaw + branch * (Math.PI * 2 / branchesPerPlant) + (random() - .5) * .52;
+        const startHeight = height * (.38 + branch * .115);
+        const length = .24 + random() * .2;
+        const rise = .12 + random() * .12;
+        branchStart.set(x, groundY + startHeight, z);
+        branchEnd.set(
+          x + Math.cos(angle) * length,
+          groundY + startHeight + rise,
+          z + Math.sin(angle) * length
+        );
         branchVector.copy(branchEnd).sub(branchStart);
-
         dummy.position.copy(branchStart).add(branchEnd).multiplyScalar(.5);
         dummy.quaternion.setFromUnitVectors(up, branchVector.clone().normalize());
-        dummy.scale.set(.82 + random() * .18, branchVector.length(), .82 + random() * .18);
+        dummy.scale.set(.8 + random() * .2, branchVector.length(), .8 + random() * .2);
         dummy.updateMatrix();
         branches.setMatrixAt(branchIndex, dummy.matrix);
-        tint.setHSL(.265 + random() * .035, .27 + random() * .15, .34 + random() * .1);
+        tint.setHSL(.25 + random() * .045, .2 + random() * .2, .27 + random() * .12);
         branches.setColorAt(branchIndex, tint);
-
         const offset = branchIndex * 6;
         branchPoints[offset] = branchStart.x;
         branchPoints[offset + 1] = branchStart.y;
@@ -1235,40 +1219,35 @@ export function createMustardField(THREE, parent, random) {
         branchPoints[offset + 3] = branchEnd.x;
         branchPoints[offset + 4] = branchEnd.y;
         branchPoints[offset + 5] = branchEnd.z;
-        thisPlantBranches.push(branchIndex);
+        localBranches.push(branchIndex);
 
-        // A narrow, pointed flower bud finishes each branch.
-        dummy.position.copy(branchEnd).addScaledVector(normal, .045);
-        dummy.quaternion.copy(frame);
-        dummy.scale.set(.022, .035 + random() * .016, .022);
+        dummy.position.copy(branchEnd).add(new THREE.Vector3(0, .035, 0));
+        dummy.quaternion.copy(baseQuaternion);
+        dummy.scale.set(.016, .032 + random() * .018, .016);
         dummy.updateMatrix();
         buds.setMatrixAt(budIndex, dummy.matrix);
-        tint.setHSL(.22 + random() * .035, .28 + random() * .22, .42 + random() * .13);
-        buds.setColorAt(budIndex, tint);
         budIndex++;
-
         branchIndex++;
       }
 
-      // Broad lobed leaves are placed around the stem and animated independently.
+      const leafHeights = [.13, .22, .34, .46, .58, .68];
       for (let leaf = 0; leaf < leavesPerPlant; leaf++) {
-        const angle = plantPhase + leaf * (Math.PI * 2 / leavesPerPlant) + (random() - .5) * .42;
-        const leafHeight = height * (.16 + leaf * .083);
-        const length = .62 + random() * .36;
-        const weight = .68 + random() * .62;
-        const phase = random() * Math.PI * 2;
-
-        dummy.position.copy(root).addScaledVector(normal, leafHeight);
-        localQuaternion.setFromEuler(new THREE.Euler(
-          (random() - .5) * .14,
-          -angle,
-          -.14 - random() * .38
-        ));
-        dummy.quaternion.copy(frame).multiply(localQuaternion);
-        dummy.scale.set(length, .88 + random() * .22, .78 + random() * .36);
+        const angle = yaw + leaf * (Math.PI * 2 / leavesPerPlant) + (random() - .5) * .48;
+        const t = leaf / (leavesPerPlant - 1);
+        const leafHeight = height * leafHeights[leaf];
+        const length = (.78 - t * .28) * (.8 + random() * .42);
+        const width = .72 + random() * .42;
+        const droop = -.1 - random() * .24;
+        dummy.position.set(x, groundY + leafHeight, z);
+        dummy.quaternion.copy(baseQuaternion).multiply(
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(
+            (random() - .5) * .22, angle, droop
+          ))
+        );
+        dummy.scale.set(length, width, .85 + random() * .3);
         dummy.updateMatrix();
         leaves.setMatrixAt(leafIndex, dummy.matrix);
-        tint.setHSL(.265 + random() * .035, .28 + random() * .2, .36 + random() * .16);
+        tint.setHSL(.245 + random() * .055, .22 + random() * .23, .25 + random() * .15);
         leaves.setColorAt(leafIndex, tint);
 
         const offset = leafIndex * 12;
@@ -1282,76 +1261,76 @@ export function createMustardField(THREE, parent, random) {
         leafBase[offset + 7] = dummy.scale.x;
         leafBase[offset + 8] = dummy.scale.y;
         leafBase[offset + 9] = dummy.scale.z;
-        leafBase[offset + 10] = phase;
-        leafBase[offset + 11] = weight;
+        leafBase[offset + 10] = random() * Math.PI * 2;
+        leafBase[offset + 11] = .55 + random() * .6;
         leafIndex++;
       }
 
-      // Five blossoms along the main raceme, plus two blossoms on each side branch.
+      // Four main-stem flowers and four flowers spread along side racemes.
       for (let bloom = 0; bloom < bloomsPerPlant; bloom++) {
-        if (bloom < 5) {
-          const t = .73 + bloom * .052;
-          const smallOffset = (random() - .5) * .07;
-          flowerPosition.copy(root)
-            .addScaledVector(normal, height * t)
-            .addScaledVector(tangentX, smallOffset)
-            .addScaledVector(tangentZ, (random() - .5) * .07);
+        if (bloom < 4) {
+          const t = .73 + bloom * .055;
+          branchStart.set(x, groundY + height * t, z);
         } else {
-          const branchSlot = Math.floor((bloom - 5) / 2);
-          const bloomSlot = (bloom - 5) % 2;
-          const infoIndex = thisPlantBranches[branchSlot];
-          const offset = infoIndex * 6;
-          branchStart.set(branchPoints[offset], branchPoints[offset + 1], branchPoints[offset + 2]);
-          branchEnd.set(branchPoints[offset + 3], branchPoints[offset + 4], branchPoints[offset + 5]);
-          flowerPosition.copy(branchStart).lerp(branchEnd, bloomSlot ? .94 : .76)
-            .addScaledVector(normal, .025);
+          const slot = Math.floor((bloom - 4) / 2);
+          const pointOffset = localBranches[slot] * 6;
+          branchStart.set(
+            branchPoints[pointOffset],
+            branchPoints[pointOffset + 1],
+            branchPoints[pointOffset + 2]
+          );
+          branchEnd.set(
+            branchPoints[pointOffset + 3],
+            branchPoints[pointOffset + 4],
+            branchPoints[pointOffset + 5]
+          );
+          branchStart.lerp(branchEnd, bloom % 2 ? .92 : .7);
         }
-
-        const flowerAngle = plantPhase + bloom * 2.399;
+        const flowerPosition = branchStart.clone().add(new THREE.Vector3(
+          (random() - .5) * .035, .035 + random() * .018, (random() - .5) * .035
+        ));
+        const flowerAngle = yaw + bloom * 2.399;
         for (let petal = 0; petal < 4; petal++) {
           const angle = flowerAngle + petal * Math.PI * .5;
-          petalOffset.copy(tangentX).multiplyScalar(Math.cos(angle) * .03)
-            .addScaledVector(tangentZ, Math.sin(angle) * .03);
-          dummy.position.copy(flowerPosition).add(petalOffset);
-          localQuaternion.setFromEuler(new THREE.Euler(
-            (random() - .5) * .18,
-            -angle,
-            (random() - .5) * .14
-          ));
-          dummy.quaternion.copy(frame).multiply(localQuaternion);
-          dummy.scale.set(.041 + random() * .007, .013 + random() * .004, .022 + random() * .004);
+          dummy.position.set(
+            flowerPosition.x + Math.cos(angle) * .023,
+            flowerPosition.y,
+            flowerPosition.z + Math.sin(angle) * .023
+          );
+          dummy.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -angle);
+          dummy.scale.set(.038 + random() * .008, .012 + random() * .004, .022 + random() * .004);
           dummy.updateMatrix();
           petals.setMatrixAt(bloomIndex * 4 + petal, dummy.matrix);
-          tint.setHSL(.12 + random() * .018, .7 + random() * .15, .62 + random() * .08);
+          tint.setHSL(.125 + random() * .02, .74 + random() * .16, .58 + random() * .12);
           petals.setColorAt(bloomIndex * 4 + petal, tint);
         }
-
-        dummy.position.copy(flowerPosition).addScaledVector(normal, .004);
-        dummy.quaternion.copy(frame);
-        dummy.scale.set(.012, .012, .012);
+        dummy.position.copy(flowerPosition);
+        dummy.scale.set(.009, .008, .009);
         dummy.updateMatrix();
         centers.setMatrixAt(bloomIndex, dummy.matrix);
         bloomIndex++;
       }
 
-      // A small mix of developing siliqua pods adds believable growth-stage variation.
-      for (let pod = 0; pod < 2; pod++) {
-        const infoIndex = thisPlantBranches[(plantIndex + pod) % branchesPerPlant];
-        const offset = infoIndex * 6;
-        branchStart.set(branchPoints[offset], branchPoints[offset + 1], branchPoints[offset + 2]);
-        branchEnd.set(branchPoints[offset + 3], branchPoints[offset + 4], branchPoints[offset + 5]);
-        const along = pod ? .52 : .36;
-        flowerPosition.copy(branchStart).lerp(branchEnd, along);
-        branchVector.copy(branchEnd).sub(branchStart).normalize();
-        const podOrientation = new THREE.Quaternion().setFromUnitVectors(up, branchVector);
-        dummy.position.copy(flowerPosition);
-        dummy.quaternion.copy(podOrientation);
-        dummy.scale.set(.013, .17 + random() * .08, .013);
-        dummy.updateMatrix();
-        pods.setMatrixAt(podIndex, dummy.matrix);
-        tint.setHSL(.22 + random() * .04, .3 + random() * .22, .4 + random() * .17);
-        pods.setColorAt(podIndex, tint);
-        podIndex++;
+      if (plantIndex % 6 === 0) {
+        for (let pod = 0; pod < 2; pod++) {
+          const pointOffset = localBranches[pod] * 6;
+          branchStart.set(
+            branchPoints[pointOffset],
+            branchPoints[pointOffset + 1],
+            branchPoints[pointOffset + 2]
+          );
+          branchEnd.set(
+            branchPoints[pointOffset + 3],
+            branchPoints[pointOffset + 4],
+            branchPoints[pointOffset + 5]
+          );
+          const direction = branchEnd.clone().sub(branchStart);
+          dummy.position.copy(branchStart).lerp(branchEnd, .68).add(new THREE.Vector3(0, .055, 0));
+          dummy.quaternion.setFromUnitVectors(up, direction.normalize());
+          dummy.scale.set(.72, .8 + random() * .65, .72);
+          dummy.updateMatrix();
+          pods.setMatrixAt(podIndex++, dummy.matrix);
+        }
       }
 
       plantIndex++;
@@ -1365,6 +1344,7 @@ export function createMustardField(THREE, parent, random) {
   centers.count = bloomIndex;
   buds.count = budIndex;
   pods.count = podIndex;
+
   for (const mesh of [stems, branches, leaves, petals, centers, buds, pods]) {
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -1372,43 +1352,33 @@ export function createMustardField(THREE, parent, random) {
   }
   parent.add(group);
 
-  const swayQuaternion = new THREE.Quaternion();
-  const localWindAxis = new THREE.Vector3(0, 0, 1);
-  const smoothWind = value => Math.sin(value) * .72 + Math.sin(value * .47 + 1.4) * .28;
-
+  const wind = value => Math.sin(value) * .68 + Math.sin(value * .43 + 1.1) * .32;
   return {
     group,
     count: plantIndex,
     leafCount: leafIndex,
     bloomCount: bloomIndex,
-    branchCount: branchIndex,
-    podCount: podIndex,
     update(time, reducedMotion = false) {
       const t = reducedMotion ? 0 : time;
       for (let i = 0; i < leafIndex; i++) {
         const offset = i * 12;
         const phase = leafBase[offset + 10];
         const strength = leafBase[offset + 11];
-        const sway = reducedMotion ? 0 :
-          smoothWind(t * (.88 + strength * .24) + phase) * .072 * strength;
-        swayQuaternion.setFromAxisAngle(localWindAxis, sway);
+        const sway = reducedMotion ? 0 : wind(t * .8 + phase) * .035 * strength;
+        windQuaternion.setFromAxisAngle(windAxis, sway);
         dummy.position.set(leafBase[offset], leafBase[offset + 1], leafBase[offset + 2]);
         dummy.quaternion.set(
-          leafBase[offset + 3],
-          leafBase[offset + 4],
-          leafBase[offset + 5],
-          leafBase[offset + 6]
-        ).multiply(swayQuaternion);
+          leafBase[offset + 3], leafBase[offset + 4],
+          leafBase[offset + 5], leafBase[offset + 6]
+        ).multiply(windQuaternion);
         dummy.scale.set(leafBase[offset + 7], leafBase[offset + 8], leafBase[offset + 9]);
         dummy.updateMatrix();
         leaves.setMatrixAt(i, dummy.matrix);
       }
       leaves.instanceMatrix.needsUpdate = true;
-      group.rotation.y = reducedMotion ? 0 : Math.sin(t * .055) * .0008;
     }
   };
 }
-
 export function createPollen(THREE, random) {
   const count=1050,positions=[],phases=[],sizes=[];
   for(let i=0;i<count;i++){
