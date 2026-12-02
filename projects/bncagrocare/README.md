@@ -4,15 +4,15 @@ BNC AgroCare includes the public website, searchable product catalogue and local
 
 ## Public website
 
-- `index.html` — cinematic landing page, shared product overview and routes into the two workspaces.
+- `index.html` — brand-led landing page, animated field experience, shared product overview and routes into the two workspaces.
 - `experience/main.js` — page interactions, WebGL2 capability detection, scroll camera journey, Three.js renderer lifecycle and TRILYVA animation canvas.
 - `experience/canvas-field-fallback.js` — dependency-free animated sky, clouds, crop rows, grasses, seedling and root profile for browsers where WebGL2 is unavailable or the 3D renderer fails.
 - `experience/environment.mjs` — procedural sky dome, sun halo, irregular multi-puff cloud volumes, high atmospheric wisps, raised horizon ridges, textured topsoil, soil cutaway, multi-blade grass clumps, detailed seedling, root network and field-floor details.
-- `experience/site.css` — black, warm-gold and deep-green visual system.
+- `experience/site.css` — BNC blue, green, orange and white brand system across the public site and workspaces.
 - `experience/trilyva-field-film.js` — deterministic 12-second atmospheric animation using TRILYVA's `window.renderFrame(time, frame, fps, ctx, width, height)` contract. Includes the optional WGSL fragment descriptor for TRILYVA's WebGPU export path.
 - The live 3D environment uses pinned Three.js `0.180.0` from jsDelivr. The crop seedling, vegetation, clouds, horizon and soil are procedurally built from geometry and shader/material systems rather than stock crop photographs.
 - Scroll moves the camera from the above-ground plant study into a lower, front-facing view of the exposed root profile.
-- The renderer pauses when the tab is hidden, responds to reduced-motion preference changes and listens for WebGL context loss/restoration. A Canvas 2D compatibility scene keeps the botanical animation visible when WebGL2 cannot be created.
+- The renderer pauses when the tab is hidden, responds to reduced-motion preference changes and listens for WebGL context loss/restoration. A Canvas 2D compatibility scene keeps the botanical animation visible when WebGL2 cannot be created. The sky uses the BNC blue identity with orange sunlight and natural green vegetation.
 
 ## Workspaces
 
