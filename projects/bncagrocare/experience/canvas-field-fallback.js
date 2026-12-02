@@ -73,6 +73,9 @@
       phase: random() * Math.PI * 2, speed: .004 + random() * .012,
       alpha: .04 + random() * .12
     }));
+    const soilFlecks = Array.from({ length: 650 }, () => ({
+      x: random(), y: random(), radius: .3 + random() * 1.35, shade: random(), rotation: random() * Math.PI
+    }));
     const clouds = Array.from({ length: 12 }, () => ({
       x: random() * 1.3 - .15, y: .09 + random() * .27,
       scale: .45 + random() * .85, phase: random() * Math.PI * 2,
@@ -221,15 +224,14 @@
       // Small earth flecks appear through gaps in the canopy.
       ctx.save();
       ctx.globalAlpha = .24;
-      for (let i = 0; i < 650; i++) {
-        const x = random() * width;
-        const y = horizon + random() * (height - horizon);
-        const r = .3 + random() * 1.35;
-        ctx.fillStyle = i % 2 ? "#b19a70" : "#14291f";
+      soilFlecks.forEach((fleck, index) => {
+        const x = fleck.x * width;
+        const y = horizon + fleck.y * (height - horizon);
+        ctx.fillStyle = fleck.shade > .5 ? "rgba(177,154,112,.72)" : "rgba(20,41,31,.78)";
         ctx.beginPath();
-        ctx.ellipse(x, y, r * 1.5, r * .6, random() * Math.PI, 0, Math.PI * 2);
+        ctx.ellipse(x, y, fleck.radius * 1.5, fleck.radius * .6, fleck.rotation, 0, Math.PI * 2);
         ctx.fill();
-      }
+      });
       ctx.restore();
     }
 
