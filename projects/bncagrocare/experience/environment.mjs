@@ -4,6 +4,20 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
+const PLANET_RADIUS = 48;
+const planetHeight = (x, z, offset = 0) =>
+  Math.sqrt(Math.max(0, PLANET_RADIUS * PLANET_RADIUS - x * x - z * z)) - PLANET_RADIUS + offset;
+const planetNormal = (THREE, x, z) =>
+  new THREE.Vector3(x, Math.sqrt(Math.max(0, PLANET_RADIUS * PLANET_RADIUS - x * x - z * z)), z).normalize();
+const planetPoint = (THREE, x, z, offset = 0) =>
+  new THREE.Vector3(x, planetHeight(x, z, offset), z);
+const planetRotation = (THREE, x, z, yaw = 0, tiltX = 0, tiltZ = 0) => {
+  const up = new THREE.Vector3(0, 1, 0);
+  const orientation = new THREE.Quaternion().setFromUnitVectors(up, planetNormal(THREE, x, z));
+  const local = new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, yaw, tiltZ));
+  return orientation.multiply(local);
+};
+
 export function createAtmosphere(THREE, scene, random) {
   const skyGeometry = new THREE.SphereGeometry(120, 96, 64);
   const skyPositions = skyGeometry.attributes.position;
@@ -500,59 +514,145 @@ function createSoilSlice(THREE, random, textures) {
 }
 
 export function createTerrain(THREE, random) {
-  const textures = createSoilTexture(THREE, random);
-  const groundMaterial = new THREE.MeshStandardMaterial({
-    color: 0x3e4930, roughness: .98, metalness: 0, side: THREE.DoubleSide
-  });
-  const ground = new THREE.Mesh(createGroundGeometry(THREE, random), groundMaterial);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -.045;
-  ground.receiveShadow = true;
-  ground.name = "BNC / Undulating Field Ground";
+  const radius = PLANET_RADIUS;
+  const geometry = new THREE.SphereGeometry(radius, 160, 112);
+  const position = geometry.attributes.position;
+  const colors = new Float32Array(position.count * 3);
+  const topA = new THREE.Color(0x779a68);
+  const topB = new THREE.Color(0x9cae76);
+  const shore = new THREE.Color(0xc5b78b);
+  const undersideA = new THREE.Color(0x8c7154);
+  const undersideB = new THREE.Color(0x695644);
+  const color = new THREE.Color();
 
-  const surfaceMaterial = new THREE.MeshStandardMaterial({
-    color: 0x9b744c, map: textures.color, bumpMap: textures.bump, bumpScale: .2,
-    roughness: 1, metalness: 0, transparent: true, opacity: .98, depthWrite: false
-  });
-  const surface = new THREE.Mesh(new THREE.CircleGeometry(2.72, 160), surfaceMaterial);
-  surface.rotation.x = -Math.PI / 2;
-  surface.position.y = -.034;
-  surface.receiveShadow = true;
-  surface.name = "BNC / Topsoil Surface";
-  const slice = createSoilSlice(THREE, random, textures);
-
-  const clodGeometry = new THREE.IcosahedronGeometry(1, 2);
-  const clodMaterial = new THREE.MeshStandardMaterial({
-    color: 0x9b7950, map: textures.color, bumpMap: textures.bump, bumpScale: .1,
-    roughness: 1, metalness: 0, transparent: true, opacity: .86, depthWrite: false
-  });
-  const clods = new THREE.InstancedMesh(clodGeometry, clodMaterial, 620);
-  clods.name = "BNC / Surface Soil Aggregates";
-  const dummy = new THREE.Object3D();
-  const tint = new THREE.Color();
-  for (let i = 0; i < clods.count; i++) {
-    const angle = random() * Math.PI * 2;
-    const radius = .42 + Math.sqrt(random()) * 2.17;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
-    const size = .012 + Math.pow(random(), 2.2) * .085;
-    dummy.position.set(x, -.028 + random() * .016, z);
-    dummy.rotation.set(random() * 2.2, random() * Math.PI, random() * 2.2);
-    dummy.scale.set(size * (1.15 + random()), size * (.3 + random() * .28), size * (.8 + random() * .8));
-    dummy.updateMatrix();
-    clods.setMatrixAt(i, dummy.matrix);
-    tint.setHSL(.075 + random() * .045, .18 + random() * .2, .24 + random() * .26);
-    clods.setColorAt(i, tint);
+  for (let i = 0; i < position.count; i++) {
+    const p = new THREE.Vector3().fromBufferAttribute(position, i).normalize();
+    const variation = Math.sin(p.x * 18 + p.z * 11) * .035 +
+      Math.cos(p.z * 23 - p.y * 7) * .025 +
+      Math.sin(p.x * 39 + p.y * 19) * .012;
+    if (p.y > .12) {
+      color.copy(topA).lerp(topB, clamp(.42 + variation * 4 + p.x * .08, 0, 1));
+    } else if (p.y > -.12) {
+      color.copy(topA).lerp(shore, clamp((.12 - p.y) / .24, 0, 1));
+    } else {
+      color.copy(undersideA).lerp(undersideB, clamp(.5 + variation * 3 + p.y * .12, 0, 1));
+    }
+    color.multiplyScalar(1 + variation);
+    colors[i * 3] = color.r;
+    colors[i * 3 + 1] = color.g;
+    colors[i * 3 + 2] = color.b;
   }
-  clods.instanceMatrix.needsUpdate = true;
-  if (clods.instanceColor) clods.instanceColor.needsUpdate = true;
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+
+  const ground = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({
+    vertexColors: true, flatShading: true
+  }));
+  ground.position.set(0, -radius, 0);
+  ground.receiveShadow = true;
+  ground.name = "BNC / Small Living Planet";
+
+  const outline = new THREE.Mesh(
+    new THREE.SphereGeometry(radius + .34, 112, 80),
+    new THREE.MeshBasicMaterial({ color: 0x25382f, side: THREE.BackSide })
+  );
+  outline.position.copy(ground.position);
+  outline.name = "BNC / Planet Ink Outline";
+
+  const surface = new THREE.Group();
+  surface.name = "BNC / Planet Surface Details";
+
+  const pathEdgeMaterial = new THREE.MeshLambertMaterial({ color: 0x58634a, flatShading: true });
+  const pathMaterial = new THREE.MeshLambertMaterial({ color: 0xc5ad7b, flatShading: true });
+  const paths = [
+    [[-31,-9],[-25,-5],[-18,-1],[-10,3],[-2,7],[7,8],[16,7],[24,2],[31,-4]],
+    [[-27,17],[-19,19],[-11,18],[-4,14],[4,12],[12,14],[20,18],[28,20]],
+    [[-12,-29],[-8,-22],[-3,-17],[5,-14],[13,-14],[22,-18]]
+  ];
+  paths.forEach((coordinates, index) => {
+    const points = coordinates.map(([x, z]) => planetPoint(THREE, x, z, .12 + index * .012));
+    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", .45);
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(curve, 140, .66, 8, false), pathEdgeMaterial);
+    const track = new THREE.Mesh(new THREE.TubeGeometry(curve, 140, .48, 8, false), pathMaterial);
+    edge.name = "BNC / Path Border " + (index + 1);
+    track.name = "BNC / Winding Farm Path " + (index + 1);
+    edge.castShadow = track.castShadow = false;
+    surface.add(edge, track);
+  });
+
+  const pond = new THREE.Group();
+  pond.name = "BNC / Small Field Pond";
+  const pondX = 19, pondZ = -10;
+  pond.position.copy(planetPoint(THREE, pondX, pondZ, .18));
+  pond.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), planetNormal(THREE, pondX, pondZ));
+  const pondRim = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 18),
+    new THREE.MeshLambertMaterial({ color: 0x5a7863, flatShading: true })
+  );
+  pondRim.scale.set(3.1, .13, 2.1);
+  pond.add(pondRim);
+  const water = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 18),
+    new THREE.MeshLambertMaterial({ color: 0x6db8b4, flatShading: true })
+  );
+  water.scale.set(2.8, .12, 1.8);
+  water.position.y = .045;
+  pond.add(water);
+  surface.add(pond);
+
+  const treeTrunkGeometry = new THREE.CylinderGeometry(.15, .23, 1.65, 7, 1);
+  const treeCanopyGeometry = new THREE.IcosahedronGeometry(1, 1);
+  const trunkMaterial = new THREE.MeshLambertMaterial({ color: 0x795c43, flatShading: true });
+  const canopyMaterials = [
+    new THREE.MeshLambertMaterial({ color: 0x4f8255, flatShading: true }),
+    new THREE.MeshLambertMaterial({ color: 0x63945c, flatShading: true }),
+    new THREE.MeshLambertMaterial({ color: 0x86a66b, flatShading: true })
+  ];
+  const inkMaterial = new THREE.MeshBasicMaterial({ color: 0x2e4938, side: THREE.BackSide });
+  for (let i = 0; i < 18; i++) {
+    const angle = i / 18 * Math.PI * 2 + (random() - .5) * .16;
+    const distance = 36.5 + random() * 4.2;
+    const x = Math.cos(angle) * distance;
+    const z = Math.sin(angle) * distance;
+    const tree = new THREE.Group();
+    tree.name = "BNC / Illustrated Field Tree " + String(i + 1).padStart(2, "0");
+
+    const trunk = new THREE.Mesh(treeTrunkGeometry, trunkMaterial);
+    trunk.position.y = .82;
+    trunk.scale.setScalar(.78 + random() * .38);
+    trunk.castShadow = true;
+    const trunkInk = new THREE.Mesh(treeTrunkGeometry, inkMaterial);
+    trunkInk.position.copy(trunk.position);
+    trunkInk.scale.copy(trunk.scale).multiplyScalar(1.035);
+
+    tree.add(trunkInk, trunk);
+    for (let crown = 0; crown < 3; crown++) {
+      const blob = new THREE.Mesh(treeCanopyGeometry, canopyMaterials[(i + crown) % canopyMaterials.length]);
+      blob.position.set((random() - .5) * .55, 1.75 + crown * .24, (random() - .5) * .48);
+      blob.scale.set(.58 + random() * .32, .62 + random() * .38, .55 + random() * .32);
+      blob.rotation.set(random() * .35, random() * Math.PI, random() * .35);
+      blob.castShadow = true;
+      const blobInk = new THREE.Mesh(treeCanopyGeometry, inkMaterial);
+      blobInk.position.copy(blob.position);
+      blobInk.quaternion.copy(blob.quaternion);
+      blobInk.scale.copy(blob.scale).multiplyScalar(1.045);
+      tree.add(blobInk, blob);
+    }
+    tree.position.copy(planetPoint(THREE, x, z, .02));
+    tree.quaternion.copy(planetRotation(THREE, x, z, angle + Math.PI));
+    tree.scale.setScalar(.88 + random() * .42);
+    surface.add(tree);
+  }
+
+  const slice = new THREE.Group();
+  slice.name = "BNC / Hidden Soil Profile (not in primary planet view)";
+  const clods = new THREE.Group();
+  clods.name = "BNC / Planet Ground Details";
 
   return {
-    ground, surface, slice, clods, soilTexture: textures.color,
+    ground, outline, surface, slice, clods,
     update(progress) {
-      const reveal = smooth(.68, .91, progress);
-      surfaceMaterial.opacity = lerp(.98, .012, reveal);
-      clodMaterial.opacity = lerp(.86, .008, reveal);
+      surface.rotation.y = Math.sin(progress * Math.PI * 2) * .008;
     }
   };
 }
