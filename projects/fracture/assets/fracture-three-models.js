@@ -188,6 +188,69 @@
     return geometry;
   }
 
+  function mergeStaticMeshes(group, excluded = []) {
+    group.updateMatrixWorld(true);
+    const excludedSet = new Set(excluded);
+    const inverseGroup = new THREE.Matrix4().copy(group.matrixWorld).invert();
+    const batches = new Map();
+    const originals = [];
+
+    group.traverse((object) => {
+      if (!object.isMesh) return;
+      let parent = object;
+      while (parent && parent !== group) {
+        if (excludedSet.has(parent)) return;
+        parent = parent.parent;
+      }
+      const geometry = object.geometry.clone();
+      const relative = new THREE.Matrix4().multiplyMatrices(inverseGroup, object.matrixWorld);
+      geometry.applyMatrix4(relative);
+      const material = object.material;
+      if (!batches.has(material)) batches.set(material, []);
+      batches.get(material).push(geometry);
+      originals.push(object);
+    });
+
+    for (const object of originals) object.parent?.remove(object);
+
+    for (const [material, geometries] of batches) {
+      const positions = [], normals = [], uvs = [], indices = [];
+      let vertexOffset = 0;
+      for (const geometry of geometries) {
+        const position = geometry.getAttribute("position");
+        const normal = geometry.getAttribute("normal");
+        const uv = geometry.getAttribute("uv");
+        for (let i = 0; i < position.array.length; i++) positions.push(position.array[i]);
+        if (normal) {
+          for (let i = 0; i < normal.array.length; i++) normals.push(normal.array[i]);
+        }
+        if (uv) {
+          for (let i = 0; i < uv.array.length; i++) uvs.push(uv.array[i]);
+        } else {
+          for (let i = 0; i < position.count; i++) uvs.push(0, 0);
+        }
+        if (geometry.index) {
+          for (const index of geometry.index.array) indices.push(index + vertexOffset);
+        } else {
+          for (let i = 0; i < position.count; i++) indices.push(i + vertexOffset);
+        }
+        vertexOffset += position.count;
+        geometry.dispose();
+      }
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      if (normals.length) merged.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      else merged.computeVertexNormals();
+      merged.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      merged.setIndex(indices);
+      merged.computeBoundingSphere();
+      const result = new THREE.Mesh(merged, material);
+      result.castShadow = false;
+      result.receiveShadow = false;
+      group.add(result);
+    }
+  }
+
   function makeRifle() {
     const root = new THREE.Group();
     root.name = "FRACTURE / machined service rifle";
@@ -300,6 +363,9 @@
     }
     beam(muzzle, gunM.black, [0, 0, -0.071], 0.016, 0.055);
 
+    mergeStaticMeshes(body, [magazineRoot]);
+    mergeStaticMeshes(magazineRoot);
+
     root.position.set(0.34, -0.3, -0.61);
     root.rotation.set(-0.04, -0.025, -0.025);
     root.scale.setScalar(0.77);
@@ -393,8 +459,8 @@
     const label = mesh(root, boxGeo, M.crateDark, [0, 0.13, -0.455], [0.31, 0.19, 0.025]);
     mesh(root, boxGeo, accent, [0, 0.14, -0.472], [0.2, 0.035, 0.012]);
     mesh(root, boxGeo, M.crateEdge, [0, 0.08, -0.472], [0.12, 0.012, 0.012]);
+    mergeStaticMeshes(root);
     root.userData.kind = kind;
-    root.userData.label = label;
     scene.add(root);
     return root;
   }
