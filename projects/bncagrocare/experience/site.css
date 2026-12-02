@@ -1,5 +1,11 @@
 :root{
   color-scheme:light;
+  --blue:#12609b;
+  --green:#3ca653;
+  --orange:#f38731;
+  --brand-blue:var(--blue);
+  --brand-green:var(--green);
+  --brand-orange:var(--orange);
   --sky:#82c9c3;
   --sky-deep:#5eaaa9;
   --mist:#dce8ca;
