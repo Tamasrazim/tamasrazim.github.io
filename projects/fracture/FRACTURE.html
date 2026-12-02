@@ -852,5 +852,5 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
 }
 requestAnimationFrame(frame);
 </script><script>
-(()=>{const intro=document.getElementById('brand-intro'),menu=document.getElementById('m');let done=false;function finish(){if(done)return;done=true;intro.classList.add('off');setTimeout(()=>{intro.remove();menu.classList.add('on')},720)}intro.addEventListener('pointerdown',finish,{once:true});window.addEventListener('keydown',finish,{once:true});setTimeout(finish,3100)})();
+(()=>{const intro=document.getElementById('brand-intro'),menu=document.getElementById('m');let done=false;function finish(){if(done)return;done=true;intro.classList.add('off');menu.classList.add('on');setTimeout(()=>intro.remove(),720)}intro.addEventListener('pointerdown',finish,{once:true});window.addEventListener('keydown',finish,{once:true});setTimeout(finish,3100)})();
 </script></body></html>
