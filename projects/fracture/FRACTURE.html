@@ -337,7 +337,7 @@ const NA=['Ash','Neon','Iron','Silent','Crimson','Hollow','Storm','Jade','Obsidi
 const HT=['Press W into a tall pillar to climb it. Jump off walls to kick away.','Run along walls: jump toward one at speed and keep moving.','Time the slabs and pulsing platforms. Sprint with Shift.','Lime switches raise a bridge for 8 seconds.','Dash with E to save a missed jump.'];
 const LV=Array.from({length:100},(_,i)=>{const u=Math.min(1,i/60),h=(i*47+13)%360,o=i<10?LV0[i]:null;
  return{nm:o?o.nm:NA[i%20]+' '+NB[(i/5|0)%20],sky:o?o.sky:hsl(h,.55,.1),pl:o?o.pl:hsl(h,.35,.42),ac:o?o.ac:hsl((h+170)%360,.9,.65),n:Math.round(30+(i-9)*.32),g0:2.6+u*.5,g1:3.4+u*.8,w0:3.1-u*.9,w1:4.1-u*1.1,c:.4+u*.4,dy:1+u*.2,pm:.08+.12*u,pc:.1+.15*u,pb:.06+.08*u,pf:.04+.08*u,po:.5,
-  hint:i==0?'WASD run, Shift sprint, Space jump, E dash. Press W into tall pillars to climb. This is hard from the start.':HT[i%5]}});
+  hint:o?o.hint:HT[i%5]}});
 const PZi=i=>{const u=Math.min(1,i/60);return[.1+.12*u,.08+.1*u,.06+.06*u,.07+.06*u]};
 /* puzzle mix per level: pulse, slab, boost, bridge */
 const PZ=[[0,0,0,0],[0,0,.12,0],[0,0,0,0],[0,0,.3,0],[.18,0,0,0],[0,.15,0,.12],[.12,.15,.1,.12],[.12,.12,.1,.15],[.15,.15,.12,.15],[.15,.15,.15,.15]];
