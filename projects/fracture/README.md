@@ -39,6 +39,7 @@ The game uses its own WebGL2 renderer. It is a real 3D perspective scene, not a 
 - Procedural material wear, panel seams, surface markings, emissive accents, and distance fog.
 - Animated biome skies and GPU-batched snow, ember, spore, and dust particles.
 - Procedural landmarks, environmental props, animated hazards, weapon recoil, muzzle flash, impact particles, and EMP effects.
+- A lightweight 3D menu scene keeps the intro and menu responsive without rendering the full campaign environment behind the overlays.
 
 The game runtime does not require a hosted engine, account, backend, or build step. Its renderer and game logic are contained in `FRACTURE.html`; the two SVG atlases are loaded from `assets/`.
 
@@ -63,7 +64,7 @@ The game runtime does not require a hosted engine, account, backend, or build st
 
 ### Touch
 
-Use the virtual joystick to move and drag the open play area to look around. The action pad provides jump, dash, EMP, crouch/slide, sprint, fire, reload, and full-screen controls. The pause control remains at the top edge. Landscape orientation gives the HUD and controls more room; the layout can be customized and saved on the device.
+Use the virtual joystick to move and drag the open play area to look around. The action pad provides jump, dash, EMP, crouch/slide, sprint, fire, reload, and full-screen controls. The pause control remains at the top edge. Compact touch screens prompt a landscape view so the controls and first-person view have enough room. The layout can be customized and saved on the device.
 
 ## Local data
 
