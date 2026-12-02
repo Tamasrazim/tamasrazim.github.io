@@ -1,0 +1,14 @@
+"use strict";
+const assert=require("node:assert/strict"),scene=require("../scene-core.js"),levels=require("../levels3d.js");
+assert.equal(levels.length,10);assert.equal(levels[9].tier,"BOSS");assert.ok(levels.every(l=>l.toilet&&l.palette&&Array.isArray(l.obstacles)&&Array.isArray(l.wind)));
+const f=scene.aimDirection(0,0);assert.ok(Math.abs(f.z+1)<1e-12&&Math.abs(f.x)<1e-12);
+assert.ok(scene.aimDirection(Math.PI/2,0).x>.999);assert.ok(scene.aimDirection(0,.2).y>0);
+const p=scene.spawnPoint();scene.stepPlayer(p,{forward:1},levels[0],1/60,0);assert.ok(p.z<3.3&&Math.abs(p.x)<1e-6);
+const sprint=scene.spawnPoint();for(let i=0;i<30;i++)scene.stepPlayer(sprint,{forward:1,sprint:true},levels[0],1/60,i/60);assert.ok(Math.abs(sprint.vz)>3.5);
+const edge=scene.spawnPoint();edge.x=5.2;scene.stepPlayer(edge,{strafe:1},levels[0],.05,0);assert.ok(edge.x<=4.91);
+const fall=scene.stepStream({x:0,y:1,z:0},{x:0,y:0,z:-14},{x:0,z:0},.1);assert.ok(fall.position.y<1&&fall.position.z<0);
+assert.equal(scene.hitsBowl({x:0,y:.75,z:-2.4},{x:.01,y:.72,z:-2.8},{x:0,y:.74,z:-2.7,radius:.34}),true);
+assert.equal(scene.hitsBowl({x:2,y:.75,z:-2.4},{x:2,y:.72,z:-2.8},{x:0,y:.74,z:-2.7,radius:.34}),false);
+assert.ok(scene.streamPath({x:0,y:1.1,z:3},{x:0,y:0,z:-1},levels[0],0,.6).points.length>10);
+assert.ok(levels.some(l=>l.toilet.moveX>0));assert.ok(levels.some(l=>l.obstacles.some(o=>o.moveX||o.moveZ)));assert.ok(levels.some(l=>l.wind.length>0));
+console.log("PYEE 3D scene tests passed: ten rooms, WASD movement, sprint, mouse aim, stream gravity, bowl collision and moving bathroom hazards.");
