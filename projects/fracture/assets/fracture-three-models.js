@@ -29,7 +29,8 @@
   const camera = new THREE.PerspectiveCamera(78, 1, 0.1, 650);
   scene.add(camera);
 
-  scene.add(new THREE.HemisphereLight(0xc8d6e7, 0x25231d, 1.45));
+  const hemisphereLight = new THREE.HemisphereLight(0xc8d6e7, 0x25231d, 1.45);
+  scene.add(hemisphereLight);
   const keyLight = new THREE.DirectionalLight(0xffedcf, 2.0);
   keyLight.position.set(-9, 18, 11);
   scene.add(keyLight);
@@ -463,6 +464,43 @@
     root.userData.kind = kind;
     scene.add(root);
     return root;
+  }
+
+  const atmospherePalette = [
+    { fog: 0x9a9a8b, density: 0.0062, sky: 0xb9c7d1, ground: 0x37372f, key: 0xffdfb2, fill: 0x91a8c0, keyPower: 1.85, fillPower: 0.58 },
+    { fog: 0x8aa17b, density: 0.0085, sky: 0xb8d2b0, ground: 0x293b2a, key: 0xffe0b2, fill: 0x8bb5a0, keyPower: 1.7, fillPower: 0.52 },
+    { fog: 0xb99a73, density: 0.0052, sky: 0xd9c19a, ground: 0x493a2c, key: 0xffe0b5, fill: 0xc0a078, keyPower: 2.05, fillPower: 0.48 },
+    { fog: 0x8b999e, density: 0.0068, sky: 0xc0d0d8, ground: 0x343b40, key: 0xe5f1ff, fill: 0x9bbbd4, keyPower: 1.55, fillPower: 0.72 },
+    { fog: 0x8ba58a, density: 0.0098, sky: 0xc4d7c3, ground: 0x293c31, key: 0xffe5c3, fill: 0x9abfae, keyPower: 1.55, fillPower: 0.62 },
+    { fog: 0xc2a96d, density: 0.0048, sky: 0xd9c59b, ground: 0x493b27, key: 0xffd69a, fill: 0xb7a17c, keyPower: 2.2, fillPower: 0.4 },
+    { fog: 0x9eb9c7, density: 0.0074, sky: 0xd7e8f0, ground: 0x344650, key: 0xe6f4ff, fill: 0xa8c8df, keyPower: 1.65, fillPower: 0.82 },
+    { fog: 0x8b6960, density: 0.0065, sky: 0xb98c76, ground: 0x302321, key: 0xffb77e, fill: 0x9d7065, keyPower: 2.15, fillPower: 0.36 }
+  ];
+  let atmosphereStats = { biome: -1, fogDensity: 0, fogColor: 0, lighting: "default" };
+  function updateAtmosphere(biome) {
+    const index = Math.max(0, Math.min(7, biome | 0));
+    if (atmosphereStats.biome === index) return;
+    const preset = atmospherePalette[index];
+    const fogColor = new THREE.Color(preset.fog);
+    if (!scene.fog || !(scene.fog instanceof THREE.FogExp2)) {
+      scene.fog = new THREE.FogExp2(fogColor, preset.density);
+    } else {
+      scene.fog.color.copy(fogColor);
+      scene.fog.density = preset.density;
+    }
+    hemisphereLight.color.setHex(preset.sky);
+    hemisphereLight.groundColor.setHex(preset.ground);
+    hemisphereLight.intensity = index === 6 ? 1.62 : 1.42;
+    keyLight.color.setHex(preset.key);
+    keyLight.intensity = preset.keyPower;
+    coolFill.color.setHex(preset.fill);
+    coolFill.intensity = preset.fillPower;
+    atmosphereStats = {
+      biome: index,
+      fogDensity: preset.density,
+      fogColor: "#" + preset.fog.toString(16).padStart(6, "0"),
+      lighting: "biome-calibrated"
+    };
   }
 
   const biomePalette = [
@@ -1682,6 +1720,7 @@
   }
 
   function render(view) {
+    updateAtmosphere(view.biome);
     const w = canvas.width, h = canvas.height;
     lastRenderView = {
       level: view.level,
@@ -1762,6 +1801,7 @@
         terrainTiles: terrainRoots.length,
         terrainBuilds,
         continuousLandscape: { ...continuousLandscapeStats },
+        atmosphere: { ...atmosphereStats },
         environmentStats: { ...environmentStats },
         hazardModels: { ...hazardStats },
         terrainVisible: terrainRoots.filter((root) => root.visible).length,
