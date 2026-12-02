@@ -35,18 +35,18 @@
 
     // Staggered crop rows create perspective depth rather than a flat illustration.
     const cropPlants = [];
-    for (let row = 0; row < 43; row++) {
-      const z = 6 - row * 3.15 + (random() - .5) * .32;
-      for (let col = 0; col < 60; col++) {
+    for (let row = 0; row < 34; row++) {
+      const z = 6 - row * 4.0 + (random() - .5) * .32;
+      for (let col = 0; col < 46; col++) {
         if (random() < .11) continue;
-        const x = -50 + col * 1.7 + (row % 2) * .85 + (random() - .5) * .5;
+        const x = -40 + col * 1.78 + (row % 2) * .89 + (random() - .5) * .5;
         cropPlants.push({
           x, z,
           height: .82 + random() * .72,
           lean: (random() - .5) * .22,
           phase: random() * Math.PI * 2,
-          leaves: 3 + Math.floor(random() * 3),
-          blossoms: 3 + Math.floor(random() * 5),
+          leaves: 2 + Math.floor(random() * 3),
+          blossoms: 2 + Math.floor(random() * 3),
           hue: random(),
           scale: .78 + random() * .42
         });
@@ -261,7 +261,7 @@
       ctx.strokeStyle = "rgba(211,221,157,.72)";
       ctx.lineWidth = Math.max(.55, leafWidth * .04);
       ctx.stroke();
-      for (let vein = 1; vein <= 5; vein++) {
+      for (let vein = 1; vein <= (length > 30 ? 5 : length > 15 ? 3 : 1); vein++) {
         const t = vein / 6;
         const vx = length * t;
         const vy = -leafWidth * .06 * t;
@@ -316,7 +316,8 @@
       ctx.bezierCurveTo(screenX - sway * .3, baseY - stemHeight * .36, screenX + sway, baseY - stemHeight * .76, screenX + sway, topY);
       ctx.stroke();
 
-      for (let leaf = 0; leaf < plant.leaves; leaf++) {
+      const leafCount = scale > 19 ? Math.min(4, plant.leaves) : scale > 10 ? 2 : scale > 5 ? 1 : 0;
+      for (let leaf = 0; leaf < leafCount; leaf++) {
         const side = leaf % 2 ? 1 : -1;
         const t = .17 + Math.floor(leaf / 2) * .2 + (leaf % 2) * .04;
         const leafY = baseY - stemHeight * t;
@@ -330,7 +331,7 @@
         );
       }
 
-      const flowerCount = plant.blossoms;
+      const flowerCount = scale > 17 ? Math.min(4, plant.blossoms) : scale > 7 ? 2 : 1;
       for (let bloom = 0; bloom < flowerCount; bloom++) {
         const t = bloom / Math.max(1, flowerCount - 1);
         const bx = screenX + sway * t + Math.sin(plant.phase + bloom * 1.8) * stemHeight * .026;
@@ -514,9 +515,13 @@
       ctx.fillRect(0, 0, width, height);
     }
 
+    let lastFrame = 0;
     function tick(now) {
       if (!running || document.hidden || motionQuery.matches) return;
-      draw(now);
+      if (now - lastFrame >= 1000 / 30) {
+        draw(now);
+        lastFrame = now;
+      }
       raf = requestAnimationFrame(tick);
     }
 
