@@ -24,7 +24,8 @@ The browser version is the gameplay reference. The planned Android edition will 
 PYEE can be installed as an offline-capable Progressive Web App for browser playtesting.
 
 - `manifest.webmanifest`: standalone app identity and landscape preference.
-- `icon.svg`: scalable any-purpose and maskable icon.
+- `icon-192.png` and `icon-512.png`: raster install icons required by Chromium; the 512px version is maskable.
+- `icon.svg`: scalable fallback icon.
 - `sw.js`: scoped application-shell cache with network-first navigation and offline fallback.
 - `pwa.js`: service-worker registration, connection indicator and Android install prompt.
 - First visit requires internet so the game shell can be cached. Google Fonts are optional and fall back to system fonts offline.

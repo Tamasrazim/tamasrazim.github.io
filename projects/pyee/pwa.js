@@ -2,19 +2,20 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const installButton=$("installButton"),offlineStatus=$("offlineStatus"),guideStatus=$("offlineGuideStatus");
-let installPrompt=null;
+let installPrompt=null,cacheReady=false,cacheFailed=false;
 const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
 function setStatus(){
 const offline=!navigator.onLine;
-const label=offline?"OFFLINE MODE":"OFFLINE READY";
+const label=cacheFailed?(offline?"OFFLINE UNAVAILABLE":"WEB ONLY"):!cacheReady?"CHECKING OFFLINE CACHE":offline?"OFFLINE MODE":"OFFLINE READY";
 for(const node of [offlineStatus,guideStatus]){
   if(!node)continue;
   node.textContent=label;
   node.classList.toggle("offline",offline);
-  node.classList.remove("failed");
+  node.classList.toggle("failed",cacheFailed);
 }
 }
 function setUnavailable(){
+cacheFailed=true;
 for(const node of [offlineStatus,guideStatus]){
   if(!node)continue;
   node.textContent="OFFLINE CACHE UNAVAILABLE";
@@ -29,7 +30,7 @@ if("serviceWorker" in navigator){
   navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"})
     .then(async registration=>{
       await navigator.serviceWorker.ready;
-      setStatus();
+      cacheReady=true;cacheFailed=false;setStatus();
       registration.update().catch(()=>{});
     })
     .catch(setUnavailable);

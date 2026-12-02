@@ -13,8 +13,16 @@ assert.equal(manifest.short_name,"PYEE");
 assert.equal(manifest.display,"standalone");
 assert.equal(manifest.orientation,"landscape");
 assert.equal(manifest.scope,"./");
-assert.ok(manifest.icons.some(icon=>icon.src==="./icon.svg"&&icon.sizes==="any"&&icon.purpose.includes("maskable")));
-for(const asset of ["./index.html","./style.css","./core.js","./levels.js","./game.js","./pwa.js","./manifest.webmanifest","./icon.svg","./privacy/index.html"]){
+assert.ok(manifest.icons.some(icon=>icon.src==="./icon-192.png"&&icon.sizes==="192x192"&&icon.purpose==="any"));
+assert.ok(manifest.icons.some(icon=>icon.src==="./icon-512.png"&&icon.sizes==="512x512"&&icon.purpose.includes("maskable")));
+assert.ok(manifest.icons.some(icon=>icon.src==="./icon.svg"&&icon.sizes==="any"));
+for(const [file,size] of [["icon-192.png",192],["icon-512.png",512]]){
+  const png=fs.readFileSync(path.join(root,file));
+  assert.equal(png.subarray(1,4).toString(),"PNG","icon is a valid PNG");
+  assert.equal(png.readUInt32BE(16),size,"icon width matches "+size);
+  assert.equal(png.readUInt32BE(20),size,"icon height matches "+size);
+}
+for(const asset of ["./index.html","./style.css","./core.js","./levels.js","./game.js","./pwa.js","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./privacy/index.html"]){
   assert.ok(worker.includes('"'+asset+'"'),"offline worker precaches "+asset);
 }
 assert.ok(worker.includes('request.mode==="navigate"'),"navigation has an offline fallback");

@@ -3,7 +3,7 @@ const CACHE_NAME="pyee-shell-v1";
 const SCOPE=self.registration.scope;
 const assetPaths=[
   "./","./index.html","./style.css","./core.js","./levels.js","./game.js","./pwa.js",
-  "./manifest.webmanifest","./icon.svg","./privacy/index.html"
+  "./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./privacy/index.html"
 ];
 const assetUrls=assetPaths.map(path=>new URL(path,SCOPE).href);
 self.addEventListener("install",event=>{
