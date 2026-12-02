@@ -13,7 +13,7 @@ BNC AgroCare includes the public website, searchable product catalogue and local
 - `experience/site.css` — cinematic dark interface with warm mustard-gold accents, kept visually separate from the natural field environment. Product information, catalogue and contact content remain regular HTML.
 - `experience/trilyva-field-film.js` — deterministic 12-second atmospheric animation using TRILYVA's `window.renderFrame(time, frame, fps, ctx, width, height)` contract. Includes the optional WGSL fragment descriptor for TRILYVA's WebGPU export path.
 - Three.js `0.180.0` is loaded from pinned jsDelivr and unpkg URLs. A focused warm directional sun casts field shadows, with cool sky fill and a low-intensity warm rim balancing the canopy. Soil, sky, clouds, vegetation, flowers and field details are generated from code and materials; the crop scene does not depend on stock photography.
-- Scrolling changes the camera from a close ground-level view among mustard plants to a wider elevated view across the field. Plant leaves, flower branches and cloud formations move gently, and reduced-motion settings are respected.
+- Scrolling changes the camera from a close ground-level view among mustard plants to a wider elevated view across the field. Crop leaves and foreground grass move in a shared wind rhythm; distant grass remains a static level of detail. Field wind updates are throttled independently from the 60 fps camera/render loop, and reduced-motion settings stop the wind.
 
 ## Workspaces
 
