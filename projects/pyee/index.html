@@ -5,7 +5,7 @@
 <meta name="description" content="PYEE is a silly physics arcade game. Pull back, aim the arc, dodge bathroom obstacles and land the golden stream in the toilet.">
 <link rel="canonical" href="https://tamasrazim.github.io/projects/pyee/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tamasrazim"><meta property="og:title" content="PYEE — Aim. Arc. Splash.">
-<meta property="og:description" content="A tiny physics arcade game about landing an absolutely immaculate toilet shot.">
+<meta property="og:description" content="A ten-room physics challenge. Guide a very human player through moving obstacles, crosswinds and increasingly unforgiving toilet targets.">
 <meta property="og:url" content="https://tamasrazim.github.io/projects/pyee/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,19 +14,20 @@
 </head><body>
 <header class="topbar"><a class="brand" href="/" aria-label="Tamasrazim home"><span class="brand-mark">T</span><span>tamasrazim</span></a><span class="topbar-label">A SMALL PHYSICS EXPERIMENT</span><a class="back-link" href="/projects/">ALL PROJECTS <span aria-hidden="true">↗</span></a></header>
 <main class="shell">
-<section class="hero"><div><p class="eyebrow"><span class="live-dot"></span> BROWSER ARCADE / EXPERIMENT 001</p><h1>PYEE<span>!</span></h1><p class="hero-line">Aim. Arc. Splash.</p><p class="hero-description">A game of precision, questionable priorities, and one very important target. Pull back like a slingshot, find the angle, and make every drop count.</p></div><div class="hero-stamp" aria-hidden="true"><span>THE<br>GOLDEN<br>SHOT</span><small>P / 001</small></div></section>
+<section class="hero"><div><p class="eyebrow"><span class="live-dot"></span> BROWSER ARCADE / EXPERIMENT 001</p><h1>PYEE<span>!</span></h1><p class="hero-line">Aim. Arc. Splash.</p><p class="hero-description">One human. Ten increasingly cursed bathrooms. Read the wind, slip past moving barriers and land a stream in a target that keeps getting smaller.</p></div><div class="hero-stamp" aria-hidden="true"><span>THE<br>HUMAN<br>FACTOR</span><small>P / 010</small></div></section>
 <section class="game-section" aria-label="PYEE game">
-<div class="scorebar"><div><span>ROUND</span><strong id="levelNumber">01 / 06</strong></div><div class="room"><span>LOCATION</span><strong id="levelName">THE WARM-UP</strong></div><div><span>SHOTS LEFT</span><strong id="shotsLeft">05</strong></div><div><span>SCORE</span><strong id="scoreValue">00000</strong></div><div><span>BEST</span><strong id="bestValue">00000</strong></div></div>
-<div class="game-frame"><canvas id="gameCanvas" width="1100" height="620" tabindex="0" aria-label="Drag from the gold nozzle to aim, then release to launch a stream toward the toilet.">Canvas is required to play PYEE.</canvas><div class="frame-label top">PYEE / PHYSICS SIMULATION</div><div class="frame-label bottom">MOUSE · TOUCH · KEYBOARD</div></div>
-<div class="game-status" aria-live="polite"><i id="statusIndicator"></i><span id="statusText">Pull back from the gold nozzle, then release.</span><small id="shotReadout">5 SHOTS IN THE TANK</small></div>
+<div class="scorebar"><div><span>ROOM</span><strong id="levelNumber">01 / 10</strong></div><div class="room"><span>LOCATION</span><strong id="levelName">FIRST STALL</strong></div><div><span>THREAT</span><strong id="difficultyLabel">ROOKIE</strong></div><div><span>SHOTS LEFT</span><strong id="shotsLeft">04</strong></div><div><span>SCORE</span><strong id="scoreValue">00000</strong></div><div><span>BEST</span><strong id="bestValue">00000</strong></div></div>
+<div class="level-track" id="levelTrack" aria-label="Ten-room campaign progress"></div>
+<div class="game-frame"><canvas id="gameCanvas" width="1100" height="620" tabindex="0" aria-label="Drag from the human character to aim, then release to send the stream past the obstacles and into the toilet.">Canvas is required to play PYEE.</canvas><div class="frame-label top">PYEE / PHYSICS SIMULATION</div><div class="frame-label bottom">MOUSE · TOUCH · KEYBOARD</div></div>
+<div class="game-status" aria-live="polite"><i id="statusIndicator"></i><span id="statusText">Pull back from the character, then release.</span><small id="shotReadout">5 SHOTS IN THE TANK</small></div>
 <div class="control-deck"><div class="aim-controls"><div class="control-heading"><span>01 / TRAJECTORY</span><span>FINE TUNE YOUR SHOT</span></div>
-<label for="angleInput"><span>ANGLE <output id="angleOutput">22°</output></span><input id="angleInput" type="range" min="8" max="55" value="22"><small>LOW ARC <b>HIGH ARC</b></small></label>
+<label for="angleInput"><span>ANGLE <output id="angleOutput">22°</output></span><input id="angleInput" type="range" min="8" max="62" value="26"><small>LOW ARC <b>HIGH ARC</b></small></label>
 <label for="powerInput"><span>POWER <output id="powerOutput">100%</output></span><input id="powerInput" type="range" min="25" max="100" value="100"><small>GENTLE <b>FULL SEND</b></small></label></div>
 <div class="action-controls"><div class="control-heading"><span>02 / LAUNCH</span><span>MAKE IT COUNT</span></div><button class="fire-button" id="fireButton" type="button">FIRE! <span>↗</span></button><div class="secondary-actions"><button id="retryButton" type="button">RETRY ROUND</button><button id="nextButton" type="button" disabled>NEXT ROUND →</button></div></div></div></section>
 <section class="howto"><div><span>HOW TO PLAY</span><h2>Pull back.<br><em>Let it fly.</em></h2></div><div class="howto-steps">
-<article><b>01</b><h3>Grab the nozzle</h3><p>Drag from the gold tip. Pull back and down to set your launch angle and power, Angry Birds style.</p></article>
-<article><b>02</b><h3>Read the room</h3><p>Bathroom shelves, paper towers, fans and moving targets can mess with a perfect arc. Watch the dotted trajectory.</p></article>
-<article><b>03</b><h3>Hit the bowl</h3><p>You get five shots per round. Land one in the opening to clear the room and earn a cleaner score.</p></article>
+<article><b>01</b><h3>Find your angle</h3><p>Drag from the character. Pull back to set the launch angle and power, Angry Birds style.</p></article>
+<article><b>02</b><h3>Read the room</h3><p>Moving doors, shelves, twin fans and shifting toilets will ruin a lazy shot. Read the dotted trajectory and the wind.</p></article>
+<article><b>03</b><h3>Hit the bowl</h3><p>Only four shots per room. Targets shrink, wind gets nastier and obstacles start moving. Clear all ten rooms.</p></article>
 </div></section>
-<footer class="footer"><span>PYEE / A VERY SERIOUS AIMING GAME</span><span>BUILT BY TAMASRAZIM</span><a href="/projects/">BACK TO PROJECTS ↗</a></footer>
+<footer class="footer"><span>PYEE / TEN ROOMS. FOUR SHOTS EACH.</span><span>BUILT BY TAMASRAZIM</span><a href="/projects/">BACK TO PROJECTS ↗</a></footer>
 </main><script src="./game.js" defer></script></body></html>
