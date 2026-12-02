@@ -4,21 +4,19 @@ const canvas=document.getElementById("gameCanvas"),ctx=canvas.getContext("2d",{a
 if(!ctx){$("statusText").textContent="Canvas rendering is not available.";return;}
 const W=1100,H=620,FLOOR=530,G=700,MAX=4,O={x:150,y:427},aIn=$("angleInput"),pIn=$("powerInput");
 const rooms=window.PYEE_LEVELS,CORE=window.PYEE_CORE;
-const s={room:0,shots:0,score:0,best:0,time:0,drops:[],sprays:[],spray:0,clock:0,aim:false,pointer:null,drag:0,angle:26,power:100,shotAngle:26,shotSpeed:0,shotTime:0,active:false,won:false,over:false,done:false,last:0};
-try{s.best=Math.max(0,Number(localStorage.getItem("pyee-best")||0));}catch(_){}
-const clamp=CORE.clamp,rand=(l,h)=>l+Math.random()*(h-l),room=()=>rooms[s.room],speed=()=>350+s.power*4.1;
-const source=()=>({x:O.x+26,y:O.y-6});
+if(!Array.isArray(rooms)||rooms.length!==10||!CORE){$("statusText").textContent="PYEE could not load its game data. Refresh to try again.";return;}
+const SAVE_KEY="pyee-save-v1";
+function readSave(){try{const value=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(!value||value.schema!==1)return null;return{unlocked:CORE.clamp(Number(value.unlocked)||0,0,9),resumeRoom:CORE.clamp(Number(value.resumeRoom)||0,0,9),score:Math.max(0,Number(value.score)||0),best:Math.max(0,Number(value.best)||0),bestByRoom:Array.from({length:10},(_,i)=>Math.max(0,Number(value.bestByRoom?.[i])||0)),stars:Array.from({length:10},(_,i)=>CORE.clamp(Number(value.stars?.[i])||0,0,3)),sound:value.sound!==false};}catch(_){return null;}}
+const stored=readSave();
+const s={room:stored?stored.resumeRoom:0,shots:0,score:stored?stored.score:0,best:stored?stored.best:0,bestByRoom:stored?stored.bestByRoom:Array(10).fill(0),stars:stored?stored.stars:Array(10).fill(0),unlocked:stored?stored.unlocked:0,resumeRoom:stored?stored.resumeRoom:0,time:0,drops:[],sprays:[],spray:0,clock:0,aim:false,pointer:null,drag:0,angle:26,power:100,shotAngle:26,shotSpeed:0,shotTime:0,active:false,won:false,over:false,done:false,screen:"menu",sound:stored?stored.sound:true,last:0};
+const clamp=CORE.clamp,rand=(l,h)=>l+Math.random()*(h-l),room=()=>rooms[s.room],speed=()=>CORE.constants.baseSpeed+s.power*CORE.constants.powerSpeed;
+const source=()=>({x:O.x+24,y:O.y+10});
 const targetAt=(time=s.time)=>CORE.targetAt(room(),time,FLOOR),target=()=>targetAt();
 const blocksAt=(time=s.time)=>CORE.blocksAt(room(),time),windAt=(x,y,time)=>CORE.windAt(room(),x,y,time),inside=CORE.inside,hitsTarget=CORE.hitsTarget;
-
-const s={room:0,shots:0,score:0,best:0,time:0,drops:[],sprays:[],spray:0,clock:0,aim:false,pointer:null,drag:0,angle:26,power:100,shotAngle:26,shotSpeed:0,shotTime:0,active:false,won:false,over:false,done:false,last:0};
-try{s.best=Math.max(0,Number(localStorage.getItem("pyee-best")||0));}catch(_){}
-const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),rand=(l,h)=>l+Math.random()*(h-l),room=()=>rooms[s.room],speed=()=>320+s.power*4.4;
-const source=()=>({x:O.x+26,y:O.y-6});
-function targetAt(time=s.time){const r=room();return{x:r.x+(r.move?Math.sin(time*r.move)*r.amp:0),y:FLOOR-75+(r.yAmp?Math.sin(time*r.move*.73+.8)*r.yAmp:0),rx:r.rx,ry:r.ry};}
-const target=()=>targetAt();
-function blocksAt(time=s.time){return room().blocks.map(b=>({...b,x:b.x+(b.moveX?Math.sin(time*(b.rate||1)+(b.phase||0))*b.moveX:0),y:b.y+(b.moveY?Math.sin(time*(b.rate||1)+(b.phase||0))*b.moveY:0)}));}
-function windAt(x,y,time){let ax=0,ay=0;for(const z of room().zones){if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){const gust=.78+.22*Math.sin(time*3.6+(z.phase||0));ax+=z.wind*gust;ay+=(z.lift||0)*gust;}}return{x:ax,y:ay};}
+let audioContext=null,accumulator=0;
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({schema:1,unlocked:s.unlocked,resumeRoom:s.resumeRoom,score:s.score,best:s.best,bestByRoom:s.bestByRoom,stars:s.stars,sound:s.sound}));}catch(_){}}
+function tone(from,to,duration=.14,type="sine",volume=.045){if(!s.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audioContext)audioContext=new Audio();if(audioContext.state==="suspended")audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type=type;osc.frequency.setValueAtTime(from,now);osc.frequency.exponentialRampToValueAtTime(Math.max(1,to),now+duration);gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration);}catch(_){}}
+function soundEffect(kind){if(kind==="launch")tone(230,520,.12,"triangle",.035);else if(kind==="clear"){tone(420,840,.22,"sine",.055);setTimeout(()=>tone(620,1120,.28,"sine",.045),110);}else if(kind==="fail")tone(210,85,.28,"sawtooth",.022);else if(kind==="tap")tone(320,380,.055,"sine",.02);}
 function say(t,kind=""){$("statusText").textContent=t;$("statusIndicator").className=kind;}
 function sync(){s.angle=+aIn.value;s.power=+pIn.value;$("angleOutput").textContent=s.angle+"°";$("powerOutput").textContent=s.power+"%";}
 function hud(){
@@ -27,17 +25,69 @@ $("levelName").textContent=room().name;$("difficultyLabel").textContent=room().t
 $("shotsLeft").textContent=String(MAX-s.shots).padStart(2,"0");
 $("scoreValue").textContent=String(s.score).padStart(5,"0");$("bestValue").textContent=String(s.best).padStart(5,"0");
 $("shotReadout").textContent=s.won?"ROOM CLEARED":s.over?"TANK EMPTY":(MAX-s.shots)+" SHOTS IN THE TANK";
-$("fireButton").disabled=s.won||s.over||s.active;$("nextButton").disabled=!s.won||s.done;
+$("fireButton").disabled=s.screen!=="playing"||s.won||s.over||s.active;$("nextButton").disabled=!s.won||s.done;
+$("pauseButton").hidden=s.screen!=="playing";$("soundButton").textContent=s.sound?"SOUND ON":"SOUND OFF";$("soundButton").setAttribute("aria-pressed",String(s.sound));
+aIn.disabled=pIn.disabled=s.screen!=="playing";
 $("levelTrack").innerHTML=rooms.map((r,i)=>'<span class="'+(i<s.room?"cleared":i===s.room?"current":"locked")+'" title="Room '+(i+1)+': '+r.name+'"></span>').join("");
 }
-function reset(){s.shots=0;s.drops=[];s.sprays=[];s.spray=0;s.clock=0;s.aim=false;s.pointer=null;s.drag=0;s.active=false;s.won=false;s.over=false;s.done=false;sync();hud();say("Four shots. Ten stalls. Try to keep your dignity.");}
-function next(){if(!s.won||s.done)return;if(s.room===rooms.length-1){s.done=true;say("Ten rooms. One bathroom legend.","good");hud();return;}s.room++;reset();say("Room "+(s.room+1)+": "+room().name+". No easy angles now.");}
+function hideOverlay(){$("gameOverlay").hidden=true;}
+function showOverlay(mode,returnTo="menu"){
+s.overlayMode=mode;s.helpReturn=returnTo;
+const primary=$("overlayPrimary"),secondary=$("overlaySecondary"),tertiary=$("overlayTertiary");
+let c;
+if(mode==="menu"){
+const progress=s.unlocked>0||s.resumeRoom>0||s.score>0;
+c={kicker:"TEN-ROOM PHYSICS CAMPAIGN",title:"PYEE!",body:"One human. Four shots per room. Ten bathrooms designed by someone who clearly has a problem.",primary:progress?"CONTINUE":"START CAMPAIGN",secondary:progress?"NEW CAMPAIGN":"HOW TO PLAY",tertiary:progress?"HOW TO PLAY":null};
+}else if(mode==="paused")c={kicker:"TAKE A BREATHER",title:"PAUSED",body:"The fans are still waiting. Your dignity can wait too.",primary:"RESUME",secondary:"RESTART ROOM",tertiary:"MAIN MENU"};
+else if(mode==="help")c={kicker:"FIELD MANUAL",title:"HOW TO PLAY",body:"Drag back from the character and release. The farther you pull, the more power you add. Adjust angle and power with the sliders. Four shots per room. Read the dotted arc, watch moving barriers and use the wind to your advantage. Land inside the bowl to clear the room. One shot earns three stars.",primary:"GOT IT",secondary:null,tertiary:null};
+else if(mode==="failed")c={kicker:"ROUND OVER",title:"OUT OF JUICE",body:"Four shots used. Study the route, change the angle and give that room another go.",primary:"RETRY ROOM",secondary:"MAIN MENU",tertiary:null};
+else if(mode==="won")c={kicker:"ROOM CLEARED",title:"CLEAN HIT!",body:"Room "+(s.room+1)+" cleared in "+s.shots+" shot"+(s.shots===1?"":"s")+". "+CORE.starsForClear(s.shots)+" stars earned. The next bathroom is worse.",primary:"NEXT ROOM",secondary:"REPLAY ROOM",tertiary:"MAIN MENU"};
+else c={kicker:"CAMPAIGN COMPLETE",title:"GOLDEN FLUSH",body:"All ten rooms cleared. You are now legally too good at this.",primary:"PLAY AGAIN",secondary:"MAIN MENU",tertiary:null};
+$("overlayKicker").textContent=c.kicker;$("overlayTitle").textContent=c.title;$("overlayText").textContent=c.body;
+primary.textContent=c.primary;secondary.textContent=c.secondary||"";secondary.hidden=!c.secondary;
+tertiary.textContent=c.tertiary||"";tertiary.hidden=!c.tertiary;$("gameOverlay").hidden=false;
+}
+function reset(){
+s.shots=0;s.drops=[];s.sprays=[];s.spray=0;s.clock=0;s.time=0;s.aim=false;s.pointer=null;s.drag=0;
+s.active=false;s.won=false;s.over=false;s.done=false;s.screen="playing";accumulator=0;
+hideOverlay();sync();hud();say("Four shots. Ten rooms. Keep your dignity.");
+}
+function toMenu(){s.screen="menu";s.active=false;s.spray=0;s.aim=false;s.drops=[];accumulator=0;showOverlay("menu");hud();}
+function newCampaign(){s.room=0;s.score=0;s.resumeRoom=0;persist();reset();}
+function continueCampaign(){s.room=clamp(s.resumeRoom,0,s.unlocked);reset();}
+function pause(){if(s.screen!=="playing")return;s.screen="paused";accumulator=0;showOverlay("paused");hud();}
+function next(){
+if(!s.won||s.done)return;
+if(s.room===rooms.length-1){s.done=true;s.screen="done";persist();showOverlay("done");say("Ten rooms. One bathroom legend.","good");hud();return;}
+s.room++;s.resumeRoom=s.room;persist();reset();say("Room "+(s.room+1)+": "+room().name+". No easy angles now.");
+}
+function handleOverlay(action){
+soundEffect("tap");
+switch(s.overlayMode){
+case"menu":
+if(action==="primary")((s.unlocked>0||s.resumeRoom>0||s.score>0)?continueCampaign():newCampaign());
+else if(action==="secondary"&&s.unlocked>0)newCampaign();
+else if(action==="secondary"||action==="tertiary")showOverlay("help","menu");
+break;
+case"help":showOverlay(s.helpReturn||"menu");break;
+case"paused":
+if(action==="primary"){s.screen="playing";hideOverlay();s.last=0;hud();}
+else if(action==="secondary")reset();else if(action==="tertiary")toMenu();
+break;
+case"failed":if(action==="primary")reset();else if(action==="secondary")toMenu();break;
+case"won":if(action==="primary")next();else if(action==="secondary")reset();else if(action==="tertiary")toMenu();break;
+case"done":if(action==="primary")newCampaign();else if(action==="secondary")toMenu();break;
+}
+}
+$("overlayPrimary").addEventListener("click",()=>handleOverlay("primary"));
+$("overlaySecondary").addEventListener("click",()=>handleOverlay("secondary"));
+$("overlayTertiary").addEventListener("click",()=>handleOverlay("tertiary"));
 function splash(x,y,good=false){for(let i=0;i<(good?38:11);i++){const a=rand(-Math.PI,Math.PI),v=rand(good?55:25,good?235:105);s.sprays.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(good?80:20),age:0,life:rand(.35,.85),r:rand(1.4,good?4.2:2.8)});}}
-function drop(){const o=source(),a=s.shotAngle*Math.PI/180,v=s.shotSpeed;s.drops.push({x:o.x,y:o.y,vx:Math.cos(a)*v+rand(-5,5),vy:-Math.sin(a)*v+rand(-3,3),r:rand(2,4),age:0,tail:[],dead:false});}
-function fire(){if(s.won||s.over||s.active||s.shots>=MAX)return;sync();s.shotAngle=s.angle;s.shotSpeed=speed();s.shotTime=s.time;s.shots++;s.spray=.56;s.clock=0;s.active=true;for(let i=0;i<3;i++)drop();say("FULL STREAM. Thread the gap.");hud();}
+function drop(){const o=source(),a=s.shotAngle*Math.PI/180,v=s.shotSpeed;s.drops.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,r:rand(2,4),age:0,tail:[],dead:false});}
+function fire(){if(s.screen!=="playing"||s.won||s.over||s.active||s.shots>=MAX)return;sync();s.shotAngle=s.angle;s.shotSpeed=speed();s.shotTime=s.time;s.shots++;s.spray=.56;s.clock=0;s.active=true;for(let i=0;i<3;i++)drop();soundEffect("launch");say("FULL STREAM. Thread the gap.");hud();}
 function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 function aimAt(p){const dx=O.x-p.x,dy=p.y-O.y;s.drag=Math.hypot(dx,dy);if(dx<1)return;s.angle=clamp(Math.atan2(dy,dx)*180/Math.PI,8,62);s.power=clamp(s.drag/2.25,25,100);aIn.value=Math.round(s.angle);pIn.value=Math.round(s.power);sync();}
-canvas.addEventListener("pointerdown",e=>{if(s.won||s.over||s.active)return;const p=pos(e);if(Math.hypot(p.x-O.x,p.y-O.y)>125)return;s.aim=true;s.pointer=p;s.drag=0;try{canvas.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+canvas.addEventListener("pointerdown",e=>{if(s.screen!=="playing"||s.won||s.over||s.active)return;const p=pos(e);if(Math.hypot(p.x-O.x,p.y-O.y)>125)return;s.aim=true;s.pointer=p;s.drag=0;try{canvas.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
 canvas.addEventListener("pointermove",e=>{if(!s.aim)return;s.pointer=pos(e);aimAt(s.pointer);e.preventDefault();});
 canvas.addEventListener("pointerup",e=>{if(!s.aim)return;s.pointer=pos(e);aimAt(s.pointer);const go=s.drag>16;s.aim=false;s.pointer=null;if(go)fire();});
 canvas.addEventListener("pointercancel",()=>{s.aim=false;s.pointer=null;});
@@ -53,9 +103,7 @@ const next=CORE.stepProjectile(p,room(),s.time,dt,G);p.x=next.x;p.y=next.y;p.vx=
 if(p.tail.length>5)p.tail.shift();p.tail.push({x:p.x,y:p.y});
 const t=targetAt(s.time);
 if(hitsTarget(p,t)){
-s.won=true;s.active=false;s.spray=0;s.drops=[];s.score+=100+Math.max(0,(MAX-s.shots)*45)+Math.max(0,10-s.room)*8;
-if(s.score>s.best){s.best=s.score;try{localStorage.setItem("pyee-best",s.best);}catch(_){}}
-splash(t.x,t.y,true);say("CLEAN HIT. Somehow, impeccable aim.","good");hud();break;
+s.won=true;s.active=false;s.spray=0;s.drops=[];s.screen="won";const earned=CORE.scoreForClear(s.shots,s.room);s.score+=earned;s.stars[s.room]=Math.max(s.stars[s.room],CORE.starsForClear(s.shots));s.bestByRoom[s.room]=Math.max(s.bestByRoom[s.room],earned);s.unlocked=Math.max(s.unlocked,Math.min(9,s.room+1));s.resumeRoom=Math.min(9,s.room+1);if(s.score>s.best)s.best=s.score;persist();soundEffect("clear");splash(t.x,t.y,true);showOverlay("won");say("CLEAN HIT. Somehow, impeccable aim.","good");hud();break;
 }
 let blocked=false;for(const b of liveBlocks)if(inside(p,b)){blocked=true;splash(p.x,p.y);break;}
 if(blocked||p.y>FLOOR-5||p.x>W+20||p.x< -20||p.y>H+20||p.age>2.4)p.dead=true;
@@ -64,7 +112,7 @@ s.drops=s.drops.filter(p=>!p.dead);
 for(const q of s.sprays){q.age+=dt;q.vy+=420*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}
 s.sprays=s.sprays.filter(q=>q.age<q.life&&q.y<H+20);
 if(s.active&&s.spray<=0&&s.drops.length===0&&!s.won){
-s.active=false;if(s.shots>=MAX){s.over=true;say("Tank empty. The toilet wins this round.","bad");}
+s.active=false;if(s.shots>=MAX){s.over=true;s.screen="over";soundEffect("fail");showOverlay("failed");say("Tank empty. The toilet wins this round.","bad");}
 else say("Missed. The room gets less forgiving from here.","bad");hud();
 }
 }
@@ -164,18 +212,29 @@ function effects(){
 for(const p of s.drops){ctx.save();if(p.tail.length>1){ctx.beginPath();ctx.moveTo(p.tail[0].x,p.tail[0].y);for(let i=1;i<p.tail.length;i++)ctx.lineTo(p.tail[i].x,p.tail[i].y);ctx.strokeStyle="#f1c64e70";ctx.lineWidth=2;ctx.stroke();}const g=ctx.createRadialGradient(p.x-1,p.y-1,.3,p.x,p.y,p.r*2.5);g.addColorStop(0,"#fff4bd");g.addColorStop(.35,"#f5d65e");g.addColorStop(1,"#dc9f23");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.8,p.r*1.35,-.18,0,Math.PI*2);ctx.fill();ctx.restore();}
 for(const q of s.sprays){ctx.save();ctx.globalAlpha=clamp(1-q.age/q.life,0,1);ctx.fillStyle="#f3d35d";ctx.beginPath();ctx.arc(q.x,q.y,q.r*clamp(1-q.age/q.life,0,1),0,Math.PI*2);ctx.fill();ctx.restore();}
 }
-function overlay(){
-if(!s.won&&!s.over&&!s.done)return;
-ctx.fillStyle="#080d0dc9";ctx.fillRect(0,0,W,H);ctx.textAlign="center";ctx.fillStyle=s.over?"#f08b6d":"#f5d36a";ctx.font="800 43px 'Unbounded',sans-serif";ctx.fillText(s.done?"CAMPAIGN COMPLETE":s.won?"ROOM CLEARED":"OUT OF JUICE",W/2,H/2-21);
-ctx.fillStyle="#d4ddd5";ctx.font="11px monospace";ctx.fillText(s.done?"TEN STALLS. ONE BATHROOM LEGEND.":s.won?"A CLEAN LANDING. ROOM "+(s.room+1)+" CLEARED.":"THE TANK IS EMPTY. RESET AND REPLAN.",W/2,H/2+18);
-ctx.fillStyle="#9eaaa1";ctx.font="9px monospace";ctx.fillText(s.done?"YOU HAVE EARNED THE GOLDEN FLUSH":s.won?"NEXT ROOM IS EVEN LESS FORGIVING":"FOUR SHOTS. NO REFUNDS.",W/2,H/2+47);
-}
+function overlay(){}
 function draw(){
 background();obstacles();human();stream();toilet();arc();effects();
 const t=target();ctx.fillStyle="#c8d5cc";ctx.font="700 8px monospace";ctx.fillText("TARGET / "+String(s.room+1).padStart(2,"0"),t.x-39,FLOOR-238);
 if(room().zones.length){ctx.fillStyle="#9de2d8";ctx.fillText("AIR DISTURBANCE",472,170);}
 ctx.fillStyle="#c2c8bf";ctx.font="700 8px monospace";ctx.fillText("HUMAN / PLAYER 01",O.x-35,302);overlay();
 }
-function frame(now){if(!s.last)s.last=now;const dt=Math.min(.033,Math.max(0,(now-s.last)/1000));s.last=now;if(!document.hidden)update(dt);draw();requestAnimationFrame(frame);}
-sync();hud();draw();document.addEventListener("visibilitychange",()=>{s.last=0;});requestAnimationFrame(frame);
+function frame(now){
+if(!s.last)s.last=now;
+const elapsed=clamp((now-s.last)/1000,0,.1);s.last=now;
+if(!document.hidden&&s.screen==="playing"){
+accumulator=Math.min(.1,accumulator+elapsed);let steps=0;
+while(accumulator>=CORE.constants.fixedStep&&steps<12&&s.screen==="playing"){update(CORE.constants.fixedStep);accumulator-=CORE.constants.fixedStep;steps++;}
+if(steps===12)accumulator=0;
+}else accumulator=0;
+draw();requestAnimationFrame(frame);
+}
+$("pauseButton").addEventListener("click",pause);
+$("soundButton").addEventListener("click",()=>{s.sound=!s.sound;persist();hud();soundEffect("tap");});
+$("retryButton").addEventListener("click",()=>{if(s.screen==="over"||s.screen==="won")reset();});
+$("nextButton").addEventListener("click",next);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(s.screen==="playing")pause();else if(s.screen==="paused"){s.screen="playing";hideOverlay();s.last=0;hud();}}});
+sync();hud();say("Ready when you are. Ten rooms. Four shots each.");showOverlay("menu");draw();
+document.addEventListener("visibilitychange",()=>{s.last=0;if(document.hidden&&s.screen==="playing")pause();});
+requestAnimationFrame(frame);
 })();

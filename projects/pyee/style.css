@@ -18,3 +18,20 @@ h1{font:800 clamp(62px,9vw,104px)/.9 "Unbounded",sans-serif;letter-spacing:-.105
 @media(max-width:760px){.shell,.topbar{width:calc(100% - 28px)}.topbar{height:62px}.topbar-label{display:none}.hero{padding:42px 0 30px;min-height:0}.hero-stamp{width:92px;height:92px;font-size:8px}.scorebar{grid-template-columns:repeat(4,1fr)}.scorebar .room{grid-column:span 2;grid-row:2;border-top:1px solid #ffffff18}.scorebar>div:nth-child(3),.scorebar>div:nth-child(4),.scorebar>div:nth-child(5){border-bottom:1px solid #ffffff18}.control-deck,.howto{grid-template-columns:1fr}.howto{gap:18px;padding:48px 0}}
 @media(max-width:480px){.shell,.topbar{width:calc(100% - 20px)}.brand{font-size:9px}.brand-mark{width:27px;height:27px}.hero{align-items:flex-start}.hero-stamp{width:76px;height:76px;margin-top:14px;font-size:7px}.eyebrow{font-size:7px}h1{font-size:62px}.hero-description{font-size:9px}.game-section{padding:6px}.scorebar>div{padding:9px 7px;min-height:51px}.scorebar span{font-size:6px}.scorebar strong{font-size:8px}.game-status{padding:0 8px;font-size:8px;gap:7px;flex-wrap:wrap}.game-status small{font-size:6px}.frame-label{font-size:5px}.frame-label.top{top:7px;left:7px}.frame-label.bottom{right:7px;bottom:7px}.aim-controls,.action-controls{padding:12px}.howto-steps{grid-template-columns:1fr;gap:18px}.howto-steps article{padding-left:12px}.howto-steps h3{margin:9px 0 5px}.footer{font-size:6px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.game-tools{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;margin:-1px 0 10px;border:1px solid #ffffff18;background:#090d0f;color:#7e8982;font-size:7px;letter-spacing:.16em}
+.game-tools>div{display:flex;gap:7px}
+.game-tools button{height:28px;padding:0 12px;border:1px solid #ffffff2b;background:#151c1e;color:#c8d1c9;font-size:7px;letter-spacing:.12em;cursor:pointer}
+.game-tools button[hidden]{display:none}
+.game-tools button[aria-pressed="true"]{border-color:#e7ba4266;color:var(--bright)}
+.game-overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:20px;background:#05090bdc;backdrop-filter:blur(8px)}
+.game-overlay[hidden]{display:none}
+.overlay-panel{width:min(520px,100%);padding:clamp(20px,4vw,36px);border:1px solid #e7ba4255;background:linear-gradient(145deg,#141b1d,#090d10);box-shadow:0 24px 90px #0009}
+.overlay-panel>p:first-child{margin:0 0 13px;color:var(--gold);font-size:8px;letter-spacing:.2em}
+.overlay-panel h2{margin:0 0 12px;font:800 clamp(27px,5vw,45px)/1 "Unbounded",sans-serif;letter-spacing:-.09em}
+.overlay-panel>p:nth-child(3){max-width:440px;margin:0;color:#aab4ad;font-size:10px;line-height:1.9}
+.overlay-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
+.overlay-actions button{min-height:38px;padding:0 14px;border:1px solid #ffffff32;background:#131a1c;color:#c9d1c9;font-size:8px;letter-spacing:.1em;cursor:pointer}
+.overlay-actions button:first-child{border-color:#e7ba42;background:linear-gradient(110deg,#dca72f,#f4d46e);color:#14160e;font-weight:700}
+.overlay-actions button[hidden]{display:none}
+.overlay-panel>small{display:block;margin-top:21px;color:#68746e;font-size:7px;letter-spacing:.16em}
+@media(max-width:480px){.game-tools{padding:7px;font-size:6px}.game-tools button{height:26px;padding:0 9px}.game-overlay{padding:10px}.overlay-panel{padding:18px}.overlay-panel>p:nth-child(3){font-size:9px}.overlay-actions button{min-height:35px;flex:1}}
