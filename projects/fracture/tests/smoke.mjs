@@ -127,6 +127,16 @@ try {
   );
   assert(modelStatus.terrainTiles >= 10, `Terrain shelves were not generated: ${modelStatus.terrainTiles}.`);
   assert(modelStatus.terrainVisible >= 10, `Terrain shelves are not visible: ${modelStatus.terrainVisible}.`);
+  assert(
+    modelStatus.continuousLandscape?.enabled &&
+    modelStatus.continuousLandscape.meshCount === 2 &&
+    modelStatus.continuousLandscape.vertices > 1000,
+    `The continuous biome landscape was not generated: ${JSON.stringify(modelStatus.continuousLandscape)}.`
+  );
+  assert(
+    modelStatus.continuousLandscape.clearance >= 24,
+    `The visual landscape is too close to the parkour route: ${modelStatus.continuousLandscape.clearance} units.`
+  );
   assert(modelStatus.rockInstances > 0, "Natural terrain detail instances were not generated.");
   assert(
     modelStatus.hazardModels &&
@@ -212,11 +222,19 @@ try {
         terrainVisible: status.terrainVisible,
         renderCalls: status.renderCalls,
         hazardModels: status.hazardModels,
+        continuousLandscape: status.continuousLandscape,
         lastRenderView: status.lastRenderView
       };
     });
     assert(sample.biome === biome, `The renderer did not switch to biome ${biome}: ${JSON.stringify(sample)}`);
     assert(sample.propCount > 0, `Biome ${biome} has no built environmental prop geometry.`);
+    assert(
+      sample.continuousLandscape.enabled &&
+      sample.continuousLandscape.level === biome &&
+      sample.continuousLandscape.biome === biome &&
+      sample.continuousLandscape.clearance >= 24,
+      `Biome ${biome} continuous landscape failed to rebuild safely: ${JSON.stringify(sample.continuousLandscape)}.`
+    );
     assert(
       sample.hazardModels.total === loaded.hazards,
       `Biome ${biome} hazard models do not match the generated stage data: ${JSON.stringify(sample.hazardModels)} vs ${loaded.hazards}.`
@@ -243,7 +261,7 @@ try {
   console.log("FRACTURE browser smoke: PASS");
   console.log(`WebGL: ${graphics.version}`);
   console.log(`Three.js: r${modelStatus.version} | sentries: ${modelStatus.visibleSentinels} | crates: ${modelStatus.visibleCrates} | model draw calls: ${modelStatus.renderCalls}`);
-  console.log("Verified: boot, both material atlases, Three.js rifle, sentries and crates, weapon fire, pause/resume, 100-stage select, plus all eight biome rebuilds.");
+  console.log("Verified: boot, both material atlases, Three.js rifle, sentries and crates, weapon fire, pause/resume, 100-stage select, plus all eight biome and continuous-landscape rebuilds.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

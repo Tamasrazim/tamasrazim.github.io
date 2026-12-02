@@ -597,6 +597,11 @@
 
   const terrainRoots = [];
   const environmentObjects = [];
+  let continuousLandscapeMeshes = [];
+  let continuousLandscapeStats = {
+    enabled: false, level: -1, biome: -1, meshCount: 0,
+    vertices: 0, triangles: 0, width: 0, depth: 0, clearance: 0
+  };
   let terrainStageKey = "";
   let terrainBuilds = 0;
   const windmillRotors = [];
@@ -804,7 +809,126 @@
   let grassDefs = [];
   let rockDefs = [];
 
+  function createContinuousLandscape(view, biome) {
+    const platforms = view.platforms || [];
+    if (!platforms.length) return;
+    const minX = Math.min(...platforms.map((p) => p.x - p.hx));
+    const maxX = Math.max(...platforms.map((p) => p.x + p.hx));
+    const minZ = Math.min(...platforms.map((p) => p.z - p.hz));
+    const maxZ = Math.max(...platforms.map((p) => p.z + p.hz));
+    const lowestSurface = Math.min(...platforms.map((p) => p.surfaceY));
+    const routeWidth = Math.max(1, maxX - minX);
+    const routeDepth = Math.max(1, maxZ - minZ);
+    const margin = Math.max(56, Math.min(112, Math.max(routeWidth, routeDepth) * 0.055 + 36));
+    const worldMinX = minX - margin, worldMaxX = maxX + margin;
+    const worldMinZ = minZ - margin, worldMaxZ = maxZ + margin;
+    const width = worldMaxX - worldMinX, depth = worldMaxZ - worldMinZ;
+    const segmentsX = Math.max(40, Math.min(84, Math.ceil(width / 7.5)));
+    const segmentsZ = Math.max(40, Math.min(84, Math.ceil(depth / 7.5)));
+    const baseY = lowestSurface - 48, bottomY = baseY - 52;
+    const noiseSize = 14;
+    const rand = seeded((view.level + 1) * 19081 + biome * 13007 + 431);
+    const noiseField = Array.from({ length: (noiseSize + 1) * (noiseSize + 1) }, () => rand() * 2 - 1);
+    const smooth = (value) => value * value * (3 - 2 * value);
+    const sampleNoise = (u, v) => {
+      const px = u * noiseSize, pz = v * noiseSize;
+      const x0 = Math.min(noiseSize - 1, Math.floor(px)), z0 = Math.min(noiseSize - 1, Math.floor(pz));
+      const x1 = x0 + 1, z1 = z0 + 1;
+      const tx = smooth(px - x0), tz = smooth(pz - z0);
+      const a = noiseField[z0 * (noiseSize + 1) + x0];
+      const b = noiseField[z0 * (noiseSize + 1) + x1];
+      const c = noiseField[z1 * (noiseSize + 1) + x0];
+      const d = noiseField[z1 * (noiseSize + 1) + x1];
+      const top = a + (b - a) * tx, lower = c + (d - c) * tx;
+      return top + (lower - top) * tz;
+    };
+    const positions = [], uvs = [], indices = [];
+    let maxTerrainY = -Infinity;
+    const phase = rand() * Math.PI * 2;
+    for (let z = 0; z <= segmentsZ; z++) {
+      const v = z / segmentsZ, nz = v * 2 - 1;
+      for (let x = 0; x <= segmentsX; x++) {
+        const u = x / segmentsX, nx = u * 2 - 1;
+        const edge = Math.max(Math.abs(nx), Math.abs(nz));
+        const rim = smooth(Math.max(0, Math.min(1, (edge - 0.38) / 0.62)));
+        const broadRidge = Math.sin((nx * 1.85 + nz * 0.62 + phase) * Math.PI) *
+          Math.cos((nz * 2.35 - nx * 0.36 - phase) * Math.PI) * 1.35;
+        const y = Math.min(lowestSurface - 24, baseY + rim * 14 + broadRidge + sampleNoise(u, v) * 2.2);
+        const worldX = worldMinX + u * width, worldZ = worldMinZ + v * depth;
+        positions.push(worldX, y, worldZ);
+        uvs.push((worldX - worldMinX) * 0.024, (worldZ - worldMinZ) * 0.024);
+        maxTerrainY = Math.max(maxTerrainY, y);
+      }
+    }
+    for (let z = 0; z < segmentsZ; z++) for (let x = 0; x < segmentsX; x++) {
+      const a = z * (segmentsX + 1) + x, b = a + 1, c = a + segmentsX + 1, d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+    const groundGeometry = new THREE.BufferGeometry();
+    groundGeometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    groundGeometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    groundGeometry.setIndex(indices);
+    groundGeometry.computeVertexNormals();
+    groundGeometry.computeBoundingSphere();
+    const groundMaterial = new THREE.MeshStandardMaterial({
+      map: topTextures[biome], bumpMap: topTextures[biome], bumpScale: 0.11,
+      roughness: 0.99, metalness: 0, side: THREE.DoubleSide
+    });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.name = "FRACTURE / continuous biome valley";
+    ground.frustumCulled = true;
+    ground.receiveShadow = false;
+
+    const perimeter = [];
+    for (let x = 0; x <= segmentsX; x++) perimeter.push(x);
+    for (let z = 1; z <= segmentsZ; z++) perimeter.push(z * (segmentsX + 1) + segmentsX);
+    for (let x = segmentsX - 1; x >= 0; x--) perimeter.push(segmentsZ * (segmentsX + 1) + x);
+    for (let z = segmentsZ - 1; z > 0; z--) perimeter.push(z * (segmentsX + 1));
+    const cliffPositions = [], cliffUvs = [], cliffIndices = [];
+    for (let i = 0; i < perimeter.length; i++) {
+      const a = perimeter[i] * 3, b = perimeter[(i + 1) % perimeter.length] * 3;
+      const offset = cliffPositions.length / 3;
+      const ax = positions[a], ay = positions[a + 1], az = positions[a + 2];
+      const bx = positions[b], by = positions[b + 1], bz = positions[b + 2];
+      cliffPositions.push(ax, ay, az, bx, by, bz, ax, bottomY, az, bx, bottomY, bz);
+      const distance = i / perimeter.length * 8;
+      cliffUvs.push(distance, 0, distance + 0.08, 0, distance, 5, distance + 0.08, 5);
+      cliffIndices.push(offset, offset + 2, offset + 1, offset + 1, offset + 2, offset + 3);
+    }
+    const cliffGeometry = new THREE.BufferGeometry();
+    cliffGeometry.setAttribute("position", new THREE.Float32BufferAttribute(cliffPositions, 3));
+    cliffGeometry.setAttribute("uv", new THREE.Float32BufferAttribute(cliffUvs, 2));
+    cliffGeometry.setIndex(cliffIndices);
+    cliffGeometry.computeVertexNormals();
+    cliffGeometry.computeBoundingSphere();
+    const cliffMaterial = new THREE.MeshStandardMaterial({
+      map: sideTextures[biome], bumpMap: sideTextures[biome], bumpScale: 0.075,
+      roughness: 0.98, metalness: 0, side: THREE.DoubleSide
+    });
+    const cliffs = new THREE.Mesh(cliffGeometry, cliffMaterial);
+    cliffs.name = "FRACTURE / continuous valley cutaway";
+    cliffs.frustumCulled = true;
+    scene.add(ground, cliffs);
+    continuousLandscapeMeshes.push(ground, cliffs);
+    continuousLandscapeStats = {
+      enabled: true, level: view.level, biome, meshCount: 2,
+      vertices: positions.length / 3,
+      triangles: indices.length / 3 + cliffIndices.length / 3,
+      width, depth, clearance: lowestSurface - maxTerrainY
+    };
+  }
+
   function rebuildTerrain(view) {
+    for (const object of continuousLandscapeMeshes) {
+      scene.remove(object);
+      object.geometry.dispose();
+      object.material.dispose();
+    }
+    continuousLandscapeMeshes = [];
+    continuousLandscapeStats = {
+      enabled: false, level: view.level, biome: view.biome,
+      meshCount: 0, vertices: 0, triangles: 0, width: 0, depth: 0, clearance: 0
+    };
     for (const object of environmentObjects) {
       scene.remove(object);
       object.traverse((child) => {
@@ -847,6 +971,7 @@
     grassDefs = [];
     rockDefs = [];
     const biome = Math.max(0, Math.min(7, view.biome | 0));
+    createContinuousLandscape(view, biome);
     terrainTopInstances.material = topMaterials[biome];
     terrainSideInstances.material = sideMaterials[biome];
     for (const p of view.platforms || []) {
@@ -1292,6 +1417,7 @@
     const biome = Math.max(0, Math.min(7, view.biome | 0));
     const key = String(view.level) + ":" + String(platforms.length) + ":" + String(biome);
     if (terrainStageKey !== key) rebuildTerrain(view);
+    for (const object of continuousLandscapeMeshes) object.visible = true;
     let topIndex = 0, sideIndex = 0;
     for (let i = 0; i < terrainRoots.length; i++) {
       const root = terrainRoots[i], p = platforms[i];
@@ -1457,6 +1583,7 @@
       for (const item of sentinels) item.visible = false;
       for (const item of crates) item.visible = false;
       for (const item of terrainRoots) item.visible = false;
+      for (const object of continuousLandscapeMeshes) object.visible = false;
       clearHazards();
       terrainTopInstances.count = 0;
       terrainSideInstances.count = 0;
@@ -1481,6 +1608,7 @@
         rifleParts: rifleMeshCount,
         terrainTiles: terrainRoots.length,
         terrainBuilds,
+        continuousLandscape: { ...continuousLandscapeStats },
         environmentStats: { ...environmentStats },
         hazardModels: { ...hazardStats },
         terrainVisible: terrainRoots.filter((root) => root.visible).length,
