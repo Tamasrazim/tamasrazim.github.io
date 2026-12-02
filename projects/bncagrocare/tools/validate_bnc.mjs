@@ -11,6 +11,7 @@ for(const feature of ['id="itemsBody"','id="xlsxBtn"','id="csvBtn"','id="printBt
 for(const feature of ['downloadXLSX','downloadCSV','window.print()','localStorage','function calc()','function renderPreview()'])if(!app.includes(feature))throw new Error("Invoice implementation missing: "+feature);
 if((productData.match(/\{ code:/g)||[]).length!==10)throw new Error("Expected 10 shared BNC products");
 for(const feature of ['build/three.webgpu.js','new THREE.WebGPURenderer','await renderer.init()'])if(!runtime.includes(feature))throw new Error("Three.js WebGPU runtime missing: "+feature);
+if(!environment.includes("export function createMustardField")||!runtime.includes("detail.createMustardField(THREE, world, random)"))throw new Error("Procedural mustard field is not connected to the Three.js scene");
 if(environment.includes("new THREE.ShaderMaterial")||environment.includes("onBeforeCompile"))throw new Error("BNC environment still uses a legacy WebGL-only shader path");
 for(const file of ["experience/main.js","experience/environment.mjs","reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js"])if(file.endsWith(".js")||file.endsWith(".mjs"))execFileSync(process.execPath,["--check",root+"/"+file]);
 console.log("BNC rebuild validation passed: pages, controls, 10 products and JavaScript syntax.");
