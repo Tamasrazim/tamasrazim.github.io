@@ -336,7 +336,7 @@ const hsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l
 const NA=['Ash','Neon','Iron','Silent','Crimson','Hollow','Storm','Jade','Obsidian','Ember','Frost','Shadow','Void','Solar','Lunar','Thorn','Glass','Rust','Echo','Onyx'],NB=['Spire','Gauntlet','Rooftops','Canyon','Temple','Run','Descent','Ascent','Citadel','Maze','Falls','Bridge','Forge','Ridge','Vault','Lanterns','Pagoda','Cliffs','Gate','Crossing'];
 const HT=['Press W into a tall pillar to climb it. Jump off walls to kick away.','Run along walls: jump toward one at speed and keep moving.','Time the slabs and pulsing platforms. Sprint with Shift.','Lime switches raise a bridge for 8 seconds.','Dash with E to save a missed jump.'];
 const LV=Array.from({length:100},(_,i)=>{const u=Math.min(1,i/60),h=(i*47+13)%360,o=i<10?LV0[i]:null;
- return{nm:o?o.nm:NA[i%20]+' '+NB[(i/5|0)%20],sky:o?o.sky:hsl(h,.55,.1),pl:o?o.pl:hsl(h,.35,.42),ac:o?o.ac:hsl((h+170)%360,.9,.65),n:Math.round(30+(i-9)*.32),g0:2.6+u*.5,g1:3.4+u*.8,w0:3.1-u*.9,w1:4.1-u*1.1,c:.4+u*.4,dy:1+u*.2,pm:.08+.12*u,pc:.1+.15*u,pb:.06+.08*u,pf:.04+.08*u,po:.5,
+ return{nm:o?o.nm:NA[i%20]+' '+NB[(i/5|0)%20],sky:o?o.sky:hsl(h,.55,.1),pl:o?o.pl:hsl(h,.35,.42),ac:o?o.ac:hsl((h+170)%360,.9,.65),n:o?o.n:Math.round(30+(i-9)*.32),g0:2.6+u*.5,g1:3.4+u*.8,w0:3.1-u*.9,w1:4.1-u*1.1,c:.4+u*.4,dy:1+u*.2,pm:.08+.12*u,pc:.1+.15*u,pb:.06+.08*u,pf:.04+.08*u,po:.5,
   hint:o?o.hint:HT[i%5]}});
 const PZi=i=>{const u=Math.min(1,i/60);return[.1+.12*u,.08+.1*u,.06+.06*u,.07+.06*u]};
 /* puzzle mix per level: pulse, slab, boost, bridge */
@@ -459,7 +459,7 @@ function fireWeapon(){
  G.weaponWait=.22;G.ammo--;G.recoil=Math.min(1,G.recoil+.85);G.muzzle=.075;G.shake=Math.min(1,G.shake+.13);DF=Math.max(DF,.16);snd(125,.055,'square',.055,45);snd(70,.075,'sawtooth',.025,35);
  const cp=Math.cos(P.pit),dir=[-Math.sin(P.yaw)*cp,Math.sin(P.pit),-Math.cos(P.yaw)*cp],origin=[P.c[0],P.c[1]+.2*P.g,P.c[2]];
  let target=null,best=36;
- for(const e of G.E){if(!e.alive)continue;const v=[e.x-origin[0],e.y-origin[1],e.z-origin[2]],dist=Math.hypot(...v);if(dist>36||dist<.2)continue;const aim=(v[0]*dir[0]+v[1]*dir[1]+v[2]*dir[2])/dist;if(aim<.988)continue;
+ for(const e of G.E){if(!e.alive)continue;const v=[e.x-origin[0],e.y-origin[1],e.z-origin[2]],dist=Math.hypot(...v);if(dist>36||dist<.2)continue;const aim=(v[0]*dir[0]+v[1]*dir[1]+v[2]*dir[2])/dist;if(aim<.978)continue;
   /* Platforms and walls block shots; do not reward firing through cover. */
   let blocked=false;const steps=Math.max(4,Math.ceil(dist/.65));
   for(let q=2;q<steps&&!blocked;q++){const f=q/steps,px=origin[0]+v[0]*f,py=origin[1]+v[1]*f,pz=origin[2]+v[2]*f;
