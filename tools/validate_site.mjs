@@ -445,10 +445,10 @@ for(const pagePath of topLevelProjectIndexes) {
     must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('Distant Field Ridges'),
       pagePath+' includes its procedural sky, clouds and distant horizon');
     must(bncEnvironment.includes('const plantCount = 4800')&&bncEnvironment.includes('const fieldColumns = 80')&&bncEnvironment.includes('const fieldRows = 62'),pagePath+' includes close-spaced dense mustard planting rows');
-    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('createRootSystem')&&bncEnvironment.includes('createSoilSlice'),
-      pagePath+' includes detailed grass clumps, branching roots and a soil cutaway');
-    must(bncEnvironment.includes('High Atmospheric Wisps')&&bncEnvironment.includes('Surface Soil Aggregates')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
-      pagePath+' includes irregular cloud volumes, wispy atmosphere and soil-surface aggregates');
+    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('const PLANET_RADIUS = 48')&&bncEnvironment.includes('planetNormal(THREE'),
+      pagePath+' wraps its procedural grass and mustard plants onto a curved miniature planet');
+    must(bncEnvironment.includes('High Atmospheric Wisps')&&bncEnvironment.includes('BNC / Planet Ink Outline')&&bncEnvironment.includes('BNC / Illustrated Planet Details')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
+      pagePath+' includes its inked planet silhouette, illustrated field details and cloud volumes');
     must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
       pagePath+' handles hidden tabs, graphics context loss and reduced motion');
     must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' does not stack the generic project intro over its custom experience');
