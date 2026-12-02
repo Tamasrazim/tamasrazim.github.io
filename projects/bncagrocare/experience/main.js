@@ -317,9 +317,9 @@
 
     const scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0x78c7c0, 0.0022);
-    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 160);
-    camera.position.set(0, 3.1, 10.4);
+    scene.fog = new THREE.FogExp2(0x8fcfc5, 0.00105);
+    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 320);
+    camera.position.set(0, 3.25, 10.8);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -330,9 +330,9 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
 
-    scene.add(new THREE.HemisphereLight(0xfff4d2, 0x58734f, 1.7));
-    const sun = new THREE.DirectionalLight(0xffe6ae, 3.1);
-    sun.position.set(-24, 28, -16);
+    scene.add(new THREE.HemisphereLight(0xfff4d9, 0x66845d, 1.85));
+    const sun = new THREE.DirectionalLight(0xffedc0, 2.8);
+    sun.position.set(-46, 42, -54);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -13;
@@ -345,11 +345,11 @@
     sun.shadow.normalBias = 0.028;
     sun.shadow.radius = 3;
     scene.add(sun);
-    const rim = new THREE.PointLight(0xf2cf7b, 24, 46, 2);
-    rim.position.set(12, 7, -15);
+    const rim = new THREE.PointLight(0xf2d68d, 18, 92, 2);
+    rim.position.set(-42, 26, -68);
     scene.add(rim);
-    const front = new THREE.PointLight(0x8cbd82, 12, 32, 2);
-    front.position.set(-14, 4, 16);
+    const front = new THREE.PointLight(0x9fc68d, 10, 64, 2);
+    front.position.set(22, 14, 32);
     scene.add(front);
 
     const detail = await import("./environment.mjs?v=20261202-16");
@@ -380,13 +380,13 @@
     scene.add(pollen.points);
 
     const cameraKeys = [
-      { at: 0, pos: [0, 3.1, 10.4], target: [0, 1.1, 0] },
-      { at: .16, pos: [-3.4, 4.1, 11.8], target: [0, 1.0, 0] },
-      { at: .34, pos: [4.8, 7.2, 22], target: [0, -3.5, 0] },
-      { at: .52, pos: [-5, 14, 47], target: [0, -17, 0] },
-      { at: .7, pos: [18, 23, 88], target: [0, -42, 0] },
-      { at: .86, pos: [-62, 31, 96], target: [0, -48, 0] },
-      { at: 1, pos: [0, 19, 120], target: [0, -48, 0] }
+      { at: 0, pos: [0, 3.25, 10.8], target: [0, 1.15, 0] },
+      { at: .15, pos: [-3.8, 4.8, 13.2], target: [0, 1.05, 0] },
+      { at: .32, pos: [6.5, 9.8, 28], target: [0, -5, 0] },
+      { at: .5, pos: [-9, 20, 61], target: [0, -24, 0] },
+      { at: .68, pos: [24, 44, 112], target: [0, -48, 0] },
+      { at: .84, pos: [-76, 54, 112], target: [0, -48, 0] },
+      { at: 1, pos: [0, 45, 158], target: [0, -48, 0] }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
@@ -453,9 +453,19 @@
       plant.rotation.y = reduced ? 0 : .04 * Math.sin(drift * .25);
       plant.userData.leaves.forEach((leaf, index) => {
         const amount = reduced ? 0 :
-          Math.sin(drift * (1.03 + index * .045) + leaf.userData.phase) * .035 * (leaf.userData.windWeight || 1);
+          Math.sin(drift * (1.03 + index * .045) + leaf.userData.phase) * .052 * (leaf.userData.windWeight || 1);
         leaf.rotation.z = leaf.userData.baseZ + amount;
-        leaf.rotation.y = leaf.userData.baseY + (reduced ? 0 : Math.sin(drift * .7 + leaf.userData.phase) * .025);
+        leaf.rotation.y = leaf.userData.baseY + (reduced ? 0 : Math.sin(drift * .7 + leaf.userData.phase) * .03);
+      });
+      plant.userData.branches.forEach(branch => {
+        const amount = reduced ? 0 :
+          Math.sin(drift * .78 + branch.userData.phase) * .034 * branch.userData.windWeight;
+        branch.rotation.z = branch.userData.baseZ + amount;
+      });
+      plant.userData.flowerClusters.forEach((cluster, index) => {
+        const amount = reduced ? 0 :
+          Math.sin(drift * .94 + index * .8) * .018;
+        cluster.rotation.z = amount;
       });
       atmosphere.update(drift, reduced);
       mustardField.update(drift, reduced);
