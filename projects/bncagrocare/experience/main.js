@@ -179,10 +179,57 @@
 
   function setupChapterIndex() {
     const output = document.querySelector(".topbar-index b");
+    const hudTitle = document.getElementById("scene-hud-title");
+    const hudDetail = document.getElementById("scene-hud-detail");
+    const hudCounter = document.getElementById("scene-hud-counter");
+    const hudProgress = document.getElementById("scene-hud-progress");
     const chapters = Array.from(document.querySelectorAll("main .chapter[data-chapter]"));
-    if (!output || !chapters.length || !("IntersectionObserver" in window)) return;
+    if (!chapters.length) return;
 
+    const stages = {
+      arrival: { title: "THE SPECIMEN", detail: "A CLOSER LOOK AT THE MUSTARD PLANT" },
+      field: { title: "THROUGH THE ROWS", detail: "A FIELD BUILT FROM INDIVIDUAL PLANTS" },
+      growth: { title: "THE CANOPY", detail: "LEAVES, BLOSSOMS AND SEED PODS" },
+      products: { title: "PRODUCT RANGE", detail: "THE BNC AGROCARE RANGE" },
+      contact: { title: "DIRECT CONTACT", detail: "SPEAK WITH THE BNC AGROCARE TEAM" }
+    };
     const total = String(chapters.length).padStart(2, "0");
+    let activeChapter = null;
+
+    function activate(chapter) {
+      if (!chapter || chapter === activeChapter) return;
+      activeChapter = chapter;
+      const index = chapters.indexOf(chapter) + 1;
+      const stage = stages[chapter.dataset.chapter] || {
+        title: "BNC AGROCARE",
+        detail: "CARE FOR EVERY GROWING SEASON"
+      };
+      if (output) output.textContent = String(index).padStart(2, "0") + " / " + total;
+      if (hudTitle) hudTitle.textContent = stage.title;
+      if (hudDetail) hudDetail.textContent = stage.detail;
+      if (hudCounter) hudCounter.textContent = String(index).padStart(2, "0") + " / " + total;
+      if (hudProgress) hudProgress.style.width = ((index / chapters.length) * 100) + "%";
+    }
+
+    activate(chapters[0]);
+    if (!("IntersectionObserver" in window)) {
+      const update = () => {
+        const center = window.innerHeight * .5;
+        const current = chapters.find(chapter => {
+          const rect = chapter.getBoundingClientRect();
+          return rect.top <= center && rect.bottom > center;
+        }) || chapters.reduce((nearest, chapter) => {
+          const distance = Math.abs(chapter.getBoundingClientRect().top - center);
+          return distance < Math.abs(nearest.getBoundingClientRect().top - center) ? chapter : nearest;
+        }, chapters[0]);
+        activate(current);
+      };
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+      update();
+      return;
+    }
+
     const ratios = new Map(chapters.map(chapter => [chapter, 0]));
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0));
@@ -195,8 +242,7 @@
           active = chapter;
         }
       });
-      const index = chapters.indexOf(active) + 1;
-      output.textContent = String(index).padStart(2, "0") + " / " + total;
+      activate(active);
     }, { threshold: [0, .12, .3, .5, .7, 1] });
 
     chapters.forEach(chapter => observer.observe(chapter));
@@ -417,17 +463,22 @@
     }
 
     const focusTarget = new THREE.Vector3();
+    // Timed camera marks form one continuous field-film move:
+    // specimen macro -> crop-height passage -> canopy reveal -> aerial field.
     const cameraKeys = [
-      { at: 0, pos: [0, 2.55, 8.2], target: [0, 1.35, 1.2] },
-      { at: .15, pos: [-1.8, 3.1, 10.4], target: [0, 1.05, -9] },
-      { at: .32, pos: [5.4, 5.8, 19], target: [0, .7, -25] },
-      { at: .5, pos: [-10, 12.5, 42], target: [0, .2, -48] },
-      { at: .68, pos: [15, 22, 72], target: [0, .3, -72] },
-      { at: .84, pos: [-35, 31, 108], target: [0, .5, -88] },
-      { at: 1, pos: [0, 43, 138], target: [0, .8, -112] }
+      { at: 0, pos: [.65, 2.65, 9.4], target: [-1, 1.65, 2.15], fov: 36, focalLength: 34, bokehScale: 1.08, roll: -.006 },
+      { at: .115, pos: [.15, 2.55, 7], target: [-.55, 2.35, 2.65], fov: 32, focalLength: 48, bokehScale: 1.16, roll: .004 },
+      { at: .245, pos: [-2.8, 3.8, 13.2], target: [-.2, 1.4, -12], fov: 37, focalLength: 56, bokehScale: .95, roll: .008 },
+      { at: .385, pos: [6.2, 7.6, 28], target: [0, .9, -34], fov: 41, focalLength: 70, bokehScale: .78, roll: -.006 },
+      { at: .54, pos: [-11.5, 14.2, 54], target: [0, .45, -63], fov: 45, focalLength: 83, bokehScale: .64, roll: -.01 },
+      { at: .69, pos: [16, 22, 84], target: [0, .55, -90], fov: 43, focalLength: 91, bokehScale: .54, roll: .006 },
+      { at: .85, pos: [-27, 32, 120], target: [0, .7, -105], fov: 40, focalLength: 96, bokehScale: .46, roll: -.004 },
+      { at: 1, pos: [0, 43, 138], target: [0, .8, -112], fov: 39, focalLength: 96, bokehScale: .42, roll: 0 }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
+    let cameraProgress = 0;
+    let lastFrameTime = 0;
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = reducedQuery.matches;
     const onReducedMotionChange = event => { reduced = event.matches; };
@@ -444,17 +495,48 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
-    function sampleCamera(t) {
-      let a = cameraKeys[0], b = cameraKeys[cameraKeys.length - 1];
+    function sampleCamera(progress) {
+      const t = clamp(progress, 0, 1);
+      let segment = cameraKeys.length - 2;
       for (let i = 0; i < cameraKeys.length - 1; i++) {
         if (t >= cameraKeys[i].at && t <= cameraKeys[i + 1].at) {
-          a = cameraKeys[i]; b = cameraKeys[i + 1]; break;
+          segment = i;
+          break;
         }
       }
-      const q = smooth(a.at, b.at, t);
+
+      const a = cameraKeys[segment];
+      const b = cameraKeys[segment + 1];
+      const previous = cameraKeys[Math.max(0, segment - 1)];
+      const next = cameraKeys[Math.min(cameraKeys.length - 1, segment + 2)];
+      const duration = b.at - a.at;
+      const u = clamp((t - a.at) / duration, 0, 1);
+      const u2 = u * u;
+      const u3 = u2 * u;
+      const h00 = 2 * u3 - 3 * u2 + 1;
+      const h10 = u3 - 2 * u2 + u;
+      const h01 = -2 * u3 + 3 * u2;
+      const h11 = u3 - u2;
+
+      const valueAt = (key, property, axis) =>
+        axis === undefined ? key[property] : key[property][axis];
+      const interpolate = (property, axis) => {
+        const p0 = valueAt(previous, property, axis);
+        const p1 = valueAt(a, property, axis);
+        const p2 = valueAt(b, property, axis);
+        const p3 = valueAt(next, property, axis);
+        const m1 = segment === 0 ? 0 : ((p2 - p0) / (b.at - previous.at)) * duration;
+        const m2 = segment === cameraKeys.length - 2 ? 0 : ((p3 - p1) / (next.at - a.at)) * duration;
+        return h00 * p1 + h10 * m1 + h01 * p2 + h11 * m2;
+      };
+
       return {
-        pos: a.pos.map((v, i) => lerp(v, b.pos[i], q)),
-        target: a.target.map((v, i) => lerp(v, b.target[i], q))
+        pos: [0, 1, 2].map(axis => interpolate("pos", axis)),
+        target: [0, 1, 2].map(axis => interpolate("target", axis)),
+        fov: clamp(interpolate("fov"), 30, 48),
+        focalLength: clamp(interpolate("focalLength"), 28, 100),
+        bokehScale: clamp(interpolate("bokehScale"), .35, 1.25),
+        roll: clamp(interpolate("roll"), -.02, .02)
       };
     }
     function updateScroll() {
@@ -469,6 +551,7 @@
       pointer.ty = (event.clientY / Math.max(1, window.innerHeight) - .5) * .18;
     }, { passive: true });
     updateScroll();
+    cameraProgress = scrollProgress;
     resize();
 
     let animationFrame = 0;
@@ -482,21 +565,33 @@
       if (now - lastRenderAt < renderInterval) return;
       lastRenderAt = now;
       const time = now * .001;
+      const delta = lastFrameTime ? Math.min(.05, (now - lastFrameTime) / 1000) : 1 / 60;
+      lastFrameTime = now;
       const drift = reduced ? 0 : time;
       pointer.x = lerp(pointer.x, pointer.tx, .035);
       pointer.y = lerp(pointer.y, pointer.ty, .035);
-      const pose = sampleCamera(scrollProgress);
+
+      // A short, frame-rate-independent follow keeps scroll input fluid without
+      // making the camera feel detached from the reader's position.
+      const cameraFollow = reduced ? 1 : 1 - Math.exp(-delta * 9);
+      cameraProgress += (scrollProgress - cameraProgress) * cameraFollow;
+      const pose = sampleCamera(cameraProgress);
       camera.position.set(
-        pose.pos[0] + pointer.x * (1 - scrollProgress * .45),
-        pose.pos[1] - pointer.y * (1 - scrollProgress * .45),
+        pose.pos[0] + pointer.x * (1 - cameraProgress * .45),
+        pose.pos[1] - pointer.y * (1 - cameraProgress * .45),
         pose.pos[2]
       );
       camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
+      camera.rotation.z = pose.roll + pointer.x * .006;
+      if (Math.abs(camera.fov - pose.fov) > .02) {
+        camera.fov = pose.fov;
+        camera.updateProjectionMatrix();
+      }
       if (focusDistanceNode) {
         focusTarget.set(pose.target[0], pose.target[1], pose.target[2]);
         focusDistanceNode.value = camera.position.distanceTo(focusTarget);
-        focalLengthNode.value = lerp(22, 96, scrollProgress);
-        bokehScaleNode.value = lerp(1.05, .58, scrollProgress);
+        focalLengthNode.value = pose.focalLength;
+        bokehScaleNode.value = pose.bokehScale;
       }
       plant.rotation.y = reduced ? 0 : .04 * Math.sin(drift * .25);
       plant.userData.leaves.forEach((leaf, index) => {
