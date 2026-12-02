@@ -514,39 +514,66 @@ export function createGrassField(THREE, parent, random) {
 function createLeaf(THREE, length, width, index) {
   const root = new THREE.Group();
   const positions = [], uvs = [], colors = [], indices = [];
-  const rows = 42, cols = 14;
+  const rows = 56, cols = 24;
   const baseColor = new THREE.Color([0x587a36,0x789746,0x63843a,0x87994b,0x56753a,0x9a9e55,0x6d8842][index % 7]);
   const edgeColor = new THREE.Color(0xb3b66c);
+  const lobePhase = index * .61 + .24;
+
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
     const widthCurve = Math.pow(Math.sin(Math.PI * Math.pow(t, .86)), .78);
-    const halfWidth = width * .5 * Math.max(.002, widthCurve);
+    const basalLobes = .86 + .14 * Math.cos(t * Math.PI * 8 + lobePhase);
+    const fineTeeth = (
+      Math.sin(t * Math.PI * 43 + lobePhase) * .012 +
+      Math.sin(t * Math.PI * 71 - lobePhase * .6) * .006
+    ) * Math.pow(widthCurve, .48);
+    const halfWidth = width * .5 * Math.max(.002, widthCurve * basalLobes + fineTeeth);
     const rise = Math.sin(t * Math.PI) * .155 + t * .14;
     const curl = Math.sin(t * Math.PI * 1.35) * .04;
+    const asymmetry = .055 * Math.sin(t * Math.PI * 5 + lobePhase);
+
     for (let col = 0; col <= cols; col++) {
       const side = col / cols * 2 - 1;
       const folded = Math.abs(side);
-      const rib = Math.exp(-folded * 8) * .024;
-      const edgeWave = Math.sin(t * 20 + index * .7) * folded * .012;
-      positions.push(length * t, rise + folded * curl + rib + edgeWave, side * halfWidth);
+      const sideWidth = side < 0 ? 1 + asymmetry : 1 - asymmetry;
+      const rib = Math.exp(-folded * 11) * .032;
+      let lateralVein = 0;
+      for (let vein = 0; vein < 8; vein++) {
+        const origin = .13 + vein * .095;
+        const progress = (t - origin) / .12;
+        if (progress >= 0 && progress <= 1) {
+          const veinSide = progress * .88;
+          lateralVein += Math.exp(-Math.pow((folded - veinSide) * 19, 2)) *
+            Math.sin(progress * Math.PI) * .0085;
+        }
+      }
+      const edgeWave = Math.sin(t * 38 + index * .7) * folded * .004;
+      positions.push(length * t, rise + folded * curl + rib + lateralVein + edgeWave, side * halfWidth * sideWidth);
       uvs.push(t, col / cols);
-      const color = baseColor.clone().lerp(edgeColor, .12 + folded * .17 + (1 - t) * .06);
+
+      const color = baseColor.clone().lerp(
+        edgeColor,
+        .12 + folded * .17 + Math.exp(-folded * 24) * .22 + Math.min(.14, lateralVein * 14)
+      );
       color.multiplyScalar(.86 + .14 * Math.sin(t * Math.PI));
       colors.push(color.r, color.g, color.b);
     }
   }
+
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const a = row * (cols + 1) + col, b = a + cols + 1;
       indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
+
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, vertexColors: true, roughness: .56, metalness: 0,
     sheen: .3, sheenColor: new THREE.Color(0x8ea95b), sheenRoughness: .8,
@@ -558,33 +585,37 @@ function createLeaf(THREE, length, width, index) {
   root.add(blade);
 
   const centerPoints = [];
-  for (let i = 0; i <= 26; i++) {
-    const t = i / 26;
-    centerPoints.push(new THREE.Vector3(length * t, Math.sin(t * Math.PI) * .155 + t * .14 + .026, 0));
+  for (let i = 0; i <= 30; i++) {
+    const t = i / 30;
+    centerPoints.push(new THREE.Vector3(
+      length * t,
+      Math.sin(t * Math.PI) * .155 + t * .14 + .037,
+      0
+    ));
   }
   root.add(new THREE.Mesh(
-    createTaperedTube(THREE, new THREE.CatmullRomCurve3(centerPoints), .011, .0022, 44, 6),
-    new THREE.MeshStandardMaterial({ color: 0xc4c987, roughness: .72, transparent: true, opacity: .77 })
+    createTaperedTube(THREE, new THREE.CatmullRomCurve3(centerPoints), .009, .0018, 48, 6),
+    new THREE.MeshStandardMaterial({ color: 0xc4c987, roughness: .72, transparent: true, opacity: .82 })
   ));
 
   const secondaryMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd1d29a, roughness: .8, transparent: true, opacity: .24
+    color: 0xd1d29a, roughness: .8, transparent: true, opacity: .34
   });
   for (let vein = 0; vein < 11; vein++) {
-    const t = .17 + vein * .066;
+    const t = .15 + vein * .067;
     const x = length * t;
-    const y = Math.sin(t * Math.PI) * .155 + t * .14 + .018;
+    const y = Math.sin(t * Math.PI) * .155 + t * .14 + .027;
     const halfWidth = width * .5 * Math.pow(Math.sin(Math.PI * Math.pow(t, .86)), .78);
     for (const side of [-1, 1]) {
       const endT = Math.min(.975, t + .11 + (vein % 3) * .012);
       const endWidth = width * .5 * Math.pow(Math.sin(Math.PI * Math.pow(endT, .86)), .78);
       const points = [
         new THREE.Vector3(x, y, 0),
-        new THREE.Vector3(x + length * .035, y + .022, side * halfWidth * .36),
-        new THREE.Vector3(length * endT, Math.sin(endT * Math.PI) * .155 + endT * .14 + .009, side * endWidth * .88)
+        new THREE.Vector3(x + length * .035, y + .012, side * halfWidth * .36),
+        new THREE.Vector3(length * endT, Math.sin(endT * Math.PI) * .155 + endT * .14 + .012, side * endWidth * .88)
       ];
       root.add(new THREE.Mesh(
-        createTaperedTube(THREE, new THREE.CatmullRomCurve3(points), .0028, .0007, 10, 4),
+        createTaperedTube(THREE, new THREE.CatmullRomCurve3(points), .0028, .0006, 12, 4),
         secondaryMaterial
       ));
     }
@@ -678,7 +709,7 @@ export function createPlant(THREE, random) {
     { y: 1.51, angle: 4.55, length: .5, rise: .29 },
     { y: 1.68, angle: 5.72, length: .42, rise: .25 }
   ];
-  const flowerPetalGeometry = new THREE.SphereGeometry(1, 12, 9);
+  const flowerPetalGeometry = createMustardPetalGeometry(THREE);
   const petalMaterials = [
     new THREE.MeshPhysicalMaterial({ color: 0xf3d65c, roughness: .52, sheen: .14 }),
     new THREE.MeshPhysicalMaterial({ color: 0xe9c849, roughness: .57, sheen: .1 })
@@ -693,8 +724,8 @@ export function createPlant(THREE, random) {
     for (let petal = 0; petal < 4; petal++) {
       const angle = petal * Math.PI * .5 + phase;
       const mesh = new THREE.Mesh(flowerPetalGeometry, petalMaterials[petal % 2]);
-      mesh.position.set(Math.cos(angle) * scale * .25, 0, Math.sin(angle) * scale * .25);
-      mesh.scale.set(scale * .36, scale * .095, scale * .19);
+      mesh.position.set(Math.cos(angle) * scale * .18, .002, Math.sin(angle) * scale * .18);
+      mesh.scale.set(scale * .44, scale * .09, scale * .23);
       mesh.rotation.y = -angle;
       mesh.rotation.z = (random() - .5) * .12;
       flower.add(mesh);
@@ -926,31 +957,19 @@ export function createFieldDetails(THREE, parent, random) {
     }
   };
 }
-function createMustardLeafGeometry(THREE) {
-  const positions = [], colors = [], uvs = [], indices = [];
-  const rows = 34, columns = 14;
-  const base = new THREE.Color(0x47733b);
-  const highlight = new THREE.Color(0x819a4a);
-  const vein = new THREE.Color(0xb0b976);
+function createMustardPetalGeometry(THREE) {
+  const positions = [], uvs = [], indices = [];
+  const rows = 20, columns = 14;
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
-    const blade = Math.pow(Math.sin(Math.PI * Math.pow(t, .84)), .74);
-    const lobes = .73 + .27 * Math.cos(t * Math.PI * 10.5 + .2);
-    const halfWidth = .32 * blade * lobes;
-    const centerLift = .018 + Math.sin(t * Math.PI) * .045 + t * .018;
+    const fullness = Math.pow(Math.sin(Math.PI * Math.pow(t, .88)), .58);
+    const halfWidth = .49 * fullness * (.76 + .24 * t);
     for (let column = 0; column <= columns; column++) {
       const side = column / columns * 2 - 1;
-      const folded = Math.abs(side);
-      const rib = Math.exp(-folded * 8.5) * .025;
-      const curl = folded * Math.sin(t * Math.PI * 1.4) * .035;
-      const serration = Math.sin(t * 38 + side * 2.2) * folded * .006;
-      positions.push(t * 1.18, centerLift + rib + curl + serration, side * halfWidth);
+      const dome = .11 * Math.sin(Math.PI * t) * (1 - side * side);
+      const cup = .018 * Math.sin(t * Math.PI * 2) * side * side;
+      positions.push(t, dome + cup, side * halfWidth);
       uvs.push(t, column / columns);
-      const color = base.clone().lerp(highlight, .12 + folded * .15 + Math.sin(t * Math.PI) * .1);
-      color.lerp(vein, Math.exp(-folded * 33) * .12);
-      const mottling = .96 + .035 * Math.sin(t * 31 + column * 2.7) * Math.cos(row * .77 + column);
-      color.multiplyScalar(mottling);
-      colors.push(color.r, color.g, color.b);
     }
   }
   for (let row = 0; row < rows; row++) {
@@ -960,6 +979,112 @@ function createMustardLeafGeometry(THREE) {
       indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function createMustardSiliquaGeometry(THREE) {
+  const positions = [], indices = [];
+  const rows = 28, radial = 12;
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const taper = Math.pow(Math.sin(Math.PI * t), .58);
+    const radius = .022 * Math.max(.018, taper);
+    const centerX = Math.sin(t * Math.PI) * .008;
+    const centerZ = Math.sin(t * Math.PI * 2) * .002;
+    for (let ring = 0; ring <= radial; ring++) {
+      const angle = ring / radial * Math.PI * 2;
+      const rib = 1 + .055 * Math.cos(angle * 3);
+      positions.push(
+        centerX + Math.cos(angle) * radius * rib,
+        t - .5,
+        centerZ + Math.sin(angle) * radius * .76 * rib
+      );
+    }
+  }
+  for (let row = 0; row < rows; row++) {
+    for (let ring = 0; ring < radial; ring++) {
+      const a = row * (radial + 1) + ring;
+      const b = a + radial + 1;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function createMustardLeafGeometry(THREE) {
+  const positions = [], colors = [], uvs = [], indices = [];
+  const rows = 64, columns = 28;
+  const base = new THREE.Color(0x47733b);
+  const highlight = new THREE.Color(0x819a4a);
+  const vein = new THREE.Color(0xb0b976);
+  const lobePhase = .36;
+
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const blade = Math.pow(Math.sin(Math.PI * Math.pow(t, .84)), .74);
+    const lobes = .84 + .16 * Math.cos(t * Math.PI * 8.5 + lobePhase);
+    const teeth = (
+      Math.sin(t * Math.PI * 45 + lobePhase) * .012 +
+      Math.sin(t * Math.PI * 73 - .7) * .005
+    ) * Math.pow(blade, .52);
+    const halfWidth = .32 * Math.max(.002, blade * lobes + teeth);
+    const centerLift = .018 + Math.sin(t * Math.PI) * .045 + t * .018;
+    const asymmetry = .05 * Math.sin(t * Math.PI * 5.4 + lobePhase);
+
+    for (let column = 0; column <= columns; column++) {
+      const side = column / columns * 2 - 1;
+      const folded = Math.abs(side);
+      const rib = Math.exp(-folded * 10.5) * .036;
+      const curl = folded * Math.sin(t * Math.PI * 1.4) * .04;
+      const marginWave = Math.sin(t * 42 + side * 2.2) * folded * .004;
+      const sideWidth = side < 0 ? 1 + asymmetry : 1 - asymmetry;
+      let lateralVein = 0;
+
+      for (let index = 0; index < 9; index++) {
+        const origin = .11 + index * .087;
+        const progress = (t - origin) / .115;
+        if (progress >= 0 && progress <= 1) {
+          const veinSide = progress * .9;
+          lateralVein += Math.exp(-Math.pow((folded - veinSide) * 18, 2)) *
+            Math.sin(progress * Math.PI) * .008;
+        }
+      }
+
+      positions.push(
+        t * 1.18,
+        centerLift + rib + curl + lateralVein + marginWave,
+        side * halfWidth * sideWidth
+      );
+      uvs.push(t, column / columns);
+
+      const color = base.clone().lerp(highlight, .12 + folded * .15 + Math.sin(t * Math.PI) * .1);
+      const veinStrength = Math.exp(-folded * 25) * .28 + Math.min(.18, lateralVein * 16);
+      color.lerp(vein, veinStrength);
+      const mottling = .96 + .035 * Math.sin(t * 31 + column * 2.7) * Math.cos(row * .77 + column);
+      color.multiplyScalar(mottling);
+      colors.push(color.r, color.g, color.b);
+    }
+  }
+
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const a = row * (columns + 1) + column;
+      const b = a + columns + 1;
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  }
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
@@ -982,7 +1107,7 @@ export function createMustardField(THREE, parent, random) {
   const leafCapacity = plantCount * leavesPerPlant;
   const branchCapacity = plantCount * branchesPerPlant;
   const bloomCapacity = plantCount * bloomsPerPlant;
-  const podCapacity = Math.ceil(plantCount / 6) * 2;
+  const podCapacity = Math.ceil(plantCount * .24) * 3;
 
   const stemGeometry = new THREE.CylinderGeometry(.009, .023, 1, 8, 3);
   const stemMaterial = new THREE.MeshStandardMaterial({
@@ -1026,7 +1151,7 @@ export function createMustardField(THREE, parent, random) {
   leaves.castShadow = true;
   leaves.receiveShadow = true;
 
-  const flowerGeometry = new THREE.SphereGeometry(1, 10, 8);
+  const flowerGeometry = createMustardPetalGeometry(THREE);
   const flowerMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness: .54, metalness: 0,
     sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
@@ -1046,7 +1171,7 @@ export function createMustardField(THREE, parent, random) {
   const buds = new THREE.InstancedMesh(budGeometry, budMaterial, branchCapacity);
   buds.name = "BNC / Green Flower Buds";
 
-  const podGeometry = new THREE.CapsuleGeometry(.012, .19, 3, 6);
+  const podGeometry = createMustardSiliquaGeometry(THREE);
   const podMaterial = new THREE.MeshStandardMaterial({ color: 0x8fa356, roughness: .82 });
   const pods = new THREE.InstancedMesh(podGeometry, podMaterial, podCapacity);
   pods.name = "BNC / Mustard Siliqua Pods";
@@ -1077,6 +1202,11 @@ export function createMustardField(THREE, parent, random) {
       const z = -112 + row * 1.48 + (random() - .5) * .2 + Math.sin(col * .13) * .12;
       const groundY = fieldHeight(x, z);
       const height = .92 + random() * .66;
+      const maturity = random();
+      const bloomCountForPlant = maturity < .055 ? 0 :
+        maturity < .18 ? 3 : maturity > .91 ? 5 : bloomsPerPlant;
+      const podsForPlant = maturity > .93 ? 3 :
+        maturity > .84 ? 2 : maturity > .76 ? 1 : 0;
       const yaw = random() * Math.PI * 2;
       baseQuaternion.copy(fieldRotation(THREE, x, z, yaw));
 
@@ -1173,7 +1303,7 @@ export function createMustardField(THREE, parent, random) {
       }
 
       // Four main-stem flowers and four flowers spread along side racemes.
-      for (let bloom = 0; bloom < bloomsPerPlant; bloom++) {
+      for (let bloom = 0; bloom < bloomCountForPlant; bloom++) {
         if (bloom < 4) {
           const t = .73 + bloom * .055;
           branchStart.set(x, groundY + height * t, z);
@@ -1198,13 +1328,14 @@ export function createMustardField(THREE, parent, random) {
         const flowerAngle = yaw + bloom * 2.399;
         for (let petal = 0; petal < 4; petal++) {
           const angle = flowerAngle + petal * Math.PI * .5;
+          const flowerRadius = .011 + random() * .004;
           dummy.position.set(
-            flowerPosition.x + Math.cos(angle) * .023,
-            flowerPosition.y,
-            flowerPosition.z + Math.sin(angle) * .023
+            flowerPosition.x + Math.cos(angle) * flowerRadius,
+            flowerPosition.y + (random() - .5) * .003,
+            flowerPosition.z + Math.sin(angle) * flowerRadius
           );
-          dummy.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -angle);
-          dummy.scale.set(.038 + random() * .008, .012 + random() * .004, .022 + random() * .004);
+          dummy.quaternion.setFromAxisAngle(up, -angle);
+          dummy.scale.set(.043 + random() * .008, .045 + random() * .012, .04 + random() * .008);
           dummy.updateMatrix();
           petals.setMatrixAt(bloomIndex * 4 + petal, dummy.matrix);
           tint.setHSL(.125 + random() * .02, .74 + random() * .16, .58 + random() * .12);
@@ -1217,26 +1348,26 @@ export function createMustardField(THREE, parent, random) {
         bloomIndex++;
       }
 
-      if (plantIndex % 6 === 0) {
-        for (let pod = 0; pod < 2; pod++) {
-          const pointOffset = localBranches[pod] * 6;
-          branchStart.set(
-            branchPoints[pointOffset],
-            branchPoints[pointOffset + 1],
-            branchPoints[pointOffset + 2]
-          );
-          branchEnd.set(
-            branchPoints[pointOffset + 3],
-            branchPoints[pointOffset + 4],
-            branchPoints[pointOffset + 5]
-          );
-          const direction = branchEnd.clone().sub(branchStart);
-          dummy.position.copy(branchStart).lerp(branchEnd, .68).add(new THREE.Vector3(0, .055, 0));
-          dummy.quaternion.setFromUnitVectors(up, direction.normalize());
-          dummy.scale.set(.72, .8 + random() * .65, .72);
-          dummy.updateMatrix();
-          pods.setMatrixAt(podIndex++, dummy.matrix);
-        }
+      for (let pod = 0; pod < podsForPlant; pod++) {
+        const pointOffset = localBranches[pod % localBranches.length] * 6;
+        branchStart.set(
+          branchPoints[pointOffset],
+          branchPoints[pointOffset + 1],
+          branchPoints[pointOffset + 2]
+        );
+        branchEnd.set(
+          branchPoints[pointOffset + 3],
+          branchPoints[pointOffset + 4],
+          branchPoints[pointOffset + 5]
+        );
+        const direction = branchEnd.clone().sub(branchStart);
+        dummy.position.copy(branchStart)
+          .lerp(branchEnd, .58 + random() * .28)
+          .add(new THREE.Vector3(0, .055 + random() * .025, 0));
+        dummy.quaternion.setFromUnitVectors(up, direction.normalize());
+        dummy.scale.set(.72, .8 + random() * .65, .72);
+        dummy.updateMatrix();
+        pods.setMatrixAt(podIndex++, dummy.matrix);
       }
 
       plantIndex++;
