@@ -1,0 +1,102 @@
+import { chromium } from "playwright";
+
+const origin = process.env.FRACTURE_TEST_ORIGIN || "http://127.0.0.1:4173";
+const errors = [];
+let browser;
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function assertClean(stage) {
+  if (errors.length) {
+    throw new Error(`Browser errors during ${stage}:\n${errors.join("\n")}`);
+  }
+}
+
+try {
+  browser = await chromium.launch({
+    headless: true,
+    args: [
+      "--enable-webgl",
+      "--ignore-gpu-blocklist",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ]
+  });
+
+  const context = await browser.newContext({
+    viewport: { width: 1365, height: 768 },
+    deviceScaleFactor: 1,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+
+  page.on("pageerror", error => errors.push(error.stack || error.message));
+  page.on("console", message => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  const response = await page.goto(
+    `${origin}/projects/fracture/FRACTURE.html`,
+    { waitUntil: "domcontentloaded" }
+  );
+  assert(response && response.ok(), "FRACTURE game page did not return HTTP 200.");
+
+  await page.locator("#m").waitFor({ state: "visible", timeout: 15000 });
+
+  const graphics = await page.evaluate(() => {
+    const canvas = document.querySelector("#c");
+    const gl = canvas && canvas.getContext("webgl2");
+    return {
+      available: !!gl,
+      version: gl ? gl.getParameter(gl.VERSION) : "",
+      width: canvas ? canvas.width : 0,
+      height: canvas ? canvas.height : 0
+    };
+  });
+  assert(graphics.available, "WebGL2 context was not created.");
+  assert(graphics.width > 0 && graphics.height > 0, "Render canvas has no drawing buffer.");
+
+  await page.waitForFunction(
+    () => document.querySelector("#texture-status")?.textContent.includes("32 SURFACE SETS ONLINE"),
+    { timeout: 15000 }
+  );
+
+  await page.locator('#m [data-a="cont"]').click();
+  await page.locator("#hud").waitFor({ state: "visible" });
+  await page.locator("#combat.on").waitFor({ state: "visible" });
+
+  // Firing adds camera shake. This catches projection-matrix regressions in the render loop.
+  await page.keyboard.press("f");
+  await page.waitForTimeout(300);
+  assertClean("initial gameplay and weapon fire");
+
+  await page.keyboard.press("Escape");
+  await page.locator("#p").waitFor({ state: "visible" });
+  await page.locator('#p [data-a="res"]').click();
+  await page.locator("#hud").waitFor({ state: "visible" });
+  assertClean("pause and resume");
+
+  await page.keyboard.press("Escape");
+  await page.locator("#p").waitFor({ state: "visible" });
+  await page.locator('#p [data-a="sel"]').click();
+  await page.locator("#s").waitFor({ state: "visible" });
+  const levelCount = await page.locator("#s .card").count();
+  assert(levelCount === 100, `Expected 100 campaign stages, found ${levelCount}.`);
+
+  await page.locator('#s .card[data-i="0"]').click();
+  await page.locator("#hud").waitFor({ state: "visible" });
+  await page.waitForTimeout(200);
+  assertClean("level select and stage launch");
+
+  console.log("FRACTURE browser smoke: PASS");
+  console.log(`WebGL: ${graphics.version}`);
+  console.log("Verified: boot, both material atlases, gameplay, weapon fire, camera shake, pause/resume, 100-stage select and relaunch.");
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+}
