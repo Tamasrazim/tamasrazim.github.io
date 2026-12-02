@@ -890,7 +890,7 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
   speed:hs,
   grounded:P.gr,
   reloadProgress:G._reloading?Math.max(0,Math.min(1,1-G.reloadWait/1.15)):0,
-  platforms:G.B.map((b,index)=>({id:index,x:b.x,y:b.y+b.jy,z:b.z,hx:b.hx,hz:b.hz,hy:b.hy,surfaceY:b.y+b.jy+b.s*b.hy,gravity:b.s,on:!!b.on,kind:b.t})),
+  platforms:G.B.map((b,index)=>({id:index,x:b.x,y:b.y+b.jy,z:b.z,hx:b.hx,hz:b.hz,hy:b.hy,surfaceY:b.y+b.jy+b.s*b.hy,gravity:b.s,on:!!b.on,kind:b.t,hazardOn:!!b.hazardOn,warnOn:!!b.warnOn,crusherY:Number.isFinite(b.crusherY)?b.crusherY:null,crushAmt:b.crushAmt||0})),
   props:G.props,
   position:e,
   forward:f,

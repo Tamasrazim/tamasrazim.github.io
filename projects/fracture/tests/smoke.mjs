@@ -128,6 +128,15 @@ try {
   assert(modelStatus.terrainTiles >= 10, `Terrain shelves were not generated: ${modelStatus.terrainTiles}.`);
   assert(modelStatus.terrainVisible >= 10, `Terrain shelves are not visible: ${modelStatus.terrainVisible}.`);
   assert(modelStatus.rockInstances > 0, "Natural terrain detail instances were not generated.");
+  assert(
+    modelStatus.hazardModels && modelStatus.hazardModels.total > 0,
+    "Timed laser, crusher, and vent hazards have no Three.js machinery models."
+  );
+  assert(
+    modelStatus.hazardModels.total === modelStatus.hazardModels.laser +
+      modelStatus.hazardModels.crusher + modelStatus.hazardModels.vent,
+    "Three.js hazard model counts are inconsistent."
+  );
   const glError = await page.evaluate(() => document.querySelector("#c").getContext("webgl2").getError());
   assert(glError === 0, `WebGL reported an error after terrain and weapon rendering: ${glError}.`);
 
@@ -170,7 +179,11 @@ try {
       load(index);
       place0(G.cp0);
       G.state = "play";
-      return { level: G.i, biome: G.envBiome, state: G.state, platforms: G.B.length, props: G.props.length };
+      return {
+        level: G.i, biome: G.envBiome, state: G.state,
+        platforms: G.B.length, props: G.props.length,
+        hazards: G.B.filter(b => b.on && b.t >= 11 && b.t <= 13).length
+      };
     }, biome);
     assert(
       loaded.level === biome && loaded.biome === biome,
@@ -200,11 +213,16 @@ try {
         terrainTiles: status.terrainTiles,
         terrainVisible: status.terrainVisible,
         renderCalls: status.renderCalls,
+        hazardModels: status.hazardModels,
         lastRenderView: status.lastRenderView
       };
     });
     assert(sample.biome === biome, `The renderer did not switch to biome ${biome}: ${JSON.stringify(sample)}`);
     assert(sample.propCount > 0, `Biome ${biome} has no built environmental prop geometry.`);
+    assert(
+      sample.hazardModels.total === loaded.hazards,
+      `Biome ${biome} hazard models do not match the generated stage data: ${JSON.stringify(sample.hazardModels)} vs ${loaded.hazards}.`
+    );
     assert(sample.terrainTiles >= 10, `Biome ${biome} lost its terrain shelves: ${sample.terrainTiles}.`);
     assert(sample.terrainVisible >= 10, `Biome ${biome} terrain shelves are hidden: ${sample.terrainVisible}.`);
     assert(sample.renderCalls <= 250, `Biome ${biome} exceeded the draw-call budget: ${sample.renderCalls}.`);

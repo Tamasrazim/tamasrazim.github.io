@@ -626,6 +626,181 @@
   rockInstances.frustumCulled = false;
   scene.add(rockInstances);
   const dummy = new THREE.Object3D();
+
+  const hazardCapacity = 512;
+  const hazardMetal = new THREE.MeshStandardMaterial({
+    color: 0xffffff, metalness: 0.78, roughness: 0.36
+  });
+  const hazardGlass = new THREE.MeshStandardMaterial({
+    color: 0xffffff, metalness: 0.24, roughness: 0.22,
+    emissive: 0x31515b, emissiveIntensity: 0.7
+  });
+  const hazardGlow = new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.88, depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const ventPlumeMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.34, depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const hazardTint = {
+    idle: new THREE.Color(0x61cbd5),
+    warning: new THREE.Color(0xffb34f),
+    active: new THREE.Color(0xff4658),
+    vent: new THREE.Color(0xa7ff58)
+  };
+  const makeHazardBatch = (name, geometry, material, capacity = hazardCapacity) => {
+    const batch = new THREE.InstancedMesh(geometry, material, capacity);
+    batch.name = "FRACTURE / " + name;
+    batch.frustumCulled = false;
+    batch.count = 0;
+    scene.add(batch);
+    return batch;
+  };
+  const hazardMeshes = {
+    laserPosts: makeHazardBatch("laser emitter housings", cylinderGeo, hazardMetal, hazardCapacity * 2),
+    laserLenses: makeHazardBatch("laser emitter lenses", sphereGeo, hazardGlass, hazardCapacity * 2),
+    laserBeams: makeHazardBatch("timed laser beams", boxGeo, hazardGlow),
+    crusherRails: makeHazardBatch("crusher guide rails", cylinderGeo, hazardMetal, hazardCapacity * 2),
+    crusherRams: makeHazardBatch("crusher hydraulic rams", cylinderGeo, hazardMetal),
+    crusherHeads: makeHazardBatch("crusher impact heads", cylinderGeo, hazardMetal),
+    crusherBands: makeHazardBatch("crusher warning collars", torusGeo, hazardGlow),
+    ventRims: makeHazardBatch("vent retaining rings", torusGeo, hazardMetal),
+    ventNozzles: makeHazardBatch("vent nozzle housings", cylinderGeo, hazardMetal),
+    ventPlumes: makeHazardBatch("vent pressure plumes", new THREE.ConeGeometry(0.42, 1, 12, 1, true), ventPlumeMaterial)
+  };
+  const hazardStats = { laser: 0, crusher: 0, vent: 0, active: 0, warning: 0, total: 0 };
+
+  function writeHazardInstance(batch, index, position, scale, rotation = [0, 0, 0], color = null) {
+    dummy.position.set(position[0], position[1], position[2]);
+    dummy.rotation.set(rotation[0], rotation[1], rotation[2]);
+    dummy.scale.set(scale[0], scale[1], scale[2]);
+    dummy.updateMatrix();
+    batch.setMatrixAt(index, dummy.matrix);
+    if (color) batch.setColorAt(index, color);
+  }
+
+  function finishHazardBatch(batch, count) {
+    batch.count = count;
+    batch.instanceMatrix.needsUpdate = true;
+    if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+  }
+
+  function clearHazards() {
+    for (const batch of Object.values(hazardMeshes)) batch.count = 0;
+    hazardStats.laser = hazardStats.crusher = hazardStats.vent = 0;
+    hazardStats.active = hazardStats.warning = hazardStats.total = 0;
+  }
+
+  function syncHazards(view) {
+    let laser = 0, crusher = 0, vent = 0, active = 0, warning = 0;
+    let laserPostIndex = 0, laserLensIndex = 0, laserBeamIndex = 0;
+    let crusherRailIndex = 0, crusherRamIndex = 0, crusherHeadIndex = 0, crusherBandIndex = 0;
+    let ventRimIndex = 0, ventNozzleIndex = 0, ventPlumeIndex = 0;
+
+    for (const p of view.platforms || []) {
+      if (!p.on) continue;
+      const gravity = p.gravity < 0 ? -1 : 1;
+      const surface = p.surfaceY;
+      const isActive = !!p.hazardOn;
+      const isWarning = !!p.warnOn;
+      if (isActive) active++;
+      else if (isWarning) warning++;
+
+      if (p.kind === 11) {
+        laser++;
+        const tint = isActive ? hazardTint.active : isWarning ? hazardTint.warning : hazardTint.idle;
+        for (const side of [-1, 1]) {
+          const x = p.x + side * p.hx * 0.82;
+          writeHazardInstance(
+            hazardMeshes.laserPosts, laserPostIndex++,
+            [x, surface + gravity * 0.42, p.z],
+            [0.22, 0.84, 0.22]
+          );
+          writeHazardInstance(
+            hazardMeshes.laserLenses, laserLensIndex++,
+            [x, surface + gravity * 0.88, p.z],
+            [0.19, 0.19, 0.19], [0, 0, 0], tint
+          );
+        }
+        writeHazardInstance(
+          hazardMeshes.laserBeams, laserBeamIndex++,
+          [p.x, surface + gravity * 0.72, p.z],
+          [Math.max(1, p.hx * 1.64), 0.045, 0.075],
+          [0, 0, 0], tint
+        );
+      } else if (p.kind === 12) {
+        crusher++;
+        const tint = isActive ? hazardTint.active : isWarning ? hazardTint.warning : hazardTint.idle;
+        for (const side of [-1, 1]) {
+          writeHazardInstance(
+            hazardMeshes.crusherRails, crusherRailIndex++,
+            [p.x + side * p.hx * 0.55, surface + gravity * 2.58, p.z],
+            [0.075, 2.58, 0.075]
+          );
+        }
+        const headY = Number.isFinite(p.crusherY) ? p.crusherY : surface + gravity * 3.2;
+        const topY = surface + gravity * 5.45;
+        const ramLength = Math.max(0.25, Math.abs(topY - headY));
+        writeHazardInstance(
+          hazardMeshes.crusherRams, crusherRamIndex++,
+          [p.x, (topY + headY) * 0.5, p.z],
+          [0.14, ramLength, 0.14]
+        );
+        writeHazardInstance(
+          hazardMeshes.crusherHeads, crusherHeadIndex++,
+          [p.x, headY, p.z],
+          [1.18, 0.48, 1.18], [0, 0, 0], tint
+        );
+        writeHazardInstance(
+          hazardMeshes.crusherBands, crusherBandIndex++,
+          [p.x, headY + gravity * 0.29, p.z],
+          [0.98, 1, 0.98], [Math.PI / 2, 0, 0], tint
+        );
+      } else if (p.kind === 13) {
+        vent++;
+        const tint = isActive ? hazardTint.vent : isWarning ? hazardTint.warning : hazardTint.idle;
+        const rotation = [gravity < 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0];
+        writeHazardInstance(
+          hazardMeshes.ventRims, ventRimIndex++,
+          [p.x, surface + gravity * 0.1, p.z],
+          [1.16, 1, 1.16], rotation
+        );
+        writeHazardInstance(
+          hazardMeshes.ventNozzles, ventNozzleIndex++,
+          [p.x, surface + gravity * 0.25, p.z],
+          [0.48, 0.34, 0.48], [0, 0, 0], tint
+        );
+        const plumeHeight = isActive ? 3.2 : isWarning ? 0.78 : 0.035;
+        writeHazardInstance(
+          hazardMeshes.ventPlumes, ventPlumeIndex++,
+          [p.x, surface + gravity * (0.46 + plumeHeight * 0.5), p.z],
+          [isActive ? 0.82 : 0.42, plumeHeight, isActive ? 0.82 : 0.42],
+          [gravity < 0 ? Math.PI : 0, 0, (view.time || 0) * 0.22],
+          tint
+        );
+      }
+    }
+
+    finishHazardBatch(hazardMeshes.laserPosts, laserPostIndex);
+    finishHazardBatch(hazardMeshes.laserLenses, laserLensIndex);
+    finishHazardBatch(hazardMeshes.laserBeams, laserBeamIndex);
+    finishHazardBatch(hazardMeshes.crusherRails, crusherRailIndex);
+    finishHazardBatch(hazardMeshes.crusherRams, crusherRamIndex);
+    finishHazardBatch(hazardMeshes.crusherHeads, crusherHeadIndex);
+    finishHazardBatch(hazardMeshes.crusherBands, crusherBandIndex);
+    finishHazardBatch(hazardMeshes.ventRims, ventRimIndex);
+    finishHazardBatch(hazardMeshes.ventNozzles, ventNozzleIndex);
+    finishHazardBatch(hazardMeshes.ventPlumes, ventPlumeIndex);
+
+    hazardStats.laser = laser;
+    hazardStats.crusher = crusher;
+    hazardStats.vent = vent;
+    hazardStats.active = active;
+    hazardStats.warning = warning;
+    hazardStats.total = laser + crusher + vent;
+  }
+
   let grassDefs = [];
   let rockDefs = [];
 
@@ -1275,12 +1450,14 @@
 
     if (worldVisible) {
       syncTerrain(view);
+      syncHazards(view);
       syncSentinels(view.enemies || []);
       syncCrates(view.pickups || []);
     } else {
       for (const item of sentinels) item.visible = false;
       for (const item of crates) item.visible = false;
       for (const item of terrainRoots) item.visible = false;
+      clearHazards();
       terrainTopInstances.count = 0;
       terrainSideInstances.count = 0;
       grassInstances.count = 0;
@@ -1305,6 +1482,7 @@
         terrainTiles: terrainRoots.length,
         terrainBuilds,
         environmentStats: { ...environmentStats },
+        hazardModels: { ...hazardStats },
         terrainVisible: terrainRoots.filter((root) => root.visible).length,
         grassInstances: grassInstances.count,
         rockInstances: rockInstances.count,

@@ -40,6 +40,7 @@ The game uses its own WebGL2 renderer. It is a real 3D perspective scene, not a 
 - Pulse-rifle tracers and hit / kill markers make shots easier to read; sentry destruction adds a particle burst and rewards.
 - Animated biome skies and GPU-batched snow, ember, spore, and dust particles.
 - Procedural landmarks, environmental props, animated hazards, weapon recoil, muzzle flash, impact particles, and EMP effects.
+- Three.js hazard machinery now models timed laser decks with emitter posts and beams, moving hydraulic crushers with guide rails and impact heads, and pressure vents with animated warning / active plumes. These models consume the same deterministic hazard phases as gameplay and are batched by geometry family.
 - Biome architecture is now built as instanced 3D scenery: industrial buildings have layered roofs and emissive glazing, towers and ruins get their own silhouettes, golden-field windmills rotate, and each biome's landmark family is modeled rather than silently skipped.
 - Procedural Three.js terrain shelves replace flat block visuals with textured soil, rocky cutaways, scattered stones, biome grass, tree silhouettes, and distant mountain ridges. Shelf tops and cliff walls are instanced into two shared batches while still tracking moving, disappearing, and inverted-gravity platforms. The existing platform collision data remains in place, so this is a visual terrain rebuild rather than a new physics engine.
 - The first-person service rifle uses machined receiver profiles, a vented handguard, optic glass, barrel and muzzle hardware, a removable magazine, textured polymer grip and stock, recoil, and reload motion.
@@ -76,7 +77,7 @@ Campaign progress, settings, achievements, and records are stored in browser loc
 
 ## Browser smoke test
 
-The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, detailed rifle mesh count, terrain shelf generation and visibility, terrain detail instances, industrial architecture and facade glazing, all eight biome rebuilds, sentry/crate model creation, the draw-call budget, WebGL error state, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
+The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, detailed rifle mesh count, terrain shelf generation and visibility, terrain detail instances, industrial architecture and facade glazing, all eight biome rebuilds, matching 3D laser/crusher/vent hazard counts, sentry/crate model creation, the draw-call budget, WebGL error state, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
 
 ```bash
 npm install --no-save playwright
