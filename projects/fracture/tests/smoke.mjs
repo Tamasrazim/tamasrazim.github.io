@@ -66,7 +66,16 @@ try {
   );
 
   await page.locator('#m [data-a="cont"]').click();
-  await page.locator("#hud").waitFor({ state: "visible" });
+  await page.waitForTimeout(350);
+  const startState = await page.evaluate(() => ({
+    hudDisplay: document.querySelector("#hud")?.style.display,
+    menuClass: document.querySelector("#m")?.className,
+    pauseClass: document.querySelector("#p")?.className,
+    combatClass: document.querySelector("#combat")?.className,
+    heading: document.querySelector("#hl")?.textContent,
+    hint: document.querySelector("#hint")?.textContent
+  }));
+  assert(startState.hudDisplay === "flex", `Continue did not start the game: ${JSON.stringify(startState)}; browser errors: ${errors.join(" | ")}`);
   await page.locator("#combat.on").waitFor({ state: "visible" });
 
   const touchControls = await page.locator("#touch [data-touch]").evaluateAll(nodes =>
