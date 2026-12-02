@@ -12,7 +12,6 @@
   };
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  document.documentElement.classList.add("js-ready");
   setupNavigation();
   setupFogWipe();
   setupProductGrid();
