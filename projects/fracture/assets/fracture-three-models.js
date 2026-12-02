@@ -576,6 +576,25 @@
     return geometry;
   }
 
+  const terrainCapacity = 512;
+  const terrainTopInstances = new THREE.InstancedMesh(
+    platformTopGeometry(1, 1, 501),
+    topMaterials[0],
+    terrainCapacity
+  );
+  const terrainSideInstances = new THREE.InstancedMesh(
+    platformSideGeometry(1, 1, 1, 907),
+    sideMaterials[0],
+    terrainCapacity
+  );
+  terrainTopInstances.name = "FRACTURE / batched terrain tops";
+  terrainSideInstances.name = "FRACTURE / batched terrain cliffs";
+  terrainTopInstances.frustumCulled = false;
+  terrainSideInstances.frustumCulled = false;
+  terrainTopInstances.count = 0;
+  terrainSideInstances.count = 0;
+  scene.add(terrainTopInstances, terrainSideInstances);
+
   const terrainRoots = [];
   const environmentObjects = [];
   let terrainStageKey = "";
@@ -609,19 +628,6 @@
   const dummy = new THREE.Object3D();
   let grassDefs = [];
   let rockDefs = [];
-
-  function addTerrainTile(platform, index, biome) {
-    const root = new THREE.Group();
-    root.name = "FRACTURE / terrain shelf " + index;
-    const width = Math.max(0.7, platform.hx);
-    const depth = Math.max(0.7, platform.hz);
-    const thickness = Math.max(0.72, Math.min(2.2, platform.hy * 2.2 + 0.38));
-    const top = new THREE.Mesh(platformTopGeometry(width, depth, index * 137 + biome * 19), topMaterials[biome]);
-    const cliffs = new THREE.Mesh(platformSideGeometry(width, depth, thickness, index * 173 + biome * 31), sideMaterials[biome]);
-    root.add(top, cliffs);
-    scene.add(root);
-    terrainRoots.push(root);
-  }
 
   function rebuildTerrain(view) {
     for (const object of environmentObjects) {
@@ -659,18 +665,17 @@
     grassPatches: 0,
     landmarks: 0
   };
-    for (const root of terrainRoots) {
-      scene.remove(root);
-      root.traverse((object) => {
-        if (object.geometry && object.geometry !== boxGeo && object.geometry !== sphereGeo) object.geometry.dispose();
-      });
-    }
+    for (const root of terrainRoots) root.visible = false;
     terrainRoots.length = 0;
+    terrainTopInstances.count = 0;
+    terrainSideInstances.count = 0;
     grassDefs = [];
     rockDefs = [];
     const biome = Math.max(0, Math.min(7, view.biome | 0));
+    terrainTopInstances.material = topMaterials[biome];
+    terrainSideInstances.material = sideMaterials[biome];
     for (const p of view.platforms || []) {
-      addTerrainTile(p, p.id, biome);
+      terrainRoots.push({ visible: !!p.on });
       if (p.hx < 1.25 || p.hz < 1.25) continue;
       const rand = seeded((view.level + 1) * 100003 + p.id * 971 + biome * 811);
       const rockCount = Math.min(10, Math.max(2, Math.round((p.hx + p.hz) * 0.78)));
@@ -1112,13 +1117,31 @@
     const biome = Math.max(0, Math.min(7, view.biome | 0));
     const key = String(view.level) + ":" + String(platforms.length) + ":" + String(biome);
     if (terrainStageKey !== key) rebuildTerrain(view);
+    let topIndex = 0, sideIndex = 0;
     for (let i = 0; i < terrainRoots.length; i++) {
       const root = terrainRoots[i], p = platforms[i];
       if (!p) { root.visible = false; continue; }
       root.visible = !!p.on;
-      root.position.set(p.x, p.surfaceY, p.z);
-      root.rotation.set(p.gravity < 0 ? Math.PI : 0, 0, 0);
+      if (!p.on || topIndex >= terrainCapacity) continue;
+
+      const width = Math.max(0.7, p.hx);
+      const depth = Math.max(0.7, p.hz);
+      const thickness = Math.max(0.72, Math.min(2.2, p.hy * 2.2 + 0.38));
+      dummy.position.set(p.x, p.surfaceY, p.z);
+      dummy.rotation.set(p.gravity < 0 ? Math.PI : 0, 0, 0);
+      dummy.scale.set(width, 1, depth);
+      dummy.updateMatrix();
+      terrainTopInstances.setMatrixAt(topIndex, dummy.matrix);
+      dummy.scale.set(width, thickness, depth);
+      dummy.updateMatrix();
+      terrainSideInstances.setMatrixAt(sideIndex, dummy.matrix);
+      topIndex++;
+      sideIndex++;
     }
+    terrainTopInstances.count = topIndex;
+    terrainSideInstances.count = sideIndex;
+    terrainTopInstances.instanceMatrix.needsUpdate = true;
+    terrainSideInstances.instanceMatrix.needsUpdate = true;
 
     let gi = 0, ri = 0;
     for (const detail of grassDefs) {
@@ -1258,6 +1281,8 @@
       for (const item of sentinels) item.visible = false;
       for (const item of crates) item.visible = false;
       for (const item of terrainRoots) item.visible = false;
+      terrainTopInstances.count = 0;
+      terrainSideInstances.count = 0;
       grassInstances.count = 0;
       rockInstances.count = 0;
     }

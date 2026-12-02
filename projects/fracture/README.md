@@ -41,7 +41,7 @@ The game uses its own WebGL2 renderer. It is a real 3D perspective scene, not a 
 - Animated biome skies and GPU-batched snow, ember, spore, and dust particles.
 - Procedural landmarks, environmental props, animated hazards, weapon recoil, muzzle flash, impact particles, and EMP effects.
 - Biome architecture is now built as instanced 3D scenery: industrial buildings have layered roofs and emissive glazing, towers and ruins get their own silhouettes, golden-field windmills rotate, and each biome's landmark family is modeled rather than silently skipped.
-- Procedural Three.js terrain shelves replace flat block visuals with textured soil, rocky cutaways, scattered stones, biome grass, tree silhouettes, and distant mountain ridges. The existing platform collision data remains in place, so this is a visual terrain rebuild rather than a new physics engine.
+- Procedural Three.js terrain shelves replace flat block visuals with textured soil, rocky cutaways, scattered stones, biome grass, tree silhouettes, and distant mountain ridges. Shelf tops and cliff walls are instanced into two shared batches while still tracking moving, disappearing, and inverted-gravity platforms. The existing platform collision data remains in place, so this is a visual terrain rebuild rather than a new physics engine.
 - The first-person service rifle uses machined receiver profiles, a vented handguard, optic glass, barrel and muzzle hardware, a removable magazine, textured polymer grip and stock, recoil, and reload motion.
 - Three.js r187 also renders sentry drones and type-specific reinforced supply crates. The menu remains on the lightweight custom renderer until a stage starts.
 
