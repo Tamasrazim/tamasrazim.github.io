@@ -345,7 +345,7 @@
     sun.shadow.normalBias = 0.028;
     sun.shadow.radius = 2;
     scene.add(sun);
-    const detail = await import("./environment.mjs?v=20261202-20");
+    const detail = await import("./environment.mjs?v=20261202-21");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
