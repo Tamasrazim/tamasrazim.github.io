@@ -326,7 +326,7 @@
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-08");
+    const detail = await import("./environment.mjs?v=20261202-09");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -409,6 +409,7 @@
 
     let animationFrame = 0;
     let running = false;
+    let graphicsFailed = false;
     function tick(now) {
       if (!running) return;
       animationFrame = requestAnimationFrame(tick);
@@ -438,7 +439,7 @@
       renderer.render(scene, camera);
     }
     function startRendering() {
-      if (running || document.hidden) return;
+      if (running || document.hidden || graphicsFailed) return;
       running = true;
       animationFrame = requestAnimationFrame(tick);
     }
@@ -451,6 +452,20 @@
       if (document.hidden) stopRendering();
       else startRendering();
     });
+    // A lost WebGPU device otherwise leaves the sky canvas on its blue CSS
+    // backdrop. Switch to the procedural Canvas field instead of leaving a blank scene.
+    const graphicsDevice = renderer.backend && renderer.backend.device;
+    if (graphicsDevice && graphicsDevice.lost && typeof graphicsDevice.lost.then === "function") {
+      graphicsDevice.lost.then(info => {
+        graphicsFailed = true;
+        stopRendering();
+        document.documentElement.classList.add("scene-device-lost");
+        console.error("BNC WebGPU device was lost; activating the botanical fallback.", info && info.message);
+        if (typeof window.startBNCFieldCanvasFallback === "function") {
+          window.startBNCFieldCanvasFallback();
+        }
+      });
+    }
     canvas.addEventListener("webglcontextlost", event => {
       event.preventDefault();
       stopRendering();
