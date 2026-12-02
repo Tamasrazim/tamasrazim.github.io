@@ -559,7 +559,7 @@ export function createTerrain(THREE, random) {
 
 export function createGrassGeometry(THREE, random) {
   const positions = [], uvs = [], colors = [], indices = [];
-  const bladeCount = 7, rows = 9, cols = 2;
+  const bladeCount = 5, rows = 7, cols = 2;
   for (let blade = 0; blade < bladeCount; blade++) {
     const angle = blade / bladeCount * Math.PI * 2 + (random() - .5) * .5;
     const length = .62 + random() * .86;
@@ -614,11 +614,11 @@ export function createGrassField(THREE, parent, random) {
   // Leaf-level wind animation remains on the hero plant; grass geometry stays deterministic.
   
 
-  const near = new THREE.InstancedMesh(geometry, material, 25500);
-  const far = new THREE.InstancedMesh(geometry, material, 15500);
+  const near = new THREE.InstancedMesh(geometry, material, 9000);
+  const far = new THREE.InstancedMesh(geometry, material, 4500);
   near.name = "BNC / Foreground Grass Clumps";
   far.name = "BNC / Distant Grass Clumps";
-  near.castShadow = true;
+  near.castShadow = false;
   near.receiveShadow = true;
   far.castShadow = false;
   far.receiveShadow = true;
