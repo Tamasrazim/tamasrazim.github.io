@@ -53,7 +53,7 @@ Persist locally only:
 - per-room star record
 - sound setting
 
-Validate values when loading. Unknown or malformed save versions should safely fall back to a new game without a crash. Keep a migration path if the save schema changes. Do not require sign-in or cloud sync for the first release.
+The portable core.js reference exposes normalizeSave, startNewCampaign and recordRoomClear so the Kotlin save repository can reproduce the same rules. Validate values when loading. Unknown or malformed save versions should safely fall back to a new game without a crash. Keep a migration path if the save schema changes. Do not require sign-in or cloud sync for the first release.
 
 ## Room data
 

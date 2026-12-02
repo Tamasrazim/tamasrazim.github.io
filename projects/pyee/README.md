@@ -33,7 +33,7 @@ Run the deterministic game-core tests:
 
 ## Files
 
-- core.js: pure simulation and scoring functions.
+- core.js: pure simulation, scoring, save validation and campaign progression functions.
 - levels.js: ten-room data.
 - game.js: browser controls, persistence, audio and Canvas renderer.
 - tests/core.test.cjs: rules and deterministic-simulation tests.
