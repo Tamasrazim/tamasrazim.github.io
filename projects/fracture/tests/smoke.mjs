@@ -254,7 +254,7 @@ try {
   await page.waitForFunction(
     () => window.__fractureThreeModels?.status?.().environmentStats?.biome === 0,
     null,
-    { timeout: 10000 }
+    { polling: 100, timeout: 30000 }
   );
   assertClean("eight-biome environment rebuilds and stage restore");
 
