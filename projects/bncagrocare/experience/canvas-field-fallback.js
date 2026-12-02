@@ -59,6 +59,17 @@
       shade: random()
     }));
 
+
+    const mustardPlants = Array.from({ length: 290 }, () => ({
+      x: random(),
+      depth: .02 + Math.pow(random(), .8) * .42,
+      height: .025 + random() * .085,
+      lean: (random() - .5) * .018,
+      phase: random() * Math.PI * 2,
+      bloomCount: 4 + Math.floor(random() * 5),
+      shade: random()
+    }));
+
     const pollen = Array.from({ length: 115 }, () => ({
       x: random(),
       y: random(),
@@ -190,6 +201,74 @@
       ctx.restore();
     }
 
+
+    function drawFlower(x, y, radius, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#f6d64d";
+      for (let petal = 0; petal < 4; petal++) {
+        const angle = petal * Math.PI * .5;
+        ctx.beginPath();
+        ctx.ellipse(
+          x + Math.cos(angle) * radius * .58,
+          y + Math.sin(angle) * radius * .58,
+          radius * .68,
+          radius * .38,
+          angle,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.fillStyle = "#d9982c";
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(.65, radius * .22), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMustardField(horizon, time) {
+      mustardPlants.forEach(plant => {
+        const sway = motionQuery.matches ? 0 : Math.sin(time * .0008 + plant.phase) * 2.2;
+        const x = plant.x * width;
+        const groundY = horizon + height * (.018 + plant.depth * .35);
+        const stemHeight = height * plant.height * (.38 + plant.depth);
+        const topY = groundY - stemHeight;
+        const scale = .28 + plant.depth * 1.25;
+        ctx.save();
+        ctx.globalAlpha = .22 + plant.depth * .68;
+        ctx.strokeStyle = plant.shade > .5 ? "#75954c" : "#4d7f43";
+        ctx.lineWidth = Math.max(.7, scale * 1.5);
+        ctx.beginPath();
+        ctx.moveTo(x, groundY);
+        ctx.quadraticCurveTo(x + sway * .35, groundY - stemHeight * .5, x + sway, topY);
+        ctx.stroke();
+
+        for (const side of [-1, 1]) {
+          const leafY = groundY - stemHeight * (.31 + plant.shade * .1);
+          const leafX = x + sway * .34;
+          ctx.beginPath();
+          ctx.moveTo(leafX, leafY);
+          ctx.quadraticCurveTo(
+            leafX + side * stemHeight * .13,
+            leafY - stemHeight * .11,
+            leafX + side * stemHeight * .23,
+            leafY + stemHeight * .015
+          );
+          ctx.quadraticCurveTo(leafX + side * stemHeight * .11, leafY + stemHeight * .035, leafX, leafY);
+          ctx.fillStyle = "#43834a";
+          ctx.fill();
+        }
+        for (let bloom = 0; bloom < plant.bloomCount; bloom++) {
+          const t = bloom / Math.max(1, plant.bloomCount - 1);
+          const bx = x + sway * t + Math.sin(plant.phase + bloom * 1.7) * stemHeight * .025;
+          const by = topY + t * stemHeight * .16;
+          drawFlower(bx, by, Math.max(.8, scale * (.85 - t * .28)), .82);
+        }
+        ctx.restore();
+      });
+    }
+
     function drawRoots(x, surfaceY, reveal, time) {
       if (reveal <= .001) return;
       const soilDepth = height * .45 * reveal;
@@ -262,6 +341,23 @@
         const leafW = heightPx * spec[2];
         drawLeaf(anchorX, y, len, leafW, spec[3], time, index * .91, spec[4]);
       });
+
+
+      // Mustard's terminal raceme: small four-petal yellow flowers above the upper leaves.
+      ctx.save();
+      ctx.strokeStyle = "#6f9747";
+      ctx.lineWidth = Math.max(1.2, width * .0018);
+      ctx.beginPath();
+      ctx.moveTo(sway, stemTop + heightPx * .08);
+      ctx.quadraticCurveTo(sway + heightPx * .045, stemTop - heightPx * .1, sway + heightPx * .01, stemTop - heightPx * .2);
+      ctx.stroke();
+      for (let bloom = 0; bloom < 17; bloom++) {
+        const t = bloom / 16;
+        const bx = sway + Math.sin(bloom * 1.9) * heightPx * .023;
+        const by = stemTop + heightPx * (.055 - t * .22);
+        drawFlower(x + bx, by, Math.max(1.5, heightPx * (.009 - t * .002)), .96);
+      }
+      ctx.restore();
 
       ctx.beginPath();
       ctx.arc(sway, stemTop, Math.max(2, width * .003), 0, Math.PI * 2);
@@ -343,19 +439,19 @@
       const plantScale = 1 + smooth(.18, .68, progress) * .25;
 
       const sky = ctx.createLinearGradient(0, 0, 0, height);
-      sky.addColorStop(0, "#07345f");
-      sky.addColorStop(.34, "#0b4c7b");
-      sky.addColorStop(.58, "#76a9c0");
-      sky.addColorStop(.78, "#164f63");
-      sky.addColorStop(1, "#082f47");
+      sky.addColorStop(0, "#1b3e4b");
+      sky.addColorStop(.34, "#52766d");
+      sky.addColorStop(.58, "#d4bc83");
+      sky.addColorStop(.78, "#496b45");
+      sky.addColorStop(1, "#172f28");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
 
       const sunX = width * .72;
       const sunY = height * .34;
       const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, Math.max(width, height) * .48);
-      glow.addColorStop(0, "rgba(243,135,49,.22)");
-      glow.addColorStop(.3, "rgba(243,135,49,.08)");
+      glow.addColorStop(0, "rgba(245,199,77,.24)");
+      glow.addColorStop(.3, "rgba(245,199,77,.09)");
       glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
@@ -370,6 +466,7 @@
       clouds.forEach(cloud => drawCloud(cloud, time));
       drawRidges(horizon, time);
       drawFieldRows(horizon, time);
+      drawMustardField(horizon, time);
 
       const groundShade = ctx.createLinearGradient(0, horizon, 0, height);
       groundShade.addColorStop(0, "rgba(49,120,71,.22)");
