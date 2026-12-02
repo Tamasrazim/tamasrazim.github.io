@@ -752,6 +752,8 @@
   }
 
   const weapon = makeRifle();
+  let rifleMeshCount = 0;
+  weapon.root.traverse((object) => { if (object.isMesh) rifleMeshCount++; });
   const sentinels = [];
   const crates = [];
   const cameraTarget = new THREE.Vector3();
@@ -868,7 +870,7 @@
         ready: true,
         version: THREE.REVISION,
         rifle: !!weapon.root,
-        rifleParts: weapon.root.children.length,
+        rifleParts: rifleMeshCount,
         terrainTiles: terrainRoots.length,
         terrainBuilds,
         terrainVisible: terrainRoots.filter((root) => root.visible).length,
