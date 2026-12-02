@@ -2,8 +2,8 @@
   "use strict";
 
   const THREE_URLS = [
-    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-    "https://unpkg.com/three@0.180.0/build/three.module.js"
+    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "https://unpkg.com/three@0.180.0/build/three.webgpu.js"
   ];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, t) => {
@@ -259,61 +259,50 @@
     const canvas = document.getElementById("world-canvas");
     if (!canvas) return;
 
-    // Three.js 0.180 requires WebGL2. Probe before loading the renderer so
-    // browsers with WebGL2 disabled can use the procedural Canvas fallback.
-    let webgl2Available = false;
-    try {
-      const probe = document.createElement("canvas");
-      const probeContext = probe.getContext("webgl2", { alpha: false, antialias: false });
-      webgl2Available = !!probeContext;
-      if (probeContext) {
-        const loseContext = probeContext.getExtension("WEBGL_lose_context");
-        if (loseContext) loseContext.loseContext();
-      }
-    } catch (probeError) {
-      console.warn("BNC WebGL2 capability check failed.", probeError);
-    }
-    if (!webgl2Available) {
-      console.info("BNC field: WebGL2 is unavailable; switching to Canvas 2D.");
-      if (typeof window.startBNCFieldCanvasFallback === "function") {
-        window.startBNCFieldCanvasFallback();
-      }
-      return;
-    }
-
-    let THREE;
+    // Prefer Three.js WebGPURenderer. It uses native WebGPU when available
+    // and can use WebGL2 as its own compatibility backend when needed.
+    let THREE = null;
     let importError = null;
     for (const source of THREE_URLS) {
       try {
         THREE = await import(source);
+        if (typeof THREE.WebGPURenderer !== "function") {
+          throw new Error("This Three.js build does not expose WebGPURenderer.");
+        }
         break;
       } catch (error) {
         importError = error;
-        console.warn("BNC Three.js source failed; trying the next source.", source, error);
+        THREE = null;
+        console.warn("BNC Three.js WebGPU source failed; trying the next source.", source, error);
       }
     }
     if (!THREE) {
-      throw new Error("Three.js could not be loaded from either CDN. Check the network connection or CDN access.", { cause: importError });
+      throw new Error("Three.js WebGPURenderer could not be loaded from either CDN.", { cause: importError });
     }
+
+    const renderer = new THREE.WebGPURenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+      forceWebGL: false
+    });
+    await renderer.init();
+
     const scene = new THREE.Scene();
     scene.background = null;
     scene.fog = new THREE.FogExp2(0x0b416d, 0.018);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 160);
     camera.position.set(0, 2.65, 10.2);
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: false
-    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (renderer.shadowMap) {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
 
     scene.add(new THREE.HemisphereLight(0xdceefa, 0x173c2a, 1.25));
     const sun = new THREE.DirectionalLight(0xffc18b, 4.1);
@@ -337,7 +326,7 @@
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-06");
+    const detail = await import("./environment.mjs?v=20261202-07");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -473,7 +462,7 @@
     }, false);
     startRendering();
     window.__BNC_FIELD_EXPERIENCE__ = {
-      renderer, scene, camera, plant, grass: grass.near,
+      renderer, backend: "Three.js WebGPU", scene, camera, plant, grass: grass.near,
       atmosphere, terrain, fieldDetails,
       get progress() { return scrollProgress; },
       get running() { return running; }
