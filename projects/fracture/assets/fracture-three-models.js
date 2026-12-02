@@ -322,7 +322,7 @@
       blending: THREE.AdditiveBlending
     });
     const flashCore = mesh(flash, new THREE.ConeGeometry(0.09, 0.32, 8), flashMat,
-      [0, 0, -0.13], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      [0, 0, -0.13], [1, 1, 1], [-Math.PI / 2, 0, 0]);
     flashCore.renderOrder = 10002;
     const flashLight = new THREE.PointLight(0xffbd75, 0, 4);
     flash.add(flashLight);
