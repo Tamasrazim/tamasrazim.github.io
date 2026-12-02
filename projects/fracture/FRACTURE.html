@@ -294,6 +294,15 @@ const materialFor=(c,em,smooth)=>{
 const dr=(x,y,z,sx,sy,sz,col,ac,em,rot)=>{gl.uniform3f(U.uPos,x,y,z);gl.uniform3f(U.uSz,sx,sy,sz);gl.uniform3fv(U.uCol,col);gl.uniform3fv(U.uAcc,ac);gl.uniform1f(U.uEm,em||0);gl.uniform1f(U.uRot,rot||0);gl.uniform1f(U.uSm,0);gl.uniform1f(U.uTl,0);gl.uniform1f(U.uMat,materialFor(col,em||0,0));gl.drawArrays(4,0,36);G.dc++};
 const RIM=Hx('#ff6a8a');
 const dre=(x,y,z,sx,sy,sz,col,em,rot,tl)=>{gl.bindVertexArray(vao2);gl.uniform3f(U.uPos,x,y,z);gl.uniform3f(U.uSz,sx,sy,sz);gl.uniform3fv(U.uCol,col);gl.uniform3fv(U.uAcc,RIM);gl.uniform1f(U.uEm,em||0);gl.uniform1f(U.uRot,rot||0);gl.uniform1f(U.uSm,1);gl.uniform1f(U.uTl,tl||0);gl.uniform1f(U.uMat,materialFor(col,em||0,1));gl.drawArrays(4,0,V2.length/6);gl.bindVertexArray(vao);G.dc++};
+/* Three.js uses the same WebGL2 context. Rebind the world renderer's state before every frame. */
+function restoreWorldGLState(){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
+ gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.colorMask(true,true,true,true);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTexture);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,decalTexture);
+ gl.activeTexture(gl.TEXTURE0);gl.useProgram(pg);gl.bindVertexArray(vao);
+}
 /* ---------- audio ---------- */
 let AC;function snd(f,d=.1,ty='sine',v=.07,f2){try{AC=AC||new AudioContext();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
 /* ---------- bass-boosted music (live synth, 140 bpm) ---------- */
@@ -638,7 +647,7 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
  if(G.state=='menu'||G.state=='select'){$('nav').classList.remove('on');const a=t*.15;e=[Math.cos(a)*14,7,Math.sin(a)*14-10];f=nrm([-e[0],-e[1],-12-e[2]]);u=[0,1,0]}
  else{const cp=Math.cos(P.pit);f=[-Math.sin(P.yaw)*cp,Math.sin(P.pit),-Math.cos(P.yaw)*cp];const rt=[Math.cos(P.yaw),0,-Math.sin(P.yaw)],u0=crs(rt,f),cr=Math.cos(P.roll+TL),sr=Math.sin(P.roll+TL);u=[0,1,2].map(k=>u0[k]*cr+rt[k]*sr);e=[P.c[0],P.c[1]+(G.stance==='crouch'?.15:.65)*P.g+CJ+BB,P.c[2]]}
  const cameraFov=Math.min(112,S.fov+(cv.height>cv.width?12:0)+Math.min(hs,22)*.45+DF*10+8*(G.intro/1.4)**2);let VP=mul(persp(cameraFov*Math.PI/180,cv.width/cv.height,.1,500),look(e,f,u));
- const sky=G.envSky||L.sky;gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);G.dc=0;
+ const sky=G.envSky||L.sky;restoreWorldGLState();gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);G.dc=0;
  drawSkyBackdrop(t,sky,L.pl.map(v=>v*.42),L.ac,G.envBiome||0,G.state==='play'?P.pit:0,G.state==='play'?P.yaw:0);
  if(G.state==='play'&&G.shake>0){e=e.map((v,j)=>v+(Math.random()-.5)*G.shake*(j===1?.22:.12));VP=mul(persp(cameraFov*Math.PI/180,cv.width/cv.height,.1,500),look(e,f,u))}gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,e);gl.uniform3fv(U.uFog,sky);gl.uniform1f(U.uFd,G.envBiome===4?.019:G.envBiome===6?.009:.013);
  // Menus use a small 3D attract scene instead of drawing every campaign prop behind the UI.
@@ -663,7 +672,7 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
   return;
  }
  const dc=L.pl.map(v=>v*.3);
- for(const p of G.props){
+ if(!window.__fractureThreeModels?.ready){for(const p of G.props){
   if(p.type==='island'){
    dre(p.x,p.y,p.z,p.sx,p.sy,p.sz,p.col,p.biome===1||p.biome===4?.08:.03,p.r,0);
    dre(p.x,p.y-p.sy*.24,p.z,p.sx*.82,p.sy*.42,p.sz*.8,p.biome===1||p.biome===4?Hx('#356344'):p.biome===2?Hx('#5c4a40'):Hx('#344257'),.02,p.r+.2,0);
@@ -758,7 +767,7 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
    for(let k=0;k<4;k++){const a=k*Math.PI/2;dr(p.x+Math.cos(a)*p.s*.3,p.y+p.h*.58,p.z+Math.sin(a)*p.s*.4,.08,.8,.08,p.col2,p.col2,.2,p.r)}
    dre(p.x,p.y+p.h*.58,p.z,.46,.46,.46,p.col2,.42,t,0);
   }
- }
+ }}
  /* Biome atmosphere: drifting snow, volcanic embers, jungle motes and windblown dust. */
  if(G.state==='play'){
   const biome=G.envBiome||0,wind=Math.sin(t*.31)*1.8;
@@ -776,7 +785,7 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
  }
  for(const d of G.deco)dr(d.x,d.y,d.z,d.s,d.s*.7,d.s,dc,L.ac,0,t*.1+d.r);
  for(const b of G.B){if(!b.on){if(b.t==5||b.t==8)dr(b.x,b.y,b.z,b.hx*2,.1,b.hz*2,b.col,b.ac,.15,0);continue}const hot=b.t==2&&b.tm>0,sh=hot?Math.sin(t*70)*.04:0;
-  dr(b.x+sh,b.y+b.jy,b.z,b.hx*2*(1+Math.abs(b.jy)*.15),b.hy*2,b.hz*2*(1+Math.abs(b.jy)*.15),hot?TC[2]:b.col,b.ac,hot?.4:b.wn&&Math.sin(t*30)>0?1:b.t?.25:0,0);
+  if(!window.__fractureThreeModels?.ready)dr(b.x+sh,b.y+b.jy,b.z,b.hx*2*(1+Math.abs(b.jy)*.15),b.hy*2,b.hz*2*(1+Math.abs(b.jy)*.15),hot?TC[2]:b.col,b.ac,hot?.4:b.wn&&Math.sin(t*30)>0?1:b.t?.25:0,0);
   const top=b.y+b.jy+b.s*(b.hy+.075),pulse=.5+.5*Math.sin(t*5+(b.p0||0));
   if(b.t===1){
    dr(b.x,b.y+b.jy+b.s*(b.hy+.06),b.z,b.hx*1.72,.07,b.hz*1.72,TC[6],TC[6],.24+pulse*.25,0);
@@ -875,6 +884,14 @@ function frame(now){requestAnimationFrame(frame);const rd=(now-last)/1000,dt=Mat
  const threeModels=window.__fractureThreeModels;
  if(threeModels?.ready)threeModels.render({
   state:G.state,
+  level:G.i,
+  biome:G.envBiome||0,
+  time:G.t,
+  speed:hs,
+  grounded:P.gr,
+  reloadProgress:G._reloading?Math.max(0,Math.min(1,1-G.reloadWait/1.15)):0,
+  platforms:G.B.map((b,index)=>({id:index,x:b.x,y:b.y+b.jy,z:b.z,hx:b.hx,hz:b.hz,hy:b.hy,surfaceY:b.y+b.jy+b.s*b.hy,gravity:b.s,on:!!b.on,kind:b.t})),
+  props:G.props,
   position:e,
   forward:f,
   up:u,
