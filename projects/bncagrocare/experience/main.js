@@ -407,7 +407,7 @@
     warmRim.castShadow = false;
     scene.add(warmRim, warmRim.target);
 
-    const detail = await import("./environment.mjs?v=20261202-27");
+    const detail = await import("./environment.mjs?v=20261202-28");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -611,8 +611,8 @@
         cluster.rotation.z = amount;
       });
       atmosphere.update(drift, reduced);
-      mustardField.update(drift, reduced);
-      grass.update(drift, reduced);
+      mustardField.update(drift, reduced, camera);
+      grass.update(drift, reduced, camera);
       fieldDetails.update(drift, reduced);
       pollen.update(drift, reduced);
       sun.intensity = 3.35 + (reduced ? 0 : Math.sin(drift * .12) * .035);
