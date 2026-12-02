@@ -277,3 +277,9 @@ h1 em,h2 em{font-style:normal;color:var(--green-bright);font-weight:620}
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .js-ready .reveal{opacity:1;transform:none}
 }
+
+
+/* Hard visibility and stacking guard for the public page. */
+main{position:relative;z-index:4}
+main>.chapter{visibility:visible!important;opacity:1!important}
+main>.chapter .reveal{visibility:visible!important;opacity:1!important;transform:none!important}
