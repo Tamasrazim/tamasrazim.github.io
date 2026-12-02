@@ -4,295 +4,322 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-const PLANET_RADIUS = 48;
-const planetHeight = (x, z, offset = 0) =>
-  Math.sqrt(Math.max(0, PLANET_RADIUS * PLANET_RADIUS - x * x - z * z)) - PLANET_RADIUS + offset;
-const planetNormal = (THREE, x, z) =>
-  new THREE.Vector3(x, Math.sqrt(Math.max(0, PLANET_RADIUS * PLANET_RADIUS - x * x - z * z)), z).normalize();
-const planetPoint = (THREE, x, z, offset = 0) =>
-  new THREE.Vector3(x, planetHeight(x, z, offset), z);
-const planetRotation = (THREE, x, z, yaw = 0, tiltX = 0, tiltZ = 0) => {
-  const up = new THREE.Vector3(0, 1, 0);
-  const orientation = new THREE.Quaternion().setFromUnitVectors(up, planetNormal(THREE, x, z));
-  const local = new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, yaw, tiltZ));
-  return orientation.multiply(local);
+// Flat agricultural ground with small, natural terrain variation.
+const fieldHeight = (x, z) =>
+  Math.sin(x * .022 + z * .011) * .36 +
+  Math.cos(z * .031 - x * .014) * .27 +
+  Math.sin((x + z) * .057) * .075 +
+  Math.cos(x * .082) * .035;
+
+const fieldNormal = (THREE, x, z) => {
+  const e = .12;
+  const dx = (fieldHeight(x + e, z) - fieldHeight(x - e, z)) / (2 * e);
+  const dz = (fieldHeight(x, z + e) - fieldHeight(x, z - e)) / (2 * e);
+  return new THREE.Vector3(-dx, 1, -dz).normalize();
 };
 
+const fieldRotation = (THREE, x, z, yaw = 0) => {
+  const normal = fieldNormal(THREE, x, z);
+  return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
+};
+
+function makeCloudTexture(THREE) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 384;
+  const ctx = canvas.getContext("2d");
+  const haze = ctx.createRadialGradient(384, 192, 20, 384, 192, 350);
+  haze.addColorStop(0, "rgba(255,255,255,.92)");
+  haze.addColorStop(.32, "rgba(255,255,255,.72)");
+  haze.addColorStop(.72, "rgba(255,255,255,.24)");
+  haze.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.filter = "blur(22px)";
+  for (let i = 0; i < 28; i++) {
+    const x = 85 + (i % 7) * 94 + Math.sin(i * 1.7) * 24;
+    const y = 120 + Math.floor(i / 7) * 35 + Math.cos(i * 2.1) * 20;
+    const rx = 40 + (i % 4) * 15;
+    const ry = 24 + (i % 3) * 10;
+    const gradient = ctx.createRadialGradient(x, y, 3, x, y, rx);
+    gradient.addColorStop(0, "rgba(255,255,255,.62)");
+    gradient.addColorStop(.72, "rgba(255,255,255,.4)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, .04 * Math.sin(i), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 export function createAtmosphere(THREE, scene, random) {
-  // The sky is deliberately oversized: the camera pulls away from the planet,
-  // so the viewer must remain inside the sky dome through the final orbit.
-  const skyGeometry = new THREE.SphereGeometry(360, 112, 72);
-  const skyPositions = skyGeometry.attributes.position;
-  const skyColors = new Float32Array(skyPositions.count * 3);
-  const skyDirection = new THREE.Vector3();
-  const zenithColor = new THREE.Color(0x4b94b6);
-  const upperColor = new THREE.Color(0x86c9c7);
-  const horizonColor = new THREE.Color(0xd4e3c3);
-  const skyColor = new THREE.Color();
-  const sunDirection = new THREE.Vector3(-.42, .3, -.86).normalize();
-  const smoothRange = (low, high, value) => {
-    const t = clamp((value - low) / (high - low), 0, 1);
-    return t * t * (3 - 2 * t);
-  };
+  const skyCanvas = document.createElement("canvas");
+  skyCanvas.width = 2048;
+  skyCanvas.height = 1024;
+  const ctx = skyCanvas.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 0, skyCanvas.height);
+  sky.addColorStop(0, "#294e70");
+  sky.addColorStop(.28, "#527f9b");
+  sky.addColorStop(.55, "#90b1b8");
+  sky.addColorStop(.77, "#c9c6ac");
+  sky.addColorStop(1, "#e5d7b9");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, skyCanvas.width, skyCanvas.height);
 
-  for (let i = 0; i < skyPositions.count; i++) {
-    skyDirection.fromBufferAttribute(skyPositions, i).normalize();
-    const elevation = clamp(skyDirection.y * .5 + .5, 0, 1);
-    skyColor.copy(horizonColor).lerp(upperColor, smoothRange(0, .48, elevation));
-    skyColor.lerp(zenithColor, smoothRange(.34, .98, elevation) * .88);
+  const haze = ctx.createLinearGradient(0, 570, 0, 1024);
+  haze.addColorStop(0, "rgba(228,219,190,0)");
+  haze.addColorStop(.6, "rgba(226,215,184,.26)");
+  haze.addColorStop(1, "rgba(224,210,177,.48)");
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 550, skyCanvas.width, 474);
 
-    const sunDot = Math.max(skyDirection.dot(sunDirection), 0);
-    const warmHalo = Math.pow(sunDot, 9) * .11;
-    const sunDisc = Math.pow(sunDot, 64) * .2;
-    const highTint = Math.exp(-Math.abs(skyDirection.y - .42) * 4.1);
-    skyColor.r += warmHalo * .72 + sunDisc * .9 + highTint * .018;
-    skyColor.g += warmHalo * .82 + sunDisc * .82 + highTint * .035;
-    skyColor.b += warmHalo * .62 + sunDisc * .55 + highTint * .045;
-
-    skyColors[i * 3] = skyColor.r;
-    skyColors[i * 3 + 1] = skyColor.g;
-    skyColors[i * 3 + 2] = skyColor.b;
+  // Fine atmospheric grain avoids a synthetic, perfectly flat gradient.
+  const grain = ctx.createImageData(skyCanvas.width, skyCanvas.height);
+  for (let i = 0; i < grain.data.length; i += 4) {
+    const v = (random() - .5) * 13;
+    grain.data[i] = 128 + v;
+    grain.data[i + 1] = 128 + v;
+    grain.data[i + 2] = 128 + v;
+    grain.data[i + 3] = 10;
   }
-  skyGeometry.setAttribute("color", new THREE.BufferAttribute(skyColors, 3));
-
-  const skyMaterial = new THREE.MeshBasicMaterial({
-    vertexColors: true,
-    side: THREE.BackSide,
-    depthWrite: false,
-    depthTest: false,
-    toneMapped: false,
-    fog: false
-  });
-  const sky = new THREE.Mesh(skyGeometry, skyMaterial);
-  sky.name = "BNC / Turquoise Illustrated Sky";
-  sky.frustumCulled = false;
-  sky.renderOrder = -1000;
-  scene.add(sky);
-
-  // A flat sun disc with an ink edge reads like part of the illustrated world.
-  const sunPosition = new THREE.Vector3(-52, 38, -84);
-  const sunGlowCanvas = document.createElement("canvas");
-  sunGlowCanvas.width = sunGlowCanvas.height = 256;
-  const sunContext = sunGlowCanvas.getContext("2d");
-  const glowGradient = sunContext.createRadialGradient(128, 128, 5, 128, 128, 126);
-  glowGradient.addColorStop(0, "rgba(249,226,159,.54)");
-  glowGradient.addColorStop(.3, "rgba(249,226,159,.2)");
-  glowGradient.addColorStop(1, "rgba(249,226,159,0)");
-  sunContext.fillStyle = glowGradient;
-  sunContext.fillRect(0, 0, 256, 256);
-  const sunTexture = new THREE.CanvasTexture(sunGlowCanvas);
-  sunTexture.colorSpace = THREE.SRGBColorSpace;
-
-  const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: sunTexture,
-    color: 0xf4d68d,
-    transparent: true,
-    opacity: .5,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false
-  }));
-  sunGlow.position.copy(sunPosition).add(new THREE.Vector3(0, 0, -.2));
-  sunGlow.scale.set(28, 28, 1);
-  sunGlow.name = "BNC / Soft Sun Atmosphere";
-  scene.add(sunGlow);
-
-  const sunOutline = new THREE.Mesh(
-    new THREE.CircleGeometry(3.45, 48),
-    new THREE.MeshBasicMaterial({ color: 0x477f7a, fog: false, toneMapped: false })
-  );
-  sunOutline.position.copy(sunPosition);
-  sunOutline.name = "BNC / Sun Ink Ring";
-  scene.add(sunOutline);
-
-  const sunDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(3.12, 48),
-    new THREE.MeshBasicMaterial({ color: 0xf4d98e, fog: false, toneMapped: false })
-  );
-  sunDisc.position.copy(sunPosition).add(new THREE.Vector3(0, 0, .025));
-  sunDisc.name = "BNC / Flat Illustrated Sun";
-  scene.add(sunDisc);
-
-  // Low-poly puff geometry with separate enlarged silhouettes for the
-  // fine dark edging used throughout the miniature-world illustration.
-  const cloudGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const cloudPositions = cloudGeometry.attributes.position;
-  const cloudColors = [];
-  for (let i = 0; i < cloudPositions.count; i++) {
-    const normal = new THREE.Vector3().fromBufferAttribute(cloudPositions, i).normalize();
-    const variation =
-      Math.sin(normal.x * 4.6 + normal.z * 3.1) *
-      Math.cos(normal.y * 4.2 - normal.x * 2.4);
-    const radius = 1 + variation * .035 + Math.sin(normal.z * 8.1 + normal.y * 3.7) * .012;
-    cloudPositions.setXYZ(i, normal.x * radius, normal.y * radius, normal.z * radius);
-    const top = THREE.MathUtils.smoothstep(normal.y, -.18, .85);
-    const shade = .91 + top * .09;
-    cloudColors.push(shade, shade * .99, shade * .93);
+  const grainCanvas = document.createElement("canvas");
+  grainCanvas.width = 512;
+  grainCanvas.height = 256;
+  const grainCtx = grainCanvas.getContext("2d");
+  const grainImage = grainCtx.createImageData(512, 256);
+  for (let i = 0; i < grainImage.data.length; i += 4) {
+    const v = Math.floor(random() * 255);
+    grainImage.data[i] = grainImage.data[i + 1] = grainImage.data[i + 2] = v;
+    grainImage.data[i + 3] = 22;
   }
-  cloudGeometry.setAttribute("color", new THREE.Float32BufferAttribute(cloudColors, 3));
-  cloudGeometry.computeVertexNormals();
-  cloudGeometry.computeBoundingSphere();
+  grainCtx.putImageData(grainImage, 0, 0);
+  ctx.globalAlpha = .13;
+  ctx.drawImage(grainCanvas, 0, 0, skyCanvas.width, skyCanvas.height);
+  ctx.globalAlpha = 1;
 
-  const cloudOutlineMaterial = new THREE.MeshBasicMaterial({
-    color: 0x477d79,
-    flatShading: true,
-    fog: false,
-    toneMapped: false
-  });
-  const cloudMaterial = new THREE.MeshLambertMaterial({
-    color: 0xf8f2df,
-    vertexColors: true,
-    flatShading: true
-  });
-  const cloudShadowMaterial = new THREE.MeshBasicMaterial({
-    color: 0x7eaaa0,
-    transparent: true,
-    opacity: .26,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false
-  });
-  const clouds = [];
-  const cloudBankCount = 22;
-
-  for (let bank = 0; bank < cloudBankCount; bank++) {
-    const cloud = new THREE.Group();
-    const width = 5.2 + random() * 8.2;
-    const depth = 2.1 + random() * 3.4;
-    const puffCount = 11 + Math.floor(random() * 9);
-
-    const outlineMesh = new THREE.InstancedMesh(cloudGeometry, cloudOutlineMaterial, puffCount);
-    outlineMesh.name = "BNC / Cloud Silhouette";
-    outlineMesh.castShadow = false;
-    outlineMesh.receiveShadow = false;
-
-    const puffMesh = new THREE.InstancedMesh(cloudGeometry, cloudMaterial, puffCount);
-    puffMesh.name = "BNC / Cel-shaded Cloud Puffs";
-    puffMesh.castShadow = false;
-    puffMesh.receiveShadow = false;
-
-    const underlay = new THREE.Mesh(cloudGeometry, cloudShadowMaterial);
-    underlay.scale.set(width * .66, .28 + random() * .16, depth * .54);
-    underlay.position.y = -.25;
-    cloud.add(underlay);
-
-    const dummy = new THREE.Object3D();
-    const tint = new THREE.Color();
-    for (let i = 0; i < puffCount; i++) {
-      const t = i / Math.max(1, puffCount - 1);
-      const taper = Math.sin(Math.PI * t);
-      const lateral = (t - .5) * width * 1.1 + (random() - .5) * .75;
-      const vertical = (random() - .44) * (.62 + taper * .4);
-      const depthOffset = (random() - .5) * depth;
-      const crown = .44 + random() * .66 + taper * .15;
-
-      dummy.position.set(lateral, vertical, depthOffset);
-      dummy.rotation.set(random() * .26, random() * Math.PI, random() * .26);
-      dummy.scale.set(
-        crown * (1.18 + random() * .28),
-        crown * (.68 + random() * .25),
-        crown * (.82 + random() * .35)
-      );
-      dummy.updateMatrix();
-      puffMesh.setMatrixAt(i, dummy.matrix);
-
-      dummy.scale.multiplyScalar(1.075);
-      dummy.updateMatrix();
-      outlineMesh.setMatrixAt(i, dummy.matrix);
-
-      tint.setHSL(.115 + random() * .018, .13 + random() * .1, .9 + random() * .07);
-      puffMesh.setColorAt(i, tint);
-    }
-    puffMesh.instanceMatrix.needsUpdate = true;
-    outlineMesh.instanceMatrix.needsUpdate = true;
-    if (puffMesh.instanceColor) puffMesh.instanceColor.needsUpdate = true;
-    cloud.add(outlineMesh, puffMesh);
-
-    const angle = bank / cloudBankCount * Math.PI * 2 + (random() - .5) * .12;
-    const radius = 55 + random() * 21;
-    const baseY = 9.5 + random() * 11;
-    cloud.position.set(Math.cos(angle) * radius, baseY, Math.sin(angle) * radius);
-    cloud.rotation.y = angle + Math.PI * .5;
-    cloud.scale.set(.78 + random() * .82, .74 + random() * .38, .82 + random() * .7);
-
-    cloud.userData.baseAngle = angle;
-    cloud.userData.baseRadius = radius;
-    cloud.userData.baseY = baseY;
-    cloud.userData.phase = random() * Math.PI * 2;
-    cloud.userData.drift = .002 + random() * .0035;
-    cloud.userData.verticalDrift = .08 + random() * .17;
-    cloud.name = "BNC / Cloud Bank " + String(bank + 1).padStart(2, "0");
-    clouds.push(cloud);
-    scene.add(cloud);
-  }
-
-  // Fine high-altitude strokes give the sky a hand-drawn layered finish.
-  const cirrus = new THREE.Group();
-  cirrus.name = "BNC / High Atmospheric Strokes";
-  const wispMaterial = new THREE.MeshBasicMaterial({
-    color: 0xe7f1dc,
-    transparent: true,
-    opacity: .25,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false
-  });
-  for (let i = 0; i < 12; i++) {
-    const angle = i / 12 * Math.PI * 2 + random() * .2;
-    const radius = 78 + random() * 17;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle));
-    const length = 6 + random() * 11;
-    const start = new THREE.Vector3(x, 17 + random() * 9, z).addScaledVector(tangent, -length * .5);
-    const middle = start.clone().addScaledVector(tangent, length * .54).add(new THREE.Vector3(0, .25 + random() * .35, 0));
-    const end = start.clone().addScaledVector(tangent, length).add(new THREE.Vector3(0, .04, -.25));
-    const curve = new THREE.CatmullRomCurve3([start, middle, end]);
-    const wisp = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 24, .018 + random() * .018, 4, false),
-      wispMaterial
-    );
-    wisp.name = "BNC / Painted Sky Stroke";
-    cirrus.add(wisp);
-  }
-  scene.add(cirrus);
-
-  const ridges = new THREE.Group();
-  ridges.name = "BNC / Distant Pastel Atmosphere";
-  const hazeRing = new THREE.Mesh(
-    new THREE.TorusGeometry(80, .2, 5, 160),
+  const skyTexture = new THREE.CanvasTexture(skyCanvas);
+  skyTexture.colorSpace = THREE.SRGBColorSpace;
+  skyTexture.anisotropy = 4;
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(420, 64, 40),
     new THREE.MeshBasicMaterial({
-      color: 0xc5d9b8,
-      transparent: true,
-      opacity: .11,
+      map: skyTexture,
+      side: THREE.BackSide,
       depthWrite: false,
       fog: false,
       toneMapped: false
     })
   );
-  hazeRing.rotation.x = Math.PI * .5;
-  hazeRing.position.y = 10;
-  ridges.add(hazeRing);
-  scene.add(ridges);
+  skyDome.name = "BNC / Natural Atmospheric Sky";
+  skyDome.frustumCulled = false;
+  skyDome.renderOrder = -1000;
+  scene.add(skyDome);
+
+  const cloudTexture = makeCloudTexture(THREE);
+  const clouds = [];
+  for (let i = 0; i < 24; i++) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: cloudTexture,
+      color: i % 5 === 0 ? 0xe8edf0 : 0xffffff,
+      transparent: true,
+      opacity: .38 + random() * .32,
+      depthWrite: false,
+      fog: false
+    }));
+    const x = (random() - .5) * 260;
+    const y = 17 + random() * 26;
+    const z = -38 - random() * 150;
+    const width = 20 + random() * 34;
+    sprite.position.set(x, y, z);
+    sprite.scale.set(width, width * (.28 + random() * .18), 1);
+    sprite.userData.baseX = x;
+    sprite.userData.baseY = y;
+    sprite.userData.baseZ = z;
+    sprite.userData.phase = random() * Math.PI * 2;
+    sprite.userData.speed = .14 + random() * .2;
+    sprite.name = "BNC / Atmospheric Cloud " + String(i + 1).padStart(2, "0");
+    clouds.push(sprite);
+    scene.add(sprite);
+  }
+
+  const sunCanvas = document.createElement("canvas");
+  sunCanvas.width = sunCanvas.height = 512;
+  const sunContext = sunCanvas.getContext("2d");
+  const sunHalo = sunContext.createRadialGradient(256, 256, 6, 256, 256, 250);
+  sunHalo.addColorStop(0, "rgba(255,246,222,.98)");
+  sunHalo.addColorStop(.08, "rgba(255,238,202,.88)");
+  sunHalo.addColorStop(.22, "rgba(248,219,169,.42)");
+  sunHalo.addColorStop(.55, "rgba(237,207,160,.12)");
+  sunHalo.addColorStop(1, "rgba(237,207,160,0)");
+  sunContext.fillStyle = sunHalo;
+  sunContext.fillRect(0, 0, 512, 512);
+  const sunTexture = new THREE.CanvasTexture(sunCanvas);
+  sunTexture.colorSpace = THREE.SRGBColorSpace;
+  const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: sunTexture,
+    transparent: true,
+    opacity: .74,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false
+  }));
+  sunSprite.position.set(-66, 44, -148);
+  sunSprite.scale.set(58, 58, 1);
+  sunSprite.name = "BNC / Diffused Sun Through Haze";
+  scene.add(sunSprite);
+
+  const horizonHaze = new THREE.Mesh(
+    new THREE.PlaneGeometry(360, 42),
+    new THREE.MeshBasicMaterial({
+      color: 0xd7cdb4,
+      transparent: true,
+      opacity: .08,
+      depthWrite: false,
+      fog: false,
+      side: THREE.DoubleSide
+    })
+  );
+  horizonHaze.position.set(0, 8, -185);
+  horizonHaze.name = "BNC / Distant Atmospheric Haze";
+  scene.add(horizonHaze);
 
   return {
-    sky, clouds, sunGlow, sunDisc, cirrus, ridges,
+    skyDome, clouds, sunSprite, horizonHaze,
     update(time, reducedMotion = false) {
       const t = reducedMotion ? 0 : time;
-      clouds.forEach(cloud => {
-        const angle = cloud.userData.baseAngle + t * cloud.userData.drift;
-        cloud.position.set(
-          Math.cos(angle) * cloud.userData.baseRadius,
-          cloud.userData.baseY + Math.sin(t * .24 + cloud.userData.phase) * cloud.userData.verticalDrift,
-          Math.sin(angle) * cloud.userData.baseRadius
-        );
-        cloud.rotation.y = angle + Math.PI * .5;
-      });
-      sunGlow.material.opacity = reducedMotion ? .46 : .44 + Math.sin(t * .12) * .025;
-      hazeRing.rotation.z = reducedMotion ? 0 : Math.sin(t * .035) * .018;
+      for (const cloud of clouds) {
+        cloud.position.x = cloud.userData.baseX + Math.sin(t * .035 + cloud.userData.phase) * cloud.userData.speed;
+        cloud.position.y = cloud.userData.baseY + Math.sin(t * .022 + cloud.userData.phase) * .22;
+      }
+      sunSprite.material.opacity = reducedMotion ? .72 : .69 + Math.sin(t * .045) * .025;
     }
   };
 }
+
+export function createTerrain(THREE, random) {
+  const width = 300;
+  const depth = 340;
+  const segmentsX = 220;
+  const segmentsZ = 250;
+  const geometry = new THREE.PlaneGeometry(width, depth, segmentsX, segmentsZ);
+  geometry.rotateX(-Math.PI / 2);
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i) - 65;
+    const furrow = Math.pow(Math.max(0, Math.cos(x * Math.PI * 2 / 1.42)), 10) * .018;
+    position.setY(i, fieldHeight(x, z) + furrow);
+  }
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+
+  const size = 1024;
+  const soilCanvas = document.createElement("canvas");
+  soilCanvas.width = soilCanvas.height = size;
+  const soil = soilCanvas.getContext("2d");
+  const base = soil.createLinearGradient(0, 0, size, size);
+  base.addColorStop(0, "#51442f");
+  base.addColorStop(.38, "#66543a");
+  base.addColorStop(.74, "#4a3c2b");
+  base.addColorStop(1, "#3c3328");
+  soil.fillStyle = base;
+  soil.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 78000; i++) {
+    const x = random() * size, y = random() * size;
+    const radius = .3 + random() * 3.1;
+    const light = random() > .54;
+    soil.fillStyle = light
+      ? "rgba(183,153,111," + (.025 + random() * .12) + ")"
+      : "rgba(24,23,18," + (.025 + random() * .16) + ")";
+    soil.beginPath();
+    soil.ellipse(x, y, radius * (1 + random() * 1.9), radius * .62, random() * Math.PI, 0, Math.PI * 2);
+    soil.fill();
+  }
+  for (let i = 0; i < 340; i++) {
+    const y = random() * size;
+    soil.strokeStyle = random() > .5 ? "rgba(177,151,105,.075)" : "rgba(28,26,20,.1)";
+    soil.lineWidth = .5 + random() * 1.2;
+    soil.beginPath();
+    soil.moveTo(0, y);
+    soil.bezierCurveTo(size * .28, y + (random() - .5) * 24,
+      size * .68, y + (random() - .5) * 30, size, y + (random() - .5) * 18);
+    soil.stroke();
+  }
+
+  const roughCanvas = document.createElement("canvas");
+  roughCanvas.width = roughCanvas.height = 512;
+  const rough = roughCanvas.getContext("2d");
+  const roughImage = rough.createImageData(512, 512);
+  for (let i = 0; i < roughImage.data.length; i += 4) {
+    const v = 142 + Math.floor(random() * 90);
+    roughImage.data[i] = roughImage.data[i + 1] = roughImage.data[i + 2] = v;
+    roughImage.data[i + 3] = 255;
+  }
+  rough.putImageData(roughImage, 0, 0);
+  const colorMap = new THREE.CanvasTexture(soilCanvas);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
+  colorMap.repeat.set(26, 30);
+  colorMap.anisotropy = 8;
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(26, 30);
+  roughnessMap.anisotropy = 4;
+
+  const ground = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: colorMap,
+      roughnessMap,
+      roughness: .97,
+      metalness: 0
+    })
+  );
+  ground.position.z = -65;
+  ground.receiveShadow = true;
+  ground.name = "BNC / Natural Field Soil";
+
+  const horizon = new THREE.Group();
+  horizon.name = "BNC / Distant Field Edge";
+  const trunkGeometry = new THREE.CylinderGeometry(.12, .2, 1.8, 9, 1);
+  const crownGeometry = new THREE.SphereGeometry(1, 14, 10);
+  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x55402c, roughness: 1 });
+  const crownMaterials = [
+    new THREE.MeshStandardMaterial({ color: 0x355b3e, roughness: .98 }),
+    new THREE.MeshStandardMaterial({ color: 0x466b42, roughness: .98 }),
+    new THREE.MeshStandardMaterial({ color: 0x5d7948, roughness: .98 })
+  ];
+  for (let i = 0; i < 74; i++) {
+    const tree = new THREE.Group();
+    const x = -140 + i * 3.8 + (random() - .5) * 1.9;
+    const z = -190 + (random() - .5) * 7;
+    const scale = .6 + random() * 1.3;
+    const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+    trunk.position.y = .85 * scale;
+    trunk.scale.setScalar(scale);
+    tree.add(trunk);
+    for (let crown = 0; crown < 4; crown++) {
+      const canopy = new THREE.Mesh(crownGeometry, crownMaterials[Math.floor(random() * crownMaterials.length)]);
+      canopy.position.set((random() - .5) * 1.6 * scale, (1.65 + random() * 1.2) * scale, (random() - .5) * 1.4 * scale);
+      canopy.scale.set((.8 + random() * .8) * scale, (.8 + random() * .85) * scale, (.8 + random() * .8) * scale);
+      tree.add(canopy);
+    }
+    tree.position.set(x, fieldHeight(x, z), z);
+    horizon.add(tree);
+  }
+
+  return { ground, horizon, colorMap, roughnessMap };
+}
+
 
 function createTaperedTube(THREE, curve, radiusStart, radiusEnd, segments = 34, radialSegments = 7) {
   const frames = curve.computeFrenetFrames(segments, false);
