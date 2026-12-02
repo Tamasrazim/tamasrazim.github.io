@@ -4,15 +4,16 @@ BNC AgroCare includes the public website, searchable product catalogue and local
 
 ## Public website
 
-- `index.html` — official company website presented as a five-chapter, scroll-led field experience: introduction, flowering mustard landscape, below-ground root study, product range and direct contact.
-- `experience/main.js` — navigation, live chapter index, page progress, scroll-controlled camera journey, Three.js renderer lifecycle and TRILYVA animation canvas.
-- `experience/canvas-field-fallback.js` — dependency-free animated sky, clouds, a 680-plant flowering mustard fallback, grasses, a foreground botanical study and root profile for browsers where the 3D renderer fails.
-- `experience/environment.mjs` — a stylized miniature planet with a hand-tinted spherical terrain mesh, inked silhouette, winding farm paths, a small pond, illustrated tree line, procedural sky and clouds, 4,800 mustard plants, 28,800 four-petal blossoms, broad leaves and field-floor details.
-- `experience/site.css` — BNC blue, green, orange and white brand system across the public site and workspaces.
+- `index.html` — official company website presented as a five-chapter, scroll-led experience. The opening moves through a flowering mustard canopy and gradually reveals a complete illustrated agricultural miniature world before introducing the product range and contact details.
+- `experience/main.js` — navigation, live chapter index, page progress, pointer response, scroll-controlled camera choreography, Three.js WebGPU renderer lifecycle and TRILYVA-compatible film layer.
+- `experience/environment.mjs` — procedural 3D miniature planet and mustard growing environment. The planet uses a curved low-poly terrain mesh, dark ink silhouette, six irregular crop plots, field borders, winding paths, pond and an illustrated tree line.
+- `experience/environment.mjs` — the mustard generator places 4,800 plants around the curved surface. Each plant has a central stem, four side branches, seven lobed leaves, thirteen flower positions, unopened buds and young seed pods. The field contains 62,400 four-petal blossoms (249,600 instanced petals), plus independently animated leaf instances.
+- `experience/environment.mjs` — the sky is a large turquoise gradient dome with a flat outlined sun, 22 low-poly cloud banks, dark cloud silhouettes and fine high-altitude strokes. The cloud banks drift around the planet rather than sitting on a single flat horizon.
+- `experience/canvas-field-fallback.js` — dependency-free Canvas 2D version of the same illustrated planet, including the outlined sky, cloud puffs, crop plots, winding paths, small tree line, mustard plants and scroll-linked zoom-out. It runs if the Three.js renderer cannot initialize.
+- `experience/site.css` — responsive BNC interface using a soft turquoise, muted green, warm mustard and mineral-cream palette. Product cards, catalogue links and contact information remain regular HTML.
 - `experience/trilyva-field-film.js` — deterministic 12-second atmospheric animation using TRILYVA's `window.renderFrame(time, frame, fps, ctx, width, height)` contract. Includes the optional WGSL fragment descriptor for TRILYVA's WebGPU export path.
-- The live 3D environment uses pinned Three.js `0.180.0` from jsDelivr. The mustard plants, spherical landscape, paths, trees, clouds and pond are procedurally built from geometry and materials rather than stock crop photographs. Its visual language is an original pastel, low-poly and ink-outlined interpretation of a tiny agricultural world.
-- The camera follows the page scroll through the flowering mustard canopy and foreground plant study, then descends to reveal the exposed root profile. The interface uses quiet technical labels and an understated, mineral-toned visual system while retaining BNC's green, gold and orange identity accents.
-- The renderer pauses when the tab is hidden, responds to reduced-motion preference changes and listens for WebGL context loss/restoration. A Canvas 2D compatibility scene keeps the botanical animation visible when WebGL2 cannot be created. The environment uses a soft turquoise sky, muted green land, mustard-yellow flowers, warm earth paths and hand-inked silhouette accents.
+- Three.js `0.180.0` is loaded from pinned jsDelivr and unpkg URLs. All sky, planet, crop, cloud, path and tree geometry is procedural; the 3D environment does not rely on a stock photograph or flat plant cards.
+- Scrolling changes the camera from a close view among mustard plants to a wider orbit around the complete miniature planet. Plants and flower branches move in the wind, cloud banks drift, and reduced-motion settings are respected.
 
 ## Workspaces
 
