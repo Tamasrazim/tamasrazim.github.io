@@ -29,7 +29,7 @@ The logical world is 1100 × 620 units. Floor is y=530; positive y points downwa
 
 Use a fixed-step accumulator. Rendering may interpolate, but game rules advance only in 1/120-second steps. Clamp long frame gaps and do not run an unbounded catch-up loop. Keep floating-point calculations and operation order consistent with core.js to minimise drift between browser and Kotlin implementations.
 
-A projectile step applies local wind acceleration, then gravity, then updates velocity and position using the fixed time step. A target is hit only while descending and within the target ellipse. Moving targets, moving blocks and wind zones are deterministic functions of room data and simulation time.
+A projectile step applies local wind acceleration, then gravity, then updates velocity and position using the fixed time step. Target collision uses a swept segment-versus-ellipse test on every tick so a fast projectile cannot skip the small final-room opening between samples. A target is hit only on a descending pass through the target ellipse. Moving targets, moving blocks and wind zones are deterministic functions of room data and simulation time.
 
 ## Input contract
 

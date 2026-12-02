@@ -12,7 +12,7 @@ const s={room:stored?stored.resumeRoom:0,shots:0,score:stored?stored.score:0,bes
 const clamp=CORE.clamp,rand=(l,h)=>l+Math.random()*(h-l),room=()=>rooms[s.room],speed=()=>CORE.constants.baseSpeed+s.power*CORE.constants.powerSpeed,reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const source=()=>({x:O.x+24,y:O.y+10});
 const targetAt=(time=s.time)=>CORE.targetAt(room(),time,FLOOR),target=()=>targetAt();
-const blocksAt=(time=s.time)=>CORE.blocksAt(room(),time),windAt=(x,y,time)=>CORE.windAt(room(),x,y,time),inside=CORE.inside,hitsTarget=CORE.hitsTarget;
+const blocksAt=(time=s.time)=>CORE.blocksAt(room(),time),windAt=(x,y,time)=>CORE.windAt(room(),x,y,time),inside=CORE.inside,hitsTarget=CORE.sweptHitsTarget;
 let audioContext=null,accumulator=0;
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(CORE.normalizeSave(s)));}catch(_){}}
 function tone(from,to,duration=.14,type="sine",volume=.045){if(!s.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audioContext)audioContext=new Audio();if(audioContext.state==="suspended")audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type=type;osc.frequency.setValueAtTime(from,now);osc.frequency.exponentialRampToValueAtTime(Math.max(1,to),now+duration);gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration);}catch(_){}}
@@ -104,10 +104,11 @@ if(s.spray>0&&!s.won){s.spray=Math.max(0,s.spray-dt);s.clock+=dt;while(s.clock>=
 const liveBlocks=blocksAt(s.time);
 for(const p of s.drops){
 if(p.dead)continue;p.age+=dt;
+const previous={x:p.x,y:p.y};
 const next=CORE.stepProjectile(p,room(),s.time,dt,G);p.x=next.x;p.y=next.y;p.vx=next.vx;p.vy=next.vy;
 if(p.tail.length>5)p.tail.shift();p.tail.push({x:p.x,y:p.y});
 const t=targetAt(s.time);
-if(hitsTarget(p,t)){
+if(hitsTarget(previous,p,t)){
 s.won=true;s.active=false;s.spray=0;s.drops=[];const record=CORE.recordRoomClear(s,s.room,s.shots);Object.assign(s,record.progress);s.done=s.completed;s.screen=s.done?"done":"won";persist();soundEffect("clear");splash(t.x,t.y,true);showOverlay(s.done?"done":"won");say("CLEAN HIT. Somehow, impeccable aim.","good");hud();break;
 }
 let blocked=false;for(const b of liveBlocks)if(inside(p,b)){blocked=true;splash(p.x,p.y);break;}
@@ -188,16 +189,19 @@ const o=source(),angle=s.angle*Math.PI/180,step=CORE.constants.fixedStep;
 let point={x:o.x,y:o.y,vx:Math.cos(angle)*speed(),vy:-Math.sin(angle)*speed()},elapsed=0;
 ctx.save();ctx.fillStyle="#f5cc55";ctx.globalAlpha=s.aim?.9:.42;
 for(let n=0;n<25;n++){
-for(let k=0;k<9;k++){elapsed+=step;point=CORE.stepProjectile(point,room(),s.time+elapsed,step,G);}
+let stopped=false;
+for(let k=0;k<9;k++){
+const previous=point;elapsed+=step;point=CORE.stepProjectile(point,room(),s.time+elapsed,step,G);
+const time=s.time+elapsed,t=targetAt(time);
+if(hitsTarget(previous,point,t)||blocksAt(time).some(b=>inside(point,b))||point.y>FLOOR||point.x>W||point.x<0){stopped=true;break;}
+}
 if(point.y>FLOOR||point.x>W||point.x<0)break;
-const predictedTarget=targetAt(s.time+elapsed);
 ctx.beginPath();ctx.arc(point.x,point.y,Math.max(1.05,2.4-n*.055),0,Math.PI*2);ctx.fill();
-if(hitsTarget(point,predictedTarget)||blocksAt(s.time+elapsed).some(b=>inside(point,b)))break;
+if(stopped)break;
 }
 if(s.aim&&s.pointer){ctx.globalAlpha=.75;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(s.pointer.x,s.pointer.y);ctx.stroke();}
 ctx.restore();
 }
-
 function stream(){
 if(!s.active||s.drops.length===0)return;
 const age=s.drops.reduce((oldest,p)=>Math.max(oldest,p.age),0),step=CORE.constants.fixedStep;
@@ -205,10 +209,10 @@ if(age<=step)return;
 const o=source(),angle=s.shotAngle*Math.PI/180,points=[{x:o.x,y:o.y}];
 let point={x:o.x,y:o.y,vx:Math.cos(angle)*s.shotSpeed,vy:-Math.sin(angle)*s.shotSpeed},elapsed=0,tick=0;
 while(elapsed+step*.5<age){
-elapsed+=step;tick++;
+const previous=point;elapsed+=step;tick++;
 point=CORE.stepProjectile(point,room(),s.shotTime+elapsed,step,G);
-const t=targetAt(s.shotTime+elapsed);
-if(hitsTarget(point,t)||blocksAt(s.shotTime+elapsed).some(b=>inside(point,b))||point.y>FLOOR-5||point.x>W+12)break;
+const time=s.shotTime+elapsed,t=targetAt(time);
+if(hitsTarget(previous,point,t)||blocksAt(time).some(b=>inside(point,b))||point.y>FLOOR-5||point.x>W+12)break;
 if(tick%2===0){
 const progress=elapsed/Math.max(age,.01),wobble=reducedMotion?0:Math.sin(elapsed*44+s.time*15)*(.42+progress*.72);
 points.push({x:point.x,y:point.y+wobble});
@@ -222,7 +226,6 @@ ctx.globalAlpha=.96*fade;path();const liquid=ctx.createLinearGradient(o.x,o.y-5,
 ctx.globalAlpha=.82*fade;path();ctx.strokeStyle="#fff4bd";ctx.lineWidth=2.1;ctx.stroke();
 ctx.globalAlpha=.52*fade;ctx.setLineDash([8,15]);ctx.lineDashOffset=reducedMotion?0:-s.time*110;path();ctx.strokeStyle="#fff9d5";ctx.lineWidth=1.25;ctx.stroke();ctx.restore();
 }
-
 function effects(){
 for(const p of s.drops){ctx.save();if(p.tail.length>1){ctx.beginPath();ctx.moveTo(p.tail[0].x,p.tail[0].y);for(let i=1;i<p.tail.length;i++)ctx.lineTo(p.tail[i].x,p.tail[i].y);ctx.strokeStyle="#f1c64e70";ctx.lineWidth=2;ctx.stroke();}const g=ctx.createRadialGradient(p.x-1,p.y-1,.3,p.x,p.y,p.r*2.5);g.addColorStop(0,"#fff4bd");g.addColorStop(.35,"#f5d65e");g.addColorStop(1,"#dc9f23");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.8,p.r*1.35,-.18,0,Math.PI*2);ctx.fill();ctx.restore();}
 for(const q of s.sprays){ctx.save();ctx.globalAlpha=clamp(1-q.age/q.life,0,1);ctx.fillStyle="#f3d35d";ctx.beginPath();ctx.arc(q.x,q.y,q.r*clamp(1-q.age/q.life,0,1),0,Math.PI*2);ctx.fill();ctx.restore();}
