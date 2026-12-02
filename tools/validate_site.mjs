@@ -443,12 +443,12 @@ for(const pagePath of topLevelProjectIndexes) {
     must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('detail.createPlant(THREE')&&bncExperience.includes('detail.createGrassField(THREE')&&bncExperience.includes('detail.createMustardField(THREE, world, random)'),
       pagePath+' loads the modular procedural seedling and field systems');
     must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('BNC / Natural Atmospheric Sky')&&bncEnvironment.includes('BNC / Distant Field Edge'),
-      pagePath+' includes its procedural sky, clouds and distant horizon');
+      pagePath+' includes its natural sky texture, clouds and distant tree line');
     must(bncEnvironment.includes('const fieldColumns = 90')&&bncEnvironment.includes('const fieldRows = 80')&&bncEnvironment.includes('bloomsPerPlant = 8'),pagePath+' includes close-spaced dense mustard planting rows');
     must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('roughnessMap')&&bncEnvironment.includes('leavesPerPlant = 6')&&bncEnvironment.includes('branchesPerPlant = 3'),
-      pagePath+' wraps its procedural grass and mustard plants onto a curved miniature planet');
+      pagePath+' combines dense mustard rows with rough PBR soil and varied leaves');
     must(bncEnvironment.includes('makeCloudTexture')&&bncEnvironment.includes('BNC / Natural Field Soil')&&bncEnvironment.includes('BNC / Distant Field Edge'),
-      pagePath+' includes its inked planet silhouette, illustrated field details and cloud volumes');
+      pagePath+' includes atmospheric clouds, field-floor details and a natural terrain edge');
     must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
       pagePath+' handles hidden tabs, graphics context loss and reduced motion');
     must(!page.includes('/assets/js/project-cinematic-intro.js'),pagePath+' does not stack the generic project intro over its custom experience');
