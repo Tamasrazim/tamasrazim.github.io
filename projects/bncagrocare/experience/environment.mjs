@@ -524,14 +524,20 @@ export function createGrassField(THREE, parent, random) {
   const windEuler = new THREE.Euler();
   const windQuaternion = new THREE.Quaternion();
   const fieldWind = value => Math.sin(value) * .68 + Math.sin(value * .43 + 1.1) * .32;
+  let lastWindUpdate = -Infinity;
+  let lastReducedMotion = false;
 
   return {
     near, far, material,
     update(time, reducedMotion = false) {
+      if (!reducedMotion && time - lastWindUpdate < 1 / 24) return;
+      if (reducedMotion && lastReducedMotion) return;
+      lastWindUpdate = time;
+      lastReducedMotion = reducedMotion;
       const t = reducedMotion ? 0 : time;
-      for (const mesh of [near, far]) {
+      for (const mesh of [near]) {
         const base = grassBases.get(mesh);
-        const amplitude = mesh === far ? .014 : .032;
+        const amplitude = .032;
         for (let i = 0; i < mesh.count; i++) {
           const offset = i * 12;
           const x = base[offset], z = base[offset + 2];
@@ -1003,9 +1009,8 @@ export function createFieldDetails(THREE, parent, random) {
     }
   };
 }
-function createMustardPetalGeometry(THREE) {
+function createMustardPetalGeometry(THREE, rows = 20, columns = 14) {
   const positions = [], uvs = [], indices = [];
-  const rows = 20, columns = 14;
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
     const fullness = Math.pow(Math.sin(Math.PI * Math.pow(t, .88)), .58);
@@ -1070,7 +1075,7 @@ function createMustardSiliquaGeometry(THREE) {
 
 function createMustardLeafGeometry(THREE) {
   const positions = [], colors = [], uvs = [], indices = [];
-  const rows = 64, columns = 28;
+  const rows = 28, columns = 14;
   const base = new THREE.Color(0x47733b);
   const highlight = new THREE.Color(0x819a4a);
   const vein = new THREE.Color(0xb0b976);
@@ -1170,8 +1175,8 @@ export function createMustardField(THREE, parent, random) {
   });
   const rootCollars = new THREE.InstancedMesh(collarGeometry, collarMaterial, plantCount);
   rootCollars.name = "BNC / Soil-level Root Collars";
-  rootCollars.castShadow = true;
-  rootCollars.receiveShadow = true;
+  rootCollars.castShadow = false;
+  rootCollars.receiveShadow = false;
 
   const branchGeometry = new THREE.CylinderGeometry(.0045, .012, 1, 7, 2);
   const branchMaterial = new THREE.MeshStandardMaterial({
@@ -1179,33 +1184,30 @@ export function createMustardField(THREE, parent, random) {
   });
   const branches = new THREE.InstancedMesh(branchGeometry, branchMaterial, branchCapacity);
   branches.name = "BNC / Flowering Side Branches";
-  branches.castShadow = true;
-  branches.receiveShadow = true;
+  branches.castShadow = false;
+  branches.receiveShadow = false;
 
   const leafGeometry = createMustardLeafGeometry(THREE);
-  const leafMaterial = new THREE.MeshPhysicalMaterial({
+  const leafMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: .76,
+    roughness: .82,
     metalness: 0,
-    sheen: .18,
-    sheenRoughness: .92,
     side: THREE.DoubleSide
   });
   const leaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, leafCapacity);
   leaves.name = "BNC / Mature Lobed Mustard Leaves";
-  leaves.castShadow = true;
-  leaves.receiveShadow = true;
+  leaves.castShadow = false;
+  leaves.receiveShadow = false;
 
-  const flowerGeometry = createMustardPetalGeometry(THREE);
-  const flowerMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: .54, metalness: 0,
-    sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
+  const flowerGeometry = createMustardPetalGeometry(THREE, 8, 6);
+  const flowerMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: .68, metalness: 0
   });
   const petals = new THREE.InstancedMesh(flowerGeometry, flowerMaterial, bloomCapacity * 4);
   petals.name = "BNC / Natural Four-petal Yellow Blossoms";
   petals.castShadow = false;
-  petals.receiveShadow = true;
+  petals.receiveShadow = false;
 
   const centerGeometry = new THREE.SphereGeometry(1, 7, 6);
   const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xc39a42, roughness: .78 });
@@ -1437,12 +1439,18 @@ export function createMustardField(THREE, parent, random) {
   parent.add(group);
 
   const wind = value => Math.sin(value) * .68 + Math.sin(value * .43 + 1.1) * .32;
+  let lastWindUpdate = -Infinity;
+  let lastReducedMotion = false;
   return {
     group,
     count: plantIndex,
     leafCount: leafIndex,
     bloomCount: bloomIndex,
     update(time, reducedMotion = false) {
+      if (!reducedMotion && time - lastWindUpdate < 1 / 24) return;
+      if (reducedMotion && lastReducedMotion) return;
+      lastWindUpdate = time;
+      lastReducedMotion = reducedMotion;
       const t = reducedMotion ? 0 : time;
       for (let i = 0; i < leafIndex; i++) {
         const offset = i * 12;
