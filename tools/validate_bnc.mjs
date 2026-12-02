@@ -31,7 +31,7 @@ must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoi
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
-must(experience.includes("new THREE.WebGPURenderer")&&experience.includes('import("./environment.mjs?v=20261202-10")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE"),"modular Three.js field renderer loads the full procedural environment and mustard field");
+must(experience.includes("new THREE.WebGPURenderer")&&experience.includes('import("./environment.mjs?v=20261202-10")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE")&&experience.includes("detail.createMustardField(THREE, world, random)"),"modular Three.js field renderer loads the full procedural environment and mustard field");
 must(experience.includes("build/three.webgpu.js")&&experience.includes("await renderer.init()")&&experience.includes("startBNCFieldCanvasFallback"),"field renderer initializes Three.js WebGPU and retains the Canvas fallback");
 must(fallback.includes("drawPlant")&&fallback.includes("drawRoots")&&fallback.includes("drawGrass")&&fallback.includes("drawCloud"),"Canvas fallback draws a seedling, roots, grass and animated clouds");
 must(fallback.includes("prefers-reduced-motion: reduce")&&fallback.includes("visibilitychange"),"Canvas fallback respects reduced motion and hidden tabs");
