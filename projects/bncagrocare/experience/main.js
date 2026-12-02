@@ -317,9 +317,9 @@
 
     const scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0x64745a, 0.012);
+    scene.fog = new THREE.FogExp2(0x78c7c0, 0.0022);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 160);
-    camera.position.set(0, 2.65, 10.2);
+    camera.position.set(0, 3.1, 10.4);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -330,9 +330,9 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
 
-    scene.add(new THREE.HemisphereLight(0xfff4d8, 0x293c24, 1.45));
-    const sun = new THREE.DirectionalLight(0xffdfa2, 3.7);
-    sun.position.set(-13.5, 10.5, -22);
+    scene.add(new THREE.HemisphereLight(0xfff4d2, 0x58734f, 1.7));
+    const sun = new THREE.DirectionalLight(0xffe6ae, 3.1);
+    sun.position.set(-24, 28, -16);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -13;
@@ -345,14 +345,14 @@
     sun.shadow.normalBias = 0.028;
     sun.shadow.radius = 3;
     scene.add(sun);
-    const rim = new THREE.PointLight(0xffc94f, 72, 25, 2);
-    rim.position.set(3.5, 3.8, -2.5);
+    const rim = new THREE.PointLight(0xf2cf7b, 24, 46, 2);
+    rim.position.set(12, 7, -15);
     scene.add(rim);
-    const front = new THREE.PointLight(0x7abb58, 42, 18, 2);
-    front.position.set(-3.8, 2.1, 3.5);
+    const front = new THREE.PointLight(0x8cbd82, 12, 32, 2);
+    front.position.set(-14, 4, 16);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-11");
+    const detail = await import("./environment.mjs?v=20261202-15");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -365,7 +365,7 @@
 
     const atmosphere = detail.createAtmosphere(THREE, scene, random);
     const terrain = detail.createTerrain(THREE, random);
-    world.add(terrain.ground, terrain.surface, terrain.slice, terrain.clods);
+    world.add(terrain.outline, terrain.ground, terrain.surface, terrain.slice, terrain.clods);
 
     const mustardField = detail.createMustardField(THREE, world, random);
     const grass = detail.createGrassField(THREE, world, random);
@@ -380,14 +380,13 @@
     scene.add(pollen.points);
 
     const cameraKeys = [
-      { at: 0, pos: [0, 2.55, 10.2], target: [0, 1.05, 0] },
-      { at: .18, pos: [-3.6, 3.1, 7.6], target: [0, 1.05, 0] },
-      { at: .38, pos: [4.2, 2.65, 6.7], target: [0, 1.05, 0] },
-      { at: .58, pos: [2.7, 1.25, 5.2], target: [0, .55, 0] },
-      { at: .73, pos: [.95, .18, 4.55], target: [0, -.22, -.2] },
-      { at: .84, pos: [1.8, -.72, 4.85], target: [0, -.82, -.78] },
-      { at: .93, pos: [-1.55, -1.55, 5.05], target: [0, -1.38, -1.22] },
-      { at: 1, pos: [1.15, -1.48, 5.2], target: [0, -1.42, -1.38] }
+      { at: 0, pos: [0, 3.1, 10.4], target: [0, 1.1, 0] },
+      { at: .16, pos: [-3.4, 4.1, 11.8], target: [0, 1.0, 0] },
+      { at: .34, pos: [4.8, 7.2, 22], target: [0, -3.5, 0] },
+      { at: .52, pos: [-5, 14, 47], target: [0, -17, 0] },
+      { at: .7, pos: [18, 23, 88], target: [0, -42, 0] },
+      { at: .86, pos: [-62, 31, 96], target: [0, -48, 0] },
+      { at: 1, pos: [0, 19, 120], target: [0, -48, 0] }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
