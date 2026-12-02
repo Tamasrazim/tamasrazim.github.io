@@ -40,14 +40,14 @@ must(css.includes("#fallback-field-canvas")&&css.includes("#film-canvas{z-index:
 must(experience.includes("unpkg.com/three@0.180.0")&&experience.includes("for (const source of THREE_URLS)"),"Three.js loader retries a second CDN when the primary source is unavailable");
 must(experience.includes('status.id = "scene-error"')&&experience.includes("could not start"),"3D initialisation failures are surfaced visibly instead of silently hiding the scene");
 must(environment.includes("createAtmosphere")&&environment.includes("Cloud Bank")&&environment.includes("Distant Field Ridges"),"procedural sky, animated clouds and layered horizon exist");
-must(environment.includes("createGrassGeometry")&&environment.includes("25500")&&environment.includes("15500"),"field uses detailed multi-blade grass clumps at foreground and distance");
+must(environment.includes("createGrassGeometry")&&environment.includes("9000")&&environment.includes("4500")&&environment.includes("const smooth ="),"field uses detailed multi-blade grass clumps at foreground and distance");
 must(environment.includes("createRootSystem")&&environment.includes("secondaryMaterial")&&environment.includes("createTaperedTube"),"seedling has tapered root branches and detailed leaf veins");
 must(environment.includes("createSoilSlice")&&environment.includes("stratumColors")&&environment.includes("pebbles"),"soil cutaway includes layered strata and embedded stones");
 must(environment.includes("cloudGeometry.computeVertexNormals")&&environment.includes("BNC / High Atmospheric Wisps")&&environment.includes("Distant Field Ridges"),"clouds have irregular volume, high wisps and a raised layered horizon");
 must(environment.includes("smoothstep(normal.y, -.12, .92)"),"cloud vertex shading places the brighter light on the cloud tops");
 must(environment.includes("bumpTexture")&&environment.includes("Surface Soil Aggregates"),"soil uses separate albedo and bump detail with surface clods");
 must(environment.includes("CircleGeometry(2.72, 160)")&&environment.includes("distance < 2.82"),"soil opening and grass exclusion use a tighter matching radius");
-must(experience.includes("visibilitychange")&&experience.includes("webglcontextlost")&&experience.includes("onReducedMotionChange"),"3D runtime pauses in hidden tabs and responds to motion/context changes");
+must(experience.includes("visibilitychange")&&experience.includes("webglcontextlost")&&experience.includes("onReducedMotionChange")&&experience.includes("graphicsDevice.lost"),"3D runtime pauses in hidden tabs and responds to motion/context changes");
 must(experience.includes("terrain.clods")&&experience.includes("pos: [1.15, -1.48, 5.2]")&&experience.includes("target: [0, -1.42, -1.38]"),"soil aggregates are mounted and the final camera reveals the lower root profile");
 must(experience.includes('"02": "./catalog/IMG-20260713-WA0002.jpg"')&&experience.includes('"03": "./catalog/IMG-20260713-WA0000.jpg"')&&experience.includes('"07": "./catalog/IMG-20260713-WA0001.jpg"')&&experience.includes('"09": "./catalog/IMG-20260713-WA0003.jpg"'),"landing page uses the verified BNC product packshots");
 for(const path of ["catalog/IMG-20260713-WA0000.jpg","catalog/IMG-20260713-WA0001.jpg","catalog/IMG-20260713-WA0002.jpg","catalog/IMG-20260713-WA0003.jpg"])must(fs.existsSync(root+"/"+path),"product packshot exists: "+path);
