@@ -40,8 +40,9 @@ The game uses its own WebGL2 renderer. It is a real 3D perspective scene, not a 
 - Animated biome skies and GPU-batched snow, ember, spore, and dust particles.
 - Procedural landmarks, environmental props, animated hazards, weapon recoil, muzzle flash, impact particles, and EMP effects.
 - A lightweight 3D menu scene keeps the intro and menu responsive without rendering the full campaign environment behind the overlays.
+- Three.js r187 models: a detailed first-person pulse rifle, hovering armoured sentry drones, and type-specific reinforced supply crates.
 
-The game runtime does not require a hosted engine, account, backend, or build step. Its renderer and game logic are contained in `FRACTURE.html`; the two SVG atlases are loaded from `assets/`.
+The world geometry, materials, level generation and physics remain in the custom WebGL2 renderer. The weapon, sentry drones and supply crates are rendered by Three.js r187 on the same WebGL2 context and depth buffer, so they are occluded by the world rather than placed on a separate overlay canvas. Three.js is loaded from a version-pinned jsDelivr module; an unavailable CDN leaves the original WebGL weapon/sentry fallback playable. No account, backend or build step is required.
 
 ## Controls
 
@@ -72,7 +73,7 @@ Campaign progress, settings, achievements, and records are stored in browser loc
 
 ## Browser smoke test
 
-The Playwright smoke test checks the WebGL2 boot path, both texture atlases, initial gameplay, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
+The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, rifle/sentry/crate model creation, initial gameplay, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
 
 ```bash
 npm install --no-save playwright
