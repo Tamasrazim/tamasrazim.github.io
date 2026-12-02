@@ -33,6 +33,124 @@ const fieldRotation = (THREE, x, z, yaw = 0) => {
     .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
 };
 
+// Split large instance populations into spatial tiles. Three.js can then frustum-cull
+// each tile independently instead of keeping an entire field batch alive because one
+// corner is visible. Geometry and materials stay shared between all tile batches.
+function partitionInstancedMesh(THREE, source, options = {}) {
+  const tileSize = options.tileSize || 36;
+  const originX = options.originX == null ? -72 : options.originX;
+  const originZ = options.originZ == null ? -120 : options.originZ;
+  const dynamic = !!options.dynamic;
+  const buckets = new Map();
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+
+  for (let index = 0; index < source.count; index++) {
+    source.getMatrixAt(index, matrix);
+    matrix.decompose(position, quaternion, scale);
+    const ix = Math.floor((position.x - originX) / tileSize);
+    const iz = Math.floor((position.z - originZ) / tileSize);
+    const key = ix + ':' + iz;
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { key, ix, iz, indices: [] };
+      buckets.set(key, bucket);
+    }
+    bucket.indices.push(index);
+  }
+
+  const color = new THREE.Color();
+  const chunks = [];
+  const sourceParent = source.parent;
+  for (const bucket of buckets.values()) {
+    const indices = bucket.indices;
+    const mesh = new THREE.InstancedMesh(source.geometry, source.material, indices.length);
+    mesh.name = source.name + ' / Tile ' + bucket.key;
+    mesh.castShadow = source.castShadow;
+    mesh.receiveShadow = source.receiveShadow;
+    mesh.frustumCulled = true;
+    mesh.renderOrder = source.renderOrder;
+    mesh.layers.mask = source.layers.mask;
+    mesh.instanceMatrix.setUsage(dynamic ? THREE.DynamicDrawUsage : THREE.StaticDrawUsage);
+
+    for (let localIndex = 0; localIndex < indices.length; localIndex++) {
+      const sourceIndex = indices[localIndex];
+      source.getMatrixAt(sourceIndex, matrix);
+      mesh.setMatrixAt(localIndex, matrix);
+      if (source.instanceColor) {
+        source.getColorAt(sourceIndex, color);
+        mesh.setColorAt(localIndex, color);
+      }
+    }
+
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    if (typeof mesh.computeBoundingBox === 'function') mesh.computeBoundingBox();
+    mesh.userData.sourceCastShadow = source.castShadow;
+    mesh.userData.sourceReceiveShadow = source.receiveShadow;
+    sourceParent.add(mesh);
+
+    chunks.push({
+      key: bucket.key,
+      ix: bucket.ix,
+      iz: bucket.iz,
+      indices: Uint32Array.from(indices),
+      center: mesh.boundingSphere ? mesh.boundingSphere.center.clone() :
+        new THREE.Vector3(originX + (bucket.ix + .5) * tileSize, 1, originZ + (bucket.iz + .5) * tileSize),
+      mesh
+    });
+  }
+
+  sourceParent.remove(source);
+  if (source.instanceMatrix && typeof source.instanceMatrix.dispose === 'function') source.instanceMatrix.dispose();
+  if (source.instanceColor && typeof source.instanceColor.dispose === 'function') source.instanceColor.dispose();
+  if (typeof source.dispose === 'function') source.dispose();
+
+  return { chunks, tileSize, count: source.count };
+}
+
+// Build a lighter mesh for the exact same tile transforms. The high-detail
+// representation remains available for close camera work; the lower-polygon
+// version is used only when its surface detail is sub-pixel at field distance.
+function createInstancedLodTiles(THREE, sourceSplit, geometry, material, suffix, dynamic = false) {
+  return sourceSplit.chunks.map(tile => {
+    const source = tile.mesh;
+    const mesh = new THREE.InstancedMesh(geometry, material, source.count);
+    mesh.name = source.name + suffix;
+    mesh.castShadow = false;
+    mesh.receiveShadow = source.receiveShadow;
+    mesh.frustumCulled = true;
+    mesh.renderOrder = source.renderOrder;
+    mesh.layers.mask = source.layers.mask;
+    mesh.instanceMatrix.setUsage(dynamic ? THREE.DynamicDrawUsage : THREE.StaticDrawUsage);
+    const matrix = new THREE.Matrix4();
+    const color = new THREE.Color();
+    for (let index = 0; index < source.count; index++) {
+      source.getMatrixAt(index, matrix);
+      mesh.setMatrixAt(index, matrix);
+      if (source.instanceColor) {
+        source.getColorAt(index, color);
+        mesh.setColorAt(index, color);
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    if (typeof mesh.computeBoundingBox === 'function') mesh.computeBoundingBox();
+    mesh.visible = false;
+    source.parent.add(mesh);
+    return {
+      key: tile.key,
+      indices: tile.indices,
+      center: tile.center.clone(),
+      mesh
+    };
+  });
+}
+
 function makeCloudTexture(THREE) {
   const canvas = document.createElement("canvas");
   canvas.width = 768;
@@ -482,7 +600,7 @@ export function createGrassField(THREE, parent, random) {
 
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
-  const grassBases = new Map();
+  let nearBase = null;
   function populate(mesh, isFar) {
     const base = new Float32Array(mesh.count * 12);
     for (let i = 0; i < mesh.count; i++) {
@@ -513,13 +631,24 @@ export function createGrassField(THREE, parent, random) {
       base[offset + 10] = random() * Math.PI * 2;
       base[offset + 11] = .55 + random() * .8;
     }
-    grassBases.set(mesh, base);
+    if (!isFar) nearBase = base;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
+
+  const chunkRoot = new THREE.Group();
+  chunkRoot.name = "BNC / Culling-aware Grass Tiles";
+  parent.add(chunkRoot);
+  chunkRoot.add(far, near);
   populate(far, true);
   populate(near, false);
-  parent.add(far, near);
+
+  const nearTiles = partitionInstancedMesh(THREE, near, {
+    tileSize: 48, originX: -96, originZ: -160, dynamic: true
+  });
+  const farTiles = partitionInstancedMesh(THREE, far, {
+    tileSize: 48, originX: -96, originZ: -160
+  });
 
   const windEuler = new THREE.Euler();
   const windQuaternion = new THREE.Quaternion();
@@ -528,34 +657,47 @@ export function createGrassField(THREE, parent, random) {
   let lastReducedMotion = false;
 
   return {
-    near, far, material,
-    update(time, reducedMotion = false) {
+    near: nearTiles.chunks.map(tile => tile.mesh),
+    far: farTiles.chunks.map(tile => tile.mesh),
+    nearTiles,
+    farTiles,
+    material,
+    update(time, reducedMotion = false, camera = null) {
       if (!reducedMotion && time - lastWindUpdate < 1 / 24) return;
       if (reducedMotion && lastReducedMotion) return;
       lastWindUpdate = time;
       lastReducedMotion = reducedMotion;
       const t = reducedMotion ? 0 : time;
-      for (const mesh of [near]) {
-        const base = grassBases.get(mesh);
-        const amplitude = .032;
-        for (let i = 0; i < mesh.count; i++) {
+      const windRangeSq = 46 * 46;
+
+      // Distant grass keeps its authored shape. Only nearby tile matrices receive wind.
+      for (const tile of nearTiles.chunks) {
+        if (!reducedMotion && camera) {
+          const dx = camera.position.x - tile.center.x;
+          const dy = camera.position.y - tile.center.y;
+          const dz = camera.position.z - tile.center.z;
+          if (dx * dx + dy * dy + dz * dz > windRangeSq) continue;
+        }
+        const mesh = tile.mesh;
+        for (let localIndex = 0; localIndex < tile.indices.length; localIndex++) {
+          const i = tile.indices[localIndex];
           const offset = i * 12;
-          const x = base[offset], z = base[offset + 2];
-          const phase = base[offset + 10];
-          const strength = base[offset + 11];
+          const x = nearBase[offset], z = nearBase[offset + 2];
+          const phase = nearBase[offset + 10];
+          const strength = nearBase[offset + 11];
           const wave = reducedMotion ? 0 : fieldWind(t * .78 + phase + z * .032 + x * .012);
           const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .011 - x * .006));
-          const bend = wave * amplitude * strength * gust;
+          const bend = wave * .032 * strength * gust;
           windEuler.set(bend * .42, wave * .008 * strength, bend);
           windQuaternion.setFromEuler(windEuler);
 
-          dummy.position.set(base[offset], base[offset + 1], base[offset + 2]);
+          dummy.position.set(nearBase[offset], nearBase[offset + 1], nearBase[offset + 2]);
           dummy.quaternion.set(
-            base[offset + 3], base[offset + 4], base[offset + 5], base[offset + 6]
+            nearBase[offset + 3], nearBase[offset + 4], nearBase[offset + 5], nearBase[offset + 6]
           ).multiply(windQuaternion);
-          dummy.scale.set(base[offset + 7], base[offset + 8], base[offset + 9]);
+          dummy.scale.set(nearBase[offset + 7], nearBase[offset + 8], nearBase[offset + 9]);
           dummy.updateMatrix();
-          mesh.setMatrixAt(i, dummy.matrix);
+          mesh.setMatrixAt(localIndex, dummy.matrix);
         }
         mesh.instanceMatrix.needsUpdate = true;
       }
@@ -563,6 +705,7 @@ export function createGrassField(THREE, parent, random) {
     }
   };
 }
+
 function createLeaf(THREE, length, width, index) {
   const root = new THREE.Group();
   const positions = [], uvs = [], colors = [], indices = [];
@@ -1001,6 +1144,12 @@ export function createFieldDetails(THREE, parent, random) {
   if (residues.instanceColor) residues.instanceColor.needsUpdate = true;
   group.add(residues);
 
+  const tileOptions = { tileSize: 48, originX: -96, originZ: -160 };
+  const stoneTiles = partitionInstancedMesh(THREE, stones, tileOptions);
+  const weedTiles = partitionInstancedMesh(THREE, weeds, tileOptions);
+  const residueTiles = partitionInstancedMesh(THREE, residues, tileOptions);
+  group.userData.spatialTileCount = Math.max(stoneTiles.chunks.length, weedTiles.chunks.length, residueTiles.chunks.length);
+
   parent.add(group);
   return {
     group,
@@ -1073,9 +1222,8 @@ function createMustardSiliquaGeometry(THREE) {
   return geometry;
 }
 
-function createMustardLeafGeometry(THREE) {
+function createMustardLeafGeometry(THREE, rows = 64, columns = 28) {
   const positions = [], colors = [], uvs = [], indices = [];
-  const rows = 64, columns = 28;
   const base = new THREE.Color(0x47733b);
   const highlight = new THREE.Color(0x819a4a);
   const vein = new THREE.Color(0xb0b976);
@@ -1434,11 +1582,33 @@ export function createMustardField(THREE, parent, random) {
   pods.count = podIndex;
 
   rootCollars.count = plantIndex;
-  for (const mesh of [stems, rootCollars, branches, leaves, petals, centers, buds, pods]) {
+  const sourceMeshes = { stems, rootCollars, branches, leaves, petals, centers, buds, pods };
+  for (const mesh of Object.values(sourceMeshes)) {
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     group.add(mesh);
   }
+
+  const tileOptions = { tileSize: 36, originX: -72, originZ: -120 };
+  const meshTiles = {};
+  for (const [name, mesh] of Object.entries(sourceMeshes)) {
+    meshTiles[name] = partitionInstancedMesh(THREE, mesh, {
+      ...tileOptions,
+      dynamic: name === "leaves"
+    });
+  }
+  const lowLeafGeometry = createMustardLeafGeometry(THREE, 18, 10);
+  const lowPetalGeometry = createMustardPetalGeometry(THREE, 8, 6);
+  const lowLeafTiles = createInstancedLodTiles(
+    THREE, meshTiles.leaves, lowLeafGeometry, leafMaterial, " / Distant Leaf LOD", true
+  );
+  const lowPetalTiles = createInstancedLodTiles(
+    THREE, meshTiles.petals, lowPetalGeometry, flowerMaterial, " / Distant Blossom LOD"
+  );
+  const fieldTiles = meshTiles.stems.chunks;
+  const leafTiles = meshTiles.leaves.chunks;
+  group.userData.spatialTileSize = tileOptions.tileSize;
+  group.userData.spatialTileCount = fieldTiles.length;
   parent.add(group);
 
   const wind = value => Math.sin(value) * .68 + Math.sin(value * .43 + 1.1) * .32;
@@ -1449,36 +1619,94 @@ export function createMustardField(THREE, parent, random) {
     count: plantIndex,
     leafCount: leafIndex,
     bloomCount: bloomIndex,
-    update(time, reducedMotion = false) {
+    meshTiles,
+    lowLeafTiles,
+    lowPetalTiles,
+    update(time, reducedMotion = false, camera = null) {
       if (!reducedMotion && time - lastWindUpdate < 1 / 24) return;
       if (reducedMotion && lastReducedMotion) return;
       lastWindUpdate = time;
       lastReducedMotion = reducedMotion;
       const t = reducedMotion ? 0 : time;
-      for (let i = 0; i < leafIndex; i++) {
-        const offset = i * 12;
-        const phase = leafBase[offset + 10];
-        const strength = leafBase[offset + 11];
-        const x = leafBase[offset], z = leafBase[offset + 2];
-        const travellingWave = reducedMotion ? 0 : wind(t * .78 + phase + z * .034 + x * .013);
-        const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .012 - x * .006));
-        const sway = travellingWave * .052 * strength * gust;
-        windEuler.set(
-          travellingWave * .009 * strength * gust,
-          travellingWave * .012 * strength,
-          sway
-        );
-        windQuaternion.setFromEuler(windEuler);
-        dummy.position.set(x, leafBase[offset + 1], z);
-        dummy.quaternion.set(
-          leafBase[offset + 3], leafBase[offset + 4],
-          leafBase[offset + 5], leafBase[offset + 6]
-        ).multiply(windQuaternion);
-        dummy.scale.set(leafBase[offset + 7], leafBase[offset + 8], leafBase[offset + 9]);
-        dummy.updateMatrix();
-        leaves.setMatrixAt(i, dummy.matrix);
+      const highDetailRangeSq = 42 * 42;
+      const windRangeSq = 66 * 66;
+      const shadowRangeSq = 38 * 38;
+      const receiveRangeSq = 72 * 72;
+      const petalTilesByKey = new Map(meshTiles.petals.chunks.map(tile => [tile.key, tile]));
+      const lowPetalTilesByKey = new Map(lowPetalTiles.map(tile => [tile.key, tile]));
+
+      for (const [name, split] of Object.entries(meshTiles)) {
+        for (const tile of split.chunks) {
+          let distanceSq = 0;
+          if (camera) {
+            const dx = camera.position.x - tile.center.x;
+            const dy = camera.position.y - tile.center.y;
+            const dz = camera.position.z - tile.center.z;
+            distanceSq = dx * dx + dy * dy + dz * dz;
+          }
+          const cast = tile.mesh.userData.sourceCastShadow && (!camera || distanceSq < shadowRangeSq);
+          const receive = tile.mesh.userData.sourceReceiveShadow && (!camera || distanceSq < receiveRangeSq);
+          if (tile.mesh.castShadow !== cast) tile.mesh.castShadow = cast;
+          if (tile.mesh.receiveShadow !== receive) tile.mesh.receiveShadow = receive;
+        }
       }
-      leaves.instanceMatrix.needsUpdate = true;
+
+      // Visible close tiles use the full 64 x 28 leaf surface and 20 x 14 petals.
+      // Beyond the detail radius, matching 18 x 10 leaves and 8 x 6 petals take
+      // over with identical instance transforms and colours. The full field stays
+      // visually continuous, without spending close-up tessellation on tiny pixels.
+      for (let tileIndex = 0; tileIndex < leafTiles.length; tileIndex++) {
+        const tile = leafTiles[tileIndex];
+        let distanceSq = 0;
+        if (camera) {
+          const dx = camera.position.x - tile.center.x;
+          const dy = camera.position.y - tile.center.y;
+          const dz = camera.position.z - tile.center.z;
+          distanceSq = dx * dx + dy * dy + dz * dz;
+        }
+        const highDetail = !camera || distanceSq < highDetailRangeSq;
+        const lowLeaves = lowLeafTiles[tileIndex];
+        const lowPetals = lowPetalTilesByKey.get(tile.key);
+        const petalTile = petalTilesByKey.get(tile.key);
+        if (tile.mesh.visible !== highDetail) tile.mesh.visible = highDetail;
+        if (lowLeaves.mesh.visible === highDetail) lowLeaves.mesh.visible = !highDetail;
+        if (petalTile && petalTile.mesh.visible !== highDetail) petalTile.mesh.visible = highDetail;
+        if (lowPetals && lowPetals.mesh.visible === highDetail) lowPetals.mesh.visible = !highDetail;
+        const lowReceive = !camera || distanceSq < receiveRangeSq;
+        if (lowLeaves.mesh.receiveShadow !== lowReceive) lowLeaves.mesh.receiveShadow = lowReceive;
+        if (lowPetals && lowPetals.mesh.receiveShadow !== lowReceive) lowPetals.mesh.receiveShadow = lowReceive;
+
+        if (!reducedMotion && camera && distanceSq > windRangeSq) continue;
+        const targets = reducedMotion ? [tile.mesh, lowLeaves.mesh] :
+          [highDetail ? tile.mesh : lowLeaves.mesh];
+        for (const mesh of targets) {
+          for (let localIndex = 0; localIndex < tile.indices.length; localIndex++) {
+            const i = tile.indices[localIndex];
+            const offset = i * 12;
+            const phase = leafBase[offset + 10];
+            const strength = leafBase[offset + 11];
+            const x = leafBase[offset], z = leafBase[offset + 2];
+            const travellingWave = reducedMotion ? 0 : wind(t * .78 + phase + z * .034 + x * .013);
+            const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .012 - x * .006));
+            const sway = travellingWave * .052 * strength * gust;
+            windEuler.set(
+              travellingWave * .009 * strength * gust,
+              travellingWave * .012 * strength,
+              sway
+            );
+            windQuaternion.setFromEuler(windEuler);
+            dummy.position.set(x, leafBase[offset + 1], z);
+            dummy.quaternion.set(
+              leafBase[offset + 3], leafBase[offset + 4],
+              leafBase[offset + 5], leafBase[offset + 6]
+            ).multiply(windQuaternion);
+            dummy.scale.set(leafBase[offset + 7], leafBase[offset + 8], leafBase[offset + 9]);
+            dummy.updateMatrix();
+            mesh.setMatrixAt(localIndex, dummy.matrix);
+          }
+          mesh.instanceMatrix.needsUpdate = true;
+        }
+      }
     }
   };
 }
