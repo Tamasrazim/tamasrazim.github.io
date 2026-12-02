@@ -60,7 +60,7 @@
     }));
 
 
-    const mustardPlants = Array.from({ length: 290 }, () => ({
+    const mustardPlants = Array.from({ length: 680 }, () => ({
       x: random(),
       depth: .02 + Math.pow(random(), .8) * .42,
       height: .025 + random() * .085,
