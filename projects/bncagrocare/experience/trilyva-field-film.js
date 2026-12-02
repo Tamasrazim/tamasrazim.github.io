@@ -1,4 +1,4 @@
-/* BNC GOLDEN FIELD — TRILYVA-compatible deterministic animation source.
+/* BNC BLUE-GREEN FIELD — TRILYVA-compatible deterministic animation source.
    Contract: window.renderFrame(time, frame, fps, ctx, width, height).
    The Canvas path is used by the live BNC page and is exportable in TRILYVA.
    The WGSL descriptor is an optional WebGPU export path inside TRILYVA. */
@@ -16,7 +16,7 @@
     const phase = t / loop * TAU;
     const w = Math.max(1, width), h = Math.max(1, height);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#030403";
+    ctx.fillStyle = "#052d55";
     ctx.fillRect(0, 0, w, h);
     ctx.save();
 
@@ -24,16 +24,16 @@
     const glowY = h * (.46 + Math.cos(phase) * .018);
     const glowRadius = Math.max(w, h) * .72;
     const glow = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, glowRadius);
-    glow.addColorStop(0, "rgba(207,169,91,.105)");
-    glow.addColorStop(.34, "rgba(151,132,72,.038)");
+    glow.addColorStop(0, "rgba(243,135,49,.13)");
+    glow.addColorStop(.34, "rgba(68,170,98,.06)");
     glow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
 
     const horizonY = h * (.68 + Math.sin(phase) * .008);
     const horizon = ctx.createRadialGradient(w * .52, horizonY, 0, w * .52, horizonY, w * .48);
-    horizon.addColorStop(0, "rgba(218,180,100,.12)");
-    horizon.addColorStop(.42, "rgba(172,141,76,.04)");
+    horizon.addColorStop(0, "rgba(89,177,208,.12)");
+    horizon.addColorStop(.42, "rgba(68,170,98,.05)");
     horizon.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = horizon;
     ctx.fillRect(0, h * .3, w, h * .7);
@@ -51,7 +51,7 @@
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = "rgba(209,174,101," + (0.026 + layer * .007) + ")";
+      ctx.strokeStyle = "rgba(92,187,116," + (0.026 + layer * .007) + ")";
       ctx.lineWidth = 1 + layer * .28;
       ctx.stroke();
     }
@@ -65,7 +65,7 @@
       const y = fract(hash(seed * 7.31) + Math.sin(phase + seed) * .035 + .13) * h;
       const radius = .45 + hash(seed * 3.17) * 1.7;
       const alpha = .1 + hash(seed * 9.13) * .32;
-      ctx.fillStyle = "rgba(239,207,135," + alpha + ")";
+      ctx.fillStyle = "rgba(255,175,100," + alpha + ")";
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, TAU);
       ctx.fill();
@@ -80,9 +80,9 @@
       const x2 = rayOriginX + Math.sin(angle) * length;
       const y2 = rayOriginY + Math.cos(angle) * length;
       const gradient = ctx.createLinearGradient(rayOriginX, rayOriginY, x2, y2);
-      gradient.addColorStop(0, "rgba(231,197,124,0)");
-      gradient.addColorStop(.65, "rgba(231,197,124,.018)");
-      gradient.addColorStop(1, "rgba(231,197,124,0)");
+      gradient.addColorStop(0, "rgba(255,165,86,0)");
+      gradient.addColorStop(.65, "rgba(255,165,86,.018)");
+      gradient.addColorStop(1, "rgba(255,165,86,0)");
       ctx.strokeStyle = gradient;
       ctx.lineWidth = 1 + seed * 1.5;
       ctx.beginPath();
@@ -96,7 +96,7 @@
 
   window.renderFrameGPU = {
     mode: "fragment",
-    label: "BNC Golden Field — Atmospheric Study",
+    label: "BNC Blue-Green Field — Atmospheric Study",
     opaque: true,
     wgsl: [
       "struct FrameUniforms {",
@@ -139,11 +139,11 @@
       "  let field = smoothstep(0.58, 0.91, uv.y) * (0.5 + 0.5 * wind);",
       "  let grain = fract(sin(dot(floor(uv * u.resolution / 3.0), vec2<f32>(127.1, 311.7))) * 43758.5453);",
       "  let spark = smoothstep(0.994, 1.0, grain) * (0.5 + 0.5 * sin(phase + grain * 80.0));",
-      "  var color = vec3<f32>(0.012, 0.017, 0.011);",
-      "  color += vec3<f32>(0.37, 0.265, 0.115) * radial * 0.34;",
-      "  color += vec3<f32>(0.26, 0.205, 0.105) * horizon * 0.16;",
-      "  color += vec3<f32>(0.17, 0.135, 0.065) * field * 0.08;",
-      "  color += vec3<f32>(0.74, 0.57, 0.27) * spark * 0.8;",
+      "  var color = vec3<f32>(0.014, 0.075, 0.135);",
+      "  color += vec3<f32>(0.96, 0.39, 0.12) * radial * 0.34;",
+      "  color += vec3<f32>(0.12, 0.38, 0.56) * horizon * 0.16;",
+      "  color += vec3<f32>(0.12, 0.43, 0.23) * field * 0.08;",
+      "  color += vec3<f32>(1.0, 0.58, 0.28) * spark * 0.8;",
       "  return vec4<f32>(color, 1.0);",
       "}"
     ].join("\n")
