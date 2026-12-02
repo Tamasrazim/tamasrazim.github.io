@@ -391,20 +391,49 @@ export function createTerrain(THREE, random) {
     color: 0x526f4b, flatShading: true
   });
   plotDefinitions.forEach((plot, plotIndex) => {
-    const shape = new THREE.Shape();
-    shape.moveTo(plot.points[0][0], plot.points[0][1]);
-    for (let i = 1; i < plot.points.length; i++) {
-      shape.lineTo(plot.points[i][0], plot.points[i][1]);
+    const minPlotX = Math.min(...plot.points.map(point => point[0]));
+    const maxPlotX = Math.max(...plot.points.map(point => point[0]));
+    const minPlotZ = Math.min(...plot.points.map(point => point[1]));
+    const maxPlotZ = Math.max(...plot.points.map(point => point[1]));
+    const columns = Math.max(12, Math.ceil((maxPlotX - minPlotX) / .72));
+    const rows = Math.max(10, Math.ceil((maxPlotZ - minPlotZ) / .72));
+    const plotPositions = [];
+    const plotIndices = [];
+    const insidePlot = (px, pz) => {
+      let inside = false;
+      for (let i = 0, j = plot.points.length - 1; i < plot.points.length; j = i++) {
+        const [xi, zi] = plot.points[i];
+        const [xj, zj] = plot.points[j];
+        const crosses = ((zi > pz) !== (zj > pz)) &&
+          (px < (xj - xi) * (pz - zi) / ((zj - zi) || 1e-8) + xi);
+        if (crosses) inside = !inside;
+      }
+      return inside;
+    };
+    for (let row = 0; row <= rows; row++) {
+      const pz = lerp(minPlotZ, maxPlotZ, row / rows);
+      for (let col = 0; col <= columns; col++) {
+        const px = lerp(minPlotX, maxPlotX, col / columns);
+        plotPositions.push(px, planetHeight(px, pz, .085), pz);
+      }
     }
-    shape.closePath();
-    const patchGeometry = new THREE.ShapeGeometry(shape, 12);
-    const patchPositions = patchGeometry.attributes.position;
-    for (let i = 0; i < patchPositions.count; i++) {
-      const px = patchPositions.getX(i);
-      const pz = patchPositions.getY(i);
-      patchPositions.setXYZ(i, px, planetHeight(px, pz, .085), pz);
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        const centerX = lerp(minPlotX, maxPlotX, (col + .5) / columns);
+        const centerZ = lerp(minPlotZ, maxPlotZ, (row + .5) / rows);
+        if (!insidePlot(centerX, centerZ)) continue;
+        const a = row * (columns + 1) + col;
+        const b = a + 1;
+        const c = a + columns + 1;
+        const d = c + 1;
+        plotIndices.push(a, c, b, b, c, d);
+      }
     }
+    const patchGeometry = new THREE.BufferGeometry();
+    patchGeometry.setAttribute("position", new THREE.Float32BufferAttribute(plotPositions, 3));
+    patchGeometry.setIndex(plotIndices);
     patchGeometry.computeVertexNormals();
+    patchGeometry.computeBoundingSphere();
     const patch = new THREE.Mesh(
       patchGeometry,
       new THREE.MeshLambertMaterial({
