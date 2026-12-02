@@ -1,0 +1,466 @@
+/* BNC AgroCare — browser-safe procedural field fallback.
+   Runs when the WebGL2 field renderer cannot start. No external dependencies. */
+(() => {
+  "use strict";
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const smooth = (a, b, value) => {
+    const t = clamp((value - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const fract = value => value - Math.floor(value);
+
+  window.startBNCFieldCanvasFallback = function startBNCFieldCanvasFallback() {
+    let canvas = document.getElementById("fallback-field-canvas");
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.id = "fallback-field-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.insertBefore(canvas, document.body.firstChild);
+    }
+    if (canvas.dataset.active === "true") return;
+    canvas.dataset.active = "true";
+
+    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+    if (!ctx) return;
+
+    let width = 1;
+    let height = 1;
+    let dpr = 1;
+    let raf = 0;
+    let running = false;
+    let startTime = performance.now();
+    let scrollProgress = 0;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let seed = 824731;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    const clouds = Array.from({ length: 15 }, (_, index) => ({
+      x: random() * 1.35 - .15,
+      y: .12 + random() * .32,
+      scale: .45 + random() * .9,
+      speed: .0012 + random() * .0028,
+      phase: random() * Math.PI * 2,
+      opacity: .035 + random() * .075,
+      index
+    }));
+
+    const grass = Array.from({ length: 360 }, () => ({
+      x: random(),
+      depth: Math.pow(random(), .78),
+      height: .018 + random() * .095,
+      lean: (random() - .5) * .12,
+      phase: random() * Math.PI * 2,
+      width: .45 + random() * 1.35,
+      shade: random()
+    }));
+
+    const pollen = Array.from({ length: 115 }, () => ({
+      x: random(),
+      y: random(),
+      radius: .45 + random() * 1.5,
+      speed: .004 + random() * .012,
+      phase: random() * Math.PI * 2,
+      alpha: .08 + random() * .24
+    }));
+
+    const cropRows = Array.from({ length: 12 }, (_, index) => ({
+      offset: (index + random()) / 12,
+      bend: (random() - .5) * .035,
+      shade: random()
+    }));
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, window.innerWidth);
+      height = Math.max(1, window.innerHeight);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(performance.now());
+    }
+
+    function drawCloud(cloud, time) {
+      const drift = motionQuery.matches ? 0 : time * cloud.speed;
+      const x = fract(cloud.x + drift) * (width * 1.3) - width * .15;
+      const y = cloud.y * height + Math.sin(time * .00012 + cloud.phase) * height * .008;
+      const scale = cloud.scale * Math.min(width, height) * .095;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale * .43);
+      ctx.globalAlpha = cloud.opacity;
+      ctx.fillStyle = "#e5dfc4";
+      ctx.beginPath();
+      ctx.ellipse(-.92, .08, 1.18, .34, -.04, 0, Math.PI * 2);
+      ctx.ellipse(-.3, -.15, .86, .52, .02, 0, Math.PI * 2);
+      ctx.ellipse(.42, -.22, 1.08, .62, -.03, 0, Math.PI * 2);
+      ctx.ellipse(1.18, .04, .92, .38, .04, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRidges(horizon, time) {
+      const layers = [
+        { color: "rgba(42,52,32,.68)", amp: .035, offset: .02, seed: 1.2 },
+        { color: "rgba(28,39,25,.82)", amp: .027, offset: .045, seed: 2.8 },
+        { color: "rgba(15,25,16,.95)", amp: .02, offset: .07, seed: 4.4 }
+      ];
+      layers.forEach((layer, index) => {
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= width + 12; x += 12) {
+          const n = x / width;
+          const wave =
+            Math.sin(n * 8.1 + layer.seed + time * .000025) * layer.amp +
+            Math.sin(n * 19.3 - layer.seed) * layer.amp * .27;
+          const y = horizon + height * (layer.offset + wave);
+          if (x === 0) ctx.lineTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fillStyle = layer.color;
+        ctx.fill();
+      });
+    }
+
+    function drawFieldRows(horizon, time) {
+      const vanishX = width * .56;
+      const sway = motionQuery.matches ? 0 : Math.sin(time * .00022) * 2.2;
+      ctx.save();
+      ctx.globalAlpha = .13;
+      for (let i = 0; i < cropRows.length; i++) {
+        const row = cropRows[i];
+        const edge = row.offset < .5 ? 0 : width;
+        const nearX = row.offset < .5 ? row.offset * width * .72 : width - (1 - row.offset) * width * .72;
+        ctx.beginPath();
+        ctx.moveTo(vanishX + row.bend * width, horizon + height * .025);
+        ctx.quadraticCurveTo(nearX + sway, horizon + height * .18, edge, height * 1.05);
+        ctx.strokeStyle = row.shade > .5 ? "#c5a35e" : "#8d9b53";
+        ctx.lineWidth = .6 + row.offset * 1.1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawLeaf(baseX, baseY, length, leafWidth, angle, time, phase, flip) {
+      const sway = motionQuery.matches ? 0 : Math.sin(time * .00135 + phase) * .055;
+      ctx.save();
+      ctx.translate(baseX, baseY);
+      ctx.rotate(angle + sway);
+      ctx.scale(1, flip || 1);
+      const widthScale = leafWidth;
+      const gradient = ctx.createLinearGradient(0, -widthScale, length, widthScale);
+      gradient.addColorStop(0, "#314b25");
+      gradient.addColorStop(.38, "#779448");
+      gradient.addColorStop(.72, "#98a95b");
+      gradient.addColorStop(1, "#435f2e");
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(length * .22, -widthScale * 1.3, length * .67, -widthScale * 1.08, length, -widthScale * .08);
+      ctx.bezierCurveTo(length * .71, widthScale * .58, length * .28, widthScale * .48, 0, 0);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(length * .48, widthScale * .04, length * .96, -widthScale * .08);
+      ctx.strokeStyle = "rgba(219,221,158,.62)";
+      ctx.lineWidth = Math.max(1, width * .00105);
+      ctx.stroke();
+
+      for (let i = 1; i <= 6; i++) {
+        const t = i / 7;
+        const x = length * t;
+        const y = -widthScale * .08 * t;
+        const edge = widthScale * (1 - t) * .56;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + length * .035, y - edge * .3, x + length * .12, y - edge);
+        ctx.strokeStyle = "rgba(219,224,167,.2)";
+        ctx.lineWidth = .65;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRoots(x, surfaceY, reveal, time) {
+      if (reveal <= .001) return;
+      const soilDepth = height * .45 * reveal;
+      const rootBottom = surfaceY + soilDepth;
+      const rootCount = 13;
+      ctx.save();
+      ctx.globalAlpha = reveal;
+      ctx.lineCap = "round";
+      for (let i = 0; i < rootCount; i++) {
+        const side = i % 2 ? 1 : -1;
+        const branch = Math.floor(i / 2);
+        const spread = (branch + 1) * width * .009;
+        const startY = surfaceY + height * (.012 + branch * .009);
+        const endY = Math.min(rootBottom, surfaceY + height * (.12 + branch * .024));
+        const endX = x + side * spread * (1 + branch * .14);
+        ctx.beginPath();
+        ctx.moveTo(x + side * width * .002, startY);
+        ctx.bezierCurveTo(
+          x + side * spread * .18, startY + (endY - startY) * .4,
+          endX - side * spread * .28, endY - (endY - startY) * .2,
+          endX, endY
+        );
+        ctx.strokeStyle = i < 2 ? "rgba(220,190,133,.9)" : "rgba(184,145,94,.68)";
+        ctx.lineWidth = Math.max(.7, 2.4 - branch * .16);
+        ctx.stroke();
+
+        if (branch < 5) {
+          const twigX = x + side * spread * .54;
+          const twigY = startY + (endY - startY) * .62;
+          ctx.beginPath();
+          ctx.moveTo(twigX, twigY);
+          ctx.quadraticCurveTo(twigX + side * width * .012, twigY + height * .025, twigX + side * width * .023, twigY + height * .05);
+          ctx.strokeStyle = "rgba(189,153,104,.5)";
+          ctx.lineWidth = .8;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPlant(x, groundY, scale, time, rootReveal) {
+      const heightPx = Math.min(height * .43, Math.min(width, height) * .48) * scale;
+      const baseY = groundY;
+      const stemTop = baseY - heightPx;
+      const sway = motionQuery.matches ? 0 : Math.sin(time * .0008) * heightPx * .012;
+      ctx.save();
+      ctx.translate(x, 0);
+
+      ctx.beginPath();
+      ctx.moveTo(0, baseY + heightPx * .012);
+      ctx.bezierCurveTo(-sway, baseY - heightPx * .32, sway * .8, baseY - heightPx * .72, sway, stemTop);
+      ctx.strokeStyle = "#789148";
+      ctx.lineWidth = Math.max(3, width * .004);
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      const specs = [
+        [.22, .57, .17, 2.72, 1],
+        [.34, .64, .19, -.38, 1],
+        [.48, .59, .17, 3.16, -1],
+        [.60, .52, .15, -.22, 1],
+        [.72, .43, .125, 3.34, -1],
+        [.82, .33, .095, -.4, 1],
+        [.92, .23, .074, 3.02, -1]
+      ];
+      specs.forEach((spec, index) => {
+        const y = baseY - heightPx * spec[0];
+        const anchorX = sway * spec[0];
+        const len = heightPx * spec[1];
+        const leafW = heightPx * spec[2];
+        drawLeaf(anchorX, y, len, leafW, spec[3], time, index * .91, spec[4]);
+      });
+
+      ctx.beginPath();
+      ctx.arc(sway, stemTop, Math.max(2, width * .003), 0, Math.PI * 2);
+      ctx.fillStyle = "#b5b66b";
+      ctx.fill();
+      ctx.restore();
+
+      drawRoots(x, groundY, rootReveal, time);
+    }
+
+    function drawGrass(horizon, time) {
+      const motion = motionQuery.matches ? 0 : time * .001;
+      grass.forEach(blade => {
+        const yBase = horizon + height * (.035 + blade.depth * .45);
+        const xBase = blade.x * width;
+        const length = height * blade.height * (.45 + blade.depth * 1.1);
+        const sway = Math.sin(motion * 1.15 + blade.phase) * length * .15;
+        const lean = blade.lean * length + sway;
+        ctx.beginPath();
+        ctx.moveTo(xBase, yBase);
+        ctx.quadraticCurveTo(xBase + lean * .45, yBase - length * .52, xBase + lean, yBase - length);
+        ctx.strokeStyle = blade.shade > .52
+          ? "rgba(151,164,83," + (.2 + blade.depth * .35) + ")"
+          : "rgba(91,119,55," + (.26 + blade.depth * .3) + ")";
+        ctx.lineWidth = blade.width * (.55 + blade.depth * 1.5);
+        ctx.lineCap = "round";
+        ctx.stroke();
+      });
+    }
+
+    function drawSoil(horizon, reveal) {
+      const top = horizon + height * .025;
+      const soil = ctx.createLinearGradient(0, top, 0, height);
+      soil.addColorStop(0, "#49331f");
+      soil.addColorStop(.2, "#39271a");
+      soil.addColorStop(.66, "#211a13");
+      soil.addColorStop(1, "#100f0b");
+      ctx.save();
+      ctx.globalAlpha = .88 + reveal * .12;
+      ctx.fillStyle = soil;
+      ctx.fillRect(0, top, width, height - top);
+
+      for (let layer = 0; layer < 7; layer++) {
+        const y = top + height * (.055 + layer * .052);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= width + 12; x += 12) {
+          const wave = Math.sin(x / width * 12 + layer * 1.7) * height * .004;
+          ctx.lineTo(x, y + wave);
+        }
+        ctx.strokeStyle = layer % 2 ? "rgba(180,139,87,.15)" : "rgba(210,174,118,.11)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      let localSeed = 19271;
+      const localRandom = () => {
+        localSeed = (localSeed * 1103515245 + 12345) & 0x7fffffff;
+        return localSeed / 0x80000000;
+      };
+      ctx.globalAlpha = .24;
+      for (let i = 0; i < 420; i++) {
+        const x = localRandom() * width;
+        const y = top + localRandom() * (height - top);
+        const r = .35 + localRandom() * 1.5;
+        ctx.fillStyle = i % 2 ? "#ba9060" : "#090907";
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * 1.7, r * .75, localRandom(), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw(time) {
+      const progress = scrollProgress;
+      const rootReveal = smooth(.52, .82, progress);
+      const horizon = height * (.615 - progress * .075);
+      const centerX = width * (width < 700 ? .68 : .66);
+      const plantScale = 1 + smooth(.18, .68, progress) * .25;
+
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, "#050805");
+      sky.addColorStop(.34, "#111a10");
+      sky.addColorStop(.58, "#353722");
+      sky.addColorStop(.78, "#171b10");
+      sky.addColorStop(1, "#080a06");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+
+      const sunX = width * .72;
+      const sunY = height * .34;
+      const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, Math.max(width, height) * .48);
+      glow.addColorStop(0, "rgba(209,169,91,.19)");
+      glow.addColorStop(.3, "rgba(174,143,73,.07)");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      const sun = ctx.createRadialGradient(sunX, sunY, 1, sunX, sunY, height * .13);
+      sun.addColorStop(0, "rgba(255,231,179,.82)");
+      sun.addColorStop(.08, "rgba(235,193,124,.28)");
+      sun.addColorStop(1, "rgba(224,185,116,0)");
+      ctx.fillStyle = sun;
+      ctx.fillRect(sunX - height * .14, sunY - height * .14, height * .28, height * .28);
+
+      clouds.forEach(cloud => drawCloud(cloud, time));
+      drawRidges(horizon, time);
+      drawFieldRows(horizon, time);
+
+      const groundShade = ctx.createLinearGradient(0, horizon, 0, height);
+      groundShade.addColorStop(0, "rgba(71,83,43,.18)");
+      groundShade.addColorStop(.3, "rgba(22,34,17,.88)");
+      groundShade.addColorStop(1, "rgba(5,9,5,.96)");
+      ctx.fillStyle = groundShade;
+      ctx.fillRect(0, horizon, width, height - horizon);
+
+      drawGrass(horizon, time);
+      drawPlant(centerX, horizon + height * .035, plantScale, time, rootReveal);
+
+      if (rootReveal > .02) {
+        drawSoil(horizon, rootReveal);
+        drawRoots(centerX, horizon + height * .025, rootReveal, time);
+        drawPlant(centerX, horizon + height * .025, plantScale, time, rootReveal);
+      }
+
+      const grainTime = motionQuery.matches ? 0 : time * .0001;
+      pollen.forEach(dot => {
+        const x = fract(dot.x + Math.sin(grainTime + dot.phase) * .018) * width;
+        const y = fract(dot.y + (motionQuery.matches ? 0 : grainTime * dot.speed * 7)) * height;
+        ctx.beginPath();
+        ctx.arc(x, y, dot.radius, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(231,199,126," + dot.alpha + ")";
+        ctx.fill();
+      });
+
+      const vignette = ctx.createRadialGradient(width * .52, height * .5, Math.min(width, height) * .18, width * .52, height * .5, Math.max(width, height) * .78);
+      vignette.addColorStop(0, "rgba(0,0,0,0)");
+      vignette.addColorStop(1, "rgba(0,0,0,.58)");
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function tick(now) {
+      if (!running || document.hidden || motionQuery.matches) return;
+      draw(now);
+      raf = requestAnimationFrame(tick);
+    }
+
+    function updateScroll() {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProgress = clamp(window.scrollY / max, 0, 1);
+      if (motionQuery.matches) draw(performance.now());
+    }
+
+    function start() {
+      if (running || document.hidden || motionQuery.matches) {
+        if (motionQuery.matches) draw(performance.now());
+        return;
+      }
+      running = true;
+      startTime = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+    if (typeof motionQuery.addEventListener === "function") {
+      motionQuery.addEventListener("change", () => {
+        stop();
+        if (motionQuery.matches) draw(performance.now());
+        else start();
+      });
+    } else if (typeof motionQuery.addListener === "function") {
+      motionQuery.addListener(() => {
+        stop();
+        if (motionQuery.matches) draw(performance.now());
+        else start();
+      });
+    }
+
+    resize();
+    start();
+    document.documentElement.classList.add("scene-fallback");
+    window.__BNC_FIELD_FALLBACK__ = {
+      canvas,
+      get running() { return running; },
+      get progress() { return scrollProgress; },
+      stop
+    };
+    console.info("BNC field: running the Canvas 2D botanical fallback.");
+  };
+})();
