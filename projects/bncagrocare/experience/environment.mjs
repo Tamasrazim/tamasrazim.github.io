@@ -567,6 +567,78 @@ export function createTerrain(THREE, random) {
   const surface = new THREE.Group();
   surface.name = "BNC / Planet Surface Details";
 
+  // Uneven crop plots break up the globe into a readable, hand-composed
+  // agricultural landscape rather than one uninterrupted green sphere.
+  const plotDefinitions = [
+    { color: 0x87a86b, points: [[-30,-17],[-23,-25],[-10,-23],[-5,-15],[-13,-8],[-26,-9]] },
+    { color: 0x9caf72, points: [[-2,-25],[11,-27],[22,-19],[17,-9],[5,-10],[-5,-15]] },
+    { color: 0x73995f, points: [[-30,3],[-17,-5],[-5,-3],[2,5],[-6,13],[-23,14]] },
+    { color: 0xa5ad69, points: [[10,0],[25,-5],[30,6],[22,16],[10,13],[5,6]] },
+    { color: 0x829f62, points: [[-18,23],[-4,16],[8,18],[11,28],[-1,32],[-14,29]] },
+    { color: 0x9cab6c, points: [[15,22],[28,18],[34,26],[28,34],[16,33],[11,27]] }
+  ];
+  const plotOutlineMaterial = new THREE.MeshLambertMaterial({
+    color: 0x526f4b, flatShading: true
+  });
+  plotDefinitions.forEach((plot, plotIndex) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(plot.points[0][0], plot.points[0][1]);
+    for (let i = 1; i < plot.points.length; i++) {
+      shape.lineTo(plot.points[i][0], plot.points[i][1]);
+    }
+    shape.closePath();
+    const patchGeometry = new THREE.ShapeGeometry(shape, 12);
+    const patchPositions = patchGeometry.attributes.position;
+    for (let i = 0; i < patchPositions.count; i++) {
+      const px = patchPositions.getX(i);
+      const pz = patchPositions.getY(i);
+      patchPositions.setXYZ(i, px, planetHeight(px, pz, .085), pz);
+    }
+    patchGeometry.computeVertexNormals();
+    const patch = new THREE.Mesh(
+      patchGeometry,
+      new THREE.MeshLambertMaterial({
+        color: plot.color, flatShading: true, side: THREE.DoubleSide
+      })
+    );
+    patch.name = "BNC / Crop Plot " + String(plotIndex + 1).padStart(2, "0");
+    patch.receiveShadow = true;
+    surface.add(patch);
+
+    const outlinePoints = plot.points.map(([px, pz]) => planetPoint(THREE, px, pz, .115));
+    outlinePoints.push(outlinePoints[0].clone());
+    const outlineCurve = new THREE.CatmullRomCurve3(outlinePoints, false, "centripetal", .45);
+    const edge = new THREE.Mesh(
+      new THREE.TubeGeometry(outlineCurve, 96, .055, 5, false),
+      plotOutlineMaterial
+    );
+    edge.name = "BNC / Plot Border " + String(plotIndex + 1).padStart(2, "0");
+    surface.add(edge);
+
+    // Faint cultivation lines make the map read as worked agricultural land.
+    const rowMaterial = new THREE.MeshBasicMaterial({
+      color: plotIndex % 2 ? 0x55754c : 0xd5c47d,
+      transparent: true,
+      opacity: .25,
+      depthWrite: false
+    });
+    const minX = Math.min(...plot.points.map(point => point[0]));
+    const maxX = Math.max(...plot.points.map(point => point[0]));
+    const minZ = Math.min(...plot.points.map(point => point[1]));
+    const maxZ = Math.max(...plot.points.map(point => point[1]));
+    for (let row = 1; row < 5; row++) {
+      const z = lerp(minZ, maxZ, row / 5);
+      const x0 = lerp(minX, maxX, .13);
+      const x1 = lerp(minX, maxX, .87);
+      const rowCurve = new THREE.CatmullRomCurve3([
+        planetPoint(THREE, x0, z, .13),
+        planetPoint(THREE, (x0 + x1) * .5, z + Math.sin(row * 1.4 + plotIndex) * .35, .13),
+        planetPoint(THREE, x1, z, .13)
+      ]);
+      surface.add(new THREE.Mesh(new THREE.TubeGeometry(rowCurve, 24, .022, 4, false), rowMaterial));
+    }
+  });
+
   const pathEdgeMaterial = new THREE.MeshLambertMaterial({ color: 0x58634a, flatShading: true });
   const pathMaterial = new THREE.MeshLambertMaterial({ color: 0xc5ad7b, flatShading: true });
   const paths = [
@@ -657,7 +729,7 @@ export function createTerrain(THREE, random) {
   return {
     ground, outline, surface, slice, clods,
     update(progress) {
-      surface.rotation.y = Math.sin(progress * Math.PI * 2) * .008;
+      surface.rotation.y = Math.sin(progress * Math.PI * 2) * .0012;
     }
   };
 }
