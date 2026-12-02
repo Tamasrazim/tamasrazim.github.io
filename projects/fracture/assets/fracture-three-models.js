@@ -548,7 +548,12 @@
       scene.remove(object);
       object.traverse((child) => {
         if (child.geometry) child.geometry.dispose();
-        if (child.material && child.material !== topMaterials[view.biome] && child.material !== sideMaterials[view.biome]) {
+        const shared = child.material && (
+          topMaterials.includes(child.material) ||
+          sideMaterials.includes(child.material) ||
+          Object.values(M).includes(child.material)
+        );
+        if (child.material && !shared) {
           if (Array.isArray(child.material)) child.material.forEach((material) => material.dispose());
           else child.material.dispose();
         }
