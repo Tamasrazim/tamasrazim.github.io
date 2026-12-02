@@ -298,7 +298,7 @@
     }
     const scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0x10160f, 0.018);
+    scene.fog = new THREE.FogExp2(0x0b416d, 0.018);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 160);
     camera.position.set(0, 2.65, 10.2);
     const renderer = new THREE.WebGLRenderer({
@@ -316,8 +316,8 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    scene.add(new THREE.HemisphereLight(0xd7d9ab, 0x171a0e, 1.25));
-    const sun = new THREE.DirectionalLight(0xffe1a0, 4.1);
+    scene.add(new THREE.HemisphereLight(0xdceefa, 0x173c2a, 1.25));
+    const sun = new THREE.DirectionalLight(0xffc18b, 4.1);
     sun.position.set(-13.5, 10.5, -22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -331,14 +331,14 @@
     sun.shadow.normalBias = 0.028;
     sun.shadow.radius = 3;
     scene.add(sun);
-    const rim = new THREE.PointLight(0xdcb36a, 95, 25, 2);
+    const rim = new THREE.PointLight(0xf58b38, 88, 25, 2);
     rim.position.set(3.5, 3.8, -2.5);
     scene.add(rim);
-    const front = new THREE.PointLight(0x8c9b54, 42, 18, 2);
+    const front = new THREE.PointLight(0x4fb96b, 48, 18, 2);
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-04");
+    const detail = await import("./environment.mjs?v=20261202-06");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
