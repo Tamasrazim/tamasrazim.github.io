@@ -129,8 +129,10 @@ try {
   assert(modelStatus.terrainVisible >= 10, `Terrain shelves are not visible: ${modelStatus.terrainVisible}.`);
   assert(
     modelStatus.continuousLandscape?.enabled &&
-    modelStatus.continuousLandscape.meshCount === 2 &&
-    modelStatus.continuousLandscape.vertices > 1000,
+    modelStatus.continuousLandscape.meshCount === 6 &&
+    modelStatus.continuousLandscape.vertices > 1000 &&
+    modelStatus.continuousLandscape.details?.total >= 250 &&
+    modelStatus.continuousLandscape.details?.rocks >= 80,
     `The continuous biome landscape was not generated: ${JSON.stringify(modelStatus.continuousLandscape)}.`
   );
   assert(
@@ -232,7 +234,10 @@ try {
       sample.continuousLandscape.enabled &&
       sample.continuousLandscape.level === biome &&
       sample.continuousLandscape.biome === biome &&
-      sample.continuousLandscape.clearance >= 24,
+      sample.continuousLandscape.clearance >= 24 &&
+      sample.continuousLandscape.meshCount === 6 &&
+      sample.continuousLandscape.details?.total >= 250 &&
+      sample.continuousLandscape.details?.rocks >= 80,
       `Biome ${biome} continuous landscape failed to rebuild safely: ${JSON.stringify(sample.continuousLandscape)}.`
     );
     assert(
@@ -243,6 +248,11 @@ try {
     assert(sample.terrainTiles >= 10, `Biome ${biome} lost its terrain shelves: ${sample.terrainTiles}.`);
     assert(sample.terrainVisible >= 10, `Biome ${biome} terrain shelves are hidden: ${sample.terrainVisible}.`);
     assert(sample.renderCalls <= 250, `Biome ${biome} exceeded the draw-call budget: ${sample.renderCalls}.`);
+    assert(
+      sample.continuousLandscape.details.plants + sample.continuousLandscape.details.foliage > 300 ||
+      biome === 0 || biome === 2 || biome === 3 || biome === 6 || biome === 7,
+      `Biome ${biome} lost its expected vegetation density: ${JSON.stringify(sample.continuousLandscape.details)}.`
+    );
     const glError = await page.evaluate(() => document.querySelector("#c").getContext("webgl2").getError());
     assert(glError === 0, `WebGL reported an error after rebuilding biome ${biome}: ${glError}.`);
   }

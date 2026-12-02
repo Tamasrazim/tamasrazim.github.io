@@ -600,7 +600,8 @@
   let continuousLandscapeMeshes = [];
   let continuousLandscapeStats = {
     enabled: false, level: -1, biome: -1, meshCount: 0,
-    vertices: 0, triangles: 0, width: 0, depth: 0, clearance: 0
+    vertices: 0, triangles: 0, width: 0, depth: 0, clearance: 0,
+    details: { plants: 0, foliage: 0, rocks: 0, accents: 0, total: 0 }
   };
   let terrainStageKey = "";
   let terrainBuilds = 0;
@@ -845,15 +846,19 @@
     const positions = [], uvs = [], indices = [];
     let maxTerrainY = -Infinity;
     const phase = rand() * Math.PI * 2;
+    const terrainHeightAt = (u, v) => {
+      const nx = u * 2 - 1, nz = v * 2 - 1;
+      const edge = Math.max(Math.abs(nx), Math.abs(nz));
+      const rim = smooth(Math.max(0, Math.min(1, (edge - 0.38) / 0.62)));
+      const broadRidge = Math.sin((nx * 1.85 + nz * 0.62 + phase) * Math.PI) *
+        Math.cos((nz * 2.35 - nx * 0.36 - phase) * Math.PI) * 1.35;
+      return Math.min(lowestSurface - 24, baseY + rim * 14 + broadRidge + sampleNoise(u, v) * 2.2);
+    };
     for (let z = 0; z <= segmentsZ; z++) {
       const v = z / segmentsZ, nz = v * 2 - 1;
       for (let x = 0; x <= segmentsX; x++) {
         const u = x / segmentsX, nx = u * 2 - 1;
-        const edge = Math.max(Math.abs(nx), Math.abs(nz));
-        const rim = smooth(Math.max(0, Math.min(1, (edge - 0.38) / 0.62)));
-        const broadRidge = Math.sin((nx * 1.85 + nz * 0.62 + phase) * Math.PI) *
-          Math.cos((nz * 2.35 - nx * 0.36 - phase) * Math.PI) * 1.35;
-        const y = Math.min(lowestSurface - 24, baseY + rim * 14 + broadRidge + sampleNoise(u, v) * 2.2);
+        const y = terrainHeightAt(u, v);
         const worldX = worldMinX + u * width, worldZ = worldMinZ + v * depth;
         positions.push(worldX, y, worldZ);
         uvs.push((worldX - worldMinX) * 0.024, (worldZ - worldMinZ) * 0.024);
@@ -910,11 +915,159 @@
     cliffs.frustumCulled = true;
     scene.add(ground, cliffs);
     continuousLandscapeMeshes.push(ground, cliffs);
+
+    /*
+     * Ground-level biome dressing samples the same deterministic height field.
+     * Four instanced batches keep the detail dense without creating object spam.
+     */
+    const detailProfiles = [
+      { plants: 28, foliage: 0, rocks: 145, accents: 120 },
+      { plants: 150, foliage: 110, rocks: 120, accents: 65 },
+      { plants: 70, foliage: 25, rocks: 180, accents: 72 },
+      { plants: 24, foliage: 0, rocks: 155, accents: 132 },
+      { plants: 190, foliage: 160, rocks: 105, accents: 54 },
+      { plants: 175, foliage: 90, rocks: 95, accents: 60 },
+      { plants: 85, foliage: 0, rocks: 140, accents: 145 },
+      { plants: 65, foliage: 0, rocks: 170, accents: 145 }
+    ];
+    const detailColors = [
+      { plants: [0x526b48, 0x6c7d50], foliage: [0x455b3c], rocks: [0x505960, 0x727a7c, 0x333b41], accents: [0x354047, 0x687176] },
+      { plants: [0x376b42, 0x5b8a4c, 0x7b9c55], foliage: [0x315c3c, 0x477449, 0x6c8b4e], rocks: [0x555b51, 0x77796a, 0x444b43], accents: [0x446a49, 0x678252] },
+      { plants: [0x7f7449, 0xa09258, 0x9b8650], foliage: [0x77734b], rocks: [0x756b5d, 0x95836e, 0x554d45], accents: [0x78684f, 0x9a805c] },
+      { plants: [0x526d4d, 0x7b8750], foliage: [0x455e4d], rocks: [0x555c60, 0x737a7c, 0x41484c], accents: [0x35434b, 0x66757b] },
+      { plants: [0x286744, 0x3b8750, 0x62a05e], foliage: [0x245b3b, 0x32724a, 0x4f8c51], rocks: [0x4c6254, 0x6b7965, 0x354c42], accents: [0x2f6448, 0x4f8657] },
+      { plants: [0x9b9149, 0xb7a451, 0xc1b76b], foliage: [0x817e43, 0xa49a4d], rocks: [0x69634b, 0x90815d, 0x514c3b], accents: [0x897944, 0xb2a153] },
+      { plants: [0x82a8bc, 0xb1d1df, 0x6b91a8], foliage: [0x7398ac], rocks: [0x526e80, 0x7895a3, 0x3d5668], accents: [0x8bc6dc, 0xb7deeb] },
+      { plants: [0x725046, 0x98604a, 0xb16a42], foliage: [0x5d493f], rocks: [0x393338, 0x5b4841, 0x29262b], accents: [0x6f3930, 0x9f4b32] }
+    ];
+    const profile = detailProfiles[biome];
+    const colors = detailColors[biome];
+    const detailRand = seeded((view.level + 1) * 48179 + biome * 3907 + 733);
+    const makeDetailBatch = (name, geometry, material, capacity) => {
+      const batch = new THREE.InstancedMesh(geometry, material, Math.max(1, capacity));
+      batch.name = "FRACTURE / valley " + name;
+      batch.frustumCulled = false;
+      scene.add(batch);
+      continuousLandscapeMeshes.push(batch);
+      return batch;
+    };
+    const plantGeometry = new THREE.ConeGeometry(0.13, 1, 5, 1);
+    plantGeometry.translate(0, 0.5, 0);
+    const plantMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.96, metalness: 0, flatShading: true
+    });
+    const plantBatch = makeDetailBatch("ground flora", plantGeometry, plantMaterial, profile.plants * 4);
+    const foliageGeometry = new THREE.IcosahedronGeometry(1, 1);
+    const foliageMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.98, metalness: 0, flatShading: true
+    });
+    const foliageBatch = makeDetailBatch("low shrubs and fern crowns", foliageGeometry, foliageMaterial, profile.foliage);
+    const rockGeometry = new THREE.DodecahedronGeometry(1, 0);
+    const rockMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.99, metalness: 0.015, flatShading: true
+    });
+    const rockBatch = makeDetailBatch("scattered valley stones", rockGeometry, rockMaterial, profile.rocks);
+    const accentGeometry = biome === 0 || biome === 3
+      ? new THREE.BoxGeometry(1, 1, 1)
+      : biome === 6
+        ? new THREE.ConeGeometry(0.62, 1, 5, 1)
+        : biome === 7
+          ? new THREE.ConeGeometry(0.72, 1, 6, 2)
+          : new THREE.IcosahedronGeometry(1, 0);
+    const accentMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: biome === 6 ? 0.34 : 0.9,
+      metalness: biome === 6 ? 0.14 : 0.025, flatShading: true
+    });
+    const accentBatch = makeDetailBatch("biome-specific ground accents", accentGeometry, accentMaterial, profile.accents);
+    const pickColor = (list) => list[Math.floor(detailRand() * list.length)];
+    const pointOnTerrain = () => {
+      const u = 0.035 + detailRand() * 0.93, v = 0.035 + detailRand() * 0.93;
+      return {
+        x: worldMinX + u * width,
+        y: terrainHeightAt(u, v),
+        z: worldMinZ + v * depth
+      };
+    };
+    let plantIndex = 0, foliageIndex = 0, rockIndex = 0, accentIndex = 0;
+    for (let patch = 0; patch < profile.plants; patch++) {
+      const point = pointOnTerrain();
+      const blades = 2 + Math.floor(detailRand() * 3);
+      for (let blade = 0; blade < blades; blade++) {
+        const height = (biome === 5 ? 1.05 : biome === 4 ? 1.15 : 0.78) +
+          detailRand() * (biome === 6 || biome === 7 ? 1.55 : 1.05);
+        const spread = 0.22 + detailRand() * 0.62;
+        dummy.position.set(
+          point.x + (detailRand() - 0.5) * 1.15,
+          point.y + height * 0.5 + 0.005,
+          point.z + (detailRand() - 0.5) * 1.15
+        );
+        dummy.rotation.set(
+          (detailRand() - 0.5) * (biome === 4 ? 0.76 : 0.3),
+          detailRand() * Math.PI * 2,
+          (detailRand() - 0.5) * 0.42
+        );
+        dummy.scale.set(spread, height, spread * (0.55 + detailRand() * 0.35));
+        dummy.updateMatrix();
+        plantBatch.setMatrixAt(plantIndex, dummy.matrix);
+        plantBatch.setColorAt(plantIndex, new THREE.Color(pickColor(colors.plants)));
+        plantIndex++;
+      }
+    }
+    for (let i = 0; i < profile.foliage; i++) {
+      const point = pointOnTerrain(), scale = 0.48 + detailRand() * 1.05;
+      dummy.position.set(point.x, point.y + scale * 0.52, point.z);
+      dummy.rotation.set(detailRand() * 0.3, detailRand() * Math.PI * 2, detailRand() * 0.3);
+      dummy.scale.set(scale * (0.9 + detailRand() * 0.45), scale * (0.42 + detailRand() * 0.26), scale * (0.9 + detailRand() * 0.45));
+      dummy.updateMatrix();
+      foliageBatch.setMatrixAt(foliageIndex, dummy.matrix);
+      foliageBatch.setColorAt(foliageIndex, new THREE.Color(pickColor(colors.foliage)));
+      foliageIndex++;
+    }
+    for (let i = 0; i < profile.rocks; i++) {
+      const point = pointOnTerrain();
+      const sx = 0.25 + detailRand() * (biome === 2 || biome === 7 ? 1.9 : 1.35);
+      const sy = 0.16 + detailRand() * (biome === 6 || biome === 7 ? 1.0 : 0.58);
+      const sz = 0.25 + detailRand() * (biome === 2 || biome === 7 ? 1.55 : 1.15);
+      dummy.position.set(point.x, point.y + sy * 0.68, point.z);
+      dummy.rotation.set(detailRand() * 0.5, detailRand() * Math.PI * 2, detailRand() * 0.5);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      rockBatch.setMatrixAt(rockIndex, dummy.matrix);
+      rockBatch.setColorAt(rockIndex, new THREE.Color(pickColor(colors.rocks)));
+      rockIndex++;
+    }
+    for (let i = 0; i < profile.accents; i++) {
+      const point = pointOnTerrain();
+      const sx = 0.24 + detailRand() * (biome === 0 || biome === 3 ? 1.45 : 0.92);
+      const sy = 0.2 + detailRand() * (biome === 6 || biome === 7 ? 2.25 : 1.0);
+      const sz = 0.24 + detailRand() * (biome === 0 || biome === 3 ? 1.25 : 0.88);
+      dummy.position.set(point.x, point.y + sy * 0.48, point.z);
+      dummy.rotation.set(detailRand() * 0.55, detailRand() * Math.PI * 2, detailRand() * 0.55);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      accentBatch.setMatrixAt(accentIndex, dummy.matrix);
+      accentBatch.setColorAt(accentIndex, new THREE.Color(pickColor(colors.accents)));
+      accentIndex++;
+    }
+    const detailBatches = [
+      [plantBatch, plantIndex], [foliageBatch, foliageIndex],
+      [rockBatch, rockIndex], [accentBatch, accentIndex]
+    ];
+    for (const [batch, count] of detailBatches) {
+      batch.count = count;
+      batch.instanceMatrix.needsUpdate = true;
+      if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+    }
     continuousLandscapeStats = {
-      enabled: true, level: view.level, biome, meshCount: 2,
+      enabled: true, level: view.level, biome, meshCount: continuousLandscapeMeshes.length,
       vertices: positions.length / 3,
       triangles: indices.length / 3 + cliffIndices.length / 3,
-      width, depth, clearance: lowestSurface - maxTerrainY
+      width, depth, clearance: lowestSurface - maxTerrainY,
+      details: {
+        plants: plantIndex, foliage: foliageIndex,
+        rocks: rockIndex, accents: accentIndex,
+        total: plantIndex + foliageIndex + rockIndex + accentIndex
+      }
     };
   }
 
