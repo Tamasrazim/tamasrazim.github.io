@@ -23,9 +23,9 @@ export function createAtmosphere(THREE, scene, random) {
   const skyPositions = skyGeometry.attributes.position;
   const skyColors = new Float32Array(skyPositions.count * 3);
   const skyDirection = new THREE.Vector3();
-  const zenithColor = new THREE.Color(.075, .16, .19);
-  const upperColor = new THREE.Color(.24, .39, .37);
-  const horizonColor = new THREE.Color(.72, .61, .39);
+  const zenithColor = new THREE.Color(.12, .55, .57);
+  const upperColor = new THREE.Color(.29, .69, .67);
+  const horizonColor = new THREE.Color(.83, .82, .66);
   const skyColor = new THREE.Color();
   const sunDirection = new THREE.Vector3(-.33, .2, -.92).normalize();
   const smoothRange = (a, b, x) => {
@@ -47,9 +47,9 @@ export function createAtmosphere(THREE, scene, random) {
     const disc = Math.pow(sunDot, 58) * .86;
     const highVeil = Math.exp(-Math.abs(skyDirection.y - .36) * 3.8);
 
-    skyColor.r += .32 * warmHorizon + .72 * halo + 1.0 * disc + .045 * highVeil;
-    skyColor.g += .13 * warmHorizon + .29 * halo + .63 * disc + .095 * highVeil;
-    skyColor.b += .045 * warmHorizon + .09 * halo + .34 * disc + .14 * highVeil;
+    skyColor.r += .12 * warmHorizon + .38 * halo + .62 * disc + .045 * highVeil;
+    skyColor.g += .055 * warmHorizon + .24 * halo + .46 * disc + .095 * highVeil;
+    skyColor.b += .025 * warmHorizon + .14 * halo + .3 * disc + .14 * highVeil;
 
     skyColors[i * 3] = skyColor.r;
     skyColors[i * 3 + 1] = skyColor.g;
@@ -121,26 +121,25 @@ export function createAtmosphere(THREE, scene, random) {
     cloudPositions.setXYZ(i, normal.x * radius, normal.y * radius, normal.z * radius);
     const upperLight = THREE.MathUtils.smoothstep(normal.y, -.12, .92);
     const shade = .8 + upperLight * .2;
-    cloudColors.push(shade, shade * .99, shade * .95);
+    cloudColors.push(shade * .98, shade * .97, shade * .91);
   }
   cloudGeometry.setAttribute("color", new THREE.Float32BufferAttribute(cloudColors, 3));
   cloudGeometry.computeVertexNormals();
   cloudGeometry.computeBoundingSphere();
 
-  const cloudMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
+  const cloudMaterial = new THREE.MeshLambertMaterial({
+    color: 0xf4f0dd,
     vertexColors: true,
-    roughness: 1,
-    metalness: 0,
     transparent: true,
-    opacity: .82,
+    opacity: .94,
     depthWrite: false,
+    flatShading: true,
     side: THREE.FrontSide
   });
   const cloudShadowMaterial = new THREE.MeshBasicMaterial({
-    color: 0x55728a,
+    color: 0x5c9e98,
     transparent: true,
-    opacity: .12,
+    opacity: .14,
     depthWrite: false,
     fog: false
   });
