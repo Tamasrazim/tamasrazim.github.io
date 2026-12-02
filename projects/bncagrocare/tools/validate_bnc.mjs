@@ -12,5 +12,5 @@ for(const feature of ['downloadXLSX','downloadCSV','window.print()','localStorag
 if((productData.match(/\{ code:/g)||[]).length!==10)throw new Error("Expected 10 shared BNC products");
 for(const feature of ['build/three.webgpu.js','new THREE.WebGPURenderer','await renderer.init()'])if(!runtime.includes(feature))throw new Error("Three.js WebGPU runtime missing: "+feature);
 if(environment.includes("new THREE.ShaderMaterial")||environment.includes("onBeforeCompile"))throw new Error("BNC environment still uses a legacy WebGL-only shader path");
-for(const file of ["experience/main.js","experience/environment.mjs","reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js"])if(file.endsWith(".js"))execFileSync(process.execPath,["--check",root+"/"+file]);
+for(const file of ["experience/main.js","experience/environment.mjs","reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js"])if(file.endsWith(".js")||file.endsWith(".mjs"))execFileSync(process.execPath,["--check",root+"/"+file]);
 console.log("BNC rebuild validation passed: pages, controls, 10 products and JavaScript syntax.");
