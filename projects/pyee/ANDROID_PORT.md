@@ -75,7 +75,7 @@ levels.js is the canonical ten-room definition. Port every room's target radius/
 - Use target API 36 or newer for new app submissions as of 31 August 2026; re-check the policy immediately before upload.
 - Complete the Play Console app-content declarations and IARC content-rating questionnaire accurately; IARC calculates ratings from the submitted answers, so do not guess or self-assign an age rating. Describe the shipped game truthfully as cartoon bathroom humour.
 - Provide a public privacy-policy URL and an in-app privacy-policy link. Google Play requires both even when the app collects no personal data. Complete Data Safety for closed, open and production tracks; an app exclusively on internal testing is exempt. Keep all declarations consistent with the final manifest, dependency list and runtime behaviour.
-- Provide an app icon, feature graphic, screenshots showing genuine gameplay, short and full descriptions, support contact, and release notes.
+- Provide a 512 × 512 32-bit PNG Play icon (sRGB, max 1 MB, full square with no baked mask/shadow), a 1024 × 500 feature graphic (JPEG or 24-bit PNG, no alpha), genuine gameplay screenshots, short/full descriptions, support contact and release notes. The Play listing icon is separate from the Android adaptive launcher icon.
 - Verify package name, app signing, version code/name, min/target SDK, 64-bit support and Android App Bundle output.
 - Run internal tests first. If the Play developer account is a personal account created after 13 November 2023, Google Play requires a closed test with at least 12 testers opted in continuously for 14 days before applying for production access.
 - Complete content rating, target-audience, ads, data safety and app-access declarations truthfully.

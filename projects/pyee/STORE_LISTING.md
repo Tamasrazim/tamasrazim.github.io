@@ -25,8 +25,8 @@ Read the room. Adjust the arc. Earn the clean hit.
 Cartoon bathroom humour; no explicit anatomy.
 
 ## Store asset requirements to prepare
-- 512 × 512 app icon
-- 1024 × 500 feature graphic
+- 512 × 512 Play listing icon: 32-bit PNG with alpha, sRGB, max 1 MB; full square artwork without baked rounded corners or shadow. This is separate from the Android launcher/adaptive icon.
+- 1024 × 500 feature graphic: JPEG or 24-bit PNG, no alpha.
 - At least two listing screenshots across supported device types
 - Recommended for games: at least three genuine 16:9 landscape screenshots at 1920 × 1080 or better
 - A short gameplay preview video is optional but useful

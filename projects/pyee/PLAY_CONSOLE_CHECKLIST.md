@@ -29,8 +29,8 @@ Policy snapshot: 2 December 2026. Re-check every requirement when the actual And
 - [ ] If account creation is added in future, revisit the separate account-deletion requirements.
 
 ## Store listing assets
-- [ ] 512 × 512 app icon.
-- [ ] 1024 × 500 feature graphic (JPEG or 24-bit PNG, no alpha).
+- [ ] 512 × 512 Play listing icon: 32-bit PNG with alpha, sRGB, max 1 MB, full square artwork. Do not bake rounded corners or drop shadows into it; Google Play applies its own mask and shadow. This store icon is separate from the Android launcher/adaptive icon.
+- [ ] 1024 × 500 feature graphic: JPEG or 24-bit PNG, no alpha.
 - [ ] At least two screenshots across supported device types for the listing minimum.
 - [ ] For stronger games listing eligibility: at least three genuine 16:9 landscape screenshots at 1920 × 1080 or better, or three 9:16 portrait screenshots at 1080 × 1920 or better.
 - [ ] Capture screenshots from the actual native Android release candidate. Browser captures and mockups are not acceptable substitutes for the shipped Android experience.
