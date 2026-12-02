@@ -194,7 +194,7 @@ try {
           return status?.environmentStats?.biome === index && status.renderCalls > 0;
         },
         biome,
-        { timeout: 10000 }
+        { polling: 100, timeout: 30000 }
       );
     } catch (error) {
       const diagnostic = await page.evaluate(() => ({

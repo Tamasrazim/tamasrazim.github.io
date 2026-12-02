@@ -627,7 +627,7 @@
   scene.add(rockInstances);
   const dummy = new THREE.Object3D();
 
-  const hazardCapacity = 512;
+  const hazardCapacity = 128;
   const hazardMetal = new THREE.MeshStandardMaterial({
     color: 0xffffff, metalness: 0.78, roughness: 0.36
   });
