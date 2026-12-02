@@ -75,6 +75,15 @@ try {
     { timeout: 15000 }
   );
 
+  await page.waitForFunction(
+    () => window.__fractureThreeModels?.ready === true,
+    null,
+    { timeout: 30000 }
+  );
+  const threeBoot = await page.evaluate(() => window.__fractureThreeModels.status());
+  assert(threeBoot.version === "187", `Expected Three.js r187, got ${threeBoot.version}.`);
+  assert(threeBoot.rifle, "Three.js rifle model was not created.");
+
   await page.locator('#m [data-a="cont"]').click();
   await page.waitForTimeout(350);
   const startState = await page.evaluate(() => ({
@@ -87,6 +96,17 @@ try {
   }));
   assert(startState.hudDisplay === "flex", `Continue did not start the game: ${JSON.stringify(startState)}; browser errors: ${errors.join(" | ")}`);
   await page.locator("#combat.on").waitFor({ state: "visible" });
+  await page.waitForFunction(
+    () => {
+      const status = window.__fractureThreeModels?.status?.();
+      return status && status.visibleSentinels >= 2 && status.visibleCrates >= 2 && status.renderCalls > 0;
+    },
+    null,
+    { timeout: 10000 }
+  );
+  const modelStatus = await page.evaluate(() => window.__fractureThreeModels.status());
+  assert(modelStatus.sentinelModels >= 2, "Three.js sentinel models were not built.");
+  assert(modelStatus.supplyCrates >= 2, "Three.js supply crates were not built.");
 
   const touchControls = await page.locator("#touch [data-touch]").evaluateAll(nodes =>
     nodes.map(node => node.dataset.touch)
@@ -122,7 +142,8 @@ try {
 
   console.log("FRACTURE browser smoke: PASS");
   console.log(`WebGL: ${graphics.version}`);
-  console.log("Verified: boot, both material atlases, gameplay, weapon fire, camera shake, pause/resume, 100-stage select and relaunch.");
+  console.log(`Three.js: r${modelStatus.version} | sentries: ${modelStatus.visibleSentinels} | crates: ${modelStatus.visibleCrates} | model draw calls: ${modelStatus.renderCalls}`);
+  console.log("Verified: boot, both material atlases, Three.js rifle, sentinel drones and supply crates, gameplay, weapon fire, camera shake, pause/resume, 100-stage select and relaunch.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
