@@ -27,5 +27,6 @@ assert.deepEqual(core.stepProjectile(start,windy,0,1/120),core.stepProjectile(st
 assert.equal(core.scoreForClear(1,0),315);
 assert.equal(core.starsForClear(1),3);
 assert.equal(core.starsForClear(2),2);
+assert.equal(core.starsForClear(3),1);
 assert.equal(core.starsForClear(4),1);
 console.log("PYEE core tests passed: ten rooms, wind, targets, barriers, hit rules, fixed-step physics, score and stars.");

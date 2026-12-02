@@ -35,3 +35,6 @@ h1{font:800 clamp(62px,9vw,104px)/.9 "Unbounded",sans-serif;letter-spacing:-.105
 .overlay-actions button[hidden]{display:none}
 .overlay-panel>small{display:block;margin-top:21px;color:#68746e;font-size:7px;letter-spacing:.16em}
 @media(max-width:480px){.game-tools{padding:7px;font-size:6px}.game-tools button{height:26px;padding:0 9px}.game-overlay{padding:10px}.overlay-panel{padding:18px}.overlay-panel>p:nth-child(3){font-size:9px}.overlay-actions button{min-height:35px;flex:1}}
+
+.overlay-panel>small .overlay-policy{display:inline-block;margin-top:10px;color:#aeb9af;text-decoration:underline;text-underline-offset:3px;letter-spacing:.12em}
+#gameOverlay button:focus-visible,#gameOverlay a:focus-visible,.game-tools button:focus-visible{outline:2px solid var(--bright);outline-offset:3px}

@@ -6,15 +6,15 @@ const W=1100,H=620,FLOOR=530,G=700,MAX=4,O={x:150,y:427},aIn=$("angleInput"),pIn
 const rooms=window.PYEE_LEVELS,CORE=window.PYEE_CORE;
 if(!Array.isArray(rooms)||rooms.length!==10||!CORE){$("statusText").textContent="PYEE could not load its game data. Refresh to try again.";return;}
 const SAVE_KEY="pyee-save-v1";
-function readSave(){try{const value=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(!value||value.schema!==1)return null;return{unlocked:CORE.clamp(Number(value.unlocked)||0,0,9),resumeRoom:CORE.clamp(Number(value.resumeRoom)||0,0,9),score:Math.max(0,Number(value.score)||0),best:Math.max(0,Number(value.best)||0),bestByRoom:Array.from({length:10},(_,i)=>Math.max(0,Number(value.bestByRoom?.[i])||0)),stars:Array.from({length:10},(_,i)=>CORE.clamp(Number(value.stars?.[i])||0,0,3)),sound:value.sound!==false};}catch(_){return null;}}
+function readSave(){try{const value=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(!value||value.schema!==1)return null;return{unlocked:CORE.clamp(Number(value.unlocked)||0,0,9),resumeRoom:CORE.clamp(Number(value.resumeRoom)||0,0,9),completed:value.completed===true,score:Math.max(0,Number(value.score)||0),best:Math.max(0,Number(value.best)||0),bestByRoom:Array.from({length:10},(_,i)=>Math.max(0,Number(value.bestByRoom?.[i])||0)),stars:Array.from({length:10},(_,i)=>CORE.clamp(Number(value.stars?.[i])||0,0,3)),sound:value.sound!==false};}catch(_){return null;}}
 const stored=readSave();
-const s={room:stored?stored.resumeRoom:0,shots:0,score:stored?stored.score:0,best:stored?stored.best:0,bestByRoom:stored?stored.bestByRoom:Array(10).fill(0),stars:stored?stored.stars:Array(10).fill(0),unlocked:stored?stored.unlocked:0,resumeRoom:stored?stored.resumeRoom:0,time:0,drops:[],sprays:[],spray:0,clock:0,aim:false,pointer:null,drag:0,angle:26,power:100,shotAngle:26,shotSpeed:0,shotTime:0,active:false,won:false,over:false,done:false,screen:"menu",sound:stored?stored.sound:true,last:0};
+const s={room:stored?stored.resumeRoom:0,shots:0,score:stored?stored.score:0,best:stored?stored.best:0,bestByRoom:stored?stored.bestByRoom:Array(10).fill(0),stars:stored?stored.stars:Array(10).fill(0),unlocked:stored?stored.unlocked:0,resumeRoom:stored?stored.resumeRoom:0,completed:stored?stored.completed:false,time:0,drops:[],sprays:[],spray:0,clock:0,aim:false,pointer:null,drag:0,angle:26,power:100,shotAngle:26,shotSpeed:0,shotTime:0,active:false,won:false,over:false,done:false,screen:"menu",sound:stored?stored.sound:true,last:0};
 const clamp=CORE.clamp,rand=(l,h)=>l+Math.random()*(h-l),room=()=>rooms[s.room],speed=()=>CORE.constants.baseSpeed+s.power*CORE.constants.powerSpeed;
 const source=()=>({x:O.x+24,y:O.y+10});
 const targetAt=(time=s.time)=>CORE.targetAt(room(),time,FLOOR),target=()=>targetAt();
 const blocksAt=(time=s.time)=>CORE.blocksAt(room(),time),windAt=(x,y,time)=>CORE.windAt(room(),x,y,time),inside=CORE.inside,hitsTarget=CORE.hitsTarget;
 let audioContext=null,accumulator=0;
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({schema:1,unlocked:s.unlocked,resumeRoom:s.resumeRoom,score:s.score,best:s.best,bestByRoom:s.bestByRoom,stars:s.stars,sound:s.sound}));}catch(_){}}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({schema:1,unlocked:s.unlocked,resumeRoom:s.resumeRoom,completed:s.completed,score:s.score,best:s.best,bestByRoom:s.bestByRoom,stars:s.stars,sound:s.sound}));}catch(_){}}
 function tone(from,to,duration=.14,type="sine",volume=.045){if(!s.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audioContext)audioContext=new Audio();if(audioContext.state==="suspended")audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type=type;osc.frequency.setValueAtTime(from,now);osc.frequency.exponentialRampToValueAtTime(Math.max(1,to),now+duration);gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration);}catch(_){}}
 function soundEffect(kind){if(kind==="launch")tone(230,520,.12,"triangle",.035);else if(kind==="clear"){tone(420,840,.22,"sine",.055);setTimeout(()=>tone(620,1120,.28,"sine",.045),110);}else if(kind==="fail")tone(210,85,.28,"sawtooth",.022);else if(kind==="tap")tone(320,380,.055,"sine",.02);}
 function say(t,kind=""){$("statusText").textContent=t;$("statusIndicator").className=kind;}
@@ -27,10 +27,10 @@ $("scoreValue").textContent=String(s.score).padStart(5,"0");$("bestValue").textC
 $("shotReadout").textContent=s.won?"ROOM CLEARED":s.over?"TANK EMPTY":(MAX-s.shots)+" SHOTS IN THE TANK";
 $("fireButton").disabled=s.screen!=="playing"||s.won||s.over||s.active;$("nextButton").disabled=!s.won||s.done;
 $("pauseButton").hidden=s.screen!=="playing";$("soundButton").textContent=s.sound?"SOUND ON":"SOUND OFF";$("soundButton").setAttribute("aria-pressed",String(s.sound));
-aIn.disabled=pIn.disabled=s.screen!=="playing";
+aIn.disabled=pIn.disabled=s.screen!=="playing";$("retryButton").disabled=s.screen!=="over"&&s.screen!=="won";
 $("levelTrack").innerHTML=rooms.map((r,i)=>'<span class="'+(i<s.room?"cleared":i===s.room?"current":"locked")+'" title="Room '+(i+1)+': '+r.name+'"></span>').join("");
 }
-function hideOverlay(){$("gameOverlay").hidden=true;}
+function hideOverlay(){$("gameOverlay").hidden=true;try{canvas.focus({preventScroll:true});}catch(_){canvas.focus();}}
 function showOverlay(mode,returnTo="menu"){
 s.overlayMode=mode;s.helpReturn=returnTo;
 const primary=$("overlayPrimary"),secondary=$("overlaySecondary"),tertiary=$("overlayTertiary");
@@ -45,7 +45,7 @@ else if(mode==="won")c={kicker:"ROOM CLEARED",title:"CLEAN HIT!",body:"Room "+(s
 else c={kicker:"CAMPAIGN COMPLETE",title:"GOLDEN FLUSH",body:"All ten rooms cleared. You are now legally too good at this.",primary:"PLAY AGAIN",secondary:"MAIN MENU",tertiary:null};
 $("overlayKicker").textContent=c.kicker;$("overlayTitle").textContent=c.title;$("overlayText").textContent=c.body;
 primary.textContent=c.primary;secondary.textContent=c.secondary||"";secondary.hidden=!c.secondary;
-tertiary.textContent=c.tertiary||"";tertiary.hidden=!c.tertiary;$("gameOverlay").hidden=false;
+tertiary.textContent=c.tertiary||"";tertiary.hidden=!c.tertiary;$("gameOverlay").hidden=false;try{primary.focus({preventScroll:true});}catch(_){primary.focus();}
 }
 function reset(){
 s.shots=0;s.drops=[];s.sprays=[];s.spray=0;s.clock=0;s.time=0;s.aim=false;s.pointer=null;s.drag=0;
@@ -53,8 +53,8 @@ s.active=false;s.won=false;s.over=false;s.done=false;s.screen="playing";accumula
 hideOverlay();sync();hud();say("Four shots. Ten rooms. Keep your dignity.");
 }
 function toMenu(){s.screen="menu";s.active=false;s.spray=0;s.aim=false;s.drops=[];accumulator=0;showOverlay("menu");hud();}
-function newCampaign(){s.room=0;s.score=0;s.resumeRoom=0;persist();reset();}
-function continueCampaign(){s.room=clamp(s.resumeRoom,0,s.unlocked);reset();}
+function newCampaign(){s.room=0;s.score=0;s.resumeRoom=0;s.completed=false;persist();reset();}
+function continueCampaign(){if(s.completed){s.screen="done";showOverlay("done");hud();return;}s.room=clamp(s.resumeRoom,0,s.unlocked);reset();}
 function pause(){if(s.screen!=="playing")return;s.screen="paused";accumulator=0;showOverlay("paused");hud();}
 function next(){
 if(!s.won||s.done)return;
@@ -103,7 +103,7 @@ const next=CORE.stepProjectile(p,room(),s.time,dt,G);p.x=next.x;p.y=next.y;p.vx=
 if(p.tail.length>5)p.tail.shift();p.tail.push({x:p.x,y:p.y});
 const t=targetAt(s.time);
 if(hitsTarget(p,t)){
-s.won=true;s.active=false;s.spray=0;s.drops=[];s.screen="won";const earned=CORE.scoreForClear(s.shots,s.room);s.score+=earned;s.stars[s.room]=Math.max(s.stars[s.room],CORE.starsForClear(s.shots));s.bestByRoom[s.room]=Math.max(s.bestByRoom[s.room],earned);s.unlocked=Math.max(s.unlocked,Math.min(9,s.room+1));s.resumeRoom=Math.min(9,s.room+1);if(s.score>s.best)s.best=s.score;persist();soundEffect("clear");splash(t.x,t.y,true);showOverlay("won");say("CLEAN HIT. Somehow, impeccable aim.","good");hud();break;
+s.won=true;s.active=false;s.spray=0;s.drops=[];s.done=s.room===rooms.length-1;s.completed=s.done;s.screen=s.done?"done":"won";const earned=CORE.scoreForClear(s.shots,s.room);s.score+=earned;s.stars[s.room]=Math.max(s.stars[s.room],CORE.starsForClear(s.shots));s.bestByRoom[s.room]=Math.max(s.bestByRoom[s.room],earned);s.unlocked=Math.max(s.unlocked,Math.min(9,s.room+1));s.resumeRoom=Math.min(9,s.room+1);if(s.score>s.best)s.best=s.score;persist();soundEffect("clear");splash(t.x,t.y,true);showOverlay(s.done?"done":"won");say("CLEAN HIT. Somehow, impeccable aim.","good");hud();break;
 }
 let blocked=false;for(const b of liveBlocks)if(inside(p,b)){blocked=true;splash(p.x,p.y);break;}
 if(blocked||p.y>FLOOR-5||p.x>W+20||p.x< -20||p.y>H+20||p.age>2.4)p.dead=true;
@@ -233,7 +233,13 @@ $("pauseButton").addEventListener("click",pause);
 $("soundButton").addEventListener("click",()=>{s.sound=!s.sound;persist();hud();soundEffect("tap");});
 $("retryButton").addEventListener("click",()=>{if(s.screen==="over"||s.screen==="won")reset();});
 $("nextButton").addEventListener("click",next);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(s.screen==="playing")pause();else if(s.screen==="paused"){s.screen="playing";hideOverlay();s.last=0;hud();}}});
+document.addEventListener("keydown",e=>{
+if(!$("gameOverlay").hidden&&e.key==="Tab"){
+const focusable=Array.from($("gameOverlay").querySelectorAll("button:not([hidden]),a[href]")).filter(el=>!el.disabled);
+if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+}
+if(e.key==="Escape"){e.preventDefault();if(s.screen==="playing")pause();else if(s.screen==="paused"){s.screen="playing";hideOverlay();s.last=0;hud();}}
+});
 sync();hud();say("Ready when you are. Ten rooms. Four shots each.");showOverlay("menu");draw();
 document.addEventListener("visibilitychange",()=>{s.last=0;if(document.hidden&&s.screen==="playing")pause();});
 requestAnimationFrame(frame);

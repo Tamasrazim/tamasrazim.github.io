@@ -46,6 +46,7 @@ Persist locally only:
 - save schema version
 - highest unlocked room
 - resume room
+- campaign-complete flag
 - campaign score
 - best score
 - per-room score record
