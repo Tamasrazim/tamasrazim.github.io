@@ -317,42 +317,35 @@
 
     const scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0x8fcfc5, 0.00105);
-    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 320);
+    scene.fog = new THREE.FogExp2(0xb5c0b3, 0.0032);
+    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 520);
     camera.position.set(0, 3.25, 10.8);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.24;
+    renderer.toneMappingExposure = 1.12;
     if (renderer.shadowMap) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
 
-    scene.add(new THREE.HemisphereLight(0xfff4d9, 0x66845d, 1.85));
-    const sun = new THREE.DirectionalLight(0xffedc0, 2.8);
-    sun.position.set(-46, 42, -54);
+    scene.add(new THREE.HemisphereLight(0xdceaf0, 0x554633, 1.42));
+    const sun = new THREE.DirectionalLight(0xffe2b5, 3.4);
+    sun.position.set(-38, 58, -62);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -13;
-    sun.shadow.camera.right = 13;
-    sun.shadow.camera.top = 13;
-    sun.shadow.camera.bottom = -13;
+    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.camera.left = -78;
+    sun.shadow.camera.right = 78;
+    sun.shadow.camera.top = 64;
+    sun.shadow.camera.bottom = -64;
     sun.shadow.camera.near = .5;
-    sun.shadow.camera.far = 72;
+    sun.shadow.camera.far = 260;
     sun.shadow.bias = -0.00012;
     sun.shadow.normalBias = 0.028;
-    sun.shadow.radius = 3;
+    sun.shadow.radius = 2;
     scene.add(sun);
-    const rim = new THREE.PointLight(0xf2d68d, 18, 92, 2);
-    rim.position.set(-42, 26, -68);
-    scene.add(rim);
-    const front = new THREE.PointLight(0x9fc68d, 10, 64, 2);
-    front.position.set(22, 14, 32);
-    scene.add(front);
-
-    const detail = await import("./environment.mjs?v=20261202-18");
+    const detail = await import("./environment.mjs?v=20261202-19");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -365,28 +358,28 @@
 
     const atmosphere = detail.createAtmosphere(THREE, scene, random);
     const terrain = detail.createTerrain(THREE, random);
-    world.add(terrain.outline, terrain.ground, terrain.surface);
+    world.add(terrain.ground, terrain.horizon);
 
     const mustardField = detail.createMustardField(THREE, world, random);
     const grass = detail.createGrassField(THREE, world, random);
     const fieldDetails = detail.createFieldDetails(THREE, world, random);
 
     const plant = detail.createPlant(THREE, random);
-    plant.position.set(0, 0, 0);
-    plant.scale.setScalar(1.05);
+    plant.position.set(0, .33, 2.5);
+    plant.scale.setScalar(1.16);
     scene.add(plant);
 
     const pollen = detail.createPollen(THREE, random);
     scene.add(pollen.points);
 
     const cameraKeys = [
-      { at: 0, pos: [0, 3.25, 10.8], target: [0, 1.15, 0] },
-      { at: .15, pos: [-3.8, 4.8, 13.2], target: [0, 1.05, 0] },
-      { at: .32, pos: [6.5, 9.8, 28], target: [0, -5, 0] },
-      { at: .5, pos: [-9, 20, 61], target: [0, -24, 0] },
-      { at: .68, pos: [24, 44, 112], target: [0, -48, 0] },
-      { at: .84, pos: [-76, 54, 112], target: [0, -48, 0] },
-      { at: 1, pos: [0, 45, 158], target: [0, -48, 0] }
+      { at: 0, pos: [0, 2.55, 8.2], target: [0, 1.35, 1.2] },
+      { at: .15, pos: [-1.8, 3.1, 10.4], target: [0, 1.05, -9] },
+      { at: .32, pos: [5.4, 5.8, 19], target: [0, .7, -25] },
+      { at: .5, pos: [-10, 12.5, 42], target: [0, .2, -48] },
+      { at: .68, pos: [15, 22, 72], target: [0, .3, -72] },
+      { at: .84, pos: [-35, 31, 108], target: [0, .5, -88] },
+      { at: 1, pos: [0, 43, 138], target: [0, .8, -112] }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
