@@ -131,7 +131,7 @@ try {
   await page.keyboard.up("w");
   await page.keyboard.up("Shift");
   const movementHud = await page.locator("#hr").textContent();
-  const speedKmh = Number(/(\\d+)\\s*km\\/h/.exec(movementHud || "")?.[1] || 0);
+  const speedKmh = Number(/(\d+)\s*km\/h/.exec(movementHud || "")?.[1] || 0);
   assert(speedKmh >= 18, `Sprint did not register in the HUD: ${movementHud}`);
 
   // Firing adds camera shake. This catches projection-matrix regressions in the render loop.
