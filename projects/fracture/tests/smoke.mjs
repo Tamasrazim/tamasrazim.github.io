@@ -169,20 +169,29 @@ try {
     const loaded = await page.evaluate(index => {
       load(index);
       place0(G.cp0);
+      G.state = "play";
       return { level: G.i, biome: G.envBiome, state: G.state, platforms: G.B.length, props: G.props.length };
     }, biome);
     assert(
       loaded.level === biome && loaded.biome === biome,
       `The game loader did not switch to biome ${biome}: ${JSON.stringify(loaded)}`
     );
-    await page.waitForFunction(
-      index => {
-        const status = window.__fractureThreeModels?.status?.();
-        return status?.environmentStats?.biome === index && status.renderCalls > 0;
-      },
-      biome,
-      { timeout: 10000 }
-    );
+    try {
+      await page.waitForFunction(
+        index => {
+          const status = window.__fractureThreeModels?.status?.();
+          return status?.environmentStats?.biome === index && status.renderCalls > 0;
+        },
+        biome,
+        { timeout: 10000 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        game: { level: G.i, biome: G.envBiome, state: G.state, platforms: G.B.length, props: G.props.length },
+        model: window.__fractureThreeModels?.status?.()
+      }));
+      throw new Error(`Biome ${biome} failed to reach the Three.js renderer. State: ${JSON.stringify(diagnostic)}. Browser errors: ${errors.join("\n")}\n${error.message}`);
+    }
     const sample = await page.evaluate(() => {
       const status = window.__fractureThreeModels.status();
       return {
