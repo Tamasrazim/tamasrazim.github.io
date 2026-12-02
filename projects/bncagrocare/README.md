@@ -6,8 +6,8 @@ BNC AgroCare includes the public website, searchable product catalogue and local
 
 - `index.html` — official company website with a business-focused mustard-field hero, company introduction, shared product overview and direct contact details.
 - `experience/main.js` — page interactions, WebGL2 capability detection, scroll camera journey, Three.js renderer lifecycle and TRILYVA animation canvas.
-- `experience/canvas-field-fallback.js` — dependency-free animated sky, clouds, flowering mustard plants, grasses, a foreground botanical study and root profile for browsers where the 3D renderer fails.
-- `experience/environment.mjs` — procedural sky, sun halo, cloud volumes, a dense instanced mustard field with four-petal yellow blossoms and broad lobed leaves, textured topsoil, soil cutaway, detailed foreground plant, root network and field-floor details.
+- `experience/canvas-field-fallback.js` — dependency-free animated sky, clouds, a 680-plant flowering mustard fallback, grasses, a foreground botanical study and root profile for browsers where the 3D renderer fails.
+- `experience/environment.mjs` — procedural sky, sun halo, cloud volumes, a dense instanced mustard field of 4,800 plants in staggered close-spaced rows, with 28,800 four-petal yellow blossoms and broad lobed leaves, textured topsoil, soil cutaway, detailed foreground plant, root network and field-floor details.
 - `experience/site.css` — BNC blue, green, orange and white brand system across the public site and workspaces.
 - `experience/trilyva-field-film.js` — deterministic 12-second atmospheric animation using TRILYVA's `window.renderFrame(time, frame, fps, ctx, width, height)` contract. Includes the optional WGSL fragment descriptor for TRILYVA's WebGPU export path.
 - The live 3D environment uses pinned Three.js `0.180.0` from jsDelivr. The crop seedling, vegetation, clouds, horizon and soil are procedurally built from geometry and shader/material systems rather than stock crop photographs.
