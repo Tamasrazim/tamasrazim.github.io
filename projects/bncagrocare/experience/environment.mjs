@@ -1063,10 +1063,10 @@ export function createMustardField(THREE, parent, random) {
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
   let plantIndex = 0, leafIndex = 0, bloomIndex = 0, attempts = 0;
-  while (plantIndex < plantCount && attempts < plantCount * 5) {
-    attempts++;
-    const row = Math.floor(plantIndex / 30);
-    const col = plantIndex % 30;
+  while (plantIndex < plantCount && attempts < 930) {
+    const candidate = attempts++;
+    const row = Math.floor(candidate / 30);
+    const col = candidate % 30;
     const x = -32 + col * 2.18 + (random() - .5) * .66 + (row % 2) * .3;
     const z = -31 + row * 2.18 + (random() - .5) * .62;
     if (x < -34 || x > 34 || z < -35 || z > 35 || Math.hypot(x, z) < 3.2) continue;
