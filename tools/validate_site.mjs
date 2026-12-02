@@ -444,6 +444,7 @@ for(const pagePath of topLevelProjectIndexes) {
       pagePath+' loads the modular procedural seedling and field systems');
     must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('Distant Field Ridges'),
       pagePath+' includes its procedural sky, clouds and distant horizon');
+    must(bncEnvironment.includes('const plantCount = 4800')&&bncEnvironment.includes('const fieldColumns = 80')&&bncEnvironment.includes('const fieldRows = 62'),pagePath+' includes close-spaced dense mustard planting rows');
     must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('createRootSystem')&&bncEnvironment.includes('createSoilSlice'),
       pagePath+' includes detailed grass clumps, branching roots and a soil cutaway');
     must(bncEnvironment.includes('High Atmospheric Wisps')&&bncEnvironment.includes('Surface Soil Aggregates')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
