@@ -329,7 +329,7 @@ const LV0=[
 ['Prism Foundry','#2a1008','#8a4a3a','#ff8a5c',22,2,3,3,4.2,.4,.7,.15,.15,.2,.08,.5,'Green pads launch you upward. Combine everything so far.'],
 ['Lost Aether','#06201e','#3a8a7a','#5cffe0',24,2.4,3.4,2.6,3.6,.8,.9,.15,.15,.15,.1,.6,'Narrow winding routes. Collect the shards, chain your movement, and keep an eye on the relay marker.'],
 ['Fracture Core','#200a1a','#8a3a6a','#ff5cb0',28,2.6,3.6,2.6,3.6,.6,.9,.15,.15,.15,.12,.55,'Every mechanic, back to back.'],
-['The Final Breach','#10051c','#5a3a8a','#ffffff',34,2.6,3.6,2.6,3.4,.7,1,.16,.16,.16,.12,.55,'Seal the fracture.']
+['The Final Breach','#10051c','#5a3a8a','#ffffff',30,2.6,3.6,2.6,3.4,.7,1,.16,.16,.16,.12,.55,'Seal the fracture.']
 ].map(a=>({nm:a[0],sky:Hx(a[1]),pl:Hx(a[2]),ac:Hx(a[3]),n:a[4],g0:a[5],g1:a[6],w0:a[7],w1:a[8],c:a[9],dy:a[10],pm:a[11],pc:a[12],pb:a[13],pf:a[14],po:a[15],hint:a[16]}));
 /* The first stages teach the movement and combat loop; difficulty then ramps steadily. */
 const hsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]};
@@ -357,7 +357,7 @@ function mk(i){
   if(!last&&k>2&&t==0&&i>0){const z=PZi(i),q2=r();t=q2<z[0]?5:q2<z[0]+z[1]?7:q2<z[0]+z[1]+z[2]?6:q2<z[0]+z[1]+z[2]+z[3]?8:0}
   if(!last&&k>2&&t==0&&i>0){const nj=.1+.12*Math.min(1,i/60),q3=r();t=q3<nj?9:q3<nj*1.8?10:0}
   /* New survival hazards appear more often as the campaign progresses. */
-  if(!last&&k>(i<3?7:5)&&t==0){const u=Math.min(1,i/60),q4=r();t=q4<.12+.12*u?11:q4<.24+.18*u?12:q4<.40+.20*u?13:0}
+  if(!last&&k>(i===0?10:i<3?7:5)&&t==0){const u=Math.min(1,i/60),q4=r();t=q4<.12+.12*u?11:q4<.24+.18*u?12:q4<.40+.20*u?13:0}
   if(t==1){const m=place(3,2.1,0,1);m.ax=-Math.sin(h);m.az=-Math.cos(h);m.am=1.2;m.sp=1.1;m.p0=R(0,6.28);p=place(w,2.1,dy*.5,0)}
   else if(t==3){place(3,R(2,2.6),0,3);p=place(4.5,2.8,4.2,0)}
   else if(t==9){const H=R(6,10)+Math.min(4,i/20);p=place(4,1.6,H,0);p.hy=H/2+1.2;p.y=Y-s*p.hy}
@@ -593,7 +593,7 @@ const show=id=>['m','s','p','d','ach','custom'].forEach(k=>$(k).classList.toggle
 function showHitMarker(kill=false){const el=$('cx');el.classList.remove('hit','kill');el.classList.add(kill?'kill':'hit');clearTimeout(window._fractureHitTimer);window._fractureHitTimer=setTimeout(()=>el.classList.remove('hit','kill'),145)}
 let hT;function hint(t){const h=$('hint');h.textContent=t;h.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>h.classList.remove('on'),5500)}
 const lock=()=>{try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-function play(i){if(i<0||i>99||i>=S.u)return;load(i);place0(G.cp0);G.time=0;G.t=0;G.got=0;G.relays=0;G.combo=0;G.comboBest=0;G.comboTimer=0;G.shake=G.recoil=G.muzzle=G.hitFlash=G.slideTime=0;G.particles.length=0;G.tracers.length=0;G.stability=100;G.lives=HC?1:3;G.kills=0;G.ammo=12;G.reserve=48;G.dashCharges=2;G.dashWait=0;G.weaponWait=0;G.reloadWait=0;G._reloading=false;G.shots.length=0;G.goalHinted=0;G.empCharges=2;G.empWait=0;G.empTime=0;G.Q.forEach(q=>q.on=false);G.E.forEach(e=>{e.hp=3;e.alive=true;e.cool=1;e.stun=0});show();$('combat').classList.add('on');$('hud').style.display='flex';$('cx').style.display='block';
+function play(i){if(i<0||i>99||i>=S.u)return;load(i);place0(G.cp0);G.time=0;G.t=0;G.got=0;G.relays=0;G.combo=0;G.comboBest=0;G.comboTimer=0;G.shake=G.recoil=G.muzzle=G.hitFlash=G.slideTime=0;G.particles.length=0;G.tracers.length=0;G.stability=100;G.lives=HC?1:3;G.kills=0;G.ammo=12;G.reserve=48;G.dashCharges=2;G.dashWait=0;G.weaponWait=0;G.reloadWait=0;G._reloading=false;G.shots.length=0;G.goalHinted=0;G.empCharges=2;G.empWait=0;G.empTime=0;G.Q.forEach(q=>q.on=false);G.E.forEach(e=>{e.hp=G.i<10?2:3;e.alive=true;e.cool=1;e.stun=0});show();$('combat').classList.add('on');$('hud').style.display='flex';$('cx').style.display='block';
  $('hl').textContent=(i+1)+'  '+LV[i].nm+(HC?'  [HARDCORE]':'');G.state='play';setTouchVisible(true);
  try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
  if(touchDevice()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});
