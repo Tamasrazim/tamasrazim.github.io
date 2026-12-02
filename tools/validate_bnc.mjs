@@ -7,7 +7,7 @@ const must=(condition,message)=>{if(!condition)throw new Error(message);console.
 const required=[
 "index.html","reference/products.js","catalog/index.html","catalog/sw.js","catalog/manifest.webmanifest",
 "invoice/index.html","invoice/css/app.css","invoice/js/app.js","invoice/sw.js","invoice/manifest.webmanifest",
-"experience/site.css","experience/main.js","experience/environment.mjs","experience/trilyva-field-film.js"
+"experience/site.css","experience/main.js","experience/environment.mjs","experience/trilyva-field-film.js","experience/canvas-field-fallback.js","experience/canvas-field-fallback.js"
 ];
 for(const path of required)must(fs.existsSync(root+"/"+path),"exists: "+path);
 const overview=read(root+"/index.html");
@@ -18,6 +18,8 @@ const products=read(root+"/reference/products.js");
 const experience=read(root+"/experience/main.js");
 const environment=read(root+"/experience/environment.mjs");
 const film=read(root+"/experience/trilyva-field-film.js");
+const fallback=read(root+"/experience/canvas-field-fallback.js");
+const css=read(root+"/experience/site.css");
 must(overview.includes('href="/projects/bncagrocare/catalog/"')&&overview.includes('href="/projects/bncagrocare/invoice/"'),"overview links to both workspaces");
 must(overview.includes('id="world-canvas"')&&overview.includes('id="fog-canvas"')&&overview.includes('experience/main.js'),"landing page includes the 3D scene and interactive glass");
 must(catalogue.includes('id="search"')&&catalogue.includes('id="products"')&&catalogue.includes("../reference/products.js"),"catalogue has search and shared product data");
@@ -30,6 +32,11 @@ must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice h
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
 must(experience.includes("new THREE.WebGLRenderer")&&experience.includes('import("./environment.mjs?v=20261202-04")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE"),"modular Three.js field renderer loads the full procedural environment");
+must(experience.includes('getContext("webgl2"')&&experience.includes("startBNCFieldCanvasFallback"),"field renderer detects WebGL2 and starts a compatibility renderer when unavailable");
+must(fallback.includes("drawPlant")&&fallback.includes("drawRoots")&&fallback.includes("drawGrass")&&fallback.includes("drawCloud"),"Canvas fallback draws a seedling, roots, grass and animated clouds");
+must(fallback.includes("prefers-reduced-motion: reduce")&&fallback.includes("visibilitychange"),"Canvas fallback respects reduced motion and hidden tabs");
+must(overview.includes("canvas-field-fallback.js"),"landing page loads the browser-safe Canvas field fallback");
+must(css.includes("#fallback-field-canvas")&&css.includes("#film-canvas{z-index:2"),"Canvas fallback is layered beneath the TRILYVA atmospheric overlay");
 must(experience.includes("unpkg.com/three@0.180.0")&&experience.includes("for (const source of THREE_URLS)"),"Three.js loader retries a second CDN when the primary source is unavailable");
 must(experience.includes('status.id = "scene-error"')&&experience.includes("could not start"),"3D initialisation failures are surfaced visibly instead of silently hiding the scene");
 must(environment.includes("createAtmosphere")&&environment.includes("Cloud Bank")&&environment.includes("Distant Field Ridges"),"procedural sky, animated clouds and layered horizon exist");
