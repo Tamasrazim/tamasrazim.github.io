@@ -291,7 +291,7 @@
 
     const scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0x0b416d, 0.018);
+    scene.fog = new THREE.FogExp2(0x64745a, 0.012);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 160);
     camera.position.set(0, 2.65, 10.2);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -304,8 +304,8 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
 
-    scene.add(new THREE.HemisphereLight(0xdceefa, 0x173c2a, 1.25));
-    const sun = new THREE.DirectionalLight(0xffc18b, 4.1);
+    scene.add(new THREE.HemisphereLight(0xfff4d8, 0x293c24, 1.45));
+    const sun = new THREE.DirectionalLight(0xffdfa2, 3.7);
     sun.position.set(-13.5, 10.5, -22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -319,14 +319,14 @@
     sun.shadow.normalBias = 0.028;
     sun.shadow.radius = 3;
     scene.add(sun);
-    const rim = new THREE.PointLight(0xf58b38, 88, 25, 2);
+    const rim = new THREE.PointLight(0xffc94f, 72, 25, 2);
     rim.position.set(3.5, 3.8, -2.5);
     scene.add(rim);
-    const front = new THREE.PointLight(0x4fb96b, 48, 18, 2);
+    const front = new THREE.PointLight(0x7abb58, 42, 18, 2);
     front.position.set(-3.8, 2.1, 3.5);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-09");
+    const detail = await import("./environment.mjs?v=20261202-10");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -341,6 +341,7 @@
     const terrain = detail.createTerrain(THREE, random);
     world.add(terrain.ground, terrain.surface, terrain.slice, terrain.clods);
 
+    const mustardField = detail.createMustardField(THREE, world, random);
     const grass = detail.createGrassField(THREE, world, random);
     const fieldDetails = detail.createFieldDetails(THREE, world, random);
 
@@ -432,6 +433,7 @@
         leaf.rotation.y = leaf.userData.baseY + (reduced ? 0 : Math.sin(drift * .7 + leaf.userData.phase) * .025);
       });
       atmosphere.update(drift, reduced);
+      mustardField.update(drift, reduced);
       grass.update(drift);
       fieldDetails.update(drift, reduced);
       terrain.update(scrollProgress);
@@ -477,7 +479,7 @@
     }, false);
     startRendering();
     window.__BNC_FIELD_EXPERIENCE__ = {
-      renderer, backend: "Three.js WebGPU", scene, camera, plant, grass: grass.near,
+      renderer, backend: "Three.js WebGPU", scene, camera, plant, mustardField, grass: grass.near,
       atmosphere, terrain, fieldDetails,
       get progress() { return scrollProgress; },
       get running() { return running; }
