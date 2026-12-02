@@ -23,9 +23,9 @@ export function createAtmosphere(THREE, scene, random) {
   const skyPositions = skyGeometry.attributes.position;
   const skyColors = new Float32Array(skyPositions.count * 3);
   const skyDirection = new THREE.Vector3();
-  const zenithColor = new THREE.Color(.12, .55, .57);
-  const upperColor = new THREE.Color(.29, .69, .67);
-  const horizonColor = new THREE.Color(.83, .82, .66);
+  const zenithColor = new THREE.Color(.19, .48, .63);
+  const upperColor = new THREE.Color(.34, .72, .75);
+  const horizonColor = new THREE.Color(.62, .82, .76);
   const skyColor = new THREE.Color();
   const sunDirection = new THREE.Vector3(-.33, .2, -.92).normalize();
   const smoothRange = (a, b, x) => {
@@ -41,15 +41,14 @@ export function createAtmosphere(THREE, scene, random) {
     skyColor.copy(horizonColor).lerp(upperColor, smoothRange(0, .4, h));
     skyColor.lerp(zenithColor, smoothRange(.3, .98, h) * .9);
 
-    const warmHorizon = Math.exp(-Math.abs(skyDirection.y - .075) * 7);
     const sunDot = Math.max(skyDirection.dot(sunDirection), 0);
-    const halo = Math.pow(sunDot, 8) * .42;
-    const disc = Math.pow(sunDot, 58) * .86;
+    const halo = Math.pow(sunDot, 10) * .16;
+    const disc = Math.pow(sunDot, 64) * .28;
     const highVeil = Math.exp(-Math.abs(skyDirection.y - .36) * 3.8);
 
-    skyColor.r += .12 * warmHorizon + .38 * halo + .62 * disc + .045 * highVeil;
-    skyColor.g += .055 * warmHorizon + .24 * halo + .46 * disc + .095 * highVeil;
-    skyColor.b += .025 * warmHorizon + .14 * halo + .3 * disc + .14 * highVeil;
+    skyColor.r += .035 * halo + .12 * disc + .025 * highVeil;
+    skyColor.g += .07 * halo + .13 * disc + .045 * highVeil;
+    skyColor.b += .075 * halo + .11 * disc + .055 * highVeil;
 
     skyColors[i * 3] = skyColor.r;
     skyColors[i * 3 + 1] = skyColor.g;
@@ -75,11 +74,10 @@ export function createAtmosphere(THREE, scene, random) {
   sunCanvas.width = sunCanvas.height = 384;
   const sunContext = sunCanvas.getContext("2d");
   const sunGradient = sunContext.createRadialGradient(192, 192, 2, 192, 192, 190);
-  sunGradient.addColorStop(0, "rgba(255,246,235,1)");
-  sunGradient.addColorStop(.055, "rgba(255,207,165,.96)");
-  sunGradient.addColorStop(.18, "rgba(255,151,83,.48)");
-  sunGradient.addColorStop(.42, "rgba(243,135,49,.2)");
-  sunGradient.addColorStop(1, "rgba(243,135,49,0)");
+  sunGradient.addColorStop(0, "rgba(255,245,194,.9)");
+  sunGradient.addColorStop(.12, "rgba(248,224,150,.46)");
+  sunGradient.addColorStop(.38, "rgba(226,202,125,.12)");
+  sunGradient.addColorStop(1, "rgba(226,202,125,0)");
   sunContext.fillStyle = sunGradient;
   sunContext.fillRect(0, 0, 384, 384);
   const sunTexture = new THREE.CanvasTexture(sunCanvas);
@@ -87,28 +85,35 @@ export function createAtmosphere(THREE, scene, random) {
 
   const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: sunTexture,
-    color: 0xffad70,
+    color: 0xf2d68d,
     transparent: true,
-    opacity: .78,
+    opacity: .42,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     fog: false
   }));
-  sunGlow.position.set(-13.5, 7.8, -38);
-  sunGlow.scale.set(22, 22, 1);
-  sunGlow.name = "BNC / Sun Halo";
+  sunGlow.position.set(-13.5, 7.8, -38.2);
+  sunGlow.scale.set(15, 15, 1);
+  sunGlow.name = "BNC / Soft Sun Glow";
   scene.add(sunGlow);
 
-  const sunCore = new THREE.Mesh(
-    new THREE.SphereGeometry(.7, 40, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffd1a9, fog: false })
+  const sunOutline = new THREE.Mesh(
+    new THREE.CircleGeometry(1.12, 40),
+    new THREE.MeshBasicMaterial({ color: 0x477f7b, fog: false })
   );
-  sunCore.position.set(-13.5, 7.8, -37.6);
-  sunCore.scale.set(1, 1, .34);
-  sunCore.name = "BNC / Solar Disc";
+  sunOutline.position.set(-13.5, 7.8, -37.72);
+  sunOutline.name = "BNC / Sun Ink Outline";
+  scene.add(sunOutline);
+
+  const sunCore = new THREE.Mesh(
+    new THREE.CircleGeometry(.96, 40),
+    new THREE.MeshBasicMaterial({ color: 0xf1d78d, fog: false })
+  );
+  sunCore.position.set(-13.5, 7.8, -37.68);
+  sunCore.name = "BNC / Flat Sun Disc";
   scene.add(sunCore);
 
-  const cloudGeometry = new THREE.SphereGeometry(1, 32, 24);
+  const cloudGeometry = new THREE.SphereGeometry(1, 14, 10);
   const cloudPositions = cloudGeometry.attributes.position;
   const cloudColors = [];
   for (let i = 0; i < cloudPositions.count; i++) {
@@ -127,19 +132,21 @@ export function createAtmosphere(THREE, scene, random) {
   cloudGeometry.computeVertexNormals();
   cloudGeometry.computeBoundingSphere();
 
+  const cloudOutlineMaterial = new THREE.MeshBasicMaterial({
+    color: 0x467d79,
+    flatShading: true,
+    fog: false
+  });
   const cloudMaterial = new THREE.MeshLambertMaterial({
-    color: 0xf4f0dd,
+    color: 0xf5f1df,
     vertexColors: true,
-    transparent: true,
-    opacity: .94,
-    depthWrite: false,
     flatShading: true,
     side: THREE.FrontSide
   });
   const cloudShadowMaterial = new THREE.MeshBasicMaterial({
-    color: 0x5c9e98,
+    color: 0x79aaa0,
     transparent: true,
-    opacity: .14,
+    opacity: .22,
     depthWrite: false,
     fog: false
   });
@@ -150,8 +157,13 @@ export function createAtmosphere(THREE, scene, random) {
     const width = 4.2 + random() * 7.8;
     const depth = 1.5 + random() * 2.2;
     const puffCount = 16 + Math.floor(random() * 14);
+    const outlines = new THREE.InstancedMesh(cloudGeometry, cloudOutlineMaterial, puffCount);
+    outlines.name = "BNC / Cloud Ink Outlines";
+    outlines.castShadow = false;
+    outlines.receiveShadow = false;
+
     const puffs = new THREE.InstancedMesh(cloudGeometry, cloudMaterial, puffCount);
-    puffs.name = "BNC / Cloud Volume";
+    puffs.name = "BNC / Cel-shaded Cloud Puffs";
     puffs.castShadow = false;
     puffs.receiveShadow = false;
 
@@ -178,12 +190,19 @@ export function createAtmosphere(THREE, scene, random) {
       );
       dummy.updateMatrix();
       puffs.setMatrixAt(i, dummy.matrix);
-      puffTint.setHSL(.105 + random() * .018, .12 + random() * .12, .84 + random() * .09);
+
+      dummy.scale.multiplyScalar(1.065);
+      dummy.updateMatrix();
+      outlines.setMatrixAt(i, dummy.matrix);
+      dummy.scale.multiplyScalar(1 / 1.065);
+
+      puffTint.setHSL(.105 + random() * .018, .12 + random() * .12, .9 + random() * .06);
       puffs.setColorAt(i, puffTint);
     }
     puffs.instanceMatrix.needsUpdate = true;
+    outlines.instanceMatrix.needsUpdate = true;
     if (puffs.instanceColor) puffs.instanceColor.needsUpdate = true;
-    cloud.add(puffs);
+    cloud.add(outlines, puffs);
 
     cloud.position.set((random() - .5) * 74, 7.4 + random() * 6.3, -18 - random() * 37);
     cloud.scale.set(.72 + random() * .95, .76 + random() * .46, .82 + random() * .72);
