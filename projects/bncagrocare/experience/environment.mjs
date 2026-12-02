@@ -1314,8 +1314,8 @@ export function createMustardField(THREE, parent, random) {
   });
   const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, plantCount);
   stems.name = "BNC / Mustard Central Stems";
-  stems.castShadow = true;
-  stems.receiveShadow = true;
+  stems.castShadow = false;
+  stems.receiveShadow = false;
 
   const collarGeometry = new THREE.CylinderGeometry(.026, .065, .14, 9, 2);
   const collarMaterial = new THREE.MeshStandardMaterial({
@@ -1323,8 +1323,8 @@ export function createMustardField(THREE, parent, random) {
   });
   const rootCollars = new THREE.InstancedMesh(collarGeometry, collarMaterial, plantCount);
   rootCollars.name = "BNC / Soil-level Root Collars";
-  rootCollars.castShadow = true;
-  rootCollars.receiveShadow = true;
+  rootCollars.castShadow = false;
+  rootCollars.receiveShadow = false;
 
   const branchGeometry = new THREE.CylinderGeometry(.0045, .012, 1, 7, 2);
   const branchMaterial = new THREE.MeshStandardMaterial({
@@ -1332,10 +1332,10 @@ export function createMustardField(THREE, parent, random) {
   });
   const branches = new THREE.InstancedMesh(branchGeometry, branchMaterial, branchCapacity);
   branches.name = "BNC / Flowering Side Branches";
-  branches.castShadow = true;
-  branches.receiveShadow = true;
+  branches.castShadow = false;
+  branches.receiveShadow = false;
 
-  const leafGeometry = createMustardLeafGeometry(THREE);
+  const leafGeometry = createMustardLeafGeometry(THREE, 24, 12);
   const leafMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     vertexColors: true,
@@ -1347,10 +1347,10 @@ export function createMustardField(THREE, parent, random) {
   });
   const leaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, leafCapacity);
   leaves.name = "BNC / Mature Lobed Mustard Leaves";
-  leaves.castShadow = true;
-  leaves.receiveShadow = true;
+  leaves.castShadow = false;
+  leaves.receiveShadow = false;
 
-  const flowerGeometry = createMustardPetalGeometry(THREE);
+  const flowerGeometry = createMustardPetalGeometry(THREE, 10, 6);
   const flowerMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness: .54, metalness: 0,
     sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
@@ -1597,8 +1597,8 @@ export function createMustardField(THREE, parent, random) {
       dynamic: name === "leaves"
     });
   }
-  const lowLeafGeometry = createMustardLeafGeometry(THREE, 18, 10);
-  const lowPetalGeometry = createMustardPetalGeometry(THREE, 8, 6);
+  const lowLeafGeometry = createMustardLeafGeometry(THREE, 12, 7);
+  const lowPetalGeometry = createMustardPetalGeometry(THREE, 6, 4);
   const lowLeafTiles = createInstancedLodTiles(
     THREE, meshTiles.leaves, lowLeafGeometry, leafMaterial, " / Distant Leaf LOD", true
   );
