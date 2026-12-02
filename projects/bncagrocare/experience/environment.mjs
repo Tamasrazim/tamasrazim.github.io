@@ -1075,7 +1075,7 @@ function createMustardSiliquaGeometry(THREE) {
 
 function createMustardLeafGeometry(THREE) {
   const positions = [], colors = [], uvs = [], indices = [];
-  const rows = 28, columns = 14;
+  const rows = 64, columns = 28;
   const base = new THREE.Color(0x47733b);
   const highlight = new THREE.Color(0x819a4a);
   const vein = new THREE.Color(0xb0b976);
@@ -1175,8 +1175,8 @@ export function createMustardField(THREE, parent, random) {
   });
   const rootCollars = new THREE.InstancedMesh(collarGeometry, collarMaterial, plantCount);
   rootCollars.name = "BNC / Soil-level Root Collars";
-  rootCollars.castShadow = false;
-  rootCollars.receiveShadow = false;
+  rootCollars.castShadow = true;
+  rootCollars.receiveShadow = true;
 
   const branchGeometry = new THREE.CylinderGeometry(.0045, .012, 1, 7, 2);
   const branchMaterial = new THREE.MeshStandardMaterial({
@@ -1184,30 +1184,33 @@ export function createMustardField(THREE, parent, random) {
   });
   const branches = new THREE.InstancedMesh(branchGeometry, branchMaterial, branchCapacity);
   branches.name = "BNC / Flowering Side Branches";
-  branches.castShadow = false;
-  branches.receiveShadow = false;
+  branches.castShadow = true;
+  branches.receiveShadow = true;
 
   const leafGeometry = createMustardLeafGeometry(THREE);
-  const leafMaterial = new THREE.MeshStandardMaterial({
+  const leafMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: .82,
+    roughness: .76,
     metalness: 0,
+    sheen: .18,
+    sheenRoughness: .92,
     side: THREE.DoubleSide
   });
   const leaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, leafCapacity);
   leaves.name = "BNC / Mature Lobed Mustard Leaves";
-  leaves.castShadow = false;
-  leaves.receiveShadow = false;
+  leaves.castShadow = true;
+  leaves.receiveShadow = true;
 
-  const flowerGeometry = createMustardPetalGeometry(THREE, 8, 6);
-  const flowerMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff, roughness: .68, metalness: 0
+  const flowerGeometry = createMustardPetalGeometry(THREE);
+  const flowerMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: .54, metalness: 0,
+    sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
   });
   const petals = new THREE.InstancedMesh(flowerGeometry, flowerMaterial, bloomCapacity * 4);
   petals.name = "BNC / Natural Four-petal Yellow Blossoms";
   petals.castShadow = false;
-  petals.receiveShadow = false;
+  petals.receiveShadow = true;
 
   const centerGeometry = new THREE.SphereGeometry(1, 7, 6);
   const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xc39a42, roughness: .78 });
