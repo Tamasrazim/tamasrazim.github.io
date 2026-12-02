@@ -316,17 +316,17 @@ export function createTerrain(THREE, random) {
   const colorMap = new THREE.CanvasTexture(soilCanvas);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
-  colorMap.repeat.set(26, 30);
+  colorMap.repeat.set(18, 20);
   colorMap.anisotropy = 8;
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.colorSpace = THREE.NoColorSpace;
   roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.repeat.set(16, 18);
+  roughnessMap.repeat.set(18, 20);
   roughnessMap.anisotropy = 4;
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
   bumpMap.colorSpace = THREE.NoColorSpace;
   bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(22, 24);
+  bumpMap.repeat.set(18, 20);
   bumpMap.anisotropy = 4;
 
   const ground = new THREE.Mesh(
