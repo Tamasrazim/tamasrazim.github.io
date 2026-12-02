@@ -920,28 +920,20 @@
 
       const rotor = new THREE.Group();
       rotor.name = "FRACTURE / windmill rotor";
-      const shape = new THREE.Shape();
-      const bladeCount = 3;
-      for (let blade = 0; blade < bladeCount; blade++) {
-        const angle = (blade / bladeCount) * Math.PI * 2;
-        const points = [
-          [0.08, 0.07], [0.19, 0.22], [0.11, 1.52], [-0.09, 1.43], [-0.16, 0.25]
-        ].map(([x, y]) => [
-          Math.cos(angle) * x - Math.sin(angle) * y,
-          Math.sin(angle) * x + Math.cos(angle) * y
-        ]);
-        shape.moveTo(points[0][0], points[0][1]);
-        for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
-        shape.closePath();
-      }
-      const rotorGeometry = new THREE.ExtrudeGeometry(shape, {
-        depth: 0.09, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.018, bevelThickness: 0.018
-      });
-      rotorGeometry.translate(0, 0, -0.045);
       const rotorMaterial = new THREE.MeshStandardMaterial({
-        color: prop.col2 || 0xa9c8d6, metalness: 0.56, roughness: 0.4, side: THREE.DoubleSide
+        color: prop.col2 || 0xa9c8d6, metalness: 0.56, roughness: 0.4
       });
-      const blades = new THREE.Mesh(rotorGeometry, rotorMaterial);
+      const bladeGeometry = new THREE.BoxGeometry(0.13, 1.42, 0.095);
+      const blades = new THREE.InstancedMesh(bladeGeometry, rotorMaterial, 3);
+      for (let blade = 0; blade < 3; blade++) {
+        dummy.position.set(0, 0.7, 0);
+        dummy.rotation.set(0, 0, (blade / 3) * Math.PI * 2);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        blades.setMatrixAt(blade, dummy.matrix);
+      }
+      blades.count = 3;
+      blades.instanceMatrix.needsUpdate = true;
       const hubGeometry = new THREE.SphereGeometry(0.16, 12, 8);
       const hubMaterial = new THREE.MeshStandardMaterial({ color: 0x68757b, metalness: 0.72, roughness: 0.32 });
       const hub = new THREE.Mesh(hubGeometry, hubMaterial);
