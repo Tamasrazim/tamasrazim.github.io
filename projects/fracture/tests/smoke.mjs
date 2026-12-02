@@ -163,10 +163,43 @@ try {
   await page.waitForTimeout(200);
   assertClean("level select and stage launch");
 
+  // Rebuild every biome through the same runtime stage loader to catch stale
+  // instance buffers, missing prop families, and WebGL state leakage on swaps.
+  for (let biome = 0; biome < 8; biome++) {
+    await page.evaluate(index => {
+      load(index);
+      place0(G.cp0);
+    }, biome);
+    await page.waitForTimeout(90);
+    const sample = await page.evaluate(() => {
+      const status = window.__fractureThreeModels.status();
+      return {
+        biome: status.environmentStats.biome,
+        propCount: status.environmentStats.propCount,
+        terrainTiles: status.terrainTiles,
+        terrainVisible: status.terrainVisible,
+        renderCalls: status.renderCalls
+      };
+    });
+    assert(sample.biome === biome, `The renderer did not switch to biome ${biome}: ${JSON.stringify(sample)}`);
+    assert(sample.propCount > 0, `Biome ${biome} has no built environmental prop geometry.`);
+    assert(sample.terrainTiles >= 10, `Biome ${biome} lost its terrain shelves: ${sample.terrainTiles}.`);
+    assert(sample.terrainVisible >= 10, `Biome ${biome} terrain shelves are hidden: ${sample.terrainVisible}.`);
+    assert(sample.renderCalls <= 250, `Biome ${biome} exceeded the draw-call budget: ${sample.renderCalls}.`);
+    const glError = await page.evaluate(() => document.querySelector("#c").getContext("webgl2").getError());
+    assert(glError === 0, `WebGL reported an error after rebuilding biome ${biome}: ${glError}.`);
+  }
+  await page.evaluate(() => {
+    load(0);
+    place0(G.cp0);
+  });
+  await page.waitForTimeout(90);
+  assertClean("eight-biome environment rebuilds and stage restore");
+
   console.log("FRACTURE browser smoke: PASS");
   console.log(`WebGL: ${graphics.version}`);
   console.log(`Three.js: r${modelStatus.version} | sentries: ${modelStatus.visibleSentinels} | crates: ${modelStatus.visibleCrates} | model draw calls: ${modelStatus.renderCalls}`);
-  console.log("Verified: boot, both material atlases, Three.js rifle, sentinel drones and supply crates, gameplay, weapon fire, camera shake, pause/resume, 100-stage select and relaunch.");
+  console.log("Verified: boot, both material atlases, Three.js rifle, sentries and crates, weapon fire, pause/resume, 100-stage select, plus all eight biome rebuilds.");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

@@ -76,7 +76,7 @@ Campaign progress, settings, achievements, and records are stored in browser loc
 
 ## Browser smoke test
 
-The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, detailed rifle mesh count, terrain shelf generation and visibility, terrain detail instances, industrial architecture and facade glazing, sentry/crate model creation, the draw-call budget, WebGL error state, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
+The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, detailed rifle mesh count, terrain shelf generation and visibility, terrain detail instances, industrial architecture and facade glazing, all eight biome rebuilds, sentry/crate model creation, the draw-call budget, WebGL error state, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
 
 ```bash
 npm install --no-save playwright

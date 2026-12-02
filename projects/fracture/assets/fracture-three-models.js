@@ -582,6 +582,10 @@
   let terrainBuilds = 0;
   const windmillRotors = [];
   let environmentStats = {
+    biome: -1,
+    propCount: 0,
+    trees: 0,
+    landforms: 0,
     buildings: 0,
     buildingWindows: 0,
     towers: 0,
@@ -589,7 +593,8 @@
     windmills: 0,
     grassPatches: 0,
     landmarks: 0
-  };
+
+};
   const detailCapacity = 2500;
   const grassGeo = new THREE.ConeGeometry(0.047, 0.34, 4);
   grassGeo.translate(0, 0.17, 0);
@@ -643,6 +648,10 @@
     environmentObjects.length = 0;
     windmillRotors.length = 0;
     environmentStats = {
+      biome: -1,
+      propCount: 0,
+      trees: 0,
+      landforms: 0,
       buildings: 0,
       buildingWindows: 0,
       towers: 0,
@@ -650,7 +659,8 @@
       windmills: 0,
       grassPatches: 0,
       landmarks: 0
-    };
+
+};
     for (const root of terrainRoots) {
       scene.remove(root);
       root.traverse((object) => {
@@ -1079,6 +1089,11 @@
     addEnvironmentBatch("landmark cables", new THREE.BoxGeometry(1, 1, 1), roofMaterial, landmarkCables);
 
     environmentStats = {
+      biome,
+      propCount: buildingProps.length + towerProps.length + ruinProps.length +
+        windmillProps.length + grassProps.length + landmarkProps.length + trees.length + rocks.length,
+      trees: trees.length,
+      landforms: rocks.length,
       buildings: buildingProps.length,
       buildingWindows: buildingWindows.length,
       towers: towerProps.length,
