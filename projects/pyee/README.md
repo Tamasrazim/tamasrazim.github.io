@@ -26,6 +26,7 @@ Open index.html through a local static HTTP server. The project has no build ste
 Run the deterministic game-core tests:
 
     node projects/pyee/tests/core.test.cjs
+    node projects/pyee/tests/browser-smoke.cjs
     node --check projects/pyee/game.js
     node --check projects/pyee/core.js
     node --check projects/pyee/levels.js
@@ -36,6 +37,7 @@ Run the deterministic game-core tests:
 - levels.js: ten-room data.
 - game.js: browser controls, persistence, audio and Canvas renderer.
 - tests/core.test.cjs: rules and deterministic-simulation tests.
+- tests/browser-smoke.cjs: DOM/canvas runtime smoke test for menu, controls, pause and local save.
 - ANDROID_PORT.md: native implementation contract and Play release checklist.
 - STORE_LISTING.md: store copy and asset checklist.
 - QA_CHECKLIST.md: release-candidate test plan.

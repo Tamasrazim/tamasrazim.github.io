@@ -279,6 +279,7 @@ must(pyeeCore.includes('function windAt(')&&pyeeCore.includes('function hitsTarg
 must(pyeeLevels.includes('THE FINAL FLUSH')&&pyeeLevels.includes('CROSSWIND MAZE'),'PYEE ships the full campaign data separately from its renderer');
 must(pyeePage.includes('./core.js')&&pyeePage.includes('./levels.js'),'PYEE loads its portable rules and room data before the browser renderer');
 execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/core.test.cjs')]);
+execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/browser-smoke.cjs')]);
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
 must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
 const hubSchema=JSON.parse(hub.slice(hubSchemaStart+hubSchemaOpen.length,hubSchemaEnd));
