@@ -861,6 +861,63 @@ export function createFieldDetails(THREE, parent, random) {
   weeds.instanceMatrix.needsUpdate = true;
   group.add(weeds);
 
+  // Fallen mustard leaves and old plant fragments gather between crop rows.
+  const residuePositions = [], residueColors = [], residueIndices = [];
+  const residueRows = 22, residueColumns = 8;
+  for (let row = 0; row <= residueRows; row++) {
+    const t = row / residueRows;
+    const taper = Math.pow(Math.sin(Math.PI * t), .76);
+    const halfWidth = .155 * taper * (.84 + .16 * Math.cos(t * Math.PI * 8));
+    for (let column = 0; column <= residueColumns; column++) {
+      const side = column / residueColumns * 2 - 1;
+      const fold = 1 - Math.abs(side);
+      residuePositions.push(
+        t * .92,
+        .008 + Math.sin(t * Math.PI) * .012 + fold * .013,
+        side * halfWidth
+      );
+      const dry = new THREE.Color(0x817047).lerp(new THREE.Color(0xb39a5e),
+        .18 + fold * .24 + Math.sin(t * Math.PI) * .12);
+      residueColors.push(dry.r, dry.g, dry.b);
+    }
+  }
+  for (let row = 0; row < residueRows; row++) {
+    for (let column = 0; column < residueColumns; column++) {
+      const a = row * (residueColumns + 1) + column;
+      const b = a + residueColumns + 1;
+      residueIndices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const residueGeometry = new THREE.BufferGeometry();
+  residueGeometry.setAttribute("position", new THREE.Float32BufferAttribute(residuePositions, 3));
+  residueGeometry.setAttribute("color", new THREE.Float32BufferAttribute(residueColors, 3));
+  residueGeometry.setIndex(residueIndices);
+  residueGeometry.computeVertexNormals();
+  residueGeometry.computeBoundingSphere();
+  const residueMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, vertexColors: true, roughness: .98, side: THREE.DoubleSide
+  });
+  const residues = new THREE.InstancedMesh(residueGeometry, residueMaterial, 2400);
+  residues.name = "BNC / Fallen Mustard Leaves and Crop Residue";
+  residues.castShadow = false;
+  residues.receiveShadow = true;
+  for (let i = 0; i < residues.count; i++) {
+    const x = (random() - .5) * 138;
+    const z = -114 + random() * 122;
+    const yaw = random() * Math.PI * 2;
+    dummy.position.set(x, fieldHeight(x, z) + .018, z);
+    dummy.quaternion.copy(fieldRotation(THREE, x, z, yaw));
+    const size = .22 + Math.pow(random(), 1.5) * .7;
+    dummy.scale.set(size, .72 + random() * .4, .58 + random() * .7);
+    dummy.updateMatrix();
+    residues.setMatrixAt(i, dummy.matrix);
+    tint.setHSL(.085 + random() * .055, .19 + random() * .18, .25 + random() * .18);
+    residues.setColorAt(i, tint);
+  }
+  residues.instanceMatrix.needsUpdate = true;
+  if (residues.instanceColor) residues.instanceColor.needsUpdate = true;
+  group.add(residues);
+
   parent.add(group);
   return {
     group,
@@ -935,6 +992,15 @@ export function createMustardField(THREE, parent, random) {
   stems.name = "BNC / Mustard Central Stems";
   stems.castShadow = true;
   stems.receiveShadow = true;
+
+  const collarGeometry = new THREE.CylinderGeometry(.026, .065, .14, 9, 2);
+  const collarMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: .96, vertexColors: true
+  });
+  const rootCollars = new THREE.InstancedMesh(collarGeometry, collarMaterial, plantCount);
+  rootCollars.name = "BNC / Soil-level Root Collars";
+  rootCollars.castShadow = true;
+  rootCollars.receiveShadow = true;
 
   const branchGeometry = new THREE.CylinderGeometry(.0045, .012, 1, 7, 2);
   const branchMaterial = new THREE.MeshStandardMaterial({
@@ -1021,6 +1087,16 @@ export function createMustardField(THREE, parent, random) {
       stems.setMatrixAt(plantIndex, dummy.matrix);
       tint.setHSL(.25 + random() * .05, .22 + random() * .2, .25 + random() * .12);
       stems.setColorAt(plantIndex, tint);
+
+      // A flared root collar visually joins each stem to the raised soil bed.
+      dummy.position.set(x, groundY + .055, z);
+      dummy.quaternion.copy(baseQuaternion);
+      const collarScale = .82 + random() * .42;
+      dummy.scale.set(collarScale, .9 + random() * .22, collarScale);
+      dummy.updateMatrix();
+      rootCollars.setMatrixAt(plantIndex, dummy.matrix);
+      tint.setHSL(.235 + random() * .035, .22 + random() * .16, .29 + random() * .1);
+      rootCollars.setColorAt(plantIndex, tint);
 
       const localBranches = [];
       for (let branch = 0; branch < branchesPerPlant; branch++) {
@@ -1175,7 +1251,8 @@ export function createMustardField(THREE, parent, random) {
   buds.count = budIndex;
   pods.count = podIndex;
 
-  for (const mesh of [stems, branches, leaves, petals, centers, buds, pods]) {
+  rootCollars.count = plantIndex;
+  for (const mesh of [stems, rootCollars, branches, leaves, petals, centers, buds, pods]) {
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     group.add(mesh);
