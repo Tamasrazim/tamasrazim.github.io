@@ -17,6 +17,7 @@
   setupProductGrid();
   setupReveal();
   setupPageProgress();
+  setupChapterIndex();
   setupTrilyvaFilm();
 
   function setupNavigation() {
@@ -174,6 +175,31 @@
       }, { threshold: .12, rootMargin: "0px 0px -5% 0px" });
     }
     nodes.forEach(node => window.__bncRevealObserver.observe(node));
+  }
+
+  function setupChapterIndex() {
+    const output = document.querySelector(".topbar-index b");
+    const chapters = Array.from(document.querySelectorAll("main .chapter[data-chapter]"));
+    if (!output || !chapters.length || !("IntersectionObserver" in window)) return;
+
+    const total = String(chapters.length).padStart(2, "0");
+    const ratios = new Map(chapters.map(chapter => [chapter, 0]));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0));
+      let active = chapters[0];
+      let highest = -1;
+      chapters.forEach(chapter => {
+        const ratio = ratios.get(chapter) || 0;
+        if (ratio > highest) {
+          highest = ratio;
+          active = chapter;
+        }
+      });
+      const index = chapters.indexOf(active) + 1;
+      output.textContent = String(index).padStart(2, "0") + " / " + total;
+    }, { threshold: [0, .12, .3, .5, .7, 1] });
+
+    chapters.forEach(chapter => observer.observe(chapter));
   }
 
   function setupPageProgress() {
