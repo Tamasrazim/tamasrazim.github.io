@@ -1,0 +1,56 @@
+name: FRACTURE WebGL2 Smoke Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/fracture/**"
+      - ".github/workflows/fracture-web.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "projects/fracture/**"
+      - ".github/workflows/fracture-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fracture-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser test runner
+        run: npm install --no-save playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start local site server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/fracture-http.log 2>&1 &
+          echo $! >/tmp/fracture-http.pid
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4173/projects/fracture/FRACTURE.html >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/fracture-http.log
+          exit 1
+
+      - name: Verify FRACTURE in Chromium with WebGL2
+        run: node projects/fracture/tests/smoke.mjs
