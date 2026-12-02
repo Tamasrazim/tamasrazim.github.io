@@ -53,7 +53,7 @@ label{display:block;margin:10px 0}input[type=range]{width:200px;vertical-align:m
  .touch-btn{min-height:46px;padding:8px 5px;font-size:9px;border-radius:13px}
  #stick{left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));width:112px;height:112px}
  #knob{left:34px;top:34px;width:42px;height:42px}
- #touch-pause{top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px)}
+ #touch-pause{top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));}
 }
 #brand-intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#050505;color:#fff;opacity:1;transition:opacity .7s ease}
 #brand-intro.off{opacity:0;pointer-events:none}
@@ -102,6 +102,7 @@ canvas{touch-action:none}
     <button class="touch-btn" data-touch="sprint">SPRINT</button>
     <button class="touch-btn" data-touch="fire">FIRE</button>
     <button class="touch-btn" data-touch="reload">RELOAD</button>
+    <button class="touch-btn" data-touch="fullscreen">FULL SCREEN</button>
   </div>
   <button class="touch-btn" id="touch-pause" data-touch="pause" aria-label="Pause game">Ⅱ</button>
 </div>
@@ -499,7 +500,7 @@ function releaseStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;
 stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);stick.addEventListener('lostpointercapture',releaseStick);
 document.querySelectorAll('[data-touch]').forEach(btn=>{
  const action=btn.dataset.touch;
- btn.addEventListener('pointerdown',e=>{if(!touchDevice()||G.state!=='play')return;e.preventDefault();e.stopPropagation();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(action==='pause'){pause();return}if(action==='emp'){activateEMP();return}if(action==='jump'){P.jb=.12;return}if(action==='crouch'){K.ControlLeft=1;return}if(action==='dash'){K.KeyE=1;return}if(action==='sprint'){K.ShiftLeft=1;return}if(action==='fire'){K.KeyF=1;fireWeapon();return}if(action==='reload'){reloadWeapon();return}});
+ btn.addEventListener('pointerdown',e=>{if(!touchDevice()||G.state!=='play')return;e.preventDefault();e.stopPropagation();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(action==='pause'){pause();return}if(action==='fullscreen'){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>hint('FULL SCREEN IS UNAVAILABLE ON THIS DEVICE'))}catch(_){hint('FULL SCREEN IS UNAVAILABLE ON THIS DEVICE')}return}if(action==='emp'){activateEMP();return}if(action==='jump'){P.jb=.12;return}if(action==='crouch'){K.ControlLeft=1;return}if(action==='dash'){K.KeyE=1;return}if(action==='sprint'){K.ShiftLeft=1;return}if(action==='fire'){K.KeyF=1;fireWeapon();return}if(action==='reload'){reloadWeapon();return}});
  const release=()=>{if(action==='crouch')K.ControlLeft=0;if(action==='dash'){K.KeyE=0;P.dashHeld=false}if(action==='sprint')K.ShiftLeft=0;if(action==='fire')K.KeyF=0};
  btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',release);
 });
