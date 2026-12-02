@@ -4,12 +4,21 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Flat agricultural ground with small, natural terrain variation.
-const fieldHeight = (x, z) =>
-  Math.sin(x * .022 + z * .011) * .36 +
-  Math.cos(z * .031 - x * .014) * .27 +
-  Math.sin((x + z) * .057) * .075 +
-  Math.cos(x * .082) * .035;
+// Soft terrain undulation with shallow raised beds aligned to the mustard rows.
+const fieldHeight = (x, z) => {
+  const natural =
+    Math.sin(x * .022 + z * .011) * .36 +
+    Math.cos(z * .031 - x * .014) * .27 +
+    Math.sin((x + z) * .057) * .075 +
+    Math.cos(x * .082) * .035;
+  const fieldMask = smooth(-122, -112, z) *
+    (1 - smooth(7, 17, z)) *
+    (1 - smooth(58, 72, Math.abs(x)));
+  const rowWave = Math.cos((z + 112) * Math.PI * 2 / 1.48);
+  const bedShoulder = Math.pow(Math.max(0, rowWave), 6) * .095;
+  const furrow = Math.pow(Math.max(0, -rowWave), 10) * .022;
+  return natural + (bedShoulder - furrow) * fieldMask;
+};
 
 const fieldNormal = (THREE, x, z) => {
   const e = .12;
@@ -205,8 +214,7 @@ export function createTerrain(THREE, random) {
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i);
     const z = position.getZ(i) - 65;
-    const furrow = Math.pow(Math.max(0, Math.cos(x * Math.PI * 2 / 1.42)), 10) * .018;
-    position.setY(i, fieldHeight(x, z) + furrow);
+    position.setY(i, fieldHeight(x, z));
   }
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -223,38 +231,88 @@ export function createTerrain(THREE, random) {
   soil.fillStyle = base;
   soil.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 78000; i++) {
+  for (let i = 0; i < 52000; i++) {
     const x = random() * size, y = random() * size;
-    const radius = .3 + random() * 3.1;
-    const light = random() > .54;
+    const radius = .35 + random() * 2.8;
+    const light = random() > .56;
     soil.fillStyle = light
-      ? "rgba(183,153,111," + (.025 + random() * .12) + ")"
-      : "rgba(24,23,18," + (.025 + random() * .16) + ")";
+      ? "rgba(190,158,112," + (.018 + random() * .1) + ")"
+      : "rgba(20,19,15," + (.02 + random() * .13) + ")";
     soil.beginPath();
-    soil.ellipse(x, y, radius * (1 + random() * 1.9), radius * .62, random() * Math.PI, 0, Math.PI * 2);
+    soil.ellipse(x, y, radius * (1 + random() * 1.8), radius * (.42 + random() * .34),
+      random() * Math.PI, 0, Math.PI * 2);
     soil.fill();
   }
-  for (let i = 0; i < 340; i++) {
-    const y = random() * size;
-    soil.strokeStyle = random() > .5 ? "rgba(177,151,105,.075)" : "rgba(28,26,20,.1)";
-    soil.lineWidth = .5 + random() * 1.2;
+
+  // Short, irregular soil fibres and tiny root traces break up the uniform grain.
+  for (let i = 0; i < 1250; i++) {
+    const x = random() * size, y = random() * size;
+    const length = 2 + random() * 15;
+    const angle = (random() - .5) * Math.PI;
+    soil.strokeStyle = random() > .52
+      ? "rgba(205,174,128," + (.025 + random() * .055) + ")"
+      : "rgba(25,21,15," + (.035 + random() * .07) + ")";
+    soil.lineWidth = .35 + random() * .9;
     soil.beginPath();
-    soil.moveTo(0, y);
-    soil.bezierCurveTo(size * .28, y + (random() - .5) * 24,
-      size * .68, y + (random() - .5) * 30, size, y + (random() - .5) * 18);
+    soil.moveTo(x, y);
+    soil.quadraticCurveTo(
+      x + Math.cos(angle) * length * .52,
+      y + Math.sin(angle) * length * .52 + (random() - .5) * 2,
+      x + Math.cos(angle) * length,
+      y + Math.sin(angle) * length
+    );
     soil.stroke();
   }
+
+  // Wrapped multi-scale value noise gives the bump and roughness maps soft structure.
+  const makeNoiseGrid = gridSize => {
+    const values = new Float32Array(gridSize * gridSize);
+    for (let i = 0; i < values.length; i++) values[i] = random();
+    return { values, size: gridSize };
+  };
+  const sampleNoise = (grid, u, v) => {
+    const gx = u * grid.size, gy = v * grid.size;
+    const x0 = Math.floor(gx), y0 = Math.floor(gy);
+    const tx = gx - x0, ty = gy - y0;
+    const at = (x, y) => grid.values[((y % grid.size + grid.size) % grid.size) * grid.size +
+      ((x % grid.size + grid.size) % grid.size)];
+    const top = lerp(at(x0, y0), at(x0 + 1, y0), tx);
+    const bottom = lerp(at(x0, y0 + 1), at(x0 + 1, y0 + 1), tx);
+    return lerp(top, bottom, ty);
+  };
+  const coarseNoise = makeNoiseGrid(24);
+  const mediumNoise = makeNoiseGrid(72);
+  const fineNoise = makeNoiseGrid(216);
 
   const roughCanvas = document.createElement("canvas");
   roughCanvas.width = roughCanvas.height = 512;
   const rough = roughCanvas.getContext("2d");
   const roughImage = rough.createImageData(512, 512);
-  for (let i = 0; i < roughImage.data.length; i += 4) {
-    const v = 142 + Math.floor(random() * 90);
-    roughImage.data[i] = roughImage.data[i + 1] = roughImage.data[i + 2] = v;
-    roughImage.data[i + 3] = 255;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = bumpCanvas.height = 512;
+  const bump = bumpCanvas.getContext("2d");
+  const bumpImage = bump.createImageData(512, 512);
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const u = x / 512, v = y / 512, offset = (y * 512 + x) * 4;
+      const coarse = sampleNoise(coarseNoise, u, v);
+      const medium = sampleNoise(mediumNoise, u, v);
+      const fine = sampleNoise(fineNoise, u, v);
+      const micro = random();
+      const relief = clamp(128 + (coarse - .5) * 58 + (medium - .5) * 34 +
+        (fine - .5) * 19 + (micro - .5) * 12, 28, 232);
+      const roughness = clamp(182 + (coarse - .5) * 22 + (medium - .5) * 28 +
+        (fine - .5) * 18 + (micro - .5) * 12, 92, 245);
+      for (let channel = 0; channel < 3; channel++) {
+        roughImage.data[offset + channel] = roughness;
+        bumpImage.data[offset + channel] = relief;
+      }
+      roughImage.data[offset + 3] = 255;
+      bumpImage.data[offset + 3] = 255;
+    }
   }
   rough.putImageData(roughImage, 0, 0);
+  bump.putImageData(bumpImage, 0, 0);
   const colorMap = new THREE.CanvasTexture(soilCanvas);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
@@ -263,8 +321,13 @@ export function createTerrain(THREE, random) {
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.colorSpace = THREE.NoColorSpace;
   roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.repeat.set(26, 30);
+  roughnessMap.repeat.set(16, 18);
   roughnessMap.anisotropy = 4;
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.colorSpace = THREE.NoColorSpace;
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(22, 24);
+  bumpMap.anisotropy = 4;
 
   const ground = new THREE.Mesh(
     geometry,
@@ -272,8 +335,8 @@ export function createTerrain(THREE, random) {
       color: 0xffffff,
       map: colorMap,
       roughnessMap,
-      bumpMap: roughnessMap,
-      bumpScale: .045,
+      bumpMap,
+      bumpScale: .065,
       roughness: .97,
       metalness: 0
     })
@@ -311,7 +374,7 @@ export function createTerrain(THREE, random) {
     horizon.add(tree);
   }
 
-  return { ground, horizon, colorMap, roughnessMap };
+  return { ground, horizon, colorMap, roughnessMap, bumpMap };
 }
 
 
