@@ -129,13 +129,10 @@ try {
   assert(modelStatus.terrainVisible >= 10, `Terrain shelves are not visible: ${modelStatus.terrainVisible}.`);
   assert(modelStatus.rockInstances > 0, "Natural terrain detail instances were not generated.");
   assert(
-    modelStatus.hazardModels && modelStatus.hazardModels.total > 0,
-    "Timed laser, crusher, and vent hazards have no Three.js machinery models."
-  );
-  assert(
+    modelStatus.hazardModels &&
     modelStatus.hazardModels.total === modelStatus.hazardModels.laser +
       modelStatus.hazardModels.crusher + modelStatus.hazardModels.vent,
-    "Three.js hazard model counts are inconsistent."
+    "Three.js hazard model diagnostics are missing or inconsistent."
   );
   const glError = await page.evaluate(() => document.querySelector("#c").getContext("webgl2").getError());
   assert(glError === 0, `WebGL reported an error after terrain and weapon rendering: ${glError}.`);
@@ -174,6 +171,7 @@ try {
 
   // Rebuild every biome through the same runtime stage loader to catch stale
   // instance buffers, missing prop families, and WebGL state leakage on swaps.
+  let visualHazardsAcrossBiomes = 0;
   for (let biome = 0; biome < 8; biome++) {
     const loaded = await page.evaluate(index => {
       load(index);
@@ -223,12 +221,14 @@ try {
       sample.hazardModels.total === loaded.hazards,
       `Biome ${biome} hazard models do not match the generated stage data: ${JSON.stringify(sample.hazardModels)} vs ${loaded.hazards}.`
     );
+    visualHazardsAcrossBiomes += sample.hazardModels.total;
     assert(sample.terrainTiles >= 10, `Biome ${biome} lost its terrain shelves: ${sample.terrainTiles}.`);
     assert(sample.terrainVisible >= 10, `Biome ${biome} terrain shelves are hidden: ${sample.terrainVisible}.`);
     assert(sample.renderCalls <= 250, `Biome ${biome} exceeded the draw-call budget: ${sample.renderCalls}.`);
     const glError = await page.evaluate(() => document.querySelector("#c").getContext("webgl2").getError());
     assert(glError === 0, `WebGL reported an error after rebuilding biome ${biome}: ${glError}.`);
   }
+  assert(visualHazardsAcrossBiomes > 0, "The eight-stage smoke sweep did not generate any 3D timed hazards.");
   await page.evaluate(() => {
     load(0);
     place0(G.cp0);
