@@ -308,7 +308,7 @@
 
     const renderer = new THREE.WebGPURenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       alpha: false,
       powerPreference: "high-performance",
       forceWebGL: false
@@ -320,7 +320,7 @@
     scene.fog = new THREE.FogExp2(0xc5bdab, 0.00345);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 520);
     camera.position.set(0, 3.25, 10.8);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -336,7 +336,7 @@
     sun.position.set(-38, 58, -62);
     sun.target.position.set(0, 0, -45);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -78;
     sun.shadow.camera.right = 78;
     sun.shadow.camera.top = 64;
@@ -361,7 +361,7 @@
     warmRim.castShadow = false;
     scene.add(warmRim, warmRim.target);
 
-    const detail = await import("./environment.mjs?v=20261202-25");
+    const detail = await import("./environment.mjs?v=20261202-26");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -412,7 +412,7 @@
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.fov = window.innerWidth < 700 ? 43 : 39;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
     function sampleCamera(t) {
@@ -445,9 +445,13 @@
     let animationFrame = 0;
     let running = false;
     let graphicsFailed = false;
+    let lastRenderAt = -Infinity;
+    const renderInterval = 1000 / 60;
     function tick(now) {
       if (!running) return;
       animationFrame = requestAnimationFrame(tick);
+      if (now - lastRenderAt < renderInterval) return;
+      lastRenderAt = now;
       const time = now * .001;
       const drift = reduced ? 0 : time;
       pointer.x = lerp(pointer.x, pointer.tx, .035);
