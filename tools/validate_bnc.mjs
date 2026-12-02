@@ -54,7 +54,7 @@ for(const path of ["catalog/IMG-20260713-WA0000.jpg","catalog/IMG-20260713-WA000
 must(film.includes("window.renderFrame = function")&&film.includes("window.renderFrameGPU")&&film.includes("@fragment fn fsMain"),"TRILYVA-compatible Canvas and WGSL animation paths exist");
 must(film.includes('const drift = (t / loop) * cycles;')&&film.includes('ctx.fillStyle = "#052d55"'),"TRILYVA field loop wraps particle motion cleanly and includes its opaque Canvas fallback");
 for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/environment.mjs","experience/trilyva-field-film.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
-must(overview.includes('site.css?v=20261202-06')&&css.includes("--blue:#12609b")&&css.includes("--green:#3ca653")&&css.includes("--orange:#f38731"),"public website uses the BNC blue, green and orange brand palette");
+must(overview.includes('experience/site.css?')&&css.includes("--blue:#12609b")&&css.includes("--green:#3ca653")&&css.includes("--orange:#f38731"),"public website uses the BNC blue, green and orange brand palette");
 must(catalogue.includes("--green:#0b4d80")&&catalogue.includes("--orange:#f38731")&&read(root+"/invoice/css/app.css").includes("BNC AgroCare brand pass"),"catalogue and invoice workspaces share the BNC brand palette");
 const catalogueManifest=JSON.parse(read(root+"/catalog/manifest.webmanifest"));
 const invoiceManifest=JSON.parse(read(root+"/invoice/manifest.webmanifest"));
