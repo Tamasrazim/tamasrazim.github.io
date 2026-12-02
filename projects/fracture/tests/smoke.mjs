@@ -69,6 +69,15 @@ try {
   await page.locator("#hud").waitFor({ state: "visible" });
   await page.locator("#combat.on").waitFor({ state: "visible" });
 
+  const touchControls = await page.locator("#touch [data-touch]").evaluateAll(nodes =>
+    nodes.map(node => node.dataset.touch)
+  );
+  for (const action of ["jump", "dash", "emp", "crouch", "sprint", "fire", "reload", "fullscreen", "pause"]) {
+    assert(touchControls.includes(action), `Missing touch action: ${action}.`);
+  }
+  const pauseInset = await page.locator("#touch-pause").evaluate(node => getComputedStyle(node).right);
+  assert(pauseInset !== "auto" && pauseInset !== "0px", "Touch pause safe-area positioning is not applied.");
+
   // Firing adds camera shake. This catches projection-matrix regressions in the render loop.
   await page.keyboard.press("f");
   await page.waitForTimeout(300);
