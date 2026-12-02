@@ -771,61 +771,77 @@ function createLeaf(THREE, length, width, index) {
 
 export function createPlant(THREE, random) {
   const group = new THREE.Group();
-  group.name = "BNC / Hero Mustard Plant";
+  group.name = "BNC / Mature Mustard Specimen";
   group.userData.leaves = [];
   group.userData.branches = [];
   group.userData.flowerClusters = [];
 
+  const stemMaterial = new THREE.MeshStandardMaterial({
+    color: 0x638047, roughness: .9, metalness: 0
+  });
+  const branchMaterial = new THREE.MeshStandardMaterial({
+    color: 0x708b4a, roughness: .92
+  });
+  const nodeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x82944d, roughness: .86
+  });
   const stemCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, -.02, 0),
-    new THREE.Vector3(.022, .48, -.015),
-    new THREE.Vector3(-.028, 1.04, 0),
-    new THREE.Vector3(.014, 1.62, .014),
-    new THREE.Vector3(.105, 2.22, 0)
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(.012, .42, -.012),
+    new THREE.Vector3(-.026, .96, .004),
+    new THREE.Vector3(.018, 1.47, .02),
+    new THREE.Vector3(.078, 2.02, -.012),
+    new THREE.Vector3(.11, 2.38, -.018)
   ]);
   const stem = new THREE.Mesh(
-    createTaperedTube(THREE, stemCurve, .044, .018, 76, 12),
-    new THREE.MeshLambertMaterial({ color: 0x5c7940, flatShading: true })
+    createTaperedTube(THREE, stemCurve, .035, .009, 88, 12),
+    stemMaterial
   );
   stem.castShadow = true;
+  stem.receiveShadow = true;
   group.add(stem);
 
-  const nodeMaterial = new THREE.MeshLambertMaterial({ color: 0x8d9b50, flatShading: true });
-  for (const y of [.35, .72, 1.09, 1.45, 1.78]) {
-    const node = new THREE.Mesh(new THREE.SphereGeometry(.034, 10, 7), nodeMaterial);
-    node.scale.set(1, .72, 1);
-    node.position.set(.006 + Math.sin(y * 1.7) * .02, y, 0);
+  for (const nodeSpec of [
+    [.26, -.006, 0], [.56, .002, -.004], [.91, -.018, .002],
+    [1.25, .004, .012], [1.58, .035, .01], [1.9, .07, -.01]
+  ]) {
+    const node = new THREE.Mesh(new THREE.SphereGeometry(.026, 14, 10), nodeMaterial);
+    node.position.set(nodeSpec[1], nodeSpec[0], nodeSpec[2]);
+    node.scale.set(1, .78, 1);
     group.add(node);
   }
 
-  const leaves = [
-    { y: .34, length: 1.58, width: .31, angle: -.18, z: -.31 },
-    { y: .57, length: 1.79, width: .32, angle: 2.78, z: -.24 },
-    { y: .82, length: 1.74, width: .3, angle: .86, z: -.13 },
-    { y: 1.06, length: 1.64, width: .27, angle: 4.18, z: .015 },
-    { y: 1.29, length: 1.5, width: .25, angle: 1.8, z: .17 },
-    { y: 1.5, length: 1.32, width: .22, angle: 5.16, z: .3 },
-    { y: 1.72, length: 1.12, width: .19, angle: 3.45, z: .46 },
-    { y: 1.91, length: .84, width: .15, angle: 2.12, z: .6 }
+  // Broad basal foliage narrows gradually as the flowering stem rises.
+  const leafSpecs = [
+    { y: .18, length: 1.62, width: .43, angle: .15, droop: -.28 },
+    { y: .27, length: 1.58, width: .41, angle: 2.82, droop: -.2 },
+    { y: .39, length: 1.48, width: .38, angle: 4.72, droop: -.3 },
+    { y: .54, length: 1.43, width: .34, angle: 1.45, droop: -.17 },
+    { y: .76, length: 1.3, width: .31, angle: 3.76, droop: -.15 },
+    { y: .96, length: 1.17, width: .27, angle: .55, droop: -.12 },
+    { y: 1.17, length: 1.04, width: .24, angle: 2.55, droop: -.08 },
+    { y: 1.38, length: .88, width: .21, angle: 4.86, droop: -.06 },
+    { y: 1.58, length: .72, width: .17, angle: 1.72, droop: -.04 }
   ];
-  leaves.forEach((spec, index) => {
+
+  leafSpecs.forEach((spec, index) => {
     const pivot = new THREE.Group();
-    pivot.position.set(.004 + Math.sin(spec.y * 1.7) * .015, spec.y, 0);
+    pivot.position.set(Math.sin(spec.y * 1.4) * .018, spec.y, Math.cos(spec.y * 1.2) * .012);
     pivot.rotation.y = spec.angle;
-    pivot.rotation.z = spec.z;
-    pivot.userData.baseZ = spec.z;
+    pivot.rotation.z = spec.droop;
+    pivot.userData.baseZ = spec.droop;
     pivot.userData.baseY = spec.angle;
     pivot.userData.phase = random() * Math.PI * 2;
-    pivot.userData.windWeight = .72 + random() * .62;
+    pivot.userData.windWeight = .72 + random() * .58;
 
     const petioleCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-.035, -.012, 0),
-      new THREE.Vector3(spec.length * .075, .028, .006),
-      new THREE.Vector3(spec.length * .17, .038, 0)
+      new THREE.Vector3(-.025, -.006, 0),
+      new THREE.Vector3(spec.length * .08, .018, .006),
+      new THREE.Vector3(spec.length * .19, .035, 0)
     ]);
     const petiole = new THREE.Mesh(
-      createTaperedTube(THREE, petioleCurve, .024, .008, 18, 6),
-      new THREE.MeshLambertMaterial({ color: 0x738947, flatShading: true })
+      createTaperedTube(THREE, petioleCurve, .02, .006, 24, 7),
+      branchMaterial
     );
     pivot.add(petiole);
     pivot.add(createLeaf(THREE, spec.length, spec.width, index));
@@ -833,161 +849,152 @@ export function createPlant(THREE, random) {
     group.userData.leaves.push(pivot);
   });
 
-  // Side branches carry their own flower racemes and sway slightly behind the stem.
   const branchSpecs = [
-    { y: .74, angle: .35, length: .62, rise: .3 },
-    { y: .96, angle: 2.22, length: .57, rise: .28 },
-    { y: 1.2, angle: 4.05, length: .52, rise: .25 },
-    { y: 1.43, angle: 5.42, length: .43, rise: .23 }
+    { y: 1.18, angle: .62, length: .61, rise: .31 },
+    { y: 1.34, angle: 2.68, length: .57, rise: .3 },
+    { y: 1.51, angle: 4.55, length: .5, rise: .29 },
+    { y: 1.68, angle: 5.72, length: .42, rise: .25 }
   ];
-  const branchMaterial = new THREE.MeshLambertMaterial({ color: 0x718d44, flatShading: true });
+  const flowerPetalGeometry = new THREE.SphereGeometry(1, 12, 9);
+  const petalMaterials = [
+    new THREE.MeshPhysicalMaterial({ color: 0xf3d65c, roughness: .52, sheen: .14 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xe9c849, roughness: .57, sheen: .1 })
+  ];
+  const flowerCenterMaterial = new THREE.MeshStandardMaterial({ color: 0xb98b35, roughness: .75 });
+  const budMaterial = new THREE.MeshStandardMaterial({ color: 0x8e9e57, roughness: .85 });
+
+  const addFlower = (parent, x, y, z, scale, phase = 0) => {
+    const flower = new THREE.Group();
+    flower.position.set(x, y, z);
+    flower.rotation.y = phase;
+    for (let petal = 0; petal < 4; petal++) {
+      const angle = petal * Math.PI * .5 + phase;
+      const mesh = new THREE.Mesh(flowerPetalGeometry, petalMaterials[petal % 2]);
+      mesh.position.set(Math.cos(angle) * scale * .25, 0, Math.sin(angle) * scale * .25);
+      mesh.scale.set(scale * .36, scale * .095, scale * .19);
+      mesh.rotation.y = -angle;
+      mesh.rotation.z = (random() - .5) * .12;
+      flower.add(mesh);
+    }
+    const center = new THREE.Mesh(new THREE.SphereGeometry(scale * .085, 9, 7), flowerCenterMaterial);
+    flower.add(center);
+    parent.add(flower);
+    return flower;
+  };
+
   branchSpecs.forEach((spec, branchIndex) => {
     const pivot = new THREE.Group();
-    pivot.position.set(.012 + Math.sin(spec.y * 1.5) * .02, spec.y, 0);
+    pivot.position.set(Math.sin(spec.y * 1.6) * .022, spec.y, Math.cos(spec.y * 1.4) * .012);
     pivot.rotation.y = spec.angle;
-    pivot.rotation.z = -.18 + branchIndex * .025;
+    pivot.rotation.z = -.12 - random() * .08;
     pivot.userData.baseZ = pivot.rotation.z;
     pivot.userData.phase = random() * Math.PI * 2;
-    pivot.userData.windWeight = .8 + random() * .5;
+    pivot.userData.windWeight = .72 + random() * .48;
 
-    const curve = new THREE.CatmullRomCurve3([
+    const branchCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(spec.length * .34, spec.rise * .32, .015),
-      new THREE.Vector3(spec.length * .72, spec.rise * .74, .01),
-      new THREE.Vector3(spec.length, spec.rise, 0)
+      new THREE.Vector3(spec.length * .28, spec.rise * .18, 0),
+      new THREE.Vector3(spec.length * .64, spec.rise * .62, .014),
+      new THREE.Vector3(spec.length, spec.rise, .006)
     ]);
     pivot.add(new THREE.Mesh(
-      createTaperedTube(THREE, curve, .018, .004, 28, 7),
+      createTaperedTube(THREE, branchCurve, .014, .0032, 40, 8),
       branchMaterial
     ));
 
-    // Compact flowering raceme at the tip of every secondary branch.
     const raceme = new THREE.Group();
-    raceme.position.set(spec.length * .82, spec.rise * .78, .01);
+    raceme.position.set(spec.length * .85, spec.rise * .83, .006);
     const racemeCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(.018, .12, 0),
-      new THREE.Vector3(.012, .29, -.008)
+      new THREE.Vector3(.014, .11, 0),
+      new THREE.Vector3(.004, .24, -.006),
+      new THREE.Vector3(-.012, .36, 0)
     ]);
     raceme.add(new THREE.Mesh(
-      createTaperedTube(THREE, racemeCurve, .007, .002, 20, 5),
+      createTaperedTube(THREE, racemeCurve, .006, .0017, 32, 6),
       branchMaterial
     ));
-
-    for (let bloom = 0; bloom < 6; bloom++) {
-      const t = bloom / 5;
-      const flower = new THREE.Group();
-      flower.position.set(
-        Math.sin(bloom * 1.75) * .035,
-        .08 + t * .205,
-        Math.cos(bloom * 1.2) * .02
+    for (let bloom = 0; bloom < 8; bloom++) {
+      const t = bloom / 7;
+      const radius = .028 * (1 - t * .48);
+      const angle = bloom * 2.399 + branchIndex;
+      addFlower(
+        raceme,
+        Math.cos(angle) * radius,
+        .045 + t * .29,
+        Math.sin(angle) * radius,
+        .072 - t * .015,
+        angle
       );
-      for (let petalIndex = 0; petalIndex < 4; petalIndex++) {
-        const angle = petalIndex * Math.PI * .5;
-        const petal = new THREE.Mesh(
-          new THREE.SphereGeometry(1, 9, 7),
-          new THREE.MeshLambertMaterial({ color: 0xf1d34f, flatShading: true })
-        );
-        petal.position.set(Math.cos(angle) * .027, 0, Math.sin(angle) * .027);
-        petal.scale.set(.04, .012, .022);
-        petal.rotation.y = -angle;
-        flower.add(petal);
-      }
-      const center = new THREE.Mesh(
-        new THREE.SphereGeometry(.011, 7, 5),
-        new THREE.MeshLambertMaterial({ color: 0xc79536, flatShading: true })
-      );
-      flower.add(center);
-      raceme.add(flower);
     }
-
-    for (let bud = 0; bud < 4; bud++) {
-      const closed = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(.018, 0),
-        new THREE.MeshLambertMaterial({ color: 0xa4ae62, flatShading: true })
-      );
-      closed.position.set(Math.sin(bud * 1.7) * .025, .28 + bud * .035, 0);
-      closed.scale.set(.78, 1.15, .78);
+    for (let bud = 0; bud < 5; bud++) {
+      const closed = new THREE.Mesh(new THREE.IcosahedronGeometry(.018, 1), budMaterial);
+      closed.position.set((random() - .5) * .045, .28 + bud * .035, (random() - .5) * .035);
+      closed.scale.set(.8, 1.15, .8);
       raceme.add(closed);
     }
-
     pivot.add(raceme);
     group.add(pivot);
     group.userData.branches.push(pivot);
     group.userData.flowerClusters.push(raceme);
   });
 
-  // Elongated siliqua pods sit on the lower branches as a small mix of growth stages.
-  const podMaterial = new THREE.MeshLambertMaterial({ color: 0xa4b36a, flatShading: true });
-  for (let pod = 0; pod < 9; pod++) {
-    const y = .77 + pod * .105;
-    const angle = pod * 2.31 + .4;
-    const length = .22 + random() * .16;
-    const direction = new THREE.Vector3(Math.cos(angle), .24 + random() * .18, Math.sin(angle)).normalize();
-    const start = new THREE.Vector3(
-      Math.sin(y * 1.5) * .02,
-      y,
-      0
-    );
-    const end = start.clone().addScaledVector(direction, length);
-    const curve = new THREE.CatmullRomCurve3([
-      start,
-      start.clone().lerp(end, .52).add(new THREE.Vector3(0, .025, 0)),
-      end
-    ]);
-    group.add(new THREE.Mesh(
-      createTaperedTube(THREE, curve, .014, .0018, 22, 6),
-      podMaterial
-    ));
-  }
-
-  // Main terminal raceme: buds at its tip and individual four-petal flowers below.
+  // A long terminal raceme carries the newest flowers and tightly closed buds.
   const terminal = new THREE.Group();
-  terminal.position.set(.105, 1.82, 0);
+  terminal.position.set(.11, 2.04, -.018);
   const terminalCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(.028, .22, .012),
-    new THREE.Vector3(-.012, .48, -.008)
+    new THREE.Vector3(.018, .16, 0),
+    new THREE.Vector3(-.008, .35, -.006),
+    new THREE.Vector3(-.018, .52, -.01)
   ]);
   terminal.add(new THREE.Mesh(
-    createTaperedTube(THREE, terminalCurve, .014, .0028, 40, 7),
+    createTaperedTube(THREE, terminalCurve, .011, .002, 50, 8),
     branchMaterial
   ));
-  const petalGeometry = new THREE.SphereGeometry(1, 10, 8);
-  const petalMaterial = new THREE.MeshLambertMaterial({ color: 0xf4d653, flatShading: true });
-  const flowerCenterMaterial = new THREE.MeshLambertMaterial({ color: 0xc79536, flatShading: true });
-  for (let bloom = 0; bloom < 23; bloom++) {
-    const t = bloom / 22;
+  for (let bloom = 0; bloom < 26; bloom++) {
+    const t = bloom / 25;
     const angle = bloom * 2.399;
-    const radius = .018 + (1 - t) * .095;
-    const flower = new THREE.Group();
-    flower.position.set(Math.cos(angle) * radius, t * .36, Math.sin(angle) * radius);
-    for (let petalIndex = 0; petalIndex < 4; petalIndex++) {
-      const a = petalIndex * Math.PI * .5;
-      const petal = new THREE.Mesh(petalGeometry, petalMaterial);
-      petal.position.set(Math.cos(a) * .032, 0, Math.sin(a) * .032);
-      petal.scale.set(.046, .013, .023);
-      petal.rotation.y = -a;
-      flower.add(petal);
-    }
-    flower.add(new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), flowerCenterMaterial));
-    terminal.add(flower);
-  }
-  for (let bud = 0; bud < 9; bud++) {
-    const closed = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(.019, 0),
-      new THREE.MeshLambertMaterial({ color: 0xa3ad61, flatShading: true })
+    const radius = .018 + (1 - t) * .075;
+    addFlower(
+      terminal,
+      Math.cos(angle) * radius,
+      .025 + t * .43,
+      Math.sin(angle) * radius,
+      .077 - t * .025,
+      angle
     );
-    closed.position.set((random() - .5) * .075, .36 + bud * .035, (random() - .5) * .06);
-    closed.scale.set(.8, 1.2, .8);
+  }
+  for (let bud = 0; bud < 12; bud++) {
+    const closed = new THREE.Mesh(new THREE.IcosahedronGeometry(.016 + random() * .006, 1), budMaterial);
+    closed.position.set((random() - .5) * .06, .38 + bud * .026, (random() - .5) * .05);
+    closed.scale.set(.82, 1.18, .82);
     terminal.add(closed);
   }
   group.add(terminal);
   group.userData.flowerClusters.push(terminal);
 
+  // Young siliques are thin, tapered and held at slight angles from the stem.
+  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x8da05d, roughness: .88 });
+  for (let pod = 0; pod < 7; pod++) {
+    const y = .84 + pod * .14;
+    const angle = pod * 2.29 + .4;
+    const length = .18 + random() * .13;
+    const start = new THREE.Vector3(Math.sin(y * 1.3) * .02, y, 0);
+    const end = start.clone().add(new THREE.Vector3(Math.cos(angle) * length, .04 + random() * .06, Math.sin(angle) * length));
+    const curve = new THREE.CatmullRomCurve3([
+      start,
+      start.clone().lerp(end, .5).add(new THREE.Vector3(0, .018, 0)),
+      end
+    ]);
+    group.add(new THREE.Mesh(
+      createTaperedTube(THREE, curve, .009, .0012, 24, 6),
+      podMaterial
+    ));
+  }
+
   return group;
 }
-
 export function createFieldDetails(THREE, parent, random) {
   const group = new THREE.Group();
   group.name = "BNC / Natural Field-floor Details";
