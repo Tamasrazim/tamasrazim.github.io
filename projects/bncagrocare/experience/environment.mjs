@@ -80,14 +80,6 @@ export function createAtmosphere(THREE, scene, random) {
   ctx.fillRect(0, 550, skyCanvas.width, 474);
 
   // Fine atmospheric grain avoids a synthetic, perfectly flat gradient.
-  const grain = ctx.createImageData(skyCanvas.width, skyCanvas.height);
-  for (let i = 0; i < grain.data.length; i += 4) {
-    const v = (random() - .5) * 13;
-    grain.data[i] = 128 + v;
-    grain.data[i + 1] = 128 + v;
-    grain.data[i + 2] = 128 + v;
-    grain.data[i + 3] = 10;
-  }
   const grainCanvas = document.createElement("canvas");
   grainCanvas.width = 512;
   grainCanvas.height = 256;
@@ -280,6 +272,8 @@ export function createTerrain(THREE, random) {
       color: 0xffffff,
       map: colorMap,
       roughnessMap,
+      bumpMap: roughnessMap,
+      bumpScale: .045,
       roughness: .97,
       metalness: 0
     })
