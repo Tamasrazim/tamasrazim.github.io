@@ -630,8 +630,13 @@
           Object.values(M).includes(child.material)
         );
         if (child.material && !shared) {
-          if (Array.isArray(child.material)) child.material.forEach((material) => material.dispose());
-          else child.material.dispose();
+          const disposeMaterial = (material) => {
+            if (material.map) material.map.dispose();
+            if (material.bumpMap && material.bumpMap !== material.map) material.bumpMap.dispose();
+            material.dispose();
+          };
+          if (Array.isArray(child.material)) child.material.forEach(disposeMaterial);
+          else disposeMaterial(child.material);
         }
       });
     }
