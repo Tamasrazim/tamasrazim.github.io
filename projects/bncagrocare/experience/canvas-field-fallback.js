@@ -76,6 +76,7 @@
       size: .72 + random() * .62,
       shade: random()
     }));
+    const sortedPlanetPlants = planetPlants.slice().sort((a, b) => a.z - b.z);
     const plotShapes = [
       [[-.84,-.42],[-.62,-.78],[-.24,-.7],[-.1,-.42],[-.35,-.2],[-.72,-.22]],
       [[-.03,-.8],[.32,-.83],[.62,-.57],[.48,-.27],[.12,-.31],[-.12,-.48]],
@@ -160,7 +161,8 @@
       ctx.quadraticCurveTo(lean * .35, -stemHeight * .52, lean, -stemHeight);
       ctx.stroke();
 
-      for (let leaf = 0; leaf < 4; leaf++) {
+      const leafCount = scale < 9 ? 1 : scale < 20 ? 2 : 4;
+      for (let leaf = 0; leaf < leafCount; leaf++) {
         const side = leaf % 2 ? 1 : -1;
         const t = .2 + Math.floor(leaf / 2) * .23 + (leaf % 2) * .045;
         const leafY = -stemHeight * t;
@@ -194,8 +196,9 @@
       ctx.moveTo(lean, flowerY + stemHeight * .07);
       ctx.quadraticCurveTo(lean + scale * .02, flowerY - scale * .12, lean, flowerY - scale * .28);
       ctx.stroke();
-      for (let bloom = 0; bloom < plant.bloomCount; bloom++) {
-        const t = bloom / Math.max(1, plant.bloomCount - 1);
+      const flowerCount = scale < 9 ? 2 : scale < 20 ? 4 : plant.bloomCount;
+      for (let bloom = 0; bloom < flowerCount; bloom++) {
+        const t = bloom / Math.max(1, flowerCount - 1);
         const bx = lean + Math.sin(plant.phase + bloom * 1.75) * scale * .045;
         const by = flowerY - scale * (.055 + t * .24);
         const r = Math.max(.9, scale * (.043 - t * .01));
@@ -346,9 +349,11 @@
         drawMiniTree(p.x, p.y - treeScale * .45, treeScale, tree.shade);
       });
 
-      const sortedPlants = planetPlants.slice().sort((a, b) => project(a.x, a.z).depth - project(b.x, b.z).depth);
-      sortedPlants.forEach(plant => {
+      sortedPlanetPlants.forEach(plant => {
         const p = project(plant.x, plant.z);
+        const screenX = centerX + p.x;
+        const screenY = centerY + p.y * .79;
+        if (screenX < -70 || screenX > width + 70 || screenY < -90 || screenY > height + 90) return;
         const plantScale = radius * (.014 + plant.height * .012) * plant.size;
         drawMiniPlant(p.x, p.y + radius * .008, plantScale, plant, time);
       });
