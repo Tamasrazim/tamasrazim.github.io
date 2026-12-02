@@ -1,12 +1,11 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
-
 /*
  * FRACTURE — Three.js model layer
  * Shares the game's existing WebGL2 context and depth buffer. The original
  * renderer remains responsible for terrain, physics and the 100-stage world.
  */
-(() => {
+(async () => {
   "use strict";
+  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
 
   const canvas = document.getElementById("c");
   const gl = canvas?.getContext("webgl2");
@@ -382,6 +381,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   window.dispatchEvent(new CustomEvent("fracture-three-ready", {
     detail: { version: THREE.REVISION }
   }));
-})();
+})().catch((error) => {
+  console.warn("FRACTURE Three.js models unavailable; retaining the original WebGL models.", error);
+  window.__fractureThreeModels = { ready: false, error: String(error) };
+});
 
 /* The game keeps its original WebGL renderer as a complete fallback if the CDN fails. */
