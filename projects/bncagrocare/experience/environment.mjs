@@ -531,17 +531,7 @@ export function createTerrain(THREE, random) {
     surface.add(tree);
   }
 
-  const slice = new THREE.Group();
-  slice.name = "BNC / Hidden Soil Profile (not in primary planet view)";
-  const clods = new THREE.Group();
-  clods.name = "BNC / Planet Ground Details";
-
-  return {
-    ground, outline, surface, slice, clods,
-    update() {
-      // The planet and its crops share one fixed coordinate frame.
-    }
-  };
+  return { ground, outline, surface };
 }
 
 export function createGrassGeometry(THREE, random) {
