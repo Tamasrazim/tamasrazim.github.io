@@ -170,7 +170,14 @@ try {
       load(index);
       place0(G.cp0);
     }, biome);
-    await page.waitForTimeout(90);
+    await page.waitForFunction(
+      index => {
+        const status = window.__fractureThreeModels?.status?.();
+        return status?.environmentStats?.biome === index && status.renderCalls > 0;
+      },
+      biome,
+      { timeout: 10000 }
+    );
     const sample = await page.evaluate(() => {
       const status = window.__fractureThreeModels.status();
       return {
@@ -193,7 +200,11 @@ try {
     load(0);
     place0(G.cp0);
   });
-  await page.waitForTimeout(90);
+  await page.waitForFunction(
+    () => window.__fractureThreeModels?.status?.().environmentStats?.biome === 0,
+    null,
+    { timeout: 10000 }
+  );
   assertClean("eight-biome environment rebuilds and stage restore");
 
   console.log("FRACTURE browser smoke: PASS");
