@@ -1,65 +1,10 @@
 "use strict";
-const CACHE_NAME="pyee-shell-v1";
-const SCOPE=self.registration.scope;
-const assetPaths=[
-  "./","./index.html","./style.css","./core.js","./levels.js","./game.js","./pwa.js",
-  "./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./privacy/index.html"
-];
-const assetUrls=assetPaths.map(path=>new URL(path,SCOPE).href);
-self.addEventListener("install",event=>{
-  event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE_NAME);
-    await cache.addAll(assetUrls);
-    await self.skipWaiting();
-  })());
-});
-self.addEventListener("activate",event=>{
-  event.waitUntil((async()=>{
-    const names=await caches.keys();
-    await Promise.all(names.filter(name=>name.startsWith("pyee-shell-")&&name!==CACHE_NAME).map(name=>caches.delete(name)));
-    await self.clients.claim();
-  })());
-});
-self.addEventListener("fetch",event=>{
-  const request=event.request;
-  if(request.method!=="GET")return;
-  const url=new URL(request.url);
-  const scopeUrl=new URL(SCOPE);
-  if(url.origin!==scopeUrl.origin||!url.pathname.startsWith(scopeUrl.pathname))return;
-
-  if(request.mode==="navigate"){
-    event.respondWith((async()=>{
-      const cache=await caches.open(CACHE_NAME);
-      try{
-        const fresh=await fetch(request);
-        if(fresh.ok)await cache.put(request,fresh.clone());
-        return fresh;
-      }catch(_){
-        const cached=await cache.match(request,{ignoreSearch:true});
-        if(cached)return cached;
-        const fallbackPath=url.pathname.endsWith("/privacy/")?"./privacy/index.html":"./index.html";
-        const fallback=await cache.match(new URL(fallbackPath,SCOPE).href);
-        return fallback||new Response("PYEE is offline. Reconnect once to load the game.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
-      }
-    })());
-    return;
-  }
-
-  event.respondWith((async()=>{
-    const cache=await caches.open(CACHE_NAME);
-    const cached=await cache.match(request,{ignoreSearch:true});
-    if(cached){
-      event.waitUntil(fetch(request).then(response=>{
-        if(response.ok) return cache.put(request,response.clone());
-      }).catch(()=>{}));
-      return cached;
-    }
-    try{
-      const fresh=await fetch(request);
-      if(fresh.ok)await cache.put(request,fresh.clone());
-      return fresh;
-    }catch(_){
-      return new Response("This PYEE resource is not available offline.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
-    }
-  })());
-});
+const CACHE_NAME="pyee-shell-v2",SCOPE=self.registration.scope,THREE_ORIGIN="https://cdn.jsdelivr.net",THREE_PATH="/npm/three@0.187.0/";
+const assets=["./","./index.html","./style.css","./core.js","./scene-core.js","./levels3d.js","./game3d.js","./pwa.js","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./privacy/index.html"].map(p=>new URL(p,SCOPE).href);
+self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await c.addAll(assets);await self.skipWaiting();})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{const names=await caches.keys();await Promise.all(names.filter(n=>n.startsWith("pyee-shell-")&&n!==CACHE_NAME).map(n=>caches.delete(n)));await self.clients.claim();})()));
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url),scope=new URL(SCOPE);
+if(u.origin===THREE_ORIGIN&&u.pathname.startsWith(THREE_PATH)){e.respondWith((async()=>{const c=await caches.open(CACHE_NAME),hit=await c.match(r);if(hit)return hit;const fresh=await fetch(r);if(fresh.ok)await c.put(r,fresh.clone());return fresh;})());return;}
+if(u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+if(r.mode==="navigate"){e.respondWith((async()=>{const c=await caches.open(CACHE_NAME);try{const fresh=await fetch(r);if(fresh.ok)await c.put(r,fresh.clone());return fresh;}catch(_){const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;const p=u.pathname.endsWith("/privacy/")?"./privacy/index.html":"./index.html";return await c.match(new URL(p,SCOPE).href)||new Response("PYEE is offline. Reconnect once to load the game.",{status:503});}})());return;}
+e.respondWith((async()=>{const c=await caches.open(CACHE_NAME),hit=await c.match(r,{ignoreSearch:true});if(hit){e.waitUntil(fetch(r).then(x=>x.ok&&c.put(r,x.clone())).catch(()=>{}));return hit;}try{const fresh=await fetch(r);if(fresh.ok)await c.put(r,fresh.clone());return fresh;}catch(_){return new Response("This PYEE resource is not available offline.",{status:503});}})());});

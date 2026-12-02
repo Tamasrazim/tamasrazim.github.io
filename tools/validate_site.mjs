@@ -168,7 +168,9 @@ for(const file of [
   'assets/js/boot.js',
   'assets/js/site.js',
   'assets/js/motion-core.js',
-  'projects/pyee/game.js',
+  'projects/pyee/game3d.js',
+  'projects/pyee/scene-core.js',
+  'projects/pyee/levels3d.js',
   'projects/pyee/pwa.js',
   'projects/pyee/sw.js',
   'projects/trilyva/renderer/media-stack.js',
@@ -271,17 +273,17 @@ for(const route of readmeSiteRoutes) {
 
 must(hub.includes('type="application/ld+json"'),'project directory exposes CollectionPage schema');
 const pyeePage=read('projects/pyee/index.html');
-const pyeeGame=read('projects/pyee/game.js');
-must(pyeePage.includes('PYEE')&&pyeePage.includes('gameCanvas')&&pyeePage.includes('angleInput')&&pyeePage.includes('powerInput'),'PYEE page includes its playable canvas and accessible aim controls');
-must(pyeeGame.includes('const W=1100')&&pyeeGame.includes('function aimAt(')&&pyeeGame.includes('function arc('),'PYEE has its slingshot aiming and ballistic trajectory systems');
-must(pyeeGame.includes('function stream(){')&&pyeeGame.includes('ctx.lineWidth=7.2')&&pyeeGame.includes('s.shotAngle=s.angle'),'PYEE renders a continuous animated liquid stream with a captured launch trajectory');
-const pyeeCore=read('projects/pyee/core.js');
-const pyeeLevels=read('projects/pyee/levels.js');
-must(pyeeGame.includes('CORE.stepProjectile')&&pyeeGame.includes('CORE.constants.fixedStep'),'PYEE uses a shared fixed-step simulation core');
-must(pyeeCore.includes('function windAt(')&&pyeeCore.includes('function hitsTarget(')&&pyeeCore.includes('function scoreForClear('),'PYEE core contains wind, collision and scoring rules');
-must(pyeeLevels.includes('THE FINAL FLUSH')&&pyeeLevels.includes('CROSSWIND MAZE'),'PYEE ships the full campaign data separately from its renderer');
-must(pyeePage.includes('./core.js')&&pyeePage.includes('./levels.js'),'PYEE loads its portable rules and room data before the browser renderer');
+const pyeeGame=read('projects/pyee/game3d.js');
+const pyeeScene=read('projects/pyee/scene-core.js');
+const pyeeLevels=read('projects/pyee/levels3d.js');
+must(pyeePage.includes('id="threeStage"')&&pyeePage.includes('type="module" src="./game3d.js"'),'PYEE launches its 3D scene as an ES module');
+must(pyeeGame.includes('new THREE.WebGLRenderer')&&pyeeGame.includes('PerspectiveCamera')&&pyeeGame.includes('TubeGeometry'),'PYEE uses a perspective WebGL renderer and 3D stream geometry');
+must(pyeeGame.includes('requestPointerLock')&&pyeeGame.includes('movementX')&&pyeeGame.includes('KeyW'),'PYEE has keyboard movement and mouse-look controls');
+must(pyeeScene.includes('function stepPlayer(')&&pyeeScene.includes('function hitsBowl(')&&pyeeScene.includes('function streamPath('),'PYEE has portable 3D movement and stream physics');
+must(pyeeLevels.includes('THE FINAL FLUSH')&&pyeeLevels.includes('CROSSWIND MAZE'),'PYEE defines the 3D ten-room campaign');
+must(pyeePage.includes('WASD')&&pyeePage.includes('MOUSE')&&pyeePage.includes('mobileMove'),'PYEE documents keyboard, mouse and touch controls');
 execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/core.test.cjs')]);
+execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/scene-core.test.cjs')]);
 execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/browser-smoke.cjs')]);
 execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/pwa.test.cjs')]);
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
