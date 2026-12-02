@@ -27,7 +27,7 @@ The overview page links to the playable build at `FRACTURE.html`. The `play.html
 - A finite 12-round magazine and reserve ammunition, two dash charges, and two EMP charges. Kills restore stability, ammunition, and a dash charge, helping aggressive play sustain itself.
 - Suit stability, checkpoints, collectible shards, supply caches, three lives in Standard mode, and one life in Hardcore mode. Passive stability drain and incoming damage are tuned to leave more room to recover.
 - A 100-stage selector, local campaign records, seven achievements, rank scoring, and a final campaign-completion state.
-- Eight biome variations with procedural scenery, sky treatment, fog, and ambient weather.
+- Eight biome variations with distinct terrain palettes, distant ridgelines, trees, ground cover, fog, sky treatment, and ambient weather.
 
 ## Renderer
 
@@ -40,10 +40,11 @@ The game uses its own WebGL2 renderer. It is a real 3D perspective scene, not a 
 - Pulse-rifle tracers and hit / kill markers make shots easier to read; sentry destruction adds a particle burst and rewards.
 - Animated biome skies and GPU-batched snow, ember, spore, and dust particles.
 - Procedural landmarks, environmental props, animated hazards, weapon recoil, muzzle flash, impact particles, and EMP effects.
-- A lightweight 3D menu scene keeps the intro and menu responsive without rendering the full campaign environment behind the overlays.
-- Three.js r187 models: a detailed first-person pulse rifle, hovering armoured sentry drones, and type-specific reinforced supply crates.
+- Procedural Three.js terrain shelves replace flat block visuals with textured soil, rocky cutaways, scattered stones, biome grass, tree silhouettes, and distant mountain ridges. The existing platform collision data remains in place, so this is a visual terrain rebuild rather than a new physics engine.
+- The first-person service rifle uses machined receiver profiles, a vented handguard, optic glass, barrel and muzzle hardware, a removable magazine, textured polymer grip and stock, recoil, and reload motion.
+- Three.js r187 also renders sentry drones and type-specific reinforced supply crates. The menu remains on the lightweight custom renderer until a stage starts.
 
-The world geometry, materials, level generation and physics remain in the custom WebGL2 renderer. The weapon, sentry drones and supply crates are rendered by Three.js r187 on the same WebGL2 context and depth buffer, so they are occluded by the world rather than placed on a separate overlay canvas. Three.js is loaded from a version-pinned jsDelivr module; an unavailable CDN leaves the original WebGL weapon/sentry fallback playable. No account, backend or build step is required.
+Movement and collision still use the original deterministic platform data. Three.js r187 draws biome-specific terrain surfaces and scenery, the first-person rifle, sentries and supply crates on the same WebGL2 context and depth buffer. The world renderer rebinds its program, textures and depth state each frame before drawing to prevent state leakage between renderers. Three.js is loaded from a version-pinned jsDelivr module; an unavailable CDN leaves the original WebGL fallback playable. No account, backend or build step is required.
 
 ## Controls
 
@@ -74,7 +75,7 @@ Campaign progress, settings, achievements, and records are stored in browser loc
 
 ## Browser smoke test
 
-The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, rifle/sentry/crate model creation, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
+The Playwright smoke test checks the WebGL2 boot path, both texture atlases, Three.js r187 initialization, detailed rifle mesh count, terrain shelf generation and visibility, terrain detail instances, sentry/crate model creation, WebGL error state, first-stage onboarding copy, crosshair rendering, sprint response, weapon fire and camera shake, pause/resume, all 100 stage-select entries, and launching a stage from the selector.
 
 ```bash
 npm install --no-save playwright
