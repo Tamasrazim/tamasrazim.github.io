@@ -308,7 +308,7 @@
 
     const renderer = new THREE.WebGPURenderer({
       canvas,
-      antialias: false,
+      antialias: true,
       alpha: false,
       powerPreference: "high-performance",
       forceWebGL: false
@@ -320,7 +320,7 @@
     scene.fog = new THREE.FogExp2(0xc5bdab, 0.00345);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 520);
     camera.position.set(0, 3.25, 10.8);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -336,7 +336,7 @@
     sun.position.set(-38, 58, -62);
     sun.target.position.set(0, 0, -45);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(4096, 4096);
     sun.shadow.camera.left = -78;
     sun.shadow.camera.right = 78;
     sun.shadow.camera.top = 64;
@@ -388,6 +388,35 @@
     const pollen = detail.createPollen(THREE, random);
     scene.add(pollen.points);
 
+    // Three.js r180 WebGPU depth-of-field pipeline. If the post-processing
+    // addon cannot load, the normal renderer remains available.
+    let postProcessing = null;
+    let focusDistanceNode = null;
+    let focalLengthNode = null;
+    let bokehScaleNode = null;
+    try {
+      const [tsl, dofModule] = await Promise.all([
+        import("three/tsl"),
+        import("three/addons/tsl/display/DepthOfFieldNode.js")
+      ]);
+      const scenePass = tsl.pass(scene, camera);
+      focusDistanceNode = tsl.uniform(7);
+      focalLengthNode = tsl.uniform(22);
+      bokehScaleNode = tsl.uniform(1.05);
+      const dofPass = dofModule.dof(
+        scenePass.getTextureNode(),
+        scenePass.getViewZNode(),
+        focusDistanceNode,
+        focalLengthNode,
+        bokehScaleNode
+      );
+      postProcessing = new THREE.PostProcessing(renderer);
+      postProcessing.outputNode = dofPass;
+    } catch (error) {
+      console.warn("BNC depth-of-field is unavailable; using the standard field renderer.", error);
+    }
+
+    const focusTarget = new THREE.Vector3();
     const cameraKeys = [
       { at: 0, pos: [0, 2.55, 8.2], target: [0, 1.35, 1.2] },
       { at: .15, pos: [-1.8, 3.1, 10.4], target: [0, 1.05, -9] },
@@ -412,7 +441,7 @@
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.fov = window.innerWidth < 700 ? 43 : 39;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
     function sampleCamera(t) {
@@ -463,6 +492,12 @@
         pose.pos[2]
       );
       camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
+      if (focusDistanceNode) {
+        focusTarget.set(pose.target[0], pose.target[1], pose.target[2]);
+        focusDistanceNode.value = camera.position.distanceTo(focusTarget);
+        focalLengthNode.value = lerp(22, 96, scrollProgress);
+        bokehScaleNode.value = lerp(1.05, .58, scrollProgress);
+      }
       plant.rotation.y = reduced ? 0 : .04 * Math.sin(drift * .25);
       plant.userData.leaves.forEach((leaf, index) => {
         const amount = reduced ? 0 :
@@ -487,7 +522,17 @@
       pollen.update(drift, reduced);
       sun.intensity = 3.35 + (reduced ? 0 : Math.sin(drift * .12) * .035);
       skyFill.intensity = .52 + (reduced ? 0 : Math.sin(drift * .1 + 1.4) * .018);
-      renderer.render(scene, camera);
+      if (postProcessing) {
+        try {
+          postProcessing.render();
+        } catch (error) {
+          console.warn("BNC depth-of-field render failed; switching to direct rendering.", error);
+          postProcessing = null;
+          renderer.render(scene, camera);
+        }
+      } else {
+        renderer.render(scene, camera);
+      }
     }
     function startRendering() {
       if (running || document.hidden || graphicsFailed) return;
@@ -529,8 +574,9 @@
     startRendering();
     window.__BNC_FIELD_EXPERIENCE__ = {
       renderer, backend: "Three.js WebGPU", scene, camera, plant, mustardField, grass: grass.near,
-      atmosphere, terrain, fieldDetails,
+      atmosphere, terrain, fieldDetails, postProcessing,
       get progress() { return scrollProgress; },
+      get depthOfFieldEnabled() { return !!postProcessing; },
       get running() { return running; }
     };
   }
