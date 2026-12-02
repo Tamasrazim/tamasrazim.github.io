@@ -115,6 +115,7 @@ try {
   assert(modelStatus.sentinelModels >= 2, "Three.js sentinel models were not built.");
   assert(modelStatus.supplyCrates >= 2, "Three.js supply crates were not built.");
   assert(modelStatus.rifleParts >= 8, `The rifle material batches are missing: ${modelStatus.rifleParts} parts.`);
+  assert(modelStatus.renderCalls <= 250, `Static model geometry is not batched efficiently: ${modelStatus.renderCalls} Three.js draw calls.`);
   assert(modelStatus.terrainTiles >= 10, `Terrain shelves were not generated: ${modelStatus.terrainTiles}.`);
   assert(modelStatus.terrainVisible >= 10, `Terrain shelves are not visible: ${modelStatus.terrainVisible}.`);
   assert(modelStatus.rockInstances > 0, "Natural terrain detail instances were not generated.");
