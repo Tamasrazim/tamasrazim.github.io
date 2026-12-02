@@ -537,9 +537,9 @@ export function createGrassField(THREE, parent, random) {
           const x = base[offset], z = base[offset + 2];
           const phase = base[offset + 10];
           const strength = base[offset + 11];
-          const wave = fieldWind(t * .78 + phase + z * .032 + x * .012);
+          const wave = reducedMotion ? 0 : fieldWind(t * .78 + phase + z * .032 + x * .012);
           const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .011 - x * .006));
-          const bend = reducedMotion ? 0 : wave * amplitude * strength * gust;
+          const bend = wave * amplitude * strength * gust;
           windEuler.set(bend * .42, wave * .008 * strength, bend);
           windQuaternion.setFromEuler(windEuler);
 
@@ -1449,9 +1449,9 @@ export function createMustardField(THREE, parent, random) {
         const phase = leafBase[offset + 10];
         const strength = leafBase[offset + 11];
         const x = leafBase[offset], z = leafBase[offset + 2];
-        const travellingWave = wind(t * .78 + phase + z * .034 + x * .013);
+        const travellingWave = reducedMotion ? 0 : wind(t * .78 + phase + z * .034 + x * .013);
         const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .012 - x * .006));
-        const sway = reducedMotion ? 0 : travellingWave * .052 * strength * gust;
+        const sway = travellingWave * .052 * strength * gust;
         windEuler.set(
           travellingWave * .009 * strength * gust,
           travellingWave * .012 * strength,
