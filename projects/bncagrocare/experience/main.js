@@ -317,7 +317,7 @@
 
     const scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0xb5c0b3, 0.0032);
+    scene.fog = new THREE.FogExp2(0xc5bdab, 0.00345);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 520);
     camera.position.set(0, 3.25, 10.8);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -330,9 +330,11 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
 
-    scene.add(new THREE.HemisphereLight(0xdceaf0, 0x554633, 1.42));
-    const sun = new THREE.DirectionalLight(0xffe2b5, 3.4);
+    scene.add(new THREE.HemisphereLight(0xe3edf0, 0x5a4937, 1.24));
+
+    const sun = new THREE.DirectionalLight(0xffe2bd, 3.35);
     sun.position.set(-38, 58, -62);
+    sun.target.position.set(0, 0, -45);
     sun.castShadow = true;
     sun.shadow.mapSize.set(4096, 4096);
     sun.shadow.camera.left = -78;
@@ -341,11 +343,25 @@
     sun.shadow.camera.bottom = -64;
     sun.shadow.camera.near = .5;
     sun.shadow.camera.far = 260;
+    sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.bias = -0.00012;
     sun.shadow.normalBias = 0.028;
-    sun.shadow.radius = 2;
-    scene.add(sun);
-    const detail = await import("./environment.mjs?v=20261202-24");
+    sun.shadow.radius = 2.6;
+    scene.add(sun, sun.target);
+
+    const skyFill = new THREE.DirectionalLight(0xd5e3d9, .52);
+    skyFill.position.set(48, 25, -8);
+    skyFill.target.position.set(0, 0, -48);
+    skyFill.castShadow = false;
+    scene.add(skyFill, skyFill.target);
+
+    const warmRim = new THREE.DirectionalLight(0xffd8a2, .24);
+    warmRim.position.set(-12, 18, -156);
+    warmRim.target.position.set(0, 1, -72);
+    warmRim.castShadow = false;
+    scene.add(warmRim, warmRim.target);
+
+    const detail = await import("./environment.mjs?v=20261202-25");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -462,9 +478,11 @@
       });
       atmosphere.update(drift, reduced);
       mustardField.update(drift, reduced);
-      grass.update(drift);
+      grass.update(drift, reduced);
       fieldDetails.update(drift, reduced);
       pollen.update(drift, reduced);
+      sun.intensity = 3.35 + (reduced ? 0 : Math.sin(drift * .12) * .035);
+      skyFill.intensity = .52 + (reduced ? 0 : Math.sin(drift * .1 + 1.4) * .018);
       renderer.render(scene, camera);
     }
     function startRendering() {
