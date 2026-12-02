@@ -999,7 +999,7 @@ export function createMustardField(THREE, parent, random) {
 
       const leafHeights = [.13, .22, .34, .46, .58, .68];
       for (let leaf = 0; leaf < leavesPerPlant; leaf++) {
-        const angle = yaw + leaf * (Math.PI * 2 / leavesPerPlant) + (random() - .5) * .48;
+        const angle = leaf * (Math.PI * 2 / leavesPerPlant) + (random() - .5) * .48;
         const t = leaf / (leavesPerPlant - 1);
         const leafHeight = height * leafHeights[leaf];
         const length = (.78 - t * .28) * (.8 + random() * .42);
