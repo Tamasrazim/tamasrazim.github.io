@@ -365,7 +365,7 @@
 
     const atmosphere = detail.createAtmosphere(THREE, scene, random);
     const terrain = detail.createTerrain(THREE, random);
-    world.add(terrain.outline, terrain.ground, terrain.surface, terrain.slice, terrain.clods);
+    world.add(terrain.outline, terrain.ground, terrain.surface);
 
     const mustardField = detail.createMustardField(THREE, world, random);
     const grass = detail.createGrassField(THREE, world, random);
@@ -471,7 +471,6 @@
       mustardField.update(drift, reduced);
       grass.update(drift);
       fieldDetails.update(drift, reduced);
-      terrain.update(scrollProgress);
       pollen.update(drift, reduced);
       renderer.render(scene, camera);
     }
