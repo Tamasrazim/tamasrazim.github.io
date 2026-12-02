@@ -580,6 +580,16 @@
   const environmentObjects = [];
   let terrainStageKey = "";
   let terrainBuilds = 0;
+  const windmillRotors = [];
+  let environmentStats = {
+    buildings: 0,
+    buildingWindows: 0,
+    towers: 0,
+    ruins: 0,
+    windmills: 0,
+    grassPatches: 0,
+    landmarks: 0
+  };
   const detailCapacity = 2500;
   const grassGeo = new THREE.ConeGeometry(0.047, 0.34, 4);
   grassGeo.translate(0, 0.17, 0);
@@ -626,6 +636,16 @@
       });
     }
     environmentObjects.length = 0;
+    windmillRotors.length = 0;
+    environmentStats = {
+      buildings: 0,
+      buildingWindows: 0,
+      towers: 0,
+      ruins: 0,
+      windmills: 0,
+      grassPatches: 0,
+      landmarks: 0
+    };
     for (const root of terrainRoots) {
       scene.remove(root);
       root.traverse((object) => {
@@ -769,11 +789,315 @@
     if (landscape.instanceColor) landscape.instanceColor.needsUpdate = true;
     scene.add(landscape, mountains);
     environmentObjects.push(landscape, mountains);
+
+    /*
+     * Biome architecture pass.
+     * The level generator already supplies seeded building, ruin, windmill and
+     * landmark records. Convert those records into a small set of instanced
+     * geometry batches instead of leaving those prop families as invisible data.
+     */
+    const buildingProps = props.filter((p) => p.type === "building");
+    const towerProps = props.filter((p) => p.type === "tower");
+    const ruinProps = props.filter((p) => p.type === "ruin");
+    const windmillProps = props.filter((p) => p.type === "windmill");
+    const grassProps = props.filter((p) => p.type === "grass");
+    const landmarkProps = props.filter((p) => [
+      "skycrane", "rootgate", "solararray", "crystalspine", "fracturedobelisk", "stonearch"
+    ].includes(p.type));
+
+    const buildingBodies = [];
+    const buildingRoofs = [];
+    const buildingWindows = [];
+    const towerBodies = [];
+    const towerCaps = [];
+    const ruinPillars = [];
+    const ruinLintels = [];
+    const windmillTowers = [];
+    const windmillNacelles = [];
+    const fieldGrass = [];
+    const landmarkPillars = [];
+    const landmarkBeams = [];
+    const landmarkPanels = [];
+    const landmarkSpines = [];
+    const landmarkCables = [];
+
+    const rotatedOffset = (prop, lx, lz) => {
+      const yaw = prop.r || 0;
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      return {
+        x: prop.x + lx * c + lz * s,
+        z: prop.z - lx * s + lz * c
+      };
+    };
+    const addBoxDef = (list, prop, lx, ly, lz, sx, sy, sz, color, yaw = prop.r || 0) => {
+      const point = rotatedOffset(prop, lx, lz);
+      list.push({
+        x: point.x, y: prop.y + ly, z: point.z,
+        scale: [sx, sy, sz], rotation: [0, yaw, 0], color
+      });
+    };
+
+    for (const prop of buildingProps) {
+      const width = Math.max(2.8, (prop.s || 2.5) * 1.9);
+      const depth = Math.max(2.4, (prop.s || 2.5) * 1.5);
+      const height = Math.max(4.5, prop.h || 7);
+      const yaw = prop.r || 0;
+      buildingBodies.push({
+        x: prop.x, y: prop.y + height * 0.5, z: prop.z,
+        scale: [width, height, depth], rotation: [0, yaw, 0], color: prop.col || 0x3b4852
+      });
+      buildingRoofs.push({
+        x: prop.x, y: prop.y + height + 0.08, z: prop.z,
+        scale: [width * 1.07, 0.18, depth * 1.07], rotation: [0, yaw, 0], color: prop.col2 || 0x65727a
+      });
+
+      const rows = Math.max(2, Math.min(5, Math.floor(height / 2.4)));
+      for (let row = 0; row < rows; row++) {
+        const y = height * (0.2 + row * 0.66 / Math.max(1, rows - 1));
+        for (let col = 0; col < 3; col++) {
+          const x = (col - 1) * width * 0.27;
+          for (const side of [-1, 1]) {
+            const point = rotatedOffset(prop, x, side * (depth * 0.5 + 0.018));
+            buildingWindows.push({
+              x: point.x, y: prop.y + y, z: point.z,
+              scale: [width * 0.145, 0.38, 0.045], rotation: [0, yaw, 0],
+              color: row % 2 ? 0x8bc9d7 : 0xe2b875
+            });
+          }
+        }
+      }
+    }
+
+    for (const prop of towerProps) {
+      const size = Math.max(1.2, prop.s || 1.5);
+      const height = Math.max(5, prop.h || 8);
+      towerBodies.push({
+        x: prop.x, y: prop.y + height * 0.5, z: prop.z,
+        scale: [size * 1.35, height, size * 1.35],
+        rotation: [0, prop.r || 0, 0], color: prop.col || 0x394d60
+      });
+      towerCaps.push({
+        x: prop.x, y: prop.y + height + 0.12, z: prop.z,
+        scale: [size * 1.65, 0.28, size * 1.65],
+        rotation: [0, prop.r || 0, 0], color: prop.col2 || 0x9db8c4
+      });
+    }
+
+    for (const prop of ruinProps) {
+      const size = Math.max(1.2, prop.s || 1.5);
+      const height = Math.max(3, prop.h || 4);
+      const yaw = prop.r || 0;
+      for (const side of [-1, 1]) {
+        const point = rotatedOffset(prop, side * size * 0.58, 0);
+        ruinPillars.push({
+          x: point.x, y: prop.y + height * (side < 0 ? 0.42 : 0.34), z: point.z,
+          scale: [size * 0.27, height * (side < 0 ? 0.84 : 0.68), size * 0.27],
+          rotation: [0, yaw + side * 0.035, side * 0.035], color: prop.col || 0x66584d
+        });
+      }
+      addBoxDef(ruinLintels, prop, 0, height * 0.83, 0, size * 1.55, size * 0.2, size * 0.34, prop.col2 || 0xa48e76);
+      addBoxDef(ruinLintels, prop, -size * 0.28, height * 0.98, size * 0.05, size * 0.55, size * 0.15, size * 0.36, prop.col || 0x66584d, yaw - 0.16);
+    }
+
+    for (const prop of windmillProps) {
+      const size = Math.max(1, prop.s || 1.35);
+      const height = Math.max(6, prop.h || 8);
+      windmillTowers.push({
+        x: prop.x, y: prop.y + height * 0.47, z: prop.z,
+        scale: [size * 0.26, height * 0.94, size * 0.26],
+        rotation: [0, prop.r || 0, 0], color: prop.col || 0x69747a
+      });
+      windmillNacelles.push({
+        x: prop.x, y: prop.y + height * 0.91, z: prop.z,
+        scale: [size * 0.5, size * 0.32, size * 0.95],
+        rotation: [0, prop.r || 0, 0], color: prop.col2 || 0xc3d0d4
+      });
+
+      const rotor = new THREE.Group();
+      rotor.name = "FRACTURE / windmill rotor";
+      const shape = new THREE.Shape();
+      const bladeCount = 3;
+      for (let blade = 0; blade < bladeCount; blade++) {
+        const angle = (blade / bladeCount) * Math.PI * 2;
+        const points = [
+          [0.08, 0.07], [0.19, 0.22], [0.11, 1.52], [-0.09, 1.43], [-0.16, 0.25]
+        ].map(([x, y]) => [
+          Math.cos(angle) * x - Math.sin(angle) * y,
+          Math.sin(angle) * x + Math.cos(angle) * y
+        ]);
+        shape.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
+        shape.closePath();
+      }
+      const rotorGeometry = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.09, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.018, bevelThickness: 0.018
+      });
+      rotorGeometry.translate(0, 0, -0.045);
+      const rotorMaterial = new THREE.MeshStandardMaterial({
+        color: prop.col2 || 0xa9c8d6, metalness: 0.56, roughness: 0.4, side: THREE.DoubleSide
+      });
+      const blades = new THREE.Mesh(rotorGeometry, rotorMaterial);
+      const hubGeometry = new THREE.SphereGeometry(0.16, 12, 8);
+      const hubMaterial = new THREE.MeshStandardMaterial({ color: 0x68757b, metalness: 0.72, roughness: 0.32 });
+      const hub = new THREE.Mesh(hubGeometry, hubMaterial);
+      rotor.add(blades, hub);
+      rotor.position.set(prop.x, prop.y + height * 0.91, prop.z);
+      rotor.rotation.y = prop.r || 0;
+      scene.add(rotor);
+      environmentObjects.push(rotor);
+      windmillRotors.push({ root: rotor, speed: 0.52 + size * 0.045, phase: prop.r || 0 });
+    }
+
+    for (const prop of grassProps) {
+      const bladeCount = 9;
+      const rand = seeded(Math.round((prop.x * 31 + prop.z * 17 + prop.s * 101) * 1000));
+      for (let blade = 0; blade < bladeCount; blade++) {
+        const angle = rand() * Math.PI * 2;
+        const radius = rand() * (prop.s || 1);
+        const height = Math.max(0.45, (prop.h || 2) * (0.48 + rand() * 0.62));
+        fieldGrass.push({
+          x: prop.x + Math.cos(angle) * radius,
+          y: prop.y + height * 0.42,
+          z: prop.z + Math.sin(angle) * radius,
+          scale: [0.12 + rand() * 0.1, height, 0.12 + rand() * 0.1],
+          rotation: [0, angle, (rand() - 0.5) * 0.16],
+          color: prop.col2 || prop.col || 0x9c9a55
+        });
+      }
+    }
+
+    for (const prop of landmarkProps) {
+      const size = Math.max(1.1, prop.s || 2);
+      const height = Math.max(6, prop.h || 10);
+      const yaw = prop.r || 0;
+
+      if (prop.type === "skycrane") {
+        landmarkPillars.push({
+          x: prop.x, y: prop.y + height * 0.5, z: prop.z,
+          scale: [size * 0.16, height, size * 0.16], rotation: [0, yaw, 0], color: prop.col || 0x354b60
+        });
+        addBoxDef(landmarkBeams, prop, 0, height * 0.78, 0, height * 1.05, size * 0.18, size * 0.22, prop.col2 || 0x78b9c8);
+        for (const side of [-1, 1]) {
+          addBoxDef(landmarkCables, prop, side * height * 0.42, height * 0.43, 0, 0.055, height * 0.69, 0.055, 0x5d707c);
+        }
+      } else if (prop.type === "rootgate" || prop.type === "stonearch") {
+        for (const side of [-1, 1]) {
+          const point = rotatedOffset(prop, side * size * 0.72, 0);
+          landmarkPillars.push({
+            x: point.x, y: prop.y + height * 0.43, z: point.z,
+            scale: [size * (prop.type === "rootgate" ? 0.3 : 0.39), height * 0.86, size * 0.35],
+            rotation: [0, yaw + side * 0.035, side * (prop.type === "rootgate" ? 0.12 : 0.025)],
+            color: prop.col || 0x3f5144
+          });
+        }
+        addBoxDef(landmarkBeams, prop, 0, height * 0.87, 0, size * 1.9, size * 0.3, size * 0.42, prop.col2 || 0x8b9a72);
+      } else if (prop.type === "solararray") {
+        landmarkPillars.push({
+          x: prop.x, y: prop.y + height * 0.43, z: prop.z,
+          scale: [size * 0.12, height * 0.86, size * 0.12],
+          rotation: [0, yaw, 0], color: prop.col || 0x5d5133
+        });
+        addBoxDef(landmarkPanels, prop, 0, height * 0.66, 0, size * 2.05, height * 0.35, 0.16, 0x456174, yaw + 0.16);
+        addBoxDef(landmarkBeams, prop, 0, height * 0.43, 0, size * 1.45, 0.12, 0.16, 0xc4ae73);
+      } else if (prop.type === "crystalspine" || prop.type === "fracturedobelisk") {
+        const count = prop.type === "crystalspine" ? 4 : 1;
+        for (let spike = 0; spike < count; spike++) {
+          const spread = (spike - (count - 1) * 0.5) * size * 0.42;
+          const point = rotatedOffset(prop, spread, (spike % 2) * size * 0.12);
+          landmarkSpines.push({
+            x: point.x, y: prop.y + height * (spike === 0 ? 0.48 : 0.38), z: point.z,
+            scale: [size * (spike === 0 ? 0.52 : 0.3), height * (spike === 0 ? 0.96 : 0.7), size * 0.44],
+            rotation: [0, yaw + spike * 0.24, spike === 0 ? 0.06 : (spike % 2 ? 0.12 : -0.12)],
+            color: prop.col2 || 0x91cbd9
+          });
+        }
+      }
+      environmentStats.landmarks++;
+    }
+
+    const addEnvironmentBatch = (name, geometry, material, definitions) => {
+      if (!definitions.length) {
+        geometry.dispose();
+        material.dispose();
+        return 0;
+      }
+      const batch = new THREE.InstancedMesh(geometry, material, definitions.length);
+      batch.name = "FRACTURE / " + name;
+      batch.frustumCulled = false;
+      for (let i = 0; i < definitions.length; i++) {
+        const item = definitions[i];
+        dummy.position.set(item.x, item.y, item.z);
+        dummy.rotation.set(
+          item.rotation?.[0] || 0,
+          item.rotation?.[1] || 0,
+          item.rotation?.[2] || 0
+        );
+        dummy.scale.fromArray(item.scale || [1, 1, 1]);
+        dummy.updateMatrix();
+        batch.setMatrixAt(i, dummy.matrix);
+        if (item.color != null) batch.setColorAt(i, new THREE.Color(item.color));
+      }
+      batch.count = definitions.length;
+      batch.instanceMatrix.needsUpdate = true;
+      if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+      scene.add(batch);
+      environmentObjects.push(batch);
+      return definitions.length;
+    };
+
+    const concreteMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, map: noiseTexture("#4a555d", (view.level + 1) * 71, 2),
+      roughness: 0.91, metalness: 0.06
+    });
+    const glassMaterial = new THREE.MeshStandardMaterial({
+      color: 0x8ac9d7, emissive: 0x183c49, emissiveIntensity: 0.45,
+      metalness: 0.3, roughness: 0.22
+    });
+    const roofMaterial = new THREE.MeshStandardMaterial({ color: 0x7d8586, roughness: 0.82, metalness: 0.16 });
+    const towerMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.12 });
+    const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.98, flatShading: true });
+    const grassMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, side: THREE.DoubleSide });
+    const beamMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, flatShading: true });
+    const panelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x466578, metalness: 0.65, roughness: 0.3, emissive: 0x0b1a22, emissiveIntensity: 0.28
+    });
+    const spineMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, metalness: 0.34, roughness: 0.28, flatShading: true
+    });
+
+    addEnvironmentBatch("building massing", new THREE.BoxGeometry(1, 1, 1), concreteMaterial, buildingBodies);
+    addEnvironmentBatch("building roof caps", new THREE.BoxGeometry(1, 1, 1), roofMaterial, buildingRoofs);
+    addEnvironmentBatch("building glazing", new THREE.BoxGeometry(1, 1, 1), glassMaterial, buildingWindows);
+    addEnvironmentBatch("industrial towers", new THREE.CylinderGeometry(0.56, 0.82, 1, 10, 1), towerMaterial, towerBodies);
+    addEnvironmentBatch("tower caps", new THREE.CylinderGeometry(0.76, 1.03, 1, 10, 1), roofMaterial, towerCaps);
+    addEnvironmentBatch("ruin columns", new THREE.CylinderGeometry(0.7, 1, 1, 7, 1), stoneMaterial, ruinPillars);
+    addEnvironmentBatch("ruin lintels", new THREE.BoxGeometry(1, 1, 1), beamMaterial, ruinLintels);
+    addEnvironmentBatch("windmill towers", new THREE.CylinderGeometry(0.7, 1, 1, 9, 1), towerMaterial, windmillTowers);
+    addEnvironmentBatch("windmill nacelles", new THREE.BoxGeometry(1, 1, 1), roofMaterial, windmillNacelles);
+    addEnvironmentBatch("field grass", new THREE.ConeGeometry(0.48, 1, 5), grassMaterial, fieldGrass);
+    addEnvironmentBatch("landmark pillars", new THREE.CylinderGeometry(0.7, 1, 1, 9, 1), stoneMaterial, landmarkPillars);
+    addEnvironmentBatch("landmark beams", new THREE.BoxGeometry(1, 1, 1), beamMaterial, landmarkBeams);
+    addEnvironmentBatch("solar panels", new THREE.BoxGeometry(1, 1, 1), panelMaterial, landmarkPanels);
+    addEnvironmentBatch("landmark spines", new THREE.ConeGeometry(0.72, 1, 7, 2), spineMaterial, landmarkSpines);
+    addEnvironmentBatch("landmark cables", new THREE.BoxGeometry(1, 1, 1), roofMaterial, landmarkCables);
+
+    environmentStats = {
+      buildings: buildingProps.length,
+      buildingWindows: buildingWindows.length,
+      towers: towerProps.length,
+      ruins: ruinProps.length,
+      windmills: windmillProps.length,
+      grassPatches: grassProps.length,
+      landmarks: landmarkProps.length
+    };
     terrainStageKey = String(view.level) + ":" + String((view.platforms || []).length) + ":" + String(biome);
     terrainBuilds++;
   }
 
   function syncTerrain(view) {
+    for (const rotor of windmillRotors) {
+      rotor.root.rotation.z = rotor.phase + (view.time || 0) * rotor.speed;
+    }
     const platforms = view.platforms || [];
     const biome = Math.max(0, Math.min(7, view.biome | 0));
     const key = String(view.level) + ":" + String(platforms.length) + ":" + String(biome);
@@ -939,6 +1263,7 @@
         rifleParts: rifleMeshCount,
         terrainTiles: terrainRoots.length,
         terrainBuilds,
+        environmentStats: { ...environmentStats },
         terrainVisible: terrainRoots.filter((root) => root.visible).length,
         grassInstances: grassInstances.count,
         rockInstances: rockInstances.count,
