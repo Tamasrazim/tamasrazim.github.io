@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>PYEE</title>
+<rect width="512" height="512" rx="112" fill="#090b0e"/>
+<rect x="42" y="42" width="428" height="428" rx="96" fill="#12191b" stroke="#d8ad43" stroke-width="7"/>
+<circle cx="256" cy="248" r="165" fill="none" stroke="#52605a" stroke-width="3" stroke-dasharray="3 13"/>
+<path d="M146 170 C190 186 219 221 243 267" fill="none" stroke="#f5d36b" stroke-width="16" stroke-linecap="round"/>
+<path d="M226 246 C236 263 246 282 256 300" fill="none" stroke="#e9ba43" stroke-width="10" stroke-linecap="round"/>
+<path d="M248 250 C263 224 272 201 283 178" fill="none" stroke="#ffdf79" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M256 300 C256 284 269 273 281 257 C295 278 307 291 307 307 C307 324 295 337 280 337 C265 337 256 323 256 300Z" fill="#e9ba43"/>
+<path d="M142 324 C142 310 157 299 174 299 H340 C358 299 372 310 372 325 C372 355 345 389 315 399 H201 C168 387 142 355 142 324Z" fill="#e8ede7"/>
+<path d="M169 321 H345 C340 350 321 373 298 381 H216 C191 373 174 350 169 321Z" fill="#56c6bd"/>
+<path d="M184 326 C213 334 298 334 328 326" fill="none" stroke="#f7fff5" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<path d="M168 401 C195 417 314 417 342 401" fill="none" stroke="#c6d1c8" stroke-width="11" stroke-linecap="round"/>
+<path d="M204 410 L198 437 M307 410 L314 437" fill="none" stroke="#87958c" stroke-width="12" stroke-linecap="round"/>
+<path d="M182 442 H330" fill="none" stroke="#e7ba42" stroke-width="11" stroke-linecap="round"/>
+<circle cx="143" cy="166" r="8" fill="#ffdf79"/><circle cx="283" cy="178" r="6" fill="#ffdf79"/>
+</svg>

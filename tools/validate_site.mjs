@@ -169,6 +169,8 @@ for(const file of [
   'assets/js/site.js',
   'assets/js/motion-core.js',
   'projects/pyee/game.js',
+  'projects/pyee/pwa.js',
+  'projects/pyee/sw.js',
   'projects/trilyva/renderer/media-stack.js',
   'asset-vault/js/app.js',
   'projects/bncagrocare/invoice/js/app.js'
@@ -177,7 +179,8 @@ for(const file of [
 for(const file of [
   'projects/trilyva/renderer/manifest.webmanifest',
   'asset-vault/manifest.webmanifest',
-  'projects/bncagrocare/invoice/manifest.webmanifest'
+  'projects/bncagrocare/invoice/manifest.webmanifest',
+  'projects/pyee/manifest.webmanifest'
 ]){
   JSON.parse(read(file));
   console.log('PASS',file+' is valid JSON');
@@ -280,6 +283,7 @@ must(pyeeLevels.includes('THE FINAL FLUSH')&&pyeeLevels.includes('CROSSWIND MAZE
 must(pyeePage.includes('./core.js')&&pyeePage.includes('./levels.js'),'PYEE loads its portable rules and room data before the browser renderer');
 execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/core.test.cjs')]);
 execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/browser-smoke.cjs')]);
+execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/pwa.test.cjs')]);
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
 must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
 const hubSchema=JSON.parse(hub.slice(hubSchemaStart+hubSchemaOpen.length,hubSchemaEnd));

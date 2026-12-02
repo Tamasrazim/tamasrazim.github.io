@@ -52,3 +52,18 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px}
 .game-tools>span:nth-child(2){order:3;width:100%}
 .game-tools button,.secondary-actions button,.overlay-actions button{min-height:44px}
 }
+
+.install-guide{display:grid;grid-template-columns:.7fr 1.3fr;gap:42px;padding:44px 0;border-bottom:1px solid #ffffff1b}
+.install-guide>div:first-child>span{color:#8e9994;font-size:8px;letter-spacing:.18em}
+.install-guide h2{font:700 clamp(24px,3.7vw,38px)/1.12 "Unbounded",sans-serif;letter-spacing:-.08em;margin:13px 0}
+.install-guide h2 em{font-style:normal;color:#89938d}
+.install-guide-copy p{max-width:700px;color:#a7b1aa;font-size:9px;line-height:2;margin:0}
+.install-guide-copy b{color:#f1d175;font-weight:600}
+.install-guide-copy small{display:inline-block;margin-top:14px;color:#8c9b91;font-size:7px;letter-spacing:.15em}
+.offline-status{color:#88bdb0;font-size:7px;letter-spacing:.1em;white-space:nowrap}
+.offline-status.offline{color:#e8bd5d}
+.offline-status.failed{color:#e7785d}
+#installButton[hidden]{display:none}
+#installButton{min-height:44px;padding:0 12px;border:1px solid #e7ba4280;background:#211d10;color:#ffda65;font-size:7px;letter-spacing:.12em;cursor:pointer}
+@media(max-width:760px){.install-guide{grid-template-columns:1fr;gap:16px;padding:38px 0}}
+@media(max-width:480px){.install-guide{padding:32px 0}.install-guide-copy p{font-size:8px}.offline-status{order:4;width:100%}}

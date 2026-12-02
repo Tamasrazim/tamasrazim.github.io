@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b0e"><meta name="color-scheme" content="dark"><meta name="author" content="Robiul Rumman Razim">
+<meta name="theme-color" content="#090b0e"><meta name="color-scheme" content="dark">
+<meta name="application-name" content="PYEE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><meta name="author" content="Robiul Rumman Razim">
 <meta name="description" content="PYEE is a silly physics arcade game. Pull back, aim the arc, dodge bathroom obstacles and land the golden stream in the toilet.">
 <link rel="canonical" href="https://tamasrazim.github.io/projects/pyee/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tamasrazim"><meta property="og:title" content="PYEE — Aim. Arc. Splash.">
@@ -18,7 +20,7 @@
 <section class="game-section" aria-label="PYEE game">
 <div class="scorebar"><div><span>ROOM</span><strong id="levelNumber">01 / 10</strong></div><div class="room"><span>LOCATION</span><strong id="levelName">FIRST STALL</strong></div><div><span>THREAT</span><strong id="difficultyLabel">ROOKIE</strong></div><div><span>SHOTS LEFT</span><strong id="shotsLeft">04</strong></div><div><span>SCORE</span><strong id="scoreValue">00000</strong></div><div><span>BEST</span><strong id="bestValue">00000</strong></div></div>
 <div class="level-track" id="levelTrack" aria-label="Ten-room campaign progress"></div>
-<div class="game-tools"><span>CAMPAIGN / 10 ROOMS</span><span id="roomRecord">ROOM PB / 0000 · 0 OF 3 STARS</span><div><button id="pauseButton" type="button" hidden>PAUSE</button><button id="soundButton" type="button" aria-pressed="true">SOUND ON</button></div></div>
+<div class="game-tools"><span>CAMPAIGN / 10 ROOMS</span><span id="roomRecord">ROOM PB / 0000 · 0 OF 3 STARS</span><span id="offlineStatus" class="offline-status" role="status">CHECKING OFFLINE</span><div><button id="installButton" type="button" hidden>INSTALL APP</button><button id="pauseButton" type="button" hidden>PAUSE</button><button id="soundButton" type="button" aria-pressed="true">SOUND ON</button></div></div>
 <div class="game-frame"><canvas id="gameCanvas" width="1100" height="620" tabindex="0" aria-label="Drag from the human character to aim, then release to send the stream past the obstacles and into the toilet.">Canvas is required to play PYEE.</canvas><div class="game-overlay" id="gameOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText" hidden><div class="overlay-panel"><p id="overlayKicker">TEN-ROOM PHYSICS CAMPAIGN</p><h2 id="overlayTitle">PYEE!</h2><p id="overlayText">One human. Four shots per room. Ten bathrooms designed by someone who clearly has a problem.</p><div class="overlay-actions"><button id="overlayPrimary" type="button">START CAMPAIGN</button><button id="overlaySecondary" type="button">HOW TO PLAY</button><button id="overlayTertiary" type="button" hidden></button></div><small>LOCAL SAVE · NO ACCOUNT · NO ADS<br><a class="overlay-policy" href="./privacy/">PRIVACY POLICY</a></small></div></div><div class="frame-label top">PYEE / PHYSICS SIMULATION</div><div class="frame-label bottom">MOUSE · TOUCH · KEYBOARD</div></div>
 <div class="game-status" aria-live="polite"><i id="statusIndicator"></i><span id="statusText">Pull back from the character, then release.</span><small id="shotReadout">4 SHOTS IN THE TANK</small></div>
 <div class="control-deck"><div class="aim-controls"><div class="control-heading"><span>01 / TRAJECTORY</span><span>FINE TUNE YOUR SHOT</span></div>
@@ -30,5 +32,9 @@
 <article><b>02</b><h3>Read the room</h3><p>Moving doors, shelves, twin fans and shifting toilets will ruin a lazy shot. Read the dotted trajectory and the wind.</p></article>
 <article><b>03</b><h3>Hit the bowl</h3><p>Only four shots per room. Targets shrink, wind gets nastier and obstacles start moving. Clear all ten rooms.</p></article>
 </div></section>
+<section class="install-guide" aria-label="Install PYEE">
+<div><span>TAKE IT WITH YOU</span><h2>Keep it on<br><em>your home screen.</em></h2></div>
+<div class="install-guide-copy"><p>On Android, open this page in Chrome and choose <b>Install app</b> from the browser menu. On iPhone or iPad, open it in Safari, tap Share, then choose <b>Add to Home Screen</b>. Visit once while online so the game can save its files for offline play.</p><small id="offlineGuideStatus">OFFLINE CACHE / CHECKING</small></div>
+</section>
 <footer class="footer"><span>PYEE / TEN ROOMS. FOUR SHOTS EACH.</span><span>BUILT BY TAMASRAZIM</span><a href="./privacy/">PRIVACY POLICY</a><a href="/projects/">BACK TO PROJECTS ↗</a></footer>
-</main><script src="./core.js"></script><script src="./levels.js"></script><script src="./game.js" defer></script></body></html>
+</main><script src="./core.js"></script><script src="./levels.js"></script><script src="./game.js" defer></script><script src="./pwa.js" defer></script></body></html>

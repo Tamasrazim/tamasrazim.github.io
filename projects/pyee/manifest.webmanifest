@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "PYEE — Aim. Arc. Splash.",
+  "short_name": "PYEE",
+  "description": "A ten-room physics arcade challenge. Aim, dodge bathroom obstacles and land the shot.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#090b0e",
+  "theme_color": "#090b0e",
+  "categories": ["games", "entertainment"],
+  "lang": "en",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
