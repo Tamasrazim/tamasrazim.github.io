@@ -1,12 +1,12 @@
 /*
- * FRACTURE — Three.js model layer
- * Shares the game's existing WebGL2 context and depth buffer. The original
- * renderer remains responsible for terrain, physics and the 100-stage world.
+ * FRACTURE — Three.js world and weapon layer.
+ * Shares the original WebGL2 context and depth buffer. The custom renderer
+ * continues to own movement, collision, objectives and gameplay simulation.
  */
 (async () => {
   "use strict";
-  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
 
+  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
   const canvas = document.getElementById("c");
   const gl = canvas?.getContext("webgl2");
   if (!canvas || !gl) throw new Error("FRACTURE Three.js layer needs the existing WebGL2 canvas.");
@@ -14,7 +14,8 @@
   const renderer = new THREE.WebGLRenderer({
     canvas,
     context: gl,
-    powerPreference: "high-performance"
+    powerPreference: "high-performance",
+    antialias: true
   });
   renderer.autoClear = false;
   renderer.autoClearColor = false;
@@ -25,30 +26,30 @@
   renderer.sortObjects = true;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(78, 1, 0.1, 500);
+  const camera = new THREE.PerspectiveCamera(78, 1, 0.1, 650);
   scene.add(camera);
 
-  scene.add(new THREE.HemisphereLight(0xb7c9e5, 0x111522, 1.35));
-  const keyLight = new THREE.DirectionalLight(0xe2efff, 2.15);
-  keyLight.position.set(-5, 9, 7);
+  scene.add(new THREE.HemisphereLight(0xc8d6e7, 0x25231d, 1.45));
+  const keyLight = new THREE.DirectionalLight(0xffedcf, 2.0);
+  keyLight.position.set(-9, 18, 11);
   scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0x50cfff, 0.8);
-  rimLight.position.set(5, 2, -8);
-  scene.add(rimLight);
-  const warmFill = new THREE.PointLight(0xff9a55, 1.25, 12);
-  warmFill.position.set(-2, 3, -4);
-  scene.add(warmFill);
+  const coolFill = new THREE.DirectionalLight(0x9cb9d7, 0.72);
+  coolFill.position.set(12, 7, -14);
+  scene.add(coolFill);
+  const warmBounce = new THREE.PointLight(0xffb36d, 0.65, 28);
+  warmBounce.position.set(-4, 5, -6);
+  scene.add(warmBounce);
 
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
   const sphereGeo = new THREE.SphereGeometry(1, 24, 16);
   const lowSphereGeo = new THREE.SphereGeometry(1, 12, 8);
-  const cylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, false);
+  const cylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 24, 1, false);
   const smallCylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 12, 1, false);
-  const torusGeo = new THREE.TorusGeometry(1, 0.045, 8, 48);
+  const torusGeo = new THREE.TorusGeometry(1, 0.035, 8, 36);
   const icoGeo = new THREE.IcosahedronGeometry(1, 2);
   const dodecaGeo = new THREE.DodecahedronGeometry(1, 1);
 
-  const mat = (color, metalness = 0.65, roughness = 0.34, emissive = 0x000000, intensity = 0) =>
+  const mat = (color, metalness = 0.65, roughness = 0.42, emissive = 0x000000, intensity = 0) =>
     new THREE.MeshStandardMaterial({
       color,
       metalness,
@@ -57,26 +58,101 @@
       emissiveIntensity: intensity
     });
 
+  function seeded(seed) {
+    let state = seed | 0;
+    return () => {
+      state = (Math.imul(state, 1664525) + 1013904223) | 0;
+      return (state >>> 0) / 4294967296;
+    };
+  }
+
+  function noiseTexture(base, seed = 1, repeat = 2) {
+    const size = 256;
+    const textureCanvas = document.createElement("canvas");
+    textureCanvas.width = size;
+    textureCanvas.height = size;
+    const ctx = textureCanvas.getContext("2d", { alpha: false });
+    const image = ctx.createImageData(size, size);
+    const rand = seeded(seed);
+    const hex = base.replace("#", "");
+    const br = parseInt(hex.slice(0, 2), 16);
+    const bg = parseInt(hex.slice(2, 4), 16);
+    const bb = parseInt(hex.slice(4, 6), 16);
+    for (let i = 0; i < size * size; i++) {
+      const grain = (rand() - 0.5) * 34;
+      const fleck = rand() > 0.992 ? (rand() > 0.5 ? 26 : -24) : 0;
+      const j = i * 4;
+      image.data[j] = Math.max(0, Math.min(255, br + grain + fleck));
+      image.data[j + 1] = Math.max(0, Math.min(255, bg + grain + fleck * 0.78));
+      image.data[j + 2] = Math.max(0, Math.min(255, bb + grain + fleck * 0.56));
+      image.data[j + 3] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    for (let i = 0; i < 90; i++) {
+      const x = rand() * size, y = rand() * size;
+      ctx.strokeStyle = "rgba(12,12,12," + (0.025 + rand() * 0.08) + ")";
+      ctx.lineWidth = 0.4 + rand() * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rand() - 0.5) * 22, y + (rand() - 0.5) * 22);
+      ctx.stroke();
+    }
+    const texture = new THREE.CanvasTexture(textureCanvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeat, repeat);
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  const gunMetalMap = noiseTexture("#30363b", 901, 2);
+  const gunPolymerMap = noiseTexture("#25282b", 902, 2);
+  const gunM = {
+    metal: new THREE.MeshStandardMaterial({ color: 0xb4bdc4, map: gunMetalMap, metalness: 0.82, roughness: 0.37 }),
+    darkMetal: new THREE.MeshStandardMaterial({ color: 0x66717a, map: gunMetalMap, metalness: 0.86, roughness: 0.43 }),
+    polymer: new THREE.MeshStandardMaterial({ color: 0x85898c, map: gunPolymerMap, metalness: 0.08, roughness: 0.86 }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x222528, map: gunPolymerMap, metalness: 0.02, roughness: 0.96 }),
+    black: mat(0x101316, 0.72, 0.48),
+    brass: mat(0x9c7844, 0.74, 0.33),
+    accent: mat(0xc2a36b, 0.55, 0.36),
+    status: mat(0xffb45e, 0.22, 0.3, 0x9c4a16, 0.8),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: 0x6d9aa4,
+      metalness: 0.22,
+      roughness: 0.12,
+      transmission: 0.18,
+      transparent: true,
+      opacity: 0.78,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08
+    }),
+    lens: new THREE.MeshPhysicalMaterial({
+      color: 0x203a42,
+      metalness: 0.35,
+      roughness: 0.08,
+      transmission: 0.35,
+      transparent: true,
+      opacity: 0.68,
+      clearcoat: 1
+    })
+  };
+
   const M = {
-    gunDark: mat(0x111722, 0.82, 0.3),
-    gunSteel: mat(0x596575, 0.88, 0.26),
-    gunEdge: mat(0x9eabb9, 0.82, 0.25),
-    gunRubber: mat(0x20252d, 0.16, 0.78),
-    gunGlow: mat(0x47dfff, 0.45, 0.22, 0x18baff, 2.8),
-    gunAmber: mat(0xffa34c, 0.42, 0.25, 0xff741e, 1.5),
-    droneShell: mat(0x303d4d, 0.82, 0.29),
-    dronePlate: mat(0x657589, 0.84, 0.25),
-    droneDark: mat(0x111a26, 0.65, 0.36),
-    droneCore: mat(0x59dfff, 0.4, 0.2, 0x2acfff, 3.1),
-    droneRed: mat(0xff536b, 0.3, 0.2, 0xff233f, 2.4),
-    droneStun: mat(0x6bfff1, 0.35, 0.2, 0x2cfff0, 2.6),
-    crateSteel: mat(0x35475b, 0.82, 0.34),
-    crateLid: mat(0x53667a, 0.75, 0.3),
-    crateDark: mat(0x151e2a, 0.58, 0.5),
-    crateEdge: mat(0xa4b3c3, 0.88, 0.25),
-    crateCyan: mat(0x55eaff, 0.35, 0.2, 0x28cbff, 2.2),
-    crateAmber: mat(0xffb45f, 0.35, 0.22, 0xff852c, 1.7),
-    crateViolet: mat(0xc6a0ff, 0.35, 0.22, 0x9e60ff, 1.8)
+    droneShell: mat(0x39434b, 0.72, 0.43),
+    dronePlate: mat(0x777b78, 0.66, 0.42),
+    droneDark: mat(0x161a1d, 0.48, 0.58),
+    droneCore: mat(0x8bd2d8, 0.32, 0.23, 0x267b84, 1.65),
+    droneRed: mat(0xff5b48, 0.25, 0.27, 0xb5261f, 1.7),
+    droneStun: mat(0x82f3df, 0.3, 0.23, 0x2acdb9, 2.0),
+    crateSteel: mat(0x53606a, 0.72, 0.48),
+    crateLid: mat(0x737a7d, 0.62, 0.52),
+    crateDark: mat(0x1b2023, 0.5, 0.62),
+    crateEdge: mat(0xa2a29a, 0.75, 0.38),
+    crateCyan: mat(0x75c4c3, 0.25, 0.28, 0x3f9d9a, 1.2),
+    crateAmber: mat(0xc99756, 0.28, 0.35, 0x8b531c, 0.9),
+    crateViolet: mat(0x9385ae, 0.28, 0.36, 0x57416f, 0.9)
   };
 
   function mesh(parent, geometry, material, position, scale, rotation) {
@@ -91,73 +167,142 @@
   }
 
   function beam(parent, material, position, length, radius, axis = "z") {
-    const object = mesh(parent, cylinderGeo, material, position,
+    return mesh(parent, cylinderGeo, material, position,
       [radius, length, radius], axis === "z" ? [Math.PI / 2, 0, 0] : null);
-    return object;
+  }
+
+  function extrudedProfile(points, depth, bevel = 0.012) {
+    const shape = new THREE.Shape();
+    shape.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      steps: 1,
+      bevelEnabled: bevel > 0,
+      bevelSegments: 2,
+      bevelSize: bevel,
+      bevelThickness: bevel
+    });
+    geometry.translate(0, 0, -depth * 0.5);
+    return geometry;
   }
 
   function makeRifle() {
     const root = new THREE.Group();
-    root.name = "FRACTURE / three.js pulse rifle";
+    root.name = "FRACTURE / machined service rifle";
     const body = new THREE.Group();
     root.add(body);
 
-    // One-piece receiver with a separate shroud and reinforcing rails.
-    mesh(body, boxGeo, M.gunDark, [0, 0, 0.02], [0.27, 0.22, 0.72]);
-    mesh(body, boxGeo, M.gunSteel, [0, 0.115, -0.04], [0.235, 0.045, 0.55]);
-    mesh(body, boxGeo, M.gunEdge, [0, 0.03, -0.36], [0.205, 0.14, 0.13]);
-    mesh(body, boxGeo, M.gunRubber, [0, -0.014, 0.27], [0.285, 0.18, 0.24]);
+    const upperProfile = [
+      [-0.145, -0.075], [-0.145, 0.07], [-0.095, 0.115],
+      [0.105, 0.115], [0.15, 0.06], [0.15, -0.06],
+      [0.085, -0.095], [-0.07, -0.095]
+    ];
+    const lowerProfile = [
+      [-0.135, 0.04], [0.13, 0.04], [0.12, -0.075],
+      [0.07, -0.13], [-0.055, -0.13], [-0.13, -0.07]
+    ];
+    mesh(body, extrudedProfile(upperProfile, 0.48, 0.018), gunM.metal, [0, 0.025, 0.03], [1, 1, 1]);
+    mesh(body, extrudedProfile(lowerProfile, 0.31, 0.015), gunM.darkMetal, [0, -0.085, 0.16], [1, 1, 1]);
 
-    // Long vented handguard and barrel assembly.
-    beam(body, M.gunSteel, [0, 0.015, -0.67], 0.78, 0.047);
-    beam(body, M.gunDark, [0, 0.015, -1.03], 0.24, 0.072);
-    beam(body, M.gunEdge, [0, 0.015, -1.17], 0.035, 0.083);
-    beam(body, M.gunDark, [0, 0.015, -1.193], 0.012, 0.055);
-    mesh(body, boxGeo, M.gunSteel, [0, 0.14, -0.53], [0.23, 0.045, 0.46]);
-    for (let i = 0; i < 6; i++) {
-      const z = -0.36 - i * 0.09;
-      mesh(body, boxGeo, i % 2 ? M.gunDark : M.gunEdge, [0.145, 0.02, z], [0.025, 0.105, 0.052]);
-      mesh(body, boxGeo, i % 2 ? M.gunDark : M.gunEdge, [-0.145, 0.02, z], [0.025, 0.105, 0.052]);
-    }
+    mesh(body, boxGeo, gunM.polymer, [0, 0.012, -0.43], [0.29, 0.19, 0.61]);
+    mesh(body, boxGeo, gunM.darkMetal, [0, 0.005, -0.43], [0.305, 0.045, 0.58]);
+    beam(body, gunM.darkMetal, [0, 0.018, -0.73], 0.97, 0.045);
+    beam(body, gunM.black, [0, 0.018, -1.12], 0.28, 0.072);
+    beam(body, gunM.darkMetal, [0, 0.018, -1.275], 0.075, 0.085);
+    beam(body, gunM.black, [0, 0.018, -1.318], 0.018, 0.054);
+    beam(body, gunM.brass, [0, 0.018, -1.33], 0.012, 0.036);
 
-    // Top Picatinny rail, front post and compact optic.
-    mesh(body, boxGeo, M.gunDark, [0, 0.17, -0.26], [0.19, 0.035, 0.63]);
-    for (let i = 0; i < 9; i++) {
-      mesh(body, boxGeo, M.gunEdge, [0, 0.195, -0.54 + i * 0.07], [0.18, 0.018, 0.024]);
-    }
-    beam(body, M.gunDark, [0, 0.245, -0.23], 0.22, 0.075);
-    beam(body, M.gunEdge, [0, 0.245, -0.23], 0.16, 0.052);
-    beam(body, M.gunGlow, [0, 0.245, -0.35], 0.012, 0.037);
-    mesh(body, boxGeo, M.gunSteel, [0, 0.23, -0.72], [0.045, 0.13, 0.055]);
-
-    // Magazine, pistol grip and stock are individual readable silhouettes.
-    mesh(body, boxGeo, M.gunDark, [0, -0.205, -0.02], [0.16, 0.32, 0.22], [0.12, 0, 0]);
-    mesh(body, boxGeo, M.gunRubber, [0, -0.37, 0.02], [0.17, 0.045, 0.2]);
-    mesh(body, boxGeo, M.gunSteel, [0, -0.115, -0.035], [0.17, 0.045, 0.18]);
-    mesh(body, boxGeo, M.gunRubber, [0, -0.19, 0.29], [0.17, 0.36, 0.16], [0.18, 0, 0]);
-    mesh(body, boxGeo, M.gunDark, [0, -0.035, 0.55], [0.23, 0.18, 0.46]);
-    mesh(body, boxGeo, M.gunRubber, [0, -0.035, 0.75], [0.25, 0.14, 0.2]);
-
-    // Trigger guard, side power cell, bolts and engraved side plates.
-    const trigger = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 24, Math.PI), M.gunSteel);
-    trigger.position.set(0, -0.125, 0.16);
-    trigger.rotation.z = Math.PI;
-    body.add(trigger);
-    mesh(body, boxGeo, M.gunDark, [0.151, 0.035, 0.035], [0.035, 0.105, 0.34]);
-    mesh(body, boxGeo, M.gunGlow, [0.174, 0.04, 0.02], [0.013, 0.035, 0.19]);
-    mesh(body, boxGeo, M.gunAmber, [-0.174, 0.04, 0.02], [0.013, 0.026, 0.11]);
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 4; i++) {
-        const bolt = mesh(body, lowSphereGeo, M.gunEdge,
-          [side * 0.145, 0.07, -0.22 + i * 0.13], [0.025, 0.025, 0.025]);
-        bolt.rotation.x = Math.PI / 2;
+      for (let i = 0; i < 7; i++) {
+        const z = -0.2 - i * 0.075;
+        mesh(body, boxGeo, gunM.black, [side * 0.151, 0.015, z], [0.012, 0.055, 0.042]);
+        mesh(body, boxGeo, gunM.darkMetal, [side * 0.158, 0.015, z], [0.006, 0.012, 0.027]);
+      }
+      mesh(body, boxGeo, gunM.darkMetal, [side * 0.161, 0.0, -0.43], [0.025, 0.05, 0.54]);
+      for (let i = 0; i < 8; i++) {
+        mesh(body, boxGeo, gunM.black, [side * 0.176, 0.0, -0.64 + i * 0.06], [0.012, 0.025, 0.025]);
       }
     }
 
-    // First-person weapon is camera-mounted and intentionally depth-independent.
-    root.position.set(0.36, -0.31, -0.56);
-    root.rotation.set(-0.035, -0.025, -0.025);
-    root.scale.setScalar(0.82);
+    mesh(body, boxGeo, gunM.black, [0, 0.145, -0.31], [0.17, 0.035, 0.76]);
+    for (let i = 0; i < 13; i++) {
+      mesh(body, boxGeo, gunM.darkMetal, [0, 0.168, -0.66 + i * 0.058], [0.18, 0.018, 0.022]);
+    }
+
+    const optic = new THREE.Group();
+    optic.position.set(0, 0.218, -0.27);
+    body.add(optic);
+    beam(optic, gunM.black, [0, 0.015, 0], 0.27, 0.064);
+    beam(optic, gunM.darkMetal, [0, 0.015, -0.095], 0.052, 0.075);
+    beam(optic, gunM.darkMetal, [0, 0.015, 0.095], 0.052, 0.075);
+    beam(optic, gunM.lens, [0, 0.015, -0.14], 0.012, 0.049);
+    beam(optic, gunM.glass, [0, 0.015, 0.14], 0.012, 0.049);
+    beam(optic, gunM.black, [0, 0.105, 0], 0.13, 0.037, "y");
+    beam(optic, gunM.darkMetal, [0, 0.178, 0], 0.065, 0.058, "y");
+    mesh(optic, boxGeo, gunM.black, [0, -0.075, 0], [0.23, 0.045, 0.21]);
+
+    mesh(body, boxGeo, gunM.black, [0.157, 0.045, -0.015], [0.018, 0.075, 0.18]);
+    mesh(body, boxGeo, gunM.darkMetal, [0.17, 0.045, -0.015], [0.012, 0.045, 0.12]);
+    beam(body, gunM.darkMetal, [0.175, -0.025, 0.08], 0.045, 0.022, "x");
+    for (const side of [-1, 1]) {
+      for (const z of [-0.12, 0.1, 0.27]) {
+        const pin = mesh(body, lowSphereGeo, gunM.darkMetal, [side * 0.163, -0.055, z], [0.022, 0.022, 0.022]);
+        pin.rotation.x = Math.PI / 2;
+      }
+    }
+
+    mesh(body, new THREE.TorusGeometry(0.085, 0.012, 8, 24, Math.PI), gunM.darkMetal,
+      [0, -0.16, 0.205], [1, 1, 1], [0, 0, Math.PI]);
+    mesh(body, extrudedProfile([
+      [-0.075, 0.105], [0.075, 0.105], [0.067, -0.2],
+      [0.03, -0.29], [-0.045, -0.29], [-0.082, -0.19]
+    ], 0.17, 0.012), gunM.rubber, [0, -0.245, 0.23], [1, 1, 1], [0.13, 0, 0]);
+    for (let i = 0; i < 5; i++) {
+      mesh(body, boxGeo, gunM.black, [0, -0.22 - i * 0.034, 0.322], [0.105, 0.012, 0.012]);
+    }
+
+    const magazineRoot = new THREE.Group();
+    magazineRoot.position.set(0, -0.19, 0.08);
+    body.add(magazineRoot);
+    mesh(magazineRoot, extrudedProfile([
+      [-0.088, 0.12], [0.088, 0.12], [0.088, -0.1],
+      [0.07, -0.24], [0.04, -0.34], [-0.055, -0.32],
+      [-0.082, -0.22]
+    ], 0.15, 0.012), gunM.black, [0, -0.13, 0], [1, 1, 1]);
+    for (let i = 0; i < 6; i++) {
+      mesh(magazineRoot, boxGeo, gunM.darkMetal, [0, -0.2 - i * 0.035, 0.082], [0.145, 0.012, 0.012]);
+    }
+    mesh(magazineRoot, boxGeo, gunM.brass, [0.09, -0.07, 0.0], [0.008, 0.09, 0.085]);
+    mesh(magazineRoot, boxGeo, gunM.status, [0.095, -0.07, 0.0], [0.01, 0.03, 0.035]);
+
+    beam(body, gunM.darkMetal, [0, 0.0, 0.38], 0.42, 0.052);
+    for (let i = 0; i < 5; i++) {
+      mesh(body, boxGeo, gunM.black, [0, 0.0, 0.21 + i * 0.065], [0.118, 0.012, 0.018]);
+    }
+    mesh(body, boxGeo, gunM.polymer, [0, 0.018, 0.61], [0.25, 0.19, 0.34]);
+    mesh(body, boxGeo, gunM.rubber, [0, -0.005, 0.78], [0.265, 0.22, 0.045]);
+    mesh(body, boxGeo, gunM.black, [0, 0.095, 0.59], [0.19, 0.035, 0.25]);
+
+    mesh(body, boxGeo, gunM.black, [-0.157, 0.035, -0.045], [0.014, 0.075, 0.15]);
+    mesh(body, boxGeo, gunM.status, [-0.167, 0.035, -0.045], [0.008, 0.018, 0.075]);
+    mesh(body, new THREE.TorusGeometry(0.075, 0.011, 6, 18), gunM.darkMetal,
+      [0, -0.03, 0.91], [1, 1, 1], [Math.PI / 2, 0, 0]);
+
+    const muzzle = new THREE.Group();
+    muzzle.position.set(0, 0.018, -1.345);
+    body.add(muzzle);
+    beam(muzzle, gunM.darkMetal, [0, 0, 0], 0.13, 0.086);
+    for (const side of [-1, 1]) {
+      mesh(muzzle, boxGeo, gunM.black, [side * 0.066, 0, 0], [0.028, 0.05, 0.075]);
+      mesh(muzzle, boxGeo, gunM.darkMetal, [side * 0.068, 0, -0.025], [0.012, 0.018, 0.035]);
+    }
+    beam(muzzle, gunM.black, [0, 0, -0.071], 0.016, 0.055);
+
+    root.position.set(0.34, -0.3, -0.61);
+    root.rotation.set(-0.04, -0.025, -0.025);
+    root.scale.setScalar(0.77);
     root.traverse((object) => {
       if (!object.isMesh) return;
       object.renderOrder = 10000;
@@ -168,22 +313,29 @@
     camera.add(root);
 
     const flash = new THREE.Group();
-    const flashMat = new THREE.MeshBasicMaterial({ color: 0xffdf9a, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false });
-    const flashCore = mesh(flash, new THREE.SphereGeometry(0.09, 12, 8), flashMat, [0, 0, 0], [1, 1, 2.4]);
+    const flashMat = new THREE.MeshBasicMaterial({
+      color: 0xffdfa5,
+      transparent: true,
+      opacity: 0.86,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const flashCore = mesh(flash, new THREE.ConeGeometry(0.09, 0.32, 8), flashMat,
+      [0, 0, -0.13], [1, 1, 1], [Math.PI / 2, 0, 0]);
     flashCore.renderOrder = 10002;
-    const flashLight = new THREE.PointLight(0x77ddff, 0, 3.5);
+    const flashLight = new THREE.PointLight(0xffbd75, 0, 4);
     flash.add(flashLight);
-    flashLight.position.z = -0.08;
-    flash.position.set(0.36, -0.295, -1.54);
+    flashLight.position.z = -0.12;
+    flash.position.set(0.34, -0.285, -1.59);
     camera.add(flash);
 
-    return { root, flash, flashLight };
+    return { root, flash, flashLight, magazineRoot };
   }
 
   function makeSentinel(index) {
     const root = new THREE.Group();
     root.name = "FRACTURE / sentinel " + index;
-
     const shell = mesh(root, dodecaGeo, M.droneShell, [0, 0, 0], [0.53, 0.46, 0.49]);
     const lower = mesh(root, sphereGeo, M.droneDark, [0, -0.17, 0], [0.43, 0.22, 0.43]);
     const core = mesh(root, icoGeo, M.droneCore, [0, 0.02, -0.37], [0.25, 0.25, 0.18]);
@@ -191,30 +343,22 @@
     const halo = mesh(root, torusGeo, M.droneCore, [0, 0, 0], [0.72, 0.72, 0.72], [Math.PI / 2.5, 0, 0]);
     const innerRing = mesh(root, torusGeo, M.dronePlate, [0, 0, 0], [0.53, 0.53, 0.53], [0, Math.PI / 2, 0]);
     const crown = mesh(root, sphereGeo, M.dronePlate, [0, 0.37, 0], [0.16, 0.09, 0.16]);
-
     const fins = [];
     for (let i = 0; i < 4; i++) {
       const angle = i * Math.PI / 2 + Math.PI / 4;
-      const fin = mesh(root, boxGeo, M.dronePlate,
+      fins.push(mesh(root, boxGeo, M.dronePlate,
         [Math.cos(angle) * 0.55, Math.sin(angle) * 0.22, 0.015],
-        [0.38, 0.12, 0.26], [0, 0, angle]);
-      fins.push(fin);
-      const thruster = mesh(root, smallCylinderGeo, M.droneDark,
+        [0.38, 0.12, 0.26], [0, 0, angle]));
+      mesh(root, smallCylinderGeo, M.droneDark,
         [Math.cos(angle) * 0.65, Math.sin(angle) * 0.25, 0.12],
         [0.13, 0.27, 0.13], [Math.PI / 2, 0, angle]);
-      thruster.userData.baseAngle = angle;
       mesh(root, sphereGeo, M.droneCore,
         [Math.cos(angle) * 0.65, Math.sin(angle) * 0.25, 0.265],
         [0.075, 0.075, 0.075]);
     }
-
-    const antenna = mesh(root, smallCylinderGeo, M.droneEdge || M.dronePlate,
-      [0, 0.52, 0.05], [0.035, 0.32, 0.035]);
-    antenna.rotation.z = 0.12;
+    mesh(root, smallCylinderGeo, M.dronePlate, [0, 0.52, 0.05], [0.035, 0.32, 0.035]);
     mesh(root, sphereGeo, M.droneCore, [0, 0.68, 0.05], [0.075, 0.075, 0.075]);
-
     root.userData = { shell, lower, core, lens, halo, innerRing, crown, fins, index };
-    root.traverse((object) => { if (object.isMesh) { object.frustumCulled = true; } });
     scene.add(root);
     return root;
   }
@@ -223,15 +367,12 @@
     const root = new THREE.Group();
     root.name = "FRACTURE / " + kind + " supply crate " + index;
     const accent = kind === "ammo" ? M.crateAmber : kind === "surge" ? M.crateViolet : M.crateCyan;
-
     mesh(root, boxGeo, M.crateDark, [0, 0, 0], [1.02, 0.66, 0.88]);
     mesh(root, boxGeo, M.crateSteel, [0, 0.04, 0], [0.94, 0.57, 0.8]);
     mesh(root, boxGeo, M.crateLid, [0, 0.355, 0], [1.08, 0.12, 0.94]);
     mesh(root, boxGeo, M.crateDark, [0, 0.423, 0], [0.84, 0.025, 0.68]);
     mesh(root, boxGeo, accent, [0, 0.442, 0], [0.57, 0.016, 0.055]);
     mesh(root, boxGeo, M.crateEdge, [0, 0.442, 0], [0.045, 0.018, 0.34]);
-
-    // Reinforced corners and exposed lid rails give the crate a machined silhouette.
     for (const x of [-0.47, 0.47]) {
       for (const z of [-0.39, 0.39]) {
         mesh(root, boxGeo, M.crateEdge, [x, 0.02, z], [0.105, 0.72, 0.105]);
@@ -239,35 +380,359 @@
         mesh(root, lowSphereGeo, accent, [x, 0.455, z], [0.04, 0.04, 0.04]);
       }
     }
-
     for (let i = 0; i < 5; i++) {
       const x = -0.3 + i * 0.15;
       mesh(root, boxGeo, M.crateDark, [x, 0.02, -0.445], [0.065, 0.19, 0.025]);
       mesh(root, boxGeo, M.crateDark, [x, 0.02, 0.445], [0.065, 0.19, 0.025]);
     }
-
-    // Side handles, bolts and a recessed status window.
     for (const side of [-1, 1]) {
       mesh(root, boxGeo, M.crateDark, [side * 0.515, 0.03, 0], [0.035, 0.18, 0.31]);
       mesh(root, boxGeo, M.crateEdge, [side * 0.54, 0.03, 0], [0.025, 0.09, 0.2]);
       mesh(root, boxGeo, accent, [side * 0.541, 0.04, 0], [0.012, 0.026, 0.12]);
     }
-
     const label = mesh(root, boxGeo, M.crateDark, [0, 0.13, -0.455], [0.31, 0.19, 0.025]);
     mesh(root, boxGeo, accent, [0, 0.14, -0.472], [0.2, 0.035, 0.012]);
     mesh(root, boxGeo, M.crateEdge, [0, 0.08, -0.472], [0.12, 0.012, 0.012]);
-
     root.userData.kind = kind;
     root.userData.label = label;
     scene.add(root);
     return root;
   }
 
+  const biomePalette = [
+    { top: "#756d60", side: "#48433c", detail: 0x8f8475 },
+    { top: "#496b43", side: "#3c4635", detail: 0x658b4d },
+    { top: "#8a7358", side: "#554737", detail: 0x9c8462 },
+    { top: "#656d70", side: "#41474b", detail: 0x858b8c },
+    { top: "#536f47", side: "#344536", detail: 0x739052 },
+    { top: "#827b43", side: "#524d32", detail: 0xb0a05b },
+    { top: "#9aadb4", side: "#536872", detail: 0xc8dce2 },
+    { top: "#5c4940", side: "#302b2a", detail: 0x8e5944 }
+  ];
+  const topTextures = biomePalette.map((p, i) => noiseTexture(p.top, 1200 + i, 3));
+  const sideTextures = biomePalette.map((p, i) => noiseTexture(p.side, 1300 + i, 2));
+  const topMaterials = topTextures.map((texture) => new THREE.MeshStandardMaterial({
+    map: texture,
+    bumpMap: texture,
+    bumpScale: 0.022,
+    roughness: 0.98,
+    metalness: 0.015,
+    color: 0xffffff
+  }));
+  const sideMaterials = sideTextures.map((texture) => new THREE.MeshStandardMaterial({
+    map: texture,
+    bumpMap: texture,
+    bumpScale: 0.075,
+    roughness: 0.96,
+    metalness: 0.015,
+    side: THREE.DoubleSide
+  }));
+
+  function platformTopGeometry(hx, hz, seed) {
+    const divisions = 16;
+    const positions = [], uvs = [], indices = [];
+    const rand = seeded(seed + 41);
+    for (let z = 0; z <= divisions; z++) {
+      for (let x = 0; x <= divisions; x++) {
+        const px = -hx + (2 * hx * x) / divisions;
+        const pz = -hz + (2 * hz * z) / divisions;
+        const edge = x === 0 || z === 0 || x === divisions || z === divisions;
+        const y = edge ? 0 : (rand() - 0.5) * 0.026;
+        positions.push(px, y, pz);
+        uvs.push(px * 0.55, pz * 0.55);
+      }
+    }
+    for (let z = 0; z < divisions; z++) {
+      for (let x = 0; x < divisions; x++) {
+        const a = z * (divisions + 1) + x;
+        const b = a + 1;
+        const c = a + divisions + 1;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function platformSideGeometry(hx, hz, thickness, seed) {
+    const segments = 16;
+    const outline = [];
+    for (let i = 0; i < segments; i++) outline.push([-hx + (2 * hx * i) / segments, -hz]);
+    for (let i = 0; i < segments; i++) outline.push([hx, -hz + (2 * hz * i) / segments]);
+    for (let i = 0; i < segments; i++) outline.push([hx - (2 * hx * i) / segments, hz]);
+    for (let i = 0; i < segments; i++) outline.push([-hx, hz - (2 * hz * i) / segments]);
+    const rand = seeded(seed + 83);
+    const rings = [
+      { scale: 1, y: 0 },
+      { scale: 0.975, y: -thickness * 0.18 },
+      { scale: 0.86, y: -thickness * 0.58 },
+      { scale: 0.72, y: -thickness }
+    ];
+    const positions = [], uvs = [], indices = [];
+    for (let ring = 0; ring < rings.length; ring++) {
+      const r = rings[ring];
+      for (let i = 0; i < outline.length; i++) {
+        const [x, z] = outline[i];
+        const jitter = ring === 0 ? 0 : (rand() - 0.5) * ring * 0.16;
+        positions.push(
+          x * r.scale + jitter,
+          r.y + (ring === 0 ? 0 : (rand() - 0.5) * ring * 0.16),
+          z * r.scale + jitter
+        );
+        uvs.push(i / outline.length * 4, ring * 0.7);
+      }
+    }
+    const count = outline.length;
+    for (let ring = 0; ring < rings.length - 1; ring++) {
+      for (let i = 0; i < count; i++) {
+        const a = ring * count + i;
+        const b = ring * count + (i + 1) % count;
+        const c = (ring + 1) * count + i;
+        const d = (ring + 1) * count + (i + 1) % count;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const bottomCenter = positions.length / 3;
+    positions.push(0, -thickness * 1.015, 0);
+    uvs.push(2, 2);
+    const last = (rings.length - 1) * count;
+    for (let i = 0; i < count; i++) indices.push(last + i, last + (i + 1) % count, bottomCenter);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  const terrainRoots = [];
+  let terrainStageKey = "";
+  let terrainBuilds = 0;
+  const detailCapacity = 2500;
+  const grassGeo = new THREE.ConeGeometry(0.047, 0.34, 4);
+  grassGeo.translate(0, 0.17, 0);
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0x78915a, roughness: 0.97, metalness: 0 });
+  const grassInstances = new THREE.InstancedMesh(grassGeo, grassMat, detailCapacity);
+  grassInstances.frustumCulled = false;
+  scene.add(grassInstances);
+  const rockGeo = new THREE.IcosahedronGeometry(1, 1);
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x827d73, roughness: 0.98, metalness: 0, flatShading: true });
+  const rockInstances = new THREE.InstancedMesh(rockGeo, rockMat, detailCapacity);
+  rockInstances.frustumCulled = false;
+  scene.add(rockInstances);
+  const dummy = new THREE.Object3D();
+  let grassDefs = [];
+  let rockDefs = [];
+
+  function addTerrainTile(platform, index, biome) {
+    const root = new THREE.Group();
+    root.name = "FRACTURE / terrain shelf " + index;
+    const width = Math.max(0.7, platform.hx);
+    const depth = Math.max(0.7, platform.hz);
+    const thickness = Math.max(0.72, Math.min(2.2, platform.hy * 2.2 + 0.38));
+    const top = new THREE.Mesh(platformTopGeometry(width, depth, index * 137 + biome * 19), topMaterials[biome]);
+    const cliffs = new THREE.Mesh(platformSideGeometry(width, depth, thickness, index * 173 + biome * 31), sideMaterials[biome]);
+    root.add(top, cliffs);
+    scene.add(root);
+    terrainRoots.push(root);
+  }
+
+  function rebuildTerrain(view) {
+    for (const root of terrainRoots) {
+      scene.remove(root);
+      root.traverse((object) => {
+        if (object.geometry && object.geometry !== boxGeo && object.geometry !== sphereGeo) object.geometry.dispose();
+      });
+    }
+    terrainRoots.length = 0;
+    grassDefs = [];
+    rockDefs = [];
+    const biome = Math.max(0, Math.min(7, view.biome | 0));
+    for (const p of view.platforms || []) {
+      addTerrainTile(p, p.id, biome);
+      if (p.hx < 1.25 || p.hz < 1.25) continue;
+      const rand = seeded((view.level + 1) * 100003 + p.id * 971 + biome * 811);
+      const rockCount = Math.min(10, Math.max(2, Math.round((p.hx + p.hz) * 0.78)));
+      for (let i = 0; i < rockCount; i++) {
+        const edge = rand() < 0.5;
+        const lx = edge ? (rand() < 0.5 ? -1 : 1) * p.hx * (0.66 + rand() * 0.25) : (rand() * 2 - 1) * p.hx * 0.72;
+        const lz = edge ? (rand() * 2 - 1) * p.hz * 0.72 : (rand() < 0.5 ? -1 : 1) * p.hz * (0.66 + rand() * 0.25);
+        rockDefs.push({
+          platformId: p.id, x: lx, z: lz, scale: 0.07 + rand() * 0.2,
+          sy: 0.06 + rand() * 0.13, rot: rand() * Math.PI * 2,
+          color: biomePalette[biome].detail
+        });
+      }
+      if ([1, 4, 5].includes(biome)) {
+        const bladeCount = Math.min(36, Math.max(8, Math.round((p.hx * p.hz) * 1.05)));
+        for (let i = 0; i < bladeCount; i++) {
+          const side = i % 4;
+          const lx = side === 0 ? -p.hx * (0.72 + rand() * 0.18) :
+            side === 1 ? p.hx * (0.72 + rand() * 0.18) : (rand() * 2 - 1) * p.hx * 0.7;
+          const lz = side === 2 ? -p.hz * (0.72 + rand() * 0.18) :
+            side === 3 ? p.hz * (0.72 + rand() * 0.18) : (rand() * 2 - 1) * p.hz * 0.7;
+          grassDefs.push({
+            platformId: p.id, x: lx, z: lz, scale: 0.42 + rand() * 0.75,
+            rot: rand() * Math.PI * 2,
+            color: biome === 5 ? 0xa99a55 : biome === 4 ? 0x68844a : 0x5e8751
+          });
+        }
+      }
+    }
+
+    const props = view.props || [];
+    const trees = props.filter((p) => ["tree", "palm", "frostpine"].includes(p.type));
+    const trunkGeometry = new THREE.CylinderGeometry(0.1, 0.18, 1, 7, 1);
+    const trunkMaterial = mat(0x554433, 0, 0.95);
+    const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, Math.max(1, trees.length));
+    const canopyGeometry = new THREE.IcosahedronGeometry(1, 1);
+    const canopyMaterial = new THREE.MeshStandardMaterial({ color: 0x6a8b54, roughness: 0.97, flatShading: true });
+    const canopies = new THREE.InstancedMesh(canopyGeometry, canopyMaterial, Math.max(1, trees.length * 3));
+    let canopyIndex = 0, trunkIndex = 0;
+    for (const tree of trees) {
+      const height = Math.max(3, tree.h || 6);
+      const scale = Math.max(0.8, tree.s || 1.2);
+      const baseY = tree.y - height * 0.52;
+      dummy.position.set(tree.x, baseY + height * 0.48, tree.z);
+      dummy.rotation.set(0, tree.r || 0, 0);
+      dummy.scale.set(0.15 * scale, height, 0.15 * scale);
+      dummy.updateMatrix();
+      trunks.setMatrixAt(trunkIndex++, dummy.matrix);
+      const foliageColor = tree.type === "frostpine" ? 0x93b2bd :
+        biome === 5 ? 0x958b4d : biome === 4 ? 0x3e7045 : 0x436e45;
+      for (let k = 0; k < 3; k++) {
+        const angle = (k / 3) * Math.PI * 2 + (tree.r || 0);
+        dummy.position.set(
+          tree.x + Math.cos(angle) * scale * 0.32,
+          tree.y + height * (k === 0 ? 0.05 : 0.16),
+          tree.z + Math.sin(angle) * scale * 0.32
+        );
+        dummy.rotation.set(0, angle, 0);
+        dummy.scale.set(scale * (k === 0 ? 0.86 : 0.72), height * (k === 0 ? 0.3 : 0.25), scale * (k === 0 ? 0.86 : 0.72));
+        dummy.updateMatrix();
+        canopies.setMatrixAt(canopyIndex, dummy.matrix);
+        canopies.setColorAt(canopyIndex, new THREE.Color(foliageColor));
+        canopyIndex++;
+      }
+    }
+    trunks.count = trunkIndex;
+    trunks.instanceMatrix.needsUpdate = true;
+    canopies.count = canopyIndex;
+    canopies.instanceMatrix.needsUpdate = true;
+    scene.add(trunks, canopies);
+
+    const rocks = props.filter((p) => ["rock", "ice", "spire", "vent", "island"].includes(p.type));
+    const landscapeGeometry = new THREE.IcosahedronGeometry(1, 1);
+    const landscapeMaterial = new THREE.MeshStandardMaterial({ color: 0x8b8275, roughness: 0.98, flatShading: true });
+    const landscape = new THREE.InstancedMesh(landscapeGeometry, landscapeMaterial, Math.max(1, rocks.length + 70));
+    let landscapeIndex = 0;
+    for (const item of rocks) {
+      const island = item.type === "island";
+      const sx = island ? item.sx : (item.s || 1) * 0.8;
+      const sy = island ? item.sy : (item.h || item.s || 1) * 0.7;
+      const sz = island ? item.sz : (item.s || 1) * 0.8;
+      dummy.position.set(item.x, item.y, item.z);
+      dummy.rotation.set(item.r || 0, (item.r || 0) * 1.7, (item.r || 0) * 0.4);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      landscape.setMatrixAt(landscapeIndex, dummy.matrix);
+      landscape.setColorAt(landscapeIndex, new THREE.Color(
+        item.type === "ice" ? 0x7faab9 :
+        item.type === "spire" || item.type === "vent" ? 0x765348 :
+        biomePalette[biome].detail
+      ));
+      landscapeIndex++;
+    }
+
+    const platformList = view.platforms || [];
+    const minX = Math.min(...platformList.map((p) => p.x), 0);
+    const maxX = Math.max(...platformList.map((p) => p.x), 0);
+    const minZ = Math.min(...platformList.map((p) => p.z), 0);
+    const maxZ = Math.max(...platformList.map((p) => p.z), 0);
+    const lowY = Math.min(...platformList.map((p) => p.surfaceY), 0) - 8;
+    const centerX = (minX + maxX) * 0.5;
+    const centerZ = (minZ + maxZ) * 0.5;
+    const mountainGeometry = new THREE.ConeGeometry(1, 1, 8, 4);
+    const mountainPos = mountainGeometry.attributes.position;
+    const jitter = seeded((view.level + 1) * 919);
+    for (let i = 0; i < mountainPos.count; i++) {
+      const factor = 0.025 + jitter() * 0.075;
+      mountainPos.setX(i, mountainPos.getX(i) * (1 + factor));
+      mountainPos.setZ(i, mountainPos.getZ(i) * (1 + factor));
+      if (Math.abs(mountainPos.getY(i)) < 0.49) mountainPos.setY(i, mountainPos.getY(i) + (jitter() - 0.5) * 0.035);
+    }
+    mountainGeometry.computeVertexNormals();
+    const mountains = new THREE.InstancedMesh(mountainGeometry, sideMaterials[biome], 28);
+    const mountainRand = seeded((view.level + 1) * 7331);
+    for (let i = 0; i < 28; i++) {
+      const angle = (i / 28) * Math.PI * 2 + mountainRand() * 0.15;
+      const rx = Math.max(42, (maxX - minX) * 0.5 + 35) * (0.88 + mountainRand() * 0.35);
+      const rz = Math.max(55, (maxZ - minZ) * 0.5 + 44) * (0.88 + mountainRand() * 0.35);
+      const h = 14 + mountainRand() * 30;
+      dummy.position.set(centerX + Math.cos(angle) * rx, lowY + h * 0.42, centerZ + Math.sin(angle) * rz);
+      dummy.rotation.set(0, mountainRand() * Math.PI, 0);
+      dummy.scale.set(13 + mountainRand() * 18, h, 12 + mountainRand() * 20);
+      dummy.updateMatrix();
+      mountains.setMatrixAt(i, dummy.matrix);
+    }
+    scene.add(landscape, mountains);
+    terrainStageKey = String(view.level) + ":" + String((view.platforms || []).length) + ":" + String(biome);
+    terrainBuilds++;
+  }
+
+  function syncTerrain(view) {
+    const platforms = view.platforms || [];
+    const biome = Math.max(0, Math.min(7, view.biome | 0));
+    const key = String(view.level) + ":" + String(platforms.length) + ":" + String(biome);
+    if (terrainStageKey !== key) rebuildTerrain(view);
+    for (let i = 0; i < terrainRoots.length; i++) {
+      const root = terrainRoots[i], p = platforms[i];
+      if (!p) { root.visible = false; continue; }
+      root.visible = !!p.on;
+      root.position.set(p.x, p.surfaceY, p.z);
+      root.rotation.set(p.gravity < 0 ? Math.PI : 0, 0, 0);
+    }
+
+    let gi = 0, ri = 0;
+    for (const detail of grassDefs) {
+      const p = platforms[detail.platformId];
+      if (!p || !p.on || gi >= detailCapacity) continue;
+      dummy.position.set(p.x + detail.x, p.surfaceY + p.gravity * 0.012, p.z + detail.z);
+      dummy.rotation.set(p.gravity < 0 ? Math.PI : 0, detail.rot, 0);
+      dummy.scale.set(detail.scale, detail.scale, detail.scale);
+      dummy.updateMatrix();
+      grassInstances.setMatrixAt(gi, dummy.matrix);
+      grassInstances.setColorAt(gi, new THREE.Color(detail.color));
+      gi++;
+    }
+    for (const detail of rockDefs) {
+      const p = platforms[detail.platformId];
+      if (!p || !p.on || ri >= detailCapacity) continue;
+      dummy.position.set(p.x + detail.x, p.surfaceY + p.gravity * detail.sy * 0.52, p.z + detail.z);
+      dummy.rotation.set(detail.rot, detail.rot * 0.65, 0);
+      dummy.scale.set(detail.scale, detail.sy, detail.scale);
+      dummy.updateMatrix();
+      rockInstances.setMatrixAt(ri, dummy.matrix);
+      rockInstances.setColorAt(ri, new THREE.Color(detail.color));
+      ri++;
+    }
+    grassInstances.count = gi;
+    grassInstances.instanceMatrix.needsUpdate = true;
+    if (grassInstances.instanceColor) grassInstances.instanceColor.needsUpdate = true;
+    rockInstances.count = ri;
+    rockInstances.instanceMatrix.needsUpdate = true;
+    if (rockInstances.instanceColor) rockInstances.instanceColor.needsUpdate = true;
+  }
+
   const weapon = makeRifle();
   const sentinels = [];
   const crates = [];
   const cameraTarget = new THREE.Vector3();
-  const worldUp = new THREE.Vector3(0, 1, 0);
   let width = -1, height = -1, renderCalls = 0;
 
   function syncSentinels(entries) {
@@ -317,7 +782,8 @@
   function render(view) {
     const w = canvas.width, h = canvas.height;
     if (w !== width || h !== height) {
-      width = w; height = h;
+      width = w;
+      height = h;
       renderer.setPixelRatio(1);
       renderer.setSize(w, h, false);
     }
@@ -333,28 +799,39 @@
     camera.fov = view.fov || 78;
     camera.aspect = w / Math.max(1, h);
     camera.near = 0.1;
-    camera.far = 500;
+    camera.far = 650;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
 
-    const playing = view.state === "play";
-    weapon.root.visible = playing;
-    weapon.flash.visible = playing && view.muzzle > 0.008;
-    weapon.flash.scale.setScalar(0.7 + (view.muzzle || 0) * 8);
-    weapon.flashLight.intensity = weapon.flash.visible ? 3.8 : 0;
-    weapon.root.position.z = -0.56 + (view.recoil || 0) * 0.14;
-    weapon.root.rotation.x = -0.035 + (view.recoil || 0) * 0.12;
+    const menuState = view.state === "menu" || view.state === "select";
+    const worldVisible = !menuState;
+    weapon.root.visible = worldVisible;
+    weapon.flash.visible = worldVisible && view.muzzle > 0.008;
+    weapon.flash.scale.setScalar(0.72 + (view.muzzle || 0) * 8);
+    weapon.flashLight.intensity = weapon.flash.visible ? 3.0 : 0;
+    const speedFactor = Math.min(1, (view.speed || 0) / 15);
+    const bob = worldVisible && view.grounded ? Math.sin((view.time || 0) * 11) * 0.012 * speedFactor : 0;
+    weapon.root.position.x = 0.34 + bob;
+    weapon.root.position.y = -0.3 - Math.abs(bob) * 0.55;
+    weapon.root.position.z = -0.61 + (view.recoil || 0) * 0.13;
+    weapon.root.rotation.x = -0.04 + (view.recoil || 0) * 0.11;
+    weapon.root.rotation.z = -0.025 + Math.sin((view.time || 0) * 5) * 0.012 * speedFactor;
+    const reload = Math.max(0, Math.min(1, view.reloadProgress || 0));
+    weapon.magazineRoot.position.y = -0.19 - Math.sin(reload * Math.PI) * 0.2;
+    weapon.magazineRoot.rotation.x = Math.sin(reload * Math.PI) * 0.16;
 
-    if (playing) {
+    if (worldVisible) {
+      syncTerrain(view);
       syncSentinels(view.enemies || []);
       syncCrates(view.pickups || []);
     } else {
       for (const item of sentinels) item.visible = false;
       for (const item of crates) item.visible = false;
+      for (const item of terrainRoots) item.visible = false;
+      grassInstances.count = 0;
+      rockInstances.count = 0;
     }
 
-    // resetState is required because the game's original renderer and Three.js
-    // intentionally share one WebGL2 context and one depth buffer.
     renderer.resetState();
     renderer.render(scene, camera);
     renderCalls = renderer.info.render.calls;
@@ -369,10 +846,16 @@
         ready: true,
         version: THREE.REVISION,
         rifle: !!weapon.root,
+        rifleParts: weapon.root.children.length,
+        terrainTiles: terrainRoots.length,
+        terrainBuilds,
+        terrainVisible: terrainRoots.filter((root) => root.visible).length,
+        grassInstances: grassInstances.count,
+        rockInstances: rockInstances.count,
         sentinelModels: sentinels.length,
-        visibleSentinels: sentinels.filter(item => item.visible).length,
+        visibleSentinels: sentinels.filter((item) => item.visible).length,
         supplyCrates: crates.length,
-        visibleCrates: crates.filter(item => item.visible).length,
+        visibleCrates: crates.filter((item) => item.visible).length,
         renderCalls
       };
     }
@@ -382,8 +865,8 @@
     detail: { version: THREE.REVISION }
   }));
 })().catch((error) => {
-  console.warn("FRACTURE Three.js models unavailable; retaining the original WebGL models.", error);
+  console.warn("FRACTURE Three.js layer unavailable; retaining the WebGL fallback.", error);
   window.__fractureThreeModels = { ready: false, error: String(error) };
 });
 
-/* The game keeps its original WebGL renderer as a complete fallback if the CDN fails. */
+/* If the pinned Three.js module cannot load, the original WebGL world remains playable. */
