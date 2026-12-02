@@ -168,6 +168,7 @@ for(const file of [
   'assets/js/boot.js',
   'assets/js/site.js',
   'assets/js/motion-core.js',
+  'projects/pyee/game.js',
   'projects/trilyva/renderer/media-stack.js',
   'asset-vault/js/app.js',
   'projects/bncagrocare/invoice/js/app.js'
@@ -240,7 +241,7 @@ for(const page of ['work','about','approach']) {
 const hub=read('projects/index.html');
 must(hub.includes('<title>Projects — Tamasrazim</title>'),'project directory uses simple title');
 must(!hub.includes('PRO_TOOL_MANIFEST')&&!hub.includes('tool-suite-health-console/'),'project directory omits generated catalogue');
-must((hub.match(/class="pi-card v3-index-card"/g)||[]).length===20,'project directory has twenty curated cards');
+must((hub.match(/class="pi-card v3-index-card"/g)||[]).length===21,'project directory has twenty-one curated cards');
 
 const hubCategories=[...hub.matchAll(/<article\b[^>]*class="[^"]*\bpi-card\b[^"]*"[^>]*data-category="([^"]+)"/g)].map(match=>match[1]);
 const hubFilters=new Set([...hub.matchAll(/data-filter="([^"]+)"/g)].map(match=>match[1]));
@@ -248,7 +249,7 @@ must(hubCategories.every(category=>hubFilters.has(category)),'every project cate
 
 const sitemap=read('sitemap.xml');
 const sitemapUrls=new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].trim()));
-for(const route of ['/', '/work/', '/about/', '/approach/', '/projects/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/']) {
+for(const route of ['/', '/work/', '/about/', '/approach/', '/projects/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/']) {
   must(sitemapUrls.has('https://tamasrazim.github.io'+route),'sitemap includes '+route);
 }
 must(!sitemapUrls.has('https://tamasrazim.github.io/renderer/')&&!sitemapUrls.has('https://tamasrazim.github.io/projects/code-motion/'),'sitemap excludes legacy redirect-only routes');
@@ -266,11 +267,16 @@ for(const route of readmeSiteRoutes) {
 }
 
 must(hub.includes('type="application/ld+json"'),'project directory exposes CollectionPage schema');
+const pyeePage=read('projects/pyee/index.html');
+const pyeeGame=read('projects/pyee/game.js');
+must(pyeePage.includes('PYEE')&&pyeePage.includes('gameCanvas')&&pyeePage.includes('angleInput')&&pyeePage.includes('powerInput'),'PYEE page includes its playable canvas and accessible aim controls');
+must(pyeeGame.includes('const W=1100')&&pyeeGame.includes('function aimAt(')&&pyeeGame.includes('function arc('),'PYEE has its slingshot aiming and ballistic trajectory systems');
+must(pyeeGame.includes('PAPER TOWER')&&pyeeGame.includes('FAN CLUB')&&pyeeGame.includes('MOVING TARGET')&&pyeeGame.includes('THE FINAL FLUSH'),'PYEE includes its obstacle and moving-target rounds');
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
 must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
 const hubSchema=JSON.parse(hub.slice(hubSchemaStart+hubSchemaOpen.length,hubSchemaEnd));
 const hubItems=hubSchema.mainEntity&&hubSchema.mainEntity.itemListElement||[];
-must(hubSchema['@type']==='CollectionPage'&&hubItems.length===20,'project directory schema describes twenty curated projects');
+must(hubSchema['@type']==='CollectionPage'&&hubItems.length===21,'project directory schema describes twenty-one curated projects');
 must(hubItems.every(item=>knownSchemaIds.has(item.item&&item.item['@id'])),'project directory items reference defined project entities');
 const recorderPage=read('projects/trss-sample-recorder/index.html');
 must(recorderPage.includes('TrSS Sample')&&recorderPage.includes('120-second')&&recorderPage.includes('23 MiB'),'TrSS Sample Recorder page documents warm-up and bounded JSON chunks');
@@ -407,6 +413,7 @@ const standaloneProjectPages = new Set([
   'projects/phasebreak/index.html',
   'projects/hollow-texture-lab/index.html',
   'projects/fracture/index.html',
+  'projects/pyee/index.html',
   'projects/soryvyn/index.html',
   'projects/trss-sample-recorder/index.html',
   'projects/trss/index.html',
