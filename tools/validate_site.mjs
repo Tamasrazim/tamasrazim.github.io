@@ -271,6 +271,7 @@ const pyeePage=read('projects/pyee/index.html');
 const pyeeGame=read('projects/pyee/game.js');
 must(pyeePage.includes('PYEE')&&pyeePage.includes('gameCanvas')&&pyeePage.includes('angleInput')&&pyeePage.includes('powerInput'),'PYEE page includes its playable canvas and accessible aim controls');
 must(pyeeGame.includes('const W=1100')&&pyeeGame.includes('function aimAt(')&&pyeeGame.includes('function arc('),'PYEE has its slingshot aiming and ballistic trajectory systems');
+must(pyeeGame.includes('function stream(){')&&pyeeGame.includes('ctx.lineWidth=7.2')&&pyeeGame.includes('s.shotAngle=s.angle'),'PYEE renders a continuous animated liquid stream with a captured launch trajectory');
 must(pyeeGame.includes('PAPER TOWER')&&pyeeGame.includes('FAN CLUB')&&pyeeGame.includes('MOVING TARGET')&&pyeeGame.includes('THE FINAL FLUSH'),'PYEE includes its obstacle and moving-target rounds');
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
 must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
