@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Robiul Rumman Razim">
+<meta name="description" content="THRILYVA is a planned browser-based Three.js animation studio for semi-realistic 2.5D human characters, educational explainers, keyframe animation and cinematic short-video production.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://tamasrazim.github.io/projects/thrilyva/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tamasrazim">
+<meta property="og:title" content="THRILYVA — Human Animation Studio">
+<meta property="og:description" content="A browser-based Three.js animation studio concept for semi-realistic human characters and educational storytelling.">
+<meta property="og:url" content="https://tamasrazim.github.io/projects/thrilyva/">
+<meta property="og:image" content="https://tamasrazim.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>THRILYVA — Human Animation Studio | Tamasrazim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site-v3.css?v=20261010-3">
+<link rel="stylesheet" href="/assets/css/project-identities.css?v=20261022-1">
+<link rel="stylesheet" href="/assets/css/monochrome.css?v=20261010-1">
+<link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261012-1">
+<script defer src="/assets/js/site-navigation.js?v=20261012-1"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://tamasrazim.github.io/projects/thrilyva/#application",
+  "name": "THRILYVA",
+  "url": "https://tamasrazim.github.io/projects/thrilyva/",
+  "description": "A planned browser-based Three.js animation studio for semi-realistic 2.5D human character animation, educational explainers, keyframe-driven motion and short-video production.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Modern web browser",
+  "programmingLanguage": ["JavaScript", "HTML", "CSS", "GLSL"],
+  "creator": {
+    "@type": "Person",
+    "name": "Robiul Rumman Razim",
+    "alternateName": "Tamasrazim",
+    "url": "https://tamasrazim.github.io/"
+  },
+  "softwareRequirements": "A modern browser with WebGL2 support",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://tamasrazim.github.io/#website"
+  },
+  "additionalProperty": [
+    {"@type": "PropertyValue", "name": "Project status", "value": "Architecture and concept stage"},
+    {"@type": "PropertyValue", "name": "Animation model", "value": "Keyframe-driven with interpolated motion"},
+    {"@type": "PropertyValue", "name": "Visual direction", "value": "Semi-realistic human characters in 2.5D compositions"}
+  ]
+}
+</script>
+<style>
+.thr-shell{width:min(1120px,calc(100% - clamp(32px,7.2vw,112px)));margin-inline:auto}
+.thr-nav{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:74px;border-bottom:1px solid rgba(241,241,237,.14)}
+.thr-navlinks{display:flex;gap:18px;flex-wrap:wrap;font:9px var(--v3-mono);color:var(--v3-muted)}
+.thr-navlinks a:hover{color:var(--v3-ink)}
+.thr-hero{padding:clamp(65px,10vw,130px) 0 58px;border-bottom:1px solid rgba(241,241,237,.14)}
+.thr-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:54px;align-items:center}
+.thr-kicker{font:10px var(--v3-mono);letter-spacing:.16em;color:var(--v3-muted);text-transform:uppercase}
+.thr-title{font:700 clamp(48px,9.6vw,112px)/.94 var(--v3-display);letter-spacing:-.095em;margin:25px 0}
+.thr-title span{color:#85857f}
+.thr-lead{font-size:clamp(18px,2.15vw,23px);line-height:1.65;max-width:670px}
+.thr-copy{font-size:13px;color:var(--v3-muted);line-height:1.9;max-width:680px}
+.thr-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
+.thr-status{display:inline-flex;align-items:center;gap:9px;margin-top:25px;font:9px var(--v3-mono);letter-spacing:.12em;color:#c4c4bd}
+.thr-status i{width:7px;height:7px;border-radius:50%;background:#aaa;box-shadow:0 0 12px #aaa8}
+.thr-art{position:relative;min-height:390px;aspect-ratio:1;border:1px solid rgba(241,241,237,.15);overflow:hidden;background:radial-gradient(circle at 50% 38%,#ffffff17,transparent 36%),linear-gradient(145deg,#111,#050505 65%)}
+.thr-art svg{width:100%;height:100%;position:absolute;inset:0}
+.thr-art-label{position:absolute;left:15px;right:15px;display:flex;justify-content:space-between;gap:12px;font:8px var(--v3-mono);letter-spacing:.12em;color:#888}
+.thr-art-label.top{top:14px}.thr-art-label.bottom{bottom:14px}
+.thr-ring{transform-origin:50% 50%;animation:thr-orbit 36s linear infinite}
+.thr-ring.reverse{animation-direction:reverse;animation-duration:52s}
+@keyframes thr-orbit{to{transform:rotate(360deg)}}
+.thr-section{padding:clamp(54px,8vw,88px) 0;border-bottom:1px solid rgba(241,241,237,.14)}
+.thr-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:27px}
+.thr-head h2{font:600 clamp(29px,5vw,47px)/1.12 var(--v3-display);letter-spacing:-.065em;margin:0}
+.thr-head p{max-width:560px;font-size:12px;line-height:1.9;color:var(--v3-muted)}
+.thr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.thr-card{border:1px solid rgba(241,241,237,.14);padding:21px;background:linear-gradient(145deg,#ffffff07,transparent 58%),#080808;transition:transform .25s ease,border-color .25s ease}
+.thr-card:hover{transform:translateY(-3px);border-color:#ffffff45}
+.thr-card>span{font:9px var(--v3-mono);letter-spacing:.12em;color:#aaa}
+.thr-card h3{font:500 15px/1.5 var(--v3-display);margin:14px 0 9px}
+.thr-card p{margin:0;color:var(--v3-muted);font-size:12px;line-height:1.85}
+.thr-split{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.thr-panel{border:1px solid rgba(241,241,237,.14);padding:22px;background:#080808}
+.thr-panel h3{font:500 16px var(--v3-display);margin:0 0 14px}
+.thr-panel p,.thr-panel li{font-size:12px;line-height:1.9;color:var(--v3-muted)}
+.thr-panel ul{padding-left:18px;margin:0}
+.thr-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.thr-flow div{padding:16px 12px;border:1px solid rgba(241,241,237,.16);background:#080808;min-height:110px}
+.thr-flow b{display:block;font:10px var(--v3-mono);color:#aaa;margin-bottom:12px}
+.thr-flow strong{font:500 12px/1.5 var(--v3-display)}
+.thr-faq{max-width:950px}
+.thr-faq details{border:1px solid rgba(241,241,237,.15);padding:18px;margin-top:8px;background:#080808}
+.thr-faq summary{cursor:pointer;list-style:none;font:500 14px var(--v3-display)}
+.thr-faq summary::-webkit-details-marker{display:none}
+.thr-faq summary:after{content:"+";float:right;color:#888;font:16px var(--v3-mono)}
+.thr-faq details[open] summary:after{content:"−"}
+.thr-faq p{font-size:12px;line-height:1.9;color:var(--v3-muted);max-width:800px}
+.thr-footer{border-top:1px solid rgba(241,241,237,.14);padding:25px 0;display:flex;justify-content:space-between;gap:16px;color:var(--v3-muted);font:9px var(--v3-mono)}
+@media(max-width:850px){.thr-hero-grid{grid-template-columns:1fr}.thr-art{max-width:580px;width:100%;margin:auto}.thr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.thr-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.thr-shell{width:calc(100% - 32px)}.thr-nav{align-items:flex-start;flex-direction:column;padding:17px 0}.thr-navlinks{gap:12px}.thr-grid,.thr-split{grid-template-columns:1fr}.thr-head{align-items:flex-start;flex-direction:column}.thr-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.thr-footer{flex-direction:column}.thr-art{min-height:300px}}
+@media(prefers-reduced-motion:reduce){.thr-ring,.thr-card{animation:none!important;transition:none!important;transform:none!important}}
+</style>
+</head>
+<body class="project-detail-v3" data-project="thrilyva">
+<header class="thr-shell thr-nav">
+  <a class="v3-brand" href="/" aria-label="Tamasrazim home"><span class="v3-brand-mark" aria-hidden="true">T</span><span>tamasrazim</span></a>
+  <nav class="thr-navlinks" aria-label="THRILYVA project navigation">
+    <a href="#overview">Overview</a><a href="#direction">Visual direction</a><a href="#systems">Systems</a><a href="#workflow">Workflow</a><a href="#roadmap">Roadmap</a><a href="#status">Status</a>
+  </nav>
+  <a class="v3-header-contact" href="/projects/">All projects ↗</a>
+</header>
+<main>
+<section class="thr-shell thr-hero" id="overview">
+  <div class="thr-hero-grid">
+    <div>
+      <p class="thr-kicker">CREATIVE SOFTWARE / THREE.JS / CHARACTER MOTION</p>
+      <h1 class="thr-title">THRILYVA<span>.</span></h1>
+      <p class="thr-lead">A web-based Three.js animation studio for semi-realistic human characters, dimensional scenes, and educational storytelling.</p>
+      <p class="thr-copy">THRILYVA is being planned around a practical idea: build a scene from reusable illustrated characters and environments, animate only what needs to move, then compose and render a finished short video. It is intended to sit alongside TRILYVA as a separate character-focused production tool.</p>
+      <div class="thr-actions">
+        <a class="v3-button primary" href="#workflow">Explore the workflow</a>
+        <a class="v3-button secondary" href="./README.md">Read the full README</a>
+        <a class="v3-button secondary" href="/projects/">Back to projects</a>
+      </div>
+      <div class="thr-status" id="status"><i></i><span>CONCEPT / ARCHITECTURE DEFINITION</span></div>
+    </div>
+    <div class="thr-art" role="img" aria-label="Abstract layered character rig and camera-depth illustration">
+      <svg viewBox="0 0 620 620" fill="none" aria-hidden="true">
+        <defs><radialGradient id="thrGlow"><stop stop-color="#fff" stop-opacity=".19"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="thrBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7d7d0" stop-opacity=".8"/><stop offset="1" stop-color="#777" stop-opacity=".25"/></linearGradient></defs>
+        <circle cx="310" cy="305" r="250" fill="url(#thrGlow)"/>
+        <g class="thr-ring"><ellipse cx="310" cy="310" rx="250" ry="105" stroke="#eee" stroke-opacity=".35"/><ellipse cx="310" cy="310" rx="210" ry="155" stroke="#eee" stroke-opacity=".18"/><path d="M60 310C130 115 220 70 310 92c110 27 218 107 250 218-32 112-140 191-250 218-90 22-180-23-250-218Z" stroke="#eee" stroke-opacity=".22" stroke-dasharray="3 10"/></g>
+        <g class="thr-ring reverse"><ellipse cx="310" cy="310" rx="112" ry="250" stroke="#fff" stroke-opacity=".23"/><ellipse cx="310" cy="310" rx="180" ry="72" stroke="#fff" stroke-opacity=".25"/></g>
+        <circle cx="310" cy="183" r="48" fill="url(#thrBody)" stroke="#fff" stroke-opacity=".7"/>
+        <path d="M244 254Q310 225 376 254L405 390Q310 432 215 390Z" fill="url(#thrBody)" stroke="#fff" stroke-opacity=".65"/>
+        <path d="M248 270L185 365L205 380L277 319M372 270L435 365L415 380L343 319" stroke="#ddd" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".65"/>
+        <path d="M272 395L255 510M348 395L365 510" stroke="#ddd" stroke-width="27" stroke-linecap="round" stroke-opacity=".65"/>
+        <g stroke="#fff" stroke-opacity=".7" fill="#080808"><circle cx="310" cy="183" r="5"/><circle cx="310" cy="260" r="5"/><circle cx="244" cy="270" r="5"/><circle cx="376" cy="270" r="5"/><circle cx="255" cy="510" r="5"/><circle cx="365" cy="510" r="5"/></g>
+        <path d="M95 500H525M310 65V555" stroke="#fff" stroke-opacity=".12" stroke-dasharray="2 8"/>
+        <circle cx="310" cy="310" r="4" fill="#fff"/>
+      </svg>
+      <div class="thr-art-label top"><span>THRILYVA / CHARACTER SYSTEM</span><span>RIG STUDY 001</span></div>
+      <div class="thr-art-label bottom"><span>POSE → INTERPOLATE → COMPOSE</span><span>2.5D SPACE</span></div>
+    </div>
+  </div>
+</section>
+<section class="thr-shell thr-section" id="direction">
+  <div class="thr-head"><h2>Human first.<br>Illustration second.</h2><p>The target is not a flat cartoon and not a photorealistic 3D person. Characters should keep believable anatomy and adult proportions while using controlled illustrated shading, texture, and shape language.</p></div>
+  <div class="thr-grid">
+    <article class="thr-card"><span>01 / ANATOMY</span><h3>Believable proportions</h3><p>Natural body structure, readable silhouettes, convincing hands, and facial features that remain consistent between poses.</p></article>
+    <article class="thr-card"><span>02 / SURFACE</span><h3>Illustrated realism</h3><p>Layered tonal shading, restrained texture, detailed hair and clothing folds, and clean edges without a plastic 3D finish.</p></article>
+    <article class="thr-card"><span>03 / PERFORMANCE</span><h3>Expressive but grounded</h3><p>Clear gestures, controlled facial expressions, natural timing, and body mechanics suited to educational narration.</p></article>
+  </div>
+</section>
+<section class="thr-shell thr-section" id="systems">
+  <div class="thr-head"><h2>Built around reusable systems.</h2><p>The studio should separate artwork, rigging, animation, scene composition, and rendering. Each system can evolve without turning the editor into one giant component.</p></div>
+  <div class="thr-grid">
+    <article class="thr-card"><span>CHARACTER</span><h3>Layered character assets</h3><p>Import layered SVG or raster artwork, preserve named parts, define pivots, and prepare characters for reusable rigs.</p></article>
+    <article class="thr-card"><span>RIGGING</span><h3>2D skeletal deformation</h3><p>Bone hierarchies, mesh weights, joint constraints, pin controls, pose libraries, and optional sprite swaps for difficult shapes.</p></article>
+    <article class="thr-card"><span>FACE</span><h3>Facial performance</h3><p>Independent eyes, brows, mouth shapes, blinks, expressions, and phoneme-driven mouth timing for narration.</p></article>
+    <article class="thr-card"><span>ENVIRONMENT</span><h3>Layered 2.5D worlds</h3><p>Illustrated backgrounds, props, foreground elements, depth planes, and optional Three.js geometry between artwork layers.</p></article>
+    <article class="thr-card"><span>CAMERA</span><h3>Depth-aware cinematography</h3><p>Orthographic and perspective cameras, parallax, framing, focus controls, camera paths, and controlled scene transitions.</p></article>
+    <article class="thr-card"><span>COMPOSITION</span><h3>Explainer graphics</h3><p>Titles, labels, diagrams, arrows, charts, captions, callouts, and animated visual explanations integrated into scenes.</p></article>
+  </div>
+</section>
+<section class="thr-shell thr-section" id="workflow">
+  <div class="thr-head"><h2>From character to finished short.</h2><p>Animation is keyframe-driven. The creator sets meaningful poses and timing; interpolation fills the motion between them. The final video still contains every output frame required by its chosen frame rate.</p></div>
+  <div class="thr-flow">
+    <div><b>01 / ASSETS</b><strong>Import artwork</strong></div>
+    <div><b>02 / RIG</b><strong>Set pivots and bones</strong></div>
+    <div><b>03 / ANIMATE</b><strong>Place key poses</strong></div>
+    <div><b>04 / COMPOSE</b><strong>Build scenes and camera</strong></div>
+    <div><b>05 / EXPORT</b><strong>Render video</strong></div>
+  </div>
+  <div class="thr-split" style="margin-top:12px">
+    <article class="thr-panel"><h3>Keyframe-driven, not hand-drawn frame-by-frame</h3><p>Tracks describe changes to transforms, bones, facial controls, props, camera values, and effects. Interpolation evaluates the in-between state. Static artwork stays static unless a track changes it.</p></article>
+    <article class="thr-panel"><h3>Deterministic frame evaluation</h3><p>The scene is evaluated from project data and an absolute frame or timestamp. Rendering frame 400 before frame 20 must not change the result. No animation should depend on accumulated playback delta time.</p></article>
+  </div>
+</section>
+<section class="thr-shell thr-section" id="roadmap">
+  <div class="thr-head"><h2>Development roadmap.</h2><p>Build a reliable animation core before adding a large editor interface. The first milestone is a small complete scene that proves the character pipeline and export model.</p></div>
+  <div class="thr-grid">
+    <article class="thr-card"><span>PHASE 01</span><h3>Scene and render foundation</h3><p>Three.js renderer, project model, scene graph, camera, depth layers, and deterministic frame clock.</p></article>
+    <article class="thr-card"><span>PHASE 02</span><h3>Character pipeline</h3><p>Layered asset import, pivots, skeletons, mesh deformation, reusable poses, and facial controls.</p></article>
+    <article class="thr-card"><span>PHASE 03</span><h3>Timeline and motion</h3><p>Tracks, keyframes, interpolation curves, animation clips, procedural idle motion, and scrubbing.</p></article>
+    <article class="thr-card"><span>PHASE 04</span><h3>Scenes and composition</h3><p>Parallax environments, props, typography, diagrams, transitions, and camera choreography.</p></article>
+    <article class="thr-card"><span>PHASE 05</span><h3>Studio interface</h3><p>Viewport, scene hierarchy, asset browser, timeline, character inspector, and preview controls.</p></article>
+    <article class="thr-card"><span>PHASE 06</span><h3>Production export</h3><p>Frame rendering, audio synchronization, browser-supported encoding, project packaging, and diagnostics.</p></article>
+  </div>
+</section>
+<section class="thr-shell thr-section" id="status">
+  <div class="thr-head"><h2>Project status.</h2><p>This page describes the intended product and architecture. It does not claim that the editor, rigging tools, or export pipeline are already implemented.</p></div>
+  <div class="thr-split">
+    <article class="thr-panel"><h3>Current stage</h3><p>Concept and architecture definition. The project is being scoped before implementation.</p><ul><li>Product direction established</li><li>2.5D human animation focus established</li><li>Keyframe-based workflow selected</li><li>Three.js composition and rendering direction selected</li></ul></article>
+    <article class="thr-panel"><h3>Initial technical direction</h3><p>Browser-first and local-first where practical. Three.js provides the scene renderer; dedicated systems handle 2D character rigging, animation data, composition, and export.</p><ul><li>JavaScript modules</li><li>Three.js and WebGL2 baseline</li><li>Layered SVG/raster character assets</li><li>Versioned JSON project format</li></ul></article>
+  </div>
+</section>
+<section class="thr-shell thr-section thr-faq">
+  <div class="thr-head"><h2>Project notes.</h2><p>Some choices are intentionally left open until the first working prototype exposes their real trade-offs.</p></div>
+  <details><summary>Does THRILYVA animate every frame manually?</summary><p>No. The authoring workflow is keyframe-based with interpolation and reusable motion. Export still renders the frames required by the selected FPS, but the creator does not draw each one.</p></details>
+  <details><summary>Why use Three.js for a 2.5D character studio?</summary><p>Three.js provides the depth-aware scene, camera, composition, lighting, and rendering layer. Character deformation and facial controls remain dedicated systems rather than forcing all artwork into full 3D models.</p></details>
+  <details><summary>Is THRILYVA a replacement for TRILYVA?</summary><p>No. TRILYVA remains its own procedural animation workspace. THRILYVA is a separate character-focused studio for illustrated human performances and educational video production.</p></details>
+  <details><summary>Will it generate characters automatically?</summary><p>That is not part of the initial scope. The first pipeline is designed around importing and rigging original character artwork, with authoring and assisted asset tools considered later.</p></details>
+</section>
+</main>
+<footer class="thr-shell thr-footer"><span>THRILYVA / CHARACTER ANIMATION STUDIO</span><span>AN INDEPENDENT PROJECT BY TAMASRAZIM</span><a href="/projects/">ALL PROJECTS ↗</a></footer>
+</body>
+</html>
