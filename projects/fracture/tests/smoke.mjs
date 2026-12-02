@@ -114,7 +114,7 @@ try {
   const modelStatus = await page.evaluate(() => window.__fractureThreeModels.status());
   assert(modelStatus.sentinelModels >= 2, "Three.js sentinel models were not built.");
   assert(modelStatus.supplyCrates >= 2, "Three.js supply crates were not built.");
-  assert(modelStatus.rifleParts >= 50, `The rifle is missing detailed geometry: ${modelStatus.rifleParts} parts.`);
+  assert(modelStatus.rifleParts >= 8, `The rifle material batches are missing: ${modelStatus.rifleParts} parts.`);
   assert(modelStatus.terrainTiles >= 10, `Terrain shelves were not generated: ${modelStatus.terrainTiles}.`);
   assert(modelStatus.terrainVisible >= 10, `Terrain shelves are not visible: ${modelStatus.terrainVisible}.`);
   assert(modelStatus.rockInstances > 0, "Natural terrain detail instances were not generated.");
