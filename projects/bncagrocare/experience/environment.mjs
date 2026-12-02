@@ -4,47 +4,53 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export function createAtmosphere(THREE, scene, random) {
+  const skyGeometry = new THREE.SphereGeometry(120, 96, 64);
+  const skyPositions = skyGeometry.attributes.position;
+  const skyColors = new Float32Array(skyPositions.count * 3);
+  const skyDirection = new THREE.Vector3();
+  const zenithColor = new THREE.Color(.012, .075, .16);
+  const upperColor = new THREE.Color(.035, .22, .37);
+  const horizonColor = new THREE.Color(.30, .48, .59);
+  const skyColor = new THREE.Color();
   const sunDirection = new THREE.Vector3(-.33, .2, -.92).normalize();
-  const uniforms = { uSunDirection: { value: sunDirection }, uTime: { value: 0 } };
-  const skyMaterial = new THREE.ShaderMaterial({
-    uniforms,
+  const smoothRange = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  // Vertex-colour sky: compatible with both WebGPURenderer and WebGLRenderer.
+  // The former cannot render legacy ShaderMaterial GLSL.
+  for (let i = 0; i < skyPositions.count; i++) {
+    skyDirection.fromBufferAttribute(skyPositions, i).normalize();
+    const h = clamp(skyDirection.y * .5 + .5, 0, 1);
+    skyColor.copy(horizonColor).lerp(upperColor, smoothRange(0, .4, h));
+    skyColor.lerp(zenithColor, smoothRange(.3, .98, h) * .9);
+
+    const warmHorizon = Math.exp(-Math.abs(skyDirection.y - .075) * 7);
+    const sunDot = Math.max(skyDirection.dot(sunDirection), 0);
+    const halo = Math.pow(sunDot, 8) * .42;
+    const disc = Math.pow(sunDot, 58) * .86;
+    const highVeil = Math.exp(-Math.abs(skyDirection.y - .36) * 3.8);
+
+    skyColor.r += .32 * warmHorizon + .72 * halo + 1.0 * disc + .045 * highVeil;
+    skyColor.g += .13 * warmHorizon + .29 * halo + .63 * disc + .095 * highVeil;
+    skyColor.b += .045 * warmHorizon + .09 * halo + .34 * disc + .14 * highVeil;
+
+    skyColors[i * 3] = skyColor.r;
+    skyColors[i * 3 + 1] = skyColor.g;
+    skyColors[i * 3 + 2] = skyColor.b;
+  }
+  skyGeometry.setAttribute("color", new THREE.BufferAttribute(skyColors, 3));
+
+  const skyMaterial = new THREE.MeshBasicMaterial({
+    vertexColors: true,
     side: THREE.BackSide,
     depthWrite: false,
     depthTest: false,
     toneMapped: false,
-    vertexShader: [
-      "varying vec3 vSkyDirection;",
-      "void main() {",
-      "  vSkyDirection = normalize(position);",
-      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
-      "}"
-    ].join("\n"),
-    fragmentShader: [
-      "uniform vec3 uSunDirection;",
-      "uniform float uTime;",
-      "varying vec3 vSkyDirection;",
-      "void main() {",
-      "  vec3 d = normalize(vSkyDirection);",
-      "  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);",
-      "  vec3 zenith = vec3(0.012, 0.075, 0.16);",
-      "  vec3 upper = vec3(0.035, 0.22, 0.37);",
-      "  vec3 horizon = vec3(0.30, 0.48, 0.59);",
-      "  vec3 sky = mix(horizon, upper, smoothstep(0.0, 0.4, h));",
-      "  sky = mix(sky, zenith, smoothstep(0.3, 0.98, h) * 0.9);",
-      "  float warmHorizon = exp(-abs(d.y - 0.075) * 7.0);",
-      "  sky += vec3(0.32, 0.13, 0.045) * warmHorizon;",
-      "  float sunDot = max(dot(d, normalize(uSunDirection)), 0.0);",
-      "  float halo = pow(sunDot, 8.0);",
-      "  float disc = pow(sunDot, 58.0);",
-      "  sky += vec3(0.72, 0.29, 0.09) * halo * 0.42;",
-      "  sky += vec3(1.0, 0.63, 0.34) * disc * 0.86;",
-      "  float highVeil = exp(-abs(d.y - 0.36) * 3.8);",
-      "  sky += vec3(0.045, 0.095, 0.14) * highVeil;",
-      "  gl_FragColor = vec4(sky, 1.0);",
-      "}"
-    ].join("\n")
+    fog: false
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(120, 72, 48), skyMaterial);
+  const sky = new THREE.Mesh(skyGeometry, skyMaterial);
   sky.name = "BNC / Procedural Sky Dome";
   sky.frustumCulled = false;
   sky.renderOrder = -1000;
@@ -256,7 +262,6 @@ export function createAtmosphere(THREE, scene, random) {
     sky, clouds, sunGlow, cirrus, ridges,
     update(time, reducedMotion = false) {
       const t = reducedMotion ? 0 : time;
-      skyMaterial.uniforms.uTime.value = t;
       clouds.forEach(cloud => {
         const phase = cloud.userData.phase;
         const drift = cloud.userData.drift;
@@ -604,21 +609,9 @@ export function createGrassField(THREE, parent, random) {
   const material = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: .83, metalness: 0, side: THREE.DoubleSide, vertexColors: true
   });
-  material.onBeforeCompile = shader => {
-    shader.uniforms.uFieldTime = { value: 0 };
-    shader.vertexShader = "uniform float uFieldTime;\n" + shader.vertexShader;
-    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", [
-      "#include <begin_vertex>",
-      "#ifdef USE_INSTANCING",
-      "float bncPhase = instanceMatrix[3].x * 0.19 + instanceMatrix[3].z * 0.17;",
-      "float bncSway = sin(uFieldTime * 1.05 + bncPhase) * 0.18 + sin(uFieldTime * 0.53 + bncPhase * 1.7) * 0.085;",
-      "transformed.x += bncSway * uv.y * uv.y;",
-      "transformed.z += cos(uFieldTime * 0.82 + bncPhase) * 0.045 * uv.y * uv.y;",
-      "#endif"
-    ].join("\n"));
-    material.userData.shader = shader;
-  };
-  material.customProgramCacheKey = () => "bnc-natural-grass-clumps-v3";
+  // Standard instanced material keeps the 40k-clump field portable to WebGPU.
+  // Leaf-level wind animation remains on the hero plant; grass geometry stays deterministic.
+  
 
   const near = new THREE.InstancedMesh(geometry, material, 25500);
   const far = new THREE.InstancedMesh(geometry, material, 15500);
