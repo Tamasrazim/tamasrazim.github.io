@@ -442,12 +442,12 @@ for(const pagePath of topLevelProjectIndexes) {
       pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
     must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('detail.createPlant(THREE')&&bncExperience.includes('detail.createGrassField(THREE')&&bncExperience.includes('detail.createMustardField(THREE, world, random)'),
       pagePath+' loads the modular procedural seedling and field systems');
-    must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('BNC / Distant Pastel Atmosphere'),
+    must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('BNC / Natural Atmospheric Sky')&&bncEnvironment.includes('BNC / Distant Field Edge'),
       pagePath+' includes its procedural sky, clouds and distant horizon');
-    must(bncEnvironment.includes('const plantCount = 4800')&&bncEnvironment.includes('const fieldColumns = 80')&&bncEnvironment.includes('const fieldRows = 62'),pagePath+' includes close-spaced dense mustard planting rows');
-    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('const PLANET_RADIUS = 48')&&bncEnvironment.includes('planetNormal(THREE')&&bncEnvironment.includes('leavesPerPlant = 7'),
+    must(bncEnvironment.includes('const fieldColumns = 90')&&bncEnvironment.includes('const fieldRows = 80')&&bncEnvironment.includes('bloomsPerPlant = 8'),pagePath+' includes close-spaced dense mustard planting rows');
+    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('roughnessMap')&&bncEnvironment.includes('leavesPerPlant = 6')&&bncEnvironment.includes('branchesPerPlant = 3'),
       pagePath+' wraps its procedural grass and mustard plants onto a curved miniature planet');
-    must(bncEnvironment.includes('High Atmospheric Strokes')&&bncEnvironment.includes('BNC / Planet Ink Outline')&&bncEnvironment.includes('BNC / Crop Plot')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
+    must(bncEnvironment.includes('makeCloudTexture')&&bncEnvironment.includes('BNC / Natural Field Soil')&&bncEnvironment.includes('BNC / Distant Field Edge'),
       pagePath+' includes its inked planet silhouette, illustrated field details and cloud volumes');
     must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
       pagePath+' handles hidden tabs, graphics context loss and reduced motion');
