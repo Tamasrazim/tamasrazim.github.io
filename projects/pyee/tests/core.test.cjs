@@ -23,10 +23,15 @@ assert.equal(core.hitsTarget(hit,firstTarget),true,"descending hit inside the op
 assert.equal(core.hitsTarget({...hit,vy:-100},firstTarget),false,"upward pass is not a landing");
 assert.equal(core.hitsTarget({...hit,x:firstTarget.x+100},firstTarget),false,"outside miss is rejected");
 const start={x:176,y:437,vx:420,vy:-280};
-assert.deepEqual(core.stepProjectile(start,windy,0,1/120),core.stepProjectile(start,windy,0,1/120),"same inputs produce same physics step");
+const stepped=core.stepProjectile(start,levels[0],0,1/120);
+assert.ok(Math.abs(stepped.x-(start.x+start.vx/120))<1e-10,"windless horizontal integration is exact for the step");
+assert.ok(Math.abs(stepped.vy-(start.vy+700/120))<1e-10,"gravity is applied in fixed steps");
+assert.deepEqual(stepped,core.stepProjectile(start,levels[0],0,1/120),"same inputs produce the same physics step");
 assert.equal(core.scoreForClear(1,0),315);
 assert.equal(core.starsForClear(1),3);
 assert.equal(core.starsForClear(2),2);
 assert.equal(core.starsForClear(3),1);
 assert.equal(core.starsForClear(4),1);
+assert.equal(core.clamp(999,0,9),9);
+assert.equal(core.clamp(-1,0,9),0);
 console.log("PYEE core tests passed: ten rooms, wind, targets, barriers, hit rules, fixed-step physics, score and stars.");

@@ -38,3 +38,17 @@ h1{font:800 clamp(62px,9vw,104px)/.9 "Unbounded",sans-serif;letter-spacing:-.105
 
 .overlay-panel>small .overlay-policy{display:inline-block;margin-top:10px;color:#aeb9af;text-decoration:underline;text-underline-offset:3px;letter-spacing:.12em}
 #gameOverlay button:focus-visible,#gameOverlay a:focus-visible,.game-tools button:focus-visible{outline:2px solid var(--bright);outline-offset:3px}
+
+.game-tools>div{flex:0 0 auto}
+.game-tools>span:nth-child(2){color:#9da89f;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.game-tools button,.secondary-actions button,.overlay-actions button{min-height:48px}
+.fire-button{min-height:50px}
+input[type=range]{height:32px}
+input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px}
+.game-tools button:focus-visible,.secondary-actions button:focus-visible,.fire-button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--bright);outline-offset:3px}
+@media(max-width:480px){
+.game-tools{flex-wrap:wrap;gap:8px}
+.game-tools>span:nth-child(2){order:3;width:100%}
+.game-tools button,.secondary-actions button,.overlay-actions button{min-height:44px}
+}
