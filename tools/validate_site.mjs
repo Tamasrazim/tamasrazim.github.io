@@ -440,7 +440,7 @@ for(const pagePath of topLevelProjectIndexes) {
     const bncEnvironment=read('projects/bncagrocare/experience/environment.mjs');
     must(page.includes('id="world-canvas"')&&page.includes('experience/site.css')&&page.includes('experience/main.js')&&page.includes('experience/trilyva-field-film.js'),
       pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
-    must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('detail.createPlant(THREE')&&bncExperience.includes('detail.createGrassField(THREE'),
+    must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('detail.createPlant(THREE')&&bncExperience.includes('detail.createGrassField(THREE')&&bncExperience.includes('detail.createMustardField(THREE, world, random)'),
       pagePath+' loads the modular procedural seedling and field systems');
     must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('Distant Field Ridges'),
       pagePath+' includes its procedural sky, clouds and distant horizon');
@@ -732,8 +732,9 @@ const routeMenuPages=[
 ];
 const mainSiteRoutes=['/projects/','/work/','/about/','/approach/','/elsewere/','/licences/'];
 const bncLanding=read('projects/bncagrocare/index.html');
-for(const route of ['#field','#products','#workspace','#contact'])
+for(const route of ['#field','#products','#contact'])
   must(bncLanding.includes('href="'+route+'"'),'BNC landing navigation includes '+route);
+must(bncLanding.includes('href="/projects/bncagrocare/invoice/"'),'BNC landing page retains the representative invoice workspace link outside the customer navigation');
 for(const file of routeMenuPages){
   const page=read(file);
   const menuStart=page.indexOf('<details class="site-page-menu">');
