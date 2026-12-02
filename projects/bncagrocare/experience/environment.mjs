@@ -482,7 +482,9 @@ export function createGrassField(THREE, parent, random) {
 
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
+  const grassBases = new Map();
   function populate(mesh, isFar) {
+    const base = new Float32Array(mesh.count * 12);
     for (let i = 0; i < mesh.count; i++) {
       const x = (random() - .5) * (isFar ? 160 : 142);
       const z = -140 + random() * 150;
@@ -496,7 +498,22 @@ export function createGrassField(THREE, parent, random) {
       const hue = .235 + random() * .07;
       tint.setHSL(hue, .24 + random() * .22, isFar ? .2 + random() * .1 : .23 + random() * .16);
       mesh.setColorAt(i, tint);
+
+      const offset = i * 12;
+      base[offset] = dummy.position.x;
+      base[offset + 1] = dummy.position.y;
+      base[offset + 2] = dummy.position.z;
+      base[offset + 3] = dummy.quaternion.x;
+      base[offset + 4] = dummy.quaternion.y;
+      base[offset + 5] = dummy.quaternion.z;
+      base[offset + 6] = dummy.quaternion.w;
+      base[offset + 7] = dummy.scale.x;
+      base[offset + 8] = dummy.scale.y;
+      base[offset + 9] = dummy.scale.z;
+      base[offset + 10] = random() * Math.PI * 2;
+      base[offset + 11] = .55 + random() * .8;
     }
+    grassBases.set(mesh, base);
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }
@@ -504,10 +521,39 @@ export function createGrassField(THREE, parent, random) {
   populate(near, false);
   parent.add(far, near);
 
+  const windEuler = new THREE.Euler();
+  const windQuaternion = new THREE.Quaternion();
+  const fieldWind = value => Math.sin(value) * .68 + Math.sin(value * .43 + 1.1) * .32;
+
   return {
     near, far, material,
-    update(time) {
-      material.userData.windTime = time;
+    update(time, reducedMotion = false) {
+      const t = reducedMotion ? 0 : time;
+      for (const mesh of [near, far]) {
+        const base = grassBases.get(mesh);
+        const amplitude = mesh === far ? .014 : .032;
+        for (let i = 0; i < mesh.count; i++) {
+          const offset = i * 12;
+          const x = base[offset], z = base[offset + 2];
+          const phase = base[offset + 10];
+          const strength = base[offset + 11];
+          const wave = fieldWind(t * .78 + phase + z * .032 + x * .012);
+          const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .011 - x * .006));
+          const bend = reducedMotion ? 0 : wave * amplitude * strength * gust;
+          windEuler.set(bend * .42, wave * .008 * strength, bend);
+          windQuaternion.setFromEuler(windEuler);
+
+          dummy.position.set(base[offset], base[offset + 1], base[offset + 2]);
+          dummy.quaternion.set(
+            base[offset + 3], base[offset + 4], base[offset + 5], base[offset + 6]
+          ).multiply(windQuaternion);
+          dummy.scale.set(base[offset + 7], base[offset + 8], base[offset + 9]);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(i, dummy.matrix);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+      material.userData.windTime = t;
     }
   };
 }
@@ -1187,7 +1233,7 @@ export function createMustardField(THREE, parent, random) {
   const leafBase = new Float32Array(leafCapacity * 12);
   const baseQuaternion = new THREE.Quaternion();
   const windQuaternion = new THREE.Quaternion();
-  const windAxis = new THREE.Vector3(0, 0, 1);
+  const windEuler = new THREE.Euler();
 
   let leafIndex = 0;
   let branchIndex = 0;
@@ -1402,9 +1448,17 @@ export function createMustardField(THREE, parent, random) {
         const offset = i * 12;
         const phase = leafBase[offset + 10];
         const strength = leafBase[offset + 11];
-        const sway = reducedMotion ? 0 : wind(t * .8 + phase) * .035 * strength;
-        windQuaternion.setFromAxisAngle(windAxis, sway);
-        dummy.position.set(leafBase[offset], leafBase[offset + 1], leafBase[offset + 2]);
+        const x = leafBase[offset], z = leafBase[offset + 2];
+        const travellingWave = wind(t * .78 + phase + z * .034 + x * .013);
+        const gust = .62 + .38 * (.5 + .5 * Math.sin(t * .2 + z * .012 - x * .006));
+        const sway = reducedMotion ? 0 : travellingWave * .052 * strength * gust;
+        windEuler.set(
+          travellingWave * .009 * strength * gust,
+          travellingWave * .012 * strength,
+          sway
+        );
+        windQuaternion.setFromEuler(windEuler);
+        dummy.position.set(x, leafBase[offset + 1], z);
         dummy.quaternion.set(
           leafBase[offset + 3], leafBase[offset + 4],
           leafBase[offset + 5], leafBase[offset + 6]
