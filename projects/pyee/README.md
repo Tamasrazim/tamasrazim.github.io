@@ -39,6 +39,7 @@ Run the deterministic game-core tests:
 - ANDROID_PORT.md: native implementation contract and Play release checklist.
 - STORE_LISTING.md: store copy and asset checklist.
 - QA_CHECKLIST.md: release-candidate test plan.
+- PLAY_CONSOLE_CHECKLIST.md: Play submission and policy checklist.
 - privacy/index.html: hosted privacy policy.
 
 The browser renderer is not the source of truth for physics. Port gameplay rules from core.js and room definitions from levels.js, then build native rendering and input around that contract.
