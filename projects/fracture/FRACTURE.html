@@ -99,6 +99,7 @@ canvas{touch-action:none}
     <button class="touch-btn" data-touch="dash">DASH</button>
     <button class="touch-btn" data-touch="emp">EMP</button>
         <button class="touch-btn" data-touch="crouch">CROUCH / SLIDE</button>
+    <button class="touch-btn" data-touch="sprint">SPRINT</button>
     <button class="touch-btn" data-touch="fire">FIRE</button>
     <button class="touch-btn" data-touch="reload">RELOAD</button>
   </div>
@@ -490,7 +491,7 @@ const touchDevice=()=>matchMedia('(pointer: coarse)').matches||('ontouchstart' i
 let stickPointer=null,lookPointer=null,stickX=0,stickY=0,lookX=0,lookY=0;
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 function clearStick(){K.KeyW=K.KeyA=K.KeyS=K.KeyD=K.ShiftLeft=0;stickX=stickY=0;knob.style.transform='translate(0px,0px)';if(!stick.classList.contains('custom-position')){stick.style.left='';stick.style.top='';stick.style.bottom=''}}
-function setTouchVisible(on){touchRoot.classList.toggle('on',!!on&&touchDevice());if(!touchRoot.classList.contains('on')){clearStick();K.KeyE=K.ShiftLeft=K.KeyF=0;stickPointer=null;lookPointer=null}}
+function setTouchVisible(on){touchRoot.classList.toggle('on',!!on&&touchDevice());if(!touchRoot.classList.contains('on')){clearStick();K.KeyE=K.ShiftLeft=K.KeyF=K.ControlLeft=K.ControlRight=K.KeyC=0;stickPointer=null;lookPointer=null}}
 function updateStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width*.47;stickX=lim((e.clientX-cx)/rad,-1,1);stickY=lim((e.clientY-cy)/rad,-1,1);knob.style.transform='translate('+Math.round(stickX*rad*.66)+'px,'+Math.round(stickY*rad*.66)+'px)';K.KeyA=stickX<-.2;K.KeyD=stickX>.2;K.KeyW=stickY<-.2;K.KeyS=stickY>.2;K.ShiftLeft=stickY<-.82&&Math.abs(stickX)<.55}
 stick.addEventListener('pointerdown',e=>{if(touchEditing)return;if(!touchDevice()||G.state!=='play')return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;if(!stick.classList.contains('custom-position')){const size=stick.offsetWidth;stick.style.left=lim(e.clientX-size/2,8,innerWidth-size-8)+'px';stick.style.top=lim(e.clientY-size/2,48,innerHeight-size-8)+'px';stick.style.bottom='auto'}stick.setPointerCapture(e.pointerId);updateStick(e)});
 stick.addEventListener('pointermove',e=>{if(touchEditing)return;if(e.pointerId===stickPointer){e.preventDefault();updateStick(e)}});
@@ -621,6 +622,7 @@ let rT,lastPointerAction=null;function routeAction(el){const a=el.dataset.a;try{
 $('se').oninput=e=>{S.sens=+e.target.value;save()};$('fv').oninput=e=>{S.fov=+e.target.value;save()};
 addEventListener('keydown',e=>{if(e.code==='KeyF'&&G.state==='play'){K.KeyF=1;fireWeapon()}if(e.code==='KeyQ'&&!e.repeat&&G.state==='play')activateEMP();K[e.code]=1;if(G.state==='play'){if(e.code==='Space'){P.jb=.12;e.preventDefault()}if(e.code==='KeyR')reloadWeapon();if(e.code==='KeyC'&&G.state==='play'&&P.gr&&Math.hypot(P.v[0],P.v[2])>5){G.slideTime=.72;G.stance='slide';P.v[0]*=1.35;P.v[2]*=1.35;snd(95,.16,'sawtooth',.025,45)}if(e.code==='KeyP'||e.code==='Escape')pause()}if(e.code==='KeyM'){MUS=!MUS;music(MUS&&G.state==='play')}if(e.code==='F3'){e.preventDefault();$('dg').classList.toggle('on')}});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code==='KeyF')K.KeyF=0;if(e.code==='KeyE')P.dashHeld=false});addEventListener('blur',()=>{for(const k in K)K[k]=0;P.dashHeld=false;pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.state==='play')pause();music(false)}});
 addEventListener('mousemove',e=>{if(G.state=='play'&&document.pointerLockElement===cv){P.yaw-=e.movementX*.0022*S.sens*P.g;P.pit=Math.max(-1.5,Math.min(1.5,P.pit-e.movementY*.0022*S.sens*P.g))}});
 document.addEventListener('pointerlockchange',()=>{if(!touchDevice()&&!document.pointerLockElement)pause()});
 /* ---------- main loop (single rAF, fixed 120 Hz physics) ---------- */
