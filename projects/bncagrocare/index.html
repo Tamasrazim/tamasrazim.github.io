@@ -151,6 +151,15 @@
 <script src="./reference/products.js?v=20261202-06"></script>
 <script src="./experience/canvas-field-fallback.js?v=20261202-12"></script>
 <script src="./experience/trilyva-field-film.js?v=20261202-07"></script>
-<script type="module" src="./experience/main.js?v=20261202-26"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./experience/main.js?v=20261202-27"></script>
 </body>
 </html>
