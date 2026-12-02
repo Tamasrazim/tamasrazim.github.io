@@ -366,7 +366,7 @@
     scene.fog = new THREE.FogExp2(0xc5bdab, 0.00345);
     const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 520);
     camera.position.set(0, 3.25, 10.8);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.2 : 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -382,7 +382,7 @@
     sun.position.set(-38, 58, -62);
     sun.target.position.set(0, 0, -45);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -78;
     sun.shadow.camera.right = 78;
     sun.shadow.camera.top = 64;
@@ -427,8 +427,14 @@
     const fieldDetails = detail.createFieldDetails(THREE, world, random);
 
     const plant = detail.createPlant(THREE, random);
-    plant.position.set(0, .33, 2.5);
-    plant.scale.setScalar(1.16);
+    plant.position.set(2.05, .33, 2.5);
+    plant.scale.setScalar(1.38);
+    plant.traverse(object => {
+      if (object.isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
     scene.add(plant);
 
     const pollen = detail.createPollen(THREE, random);
@@ -447,8 +453,8 @@
       ]);
       const scenePass = tsl.pass(scene, camera);
       focusDistanceNode = tsl.uniform(7);
-      focalLengthNode = tsl.uniform(22);
-      bokehScaleNode = tsl.uniform(1.05);
+      focalLengthNode = tsl.uniform(34);
+      bokehScaleNode = tsl.uniform(1.9);
       const dofPass = dofModule.dof(
         scenePass.getTextureNode(),
         scenePass.getViewZNode(),
@@ -466,14 +472,14 @@
     // Timed camera marks form one continuous field-film move:
     // specimen macro -> crop-height passage -> canopy reveal -> aerial field.
     const cameraKeys = [
-      { at: 0, pos: [.65, 2.65, 9.4], target: [-1, 1.65, 2.15], fov: 36, focalLength: 34, bokehScale: 1.08, roll: -.006 },
-      { at: .115, pos: [.15, 2.55, 7], target: [-.55, 2.35, 2.65], fov: 32, focalLength: 48, bokehScale: 1.16, roll: .004 },
-      { at: .245, pos: [-2.8, 3.8, 13.2], target: [-.2, 1.4, -12], fov: 37, focalLength: 56, bokehScale: .95, roll: .008 },
-      { at: .385, pos: [6.2, 7.6, 28], target: [0, .9, -34], fov: 41, focalLength: 70, bokehScale: .78, roll: -.006 },
-      { at: .54, pos: [-11.5, 14.2, 54], target: [0, .45, -63], fov: 45, focalLength: 83, bokehScale: .64, roll: -.01 },
-      { at: .69, pos: [16, 22, 84], target: [0, .55, -90], fov: 43, focalLength: 91, bokehScale: .54, roll: .006 },
-      { at: .85, pos: [-27, 32, 120], target: [0, .7, -105], fov: 40, focalLength: 96, bokehScale: .46, roll: -.004 },
-      { at: 1, pos: [0, 43, 138], target: [0, .8, -112], fov: 39, focalLength: 96, bokehScale: .42, roll: 0 }
+      { at: 0, pos: [2.35, 2.8, 9.4], target: [2.0, 1.62, 2.5], fov: 34, focalLength: 38, bokehScale: 2.05, roll: -.004 },
+      { at: .115, pos: [1.95, 2.62, 7.1], target: [2.0, 2.22, 2.62], fov: 31, focalLength: 48, bokehScale: 2.15, roll: .003 },
+      { at: .245, pos: [-1.8, 3.8, 13.2], target: [-.2, 1.4, -12], fov: 37, focalLength: 56, bokehScale: 1.85, roll: .006 },
+      { at: .385, pos: [6.2, 7.6, 28], target: [0, .9, -34], fov: 41, focalLength: 70, bokehScale: 1.65, roll: -.005 },
+      { at: .54, pos: [-11.5, 14.2, 54], target: [0, .45, -63], fov: 45, focalLength: 83, bokehScale: 1.48, roll: -.008 },
+      { at: .69, pos: [16, 22, 84], target: [0, .55, -90], fov: 43, focalLength: 91, bokehScale: 1.32, roll: .005 },
+      { at: .85, pos: [-27, 32, 120], target: [0, .7, -105], fov: 40, focalLength: 96, bokehScale: 1.2, roll: -.003 },
+      { at: 1, pos: [0, 43, 138], target: [0, .8, -112], fov: 39, focalLength: 96, bokehScale: 1.12, roll: 0 }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
@@ -492,7 +498,7 @@
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.fov = window.innerWidth < 700 ? 43 : 39;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.2 : 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
     }
     function sampleCamera(progress) {
@@ -535,7 +541,7 @@
         target: [0, 1, 2].map(axis => interpolate("target", axis)),
         fov: clamp(interpolate("fov"), 30, 48),
         focalLength: clamp(interpolate("focalLength"), 28, 100),
-        bokehScale: clamp(interpolate("bokehScale"), .35, 1.25),
+        bokehScale: clamp(interpolate("bokehScale"), .35, 2.2),
         roll: clamp(interpolate("roll"), -.02, .02)
       };
     }
