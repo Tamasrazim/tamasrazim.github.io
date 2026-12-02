@@ -511,6 +511,7 @@
   }
 
   const terrainRoots = [];
+  const environmentObjects = [];
   let terrainStageKey = "";
   let terrainBuilds = 0;
   const detailCapacity = 2500;
@@ -543,6 +544,17 @@
   }
 
   function rebuildTerrain(view) {
+    for (const object of environmentObjects) {
+      scene.remove(object);
+      object.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material && child.material !== topMaterials[view.biome] && child.material !== sideMaterials[view.biome]) {
+          if (Array.isArray(child.material)) child.material.forEach((material) => material.dispose());
+          else child.material.dispose();
+        }
+      });
+    }
+    environmentObjects.length = 0;
     for (const root of terrainRoots) {
       scene.remove(root);
       root.traverse((object) => {
@@ -625,6 +637,7 @@
     canopies.count = canopyIndex;
     canopies.instanceMatrix.needsUpdate = true;
     scene.add(trunks, canopies);
+    environmentObjects.push(trunks, canopies);
 
     const rocks = props.filter((p) => ["rock", "ice", "spire", "vent", "island"].includes(p.type));
     const landscapeGeometry = new THREE.IcosahedronGeometry(1, 1);
@@ -680,7 +693,11 @@
       dummy.updateMatrix();
       mountains.setMatrixAt(i, dummy.matrix);
     }
+    landscape.count = landscapeIndex;
+    landscape.instanceMatrix.needsUpdate = true;
+    if (landscape.instanceColor) landscape.instanceColor.needsUpdate = true;
     scene.add(landscape, mountains);
+    environmentObjects.push(landscape, mountains);
     terrainStageKey = String(view.level) + ":" + String((view.platforms || []).length) + ":" + String(biome);
     terrainBuilds++;
   }
