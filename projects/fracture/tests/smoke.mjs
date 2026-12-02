@@ -44,7 +44,17 @@ try {
   );
   assert(response && response.ok(), "FRACTURE game page did not return HTTP 200.");
 
-  await page.locator("#m").waitFor({ state: "visible", timeout: 15000 });
+  try {
+    await page.locator("#m").waitFor({ state: "visible", timeout: 15000 });
+  } catch (error) {
+    const startupState = await page.evaluate(() => ({
+      introPresent: !!document.querySelector("#brand-intro"),
+      introClass: document.querySelector("#brand-intro")?.className || "",
+      menuClass: document.querySelector("#m")?.className || "",
+      atlasStatus: document.querySelector("#texture-status")?.textContent || ""
+    }));
+    throw new Error(`FRACTURE menu did not appear: ${JSON.stringify(startupState)}; browser errors: ${errors.join(" | ")}; ${error.message}`);
+  }
 
   const graphics = await page.evaluate(() => {
     const canvas = document.querySelector("#c");
