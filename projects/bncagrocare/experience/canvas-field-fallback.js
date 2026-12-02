@@ -355,7 +355,7 @@
         const t = bloom / 16;
         const bx = sway + Math.sin(bloom * 1.9) * heightPx * .023;
         const by = stemTop + heightPx * (.055 - t * .22);
-        drawFlower(x + bx, by, Math.max(1.5, heightPx * (.009 - t * .002)), .96);
+        drawFlower(bx, by, Math.max(1.5, heightPx * (.009 - t * .002)), .96);
       }
       ctx.restore();
 
