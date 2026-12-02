@@ -61,6 +61,7 @@ try {
 
   await page.waitForFunction(
     () => document.querySelector("#texture-status")?.textContent.includes("32 SURFACE SETS ONLINE"),
+    null,
     { timeout: 15000 }
   );
 
