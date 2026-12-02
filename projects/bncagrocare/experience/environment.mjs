@@ -1026,8 +1026,13 @@ export function createMustardField(THREE, parent, random) {
   const group = new THREE.Group();
   group.name = "BNC / Procedural Mustard Field";
 
-  const plantCount = 860;
-  const bloomCount = plantCount * 8;
+  // Close-spaced, staggered planting rows create a continuous flowering field.
+  // The central opening remains clear for the foreground plant and exposed soil study.
+  const fieldColumns = 80;
+  const fieldRows = 62;
+  const plantCount = 4800;
+  const bloomsPerPlant = 6;
+  const bloomCount = plantCount * bloomsPerPlant;
   const stemGeometry = new THREE.CylinderGeometry(.008, .019, 1, 7, 2);
   const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x54783b, roughness: .82 });
   const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, plantCount);
@@ -1063,13 +1068,13 @@ export function createMustardField(THREE, parent, random) {
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
   let plantIndex = 0, leafIndex = 0, bloomIndex = 0, attempts = 0;
-  while (plantIndex < plantCount && attempts < 930) {
+  while (plantIndex < plantCount && attempts < fieldColumns * fieldRows) {
     const candidate = attempts++;
-    const row = Math.floor(candidate / 30);
-    const col = candidate % 30;
-    const x = -32 + col * 2.18 + (random() - .5) * .66 + (row % 2) * .3;
-    const z = -31 + row * 2.18 + (random() - .5) * .62;
-    if (x < -34 || x > 34 || z < -35 || z > 35 || Math.hypot(x, z) < 3.2) continue;
+    const row = Math.floor(candidate / fieldColumns);
+    const col = candidate % fieldColumns;
+    const x = -31.2 + col * .79 + (random() - .5) * .22 + (row % 2) * .395;
+    const z = -30.5 + row * .99 + (random() - .5) * .24;
+    if (x < -34 || x > 34 || z < -35 || z > 35 || Math.hypot(x, z) < 3.05) continue;
 
     const height = 1.05 + random() * .58;
     const groundY = -.015 + Math.sin(x * .19) * .025 + Math.cos(z * .16) * .03;
@@ -1100,8 +1105,8 @@ export function createMustardField(THREE, parent, random) {
       leafIndex++;
     }
 
-    for (let bloom = 0; bloom < 8; bloom++) {
-      const t = .73 + bloom * .034;
+    for (let bloom = 0; bloom < bloomsPerPlant; bloom++) {
+      const t = .75 + bloom * .042;
       const angle = plantPhase + bloom * 2.37;
       const spread = .018 + (1 - t) * .10;
       const fx = x + Math.cos(angle) * spread;
