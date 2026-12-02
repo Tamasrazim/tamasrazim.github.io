@@ -95,7 +95,7 @@ try {
     hint: document.querySelector("#hint")?.textContent
   }));
   assert(startState.hudDisplay === "flex", `Continue did not start the game: ${JSON.stringify(startState)}; browser errors: ${errors.join(" | ")}`);
-  assert(startState.heading.includes("FIRST FRACTURE"), `The first stage title is missing: ${startState.heading}`);
+  assert(startState.heading.includes("First Fracture"), `The first stage title is missing: ${startState.heading}`);
   assert(startState.hint.includes("Training route"), `The opening tutorial hint is missing: ${startState.hint}`);
   const crosshair = await page.locator("#cx").evaluate(node => ({
     display: getComputedStyle(node).display,
