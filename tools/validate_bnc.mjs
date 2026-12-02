@@ -46,7 +46,7 @@ must(environment.includes("createRootSystem")&&environment.includes("secondaryMa
 must(environment.includes("createSoilSlice")&&environment.includes("stratumColors")&&environment.includes("pebbles"),"soil cutaway includes layered strata and embedded stones");
 must(environment.includes("cloudGeometry.computeVertexNormals")&&environment.includes("BNC / High Atmospheric Wisps")&&environment.includes("Distant Field Ridges"),"clouds have irregular volume, high wisps and a raised layered horizon");
 must(environment.includes("smoothstep(normal.y, -.12, .92)"),"cloud vertex shading places the brighter light on the cloud tops");
-must(environment.includes("bumpTexture")&&environment.includes("Surface Soil Aggregates"),"soil uses separate albedo and bump detail with surface clods");
+must(environment.includes("bumpTexture")&&environment.includes("BNC / Small Living Planet")&&environment.includes("BNC / Planet Ink Outline"),"the miniature planet retains textured soil helpers and its illustrated outline");
 must(environment.includes("const PLANET_RADIUS = 48")&&environment.includes("distance < 2.82")&&environment.includes("planetHeight(x, z"),"mustard planting and terrain follow the curved miniature planet surface");
 must(experience.includes("visibilitychange")&&experience.includes("webglcontextlost")&&experience.includes("onReducedMotionChange")&&experience.includes("graphicsDevice.lost"),"3D runtime pauses in hidden tabs and responds to motion/context changes");
 must(experience.includes("terrain.clods")&&experience.includes("terrain.outline")&&experience.includes("target: [0, -48, 0]"),"planet outline and curved field details are mounted and the camera reveals the complete miniature world");
