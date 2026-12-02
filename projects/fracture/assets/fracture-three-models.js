@@ -593,8 +593,7 @@
     windmills: 0,
     grassPatches: 0,
     landmarks: 0
-
-};
+  };
   const detailCapacity = 2500;
   const grassGeo = new THREE.ConeGeometry(0.047, 0.34, 4);
   grassGeo.translate(0, 0.17, 0);
@@ -648,19 +647,18 @@
     environmentObjects.length = 0;
     windmillRotors.length = 0;
     environmentStats = {
-      biome: -1,
-      propCount: 0,
-      trees: 0,
-      landforms: 0,
-      buildings: 0,
-      buildingWindows: 0,
-      towers: 0,
-      ruins: 0,
-      windmills: 0,
-      grassPatches: 0,
-      landmarks: 0
-
-};
+    biome: -1,
+    propCount: 0,
+    trees: 0,
+    landforms: 0,
+    buildings: 0,
+    buildingWindows: 0,
+    towers: 0,
+    ruins: 0,
+    windmills: 0,
+    grassPatches: 0,
+    landmarks: 0
+  };
     for (const root of terrainRoots) {
       scene.remove(root);
       root.traverse((object) => {
@@ -1160,6 +1158,7 @@
   const crates = [];
   const cameraTarget = new THREE.Vector3();
   let width = -1, height = -1, renderCalls = 0;
+  let lastRenderView = { level: -1, biome: -1, state: "boot" };
 
   function syncSentinels(entries) {
     while (sentinels.length < entries.length) sentinels.push(makeSentinel(sentinels.length));
@@ -1207,6 +1206,11 @@
 
   function render(view) {
     const w = canvas.width, h = canvas.height;
+    lastRenderView = {
+      level: view.level,
+      biome: view.biome,
+      state: view.state
+    };
     if (w !== width || h !== height) {
       width = w;
       height = h;
@@ -1283,6 +1287,7 @@
         visibleSentinels: sentinels.filter((item) => item.visible).length,
         supplyCrates: crates.length,
         visibleCrates: crates.filter((item) => item.visible).length,
+        lastRenderView: { ...lastRenderView },
         renderCalls
       };
     }

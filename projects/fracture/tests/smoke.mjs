@@ -166,10 +166,15 @@ try {
   // Rebuild every biome through the same runtime stage loader to catch stale
   // instance buffers, missing prop families, and WebGL state leakage on swaps.
   for (let biome = 0; biome < 8; biome++) {
-    await page.evaluate(index => {
+    const loaded = await page.evaluate(index => {
       load(index);
       place0(G.cp0);
+      return { level: G.i, biome: G.envBiome, state: G.state, platforms: G.B.length, props: G.props.length };
     }, biome);
+    assert(
+      loaded.level === biome && loaded.biome === biome,
+      `The game loader did not switch to biome ${biome}: ${JSON.stringify(loaded)}`
+    );
     await page.waitForFunction(
       index => {
         const status = window.__fractureThreeModels?.status?.();
@@ -185,7 +190,8 @@ try {
         propCount: status.environmentStats.propCount,
         terrainTiles: status.terrainTiles,
         terrainVisible: status.terrainVisible,
-        renderCalls: status.renderCalls
+        renderCalls: status.renderCalls,
+        lastRenderView: status.lastRenderView
       };
     });
     assert(sample.biome === biome, `The renderer did not switch to biome ${biome}: ${JSON.stringify(sample)}`);
