@@ -407,7 +407,7 @@
     warmRim.castShadow = false;
     scene.add(warmRim, warmRim.target);
 
-    const detail = await import("./environment.mjs?v=20261202-28");
+    const detail = await import("./environment.mjs?v=20261202-29");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
