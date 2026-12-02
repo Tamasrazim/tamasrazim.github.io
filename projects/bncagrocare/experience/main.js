@@ -352,7 +352,7 @@
     front.position.set(-14, 4, 16);
     scene.add(front);
 
-    const detail = await import("./environment.mjs?v=20261202-15");
+    const detail = await import("./environment.mjs?v=20261202-16");
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
