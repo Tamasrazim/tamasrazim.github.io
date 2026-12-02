@@ -259,6 +259,29 @@
   async function bootExperience() {
     const canvas = document.getElementById("world-canvas");
     if (!canvas) return;
+
+    // Three.js 0.180 requires WebGL2. Probe before loading the renderer so
+    // browsers with WebGL2 disabled can use the procedural Canvas fallback.
+    let webgl2Available = false;
+    try {
+      const probe = document.createElement("canvas");
+      const probeContext = probe.getContext("webgl2", { alpha: false, antialias: false });
+      webgl2Available = !!probeContext;
+      if (probeContext) {
+        const loseContext = probeContext.getExtension("WEBGL_lose_context");
+        if (loseContext) loseContext.loseContext();
+      }
+    } catch (probeError) {
+      console.warn("BNC WebGL2 capability check failed.", probeError);
+    }
+    if (!webgl2Available) {
+      console.info("BNC field: WebGL2 is unavailable; switching to Canvas 2D.");
+      if (typeof window.startBNCFieldCanvasFallback === "function") {
+        window.startBNCFieldCanvasFallback();
+      }
+      return;
+    }
+
     let THREE;
     let importError = null;
     for (const source of THREE_URLS) {
@@ -461,12 +484,24 @@
   bootExperience().catch(error => {
     console.error("BNC field experience failed to initialise.", error);
     document.documentElement.classList.add("scene-unavailable");
+
+    // A failed CDN import, renderer setup or WebGL initialisation must not
+    // leave the entire botanical scene blank.
+    try {
+      if (typeof window.startBNCFieldCanvasFallback === "function") {
+        window.startBNCFieldCanvasFallback();
+      }
+    } catch (fallbackError) {
+      console.error("BNC Canvas fallback also failed.", fallbackError);
+    }
+    if (window.__BNC_FIELD_FALLBACK__) return;
+
     let status = document.getElementById("scene-error");
     if (!status) {
       status = document.createElement("div");
       status.id = "scene-error";
       status.setAttribute("role", "status");
-      status.textContent = "The 3D field could not start. Check your connection and reload the page.";
+      status.textContent = "The field animation could not start in this browser.";
       document.body.appendChild(status);
     }
     status.hidden = false;
