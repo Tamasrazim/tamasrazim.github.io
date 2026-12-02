@@ -9,9 +9,9 @@ export function createAtmosphere(THREE, scene, random) {
   const skyPositions = skyGeometry.attributes.position;
   const skyColors = new Float32Array(skyPositions.count * 3);
   const skyDirection = new THREE.Vector3();
-  const zenithColor = new THREE.Color(.012, .075, .16);
-  const upperColor = new THREE.Color(.035, .22, .37);
-  const horizonColor = new THREE.Color(.30, .48, .59);
+  const zenithColor = new THREE.Color(.075, .16, .19);
+  const upperColor = new THREE.Color(.24, .39, .37);
+  const horizonColor = new THREE.Color(.72, .61, .39);
   const skyColor = new THREE.Color();
   const sunDirection = new THREE.Vector3(-.33, .2, -.92).normalize();
   const smoothRange = (a, b, x) => {
@@ -884,6 +884,30 @@ export function createPlant(THREE, random) {
     sheath.position.set(0,y,0);
     group.add(sheath);
   }
+
+  const flowerPetal = new THREE.SphereGeometry(1, 10, 8);
+  const flowerPetalMaterial = new THREE.MeshStandardMaterial({ color: 0xf8d84f, roughness: .58 });
+  const flowerCenterMaterial = new THREE.MeshStandardMaterial({ color: 0xd99b25, roughness: .7 });
+  for (let bloom = 0; bloom < 18; bloom++) {
+    const y = 1.83 + bloom * .031;
+    const angle = bloom * 2.399;
+    const radius = .025 + (1 - bloom / 18) * .09;
+    const flowerX = .105 + Math.cos(angle) * radius;
+    const flowerZ = Math.sin(angle) * radius;
+    const flower = new THREE.Group();
+    flower.position.set(flowerX, y, flowerZ);
+    for (let petalIndex = 0; petalIndex < 4; petalIndex++) {
+      const a = petalIndex * Math.PI * .5;
+      const petal = new THREE.Mesh(flowerPetal, flowerPetalMaterial);
+      petal.position.set(Math.cos(a) * .026, 0, Math.sin(a) * .026);
+      petal.rotation.y = -a;
+      petal.scale.set(.037, .013, .019);
+      flower.add(petal);
+    }
+    const center = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), flowerCenterMaterial);
+    flower.add(center);
+    group.add(flower);
+  }
   createRootSystem(THREE,group,random);
   return group;
 }
@@ -957,6 +981,175 @@ export function createFieldDetails(THREE, parent, random) {
       const t=reducedMotion?0:time;
       group.rotation.y=Math.sin(t*.05)*.0018;
       stems.position.y=0;
+    }
+  };
+}
+
+
+function createMustardLeafGeometry(THREE) {
+  const positions = [], colors = [], indices = [];
+  const rows = 26, columns = 10;
+  const base = new THREE.Color(0x548442);
+  const highlight = new THREE.Color(0x91a94f);
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const taper = Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .72);
+    const lobing = .76 + .24 * Math.cos(t * Math.PI * 8.5);
+    const halfWidth = .235 * taper * lobing;
+    for (let column = 0; column <= columns; column++) {
+      const side = column / columns * 2 - 1;
+      const folded = Math.abs(side);
+      const rib = Math.exp(-folded * 9) * .024;
+      const edge = Math.sin(t * 28) * folded * .012;
+      positions.push(t * 1.12, .025 + Math.sin(t * Math.PI) * .045 + rib + edge, side * halfWidth);
+      const color = base.clone().lerp(highlight, .13 + folded * .18 + .08 * Math.sin(t * Math.PI));
+      colors.push(color.r, color.g, color.b);
+    }
+  }
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const a = row * (columns + 1) + column;
+      const b = a + columns + 1;
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+export function createMustardField(THREE, parent, random) {
+  const group = new THREE.Group();
+  group.name = "BNC / Procedural Mustard Field";
+
+  const plantCount = 860;
+  const bloomCount = plantCount * 8;
+  const stemGeometry = new THREE.CylinderGeometry(.008, .019, 1, 7, 2);
+  const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x54783b, roughness: .82 });
+  const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, plantCount);
+  stems.name = "BNC / Mustard Stems";
+  stems.castShadow = false;
+  stems.receiveShadow = true;
+
+  const leafGeometry = createMustardLeafGeometry(THREE);
+  const leafMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, vertexColors: true, roughness: .72, side: THREE.DoubleSide
+  });
+  const leaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, plantCount * 5);
+  leaves.name = "BNC / Mustard Leaves";
+  leaves.castShadow = false;
+  leaves.receiveShadow = true;
+
+  const petalGeometry = new THREE.SphereGeometry(1, 9, 7);
+  const petalMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf7d84f, roughness: .62, metalness: 0
+  });
+  const petals = new THREE.InstancedMesh(petalGeometry, petalMaterial, bloomCount * 4);
+  petals.name = "BNC / Four-petal Mustard Blossoms";
+  petals.castShadow = false;
+  petals.receiveShadow = true;
+
+  const centerGeometry = new THREE.SphereGeometry(1, 8, 6);
+  const centerMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd99b25, roughness: .7, metalness: 0
+  });
+  const centers = new THREE.InstancedMesh(centerGeometry, centerMaterial, bloomCount);
+  centers.name = "BNC / Mustard Flower Centers";
+
+  const dummy = new THREE.Object3D();
+  const tint = new THREE.Color();
+  let plantIndex = 0, leafIndex = 0, bloomIndex = 0, attempts = 0;
+  while (plantIndex < plantCount && attempts < plantCount * 5) {
+    attempts++;
+    const row = Math.floor(plantIndex / 30);
+    const col = plantIndex % 30;
+    const x = -32 + col * 2.18 + (random() - .5) * .66 + (row % 2) * .3;
+    const z = -31 + row * 2.18 + (random() - .5) * .62;
+    if (x < -34 || x > 34 || z < -35 || z > 35 || Math.hypot(x, z) < 3.2) continue;
+
+    const height = 1.05 + random() * .58;
+    const groundY = -.015 + Math.sin(x * .19) * .025 + Math.cos(z * .16) * .03;
+    dummy.position.set(x, groundY + height * .5, z);
+    dummy.rotation.set((random() - .5) * .035, random() * Math.PI * 2, (random() - .5) * .035);
+    dummy.scale.set(.86 + random() * .3, height, .86 + random() * .3);
+    dummy.updateMatrix();
+    stems.setMatrixAt(plantIndex, dummy.matrix);
+    tint.setHSL(.27 + random() * .035, .28 + random() * .18, .29 + random() * .12);
+    stems.setColorAt(plantIndex, tint);
+
+    const plantPhase = random() * Math.PI * 2;
+    for (let leaf = 0; leaf < 5; leaf++) {
+      const angle = plantPhase + leaf * (Math.PI * 2 / 5) + (random() - .5) * .36;
+      const leafHeight = groundY + height * (.16 + leaf * .105);
+      const length = .58 + random() * .43;
+      dummy.position.set(
+        x + Math.cos(angle) * .055,
+        leafHeight,
+        z + Math.sin(angle) * .055
+      );
+      dummy.rotation.set((random() - .5) * .18, -angle, -.18 - random() * .36);
+      dummy.scale.set(length, .88 + random() * .24, .8 + random() * .35);
+      dummy.updateMatrix();
+      leaves.setMatrixAt(leafIndex, dummy.matrix);
+      tint.setHSL(.265 + random() * .035, .28 + random() * .2, .32 + random() * .17);
+      leaves.setColorAt(leafIndex, tint);
+      leafIndex++;
+    }
+
+    for (let bloom = 0; bloom < 8; bloom++) {
+      const t = .73 + bloom * .034;
+      const angle = plantPhase + bloom * 2.37;
+      const spread = .018 + (1 - t) * .10;
+      const fx = x + Math.cos(angle) * spread;
+      const fz = z + Math.sin(angle) * spread;
+      const fy = groundY + height * t;
+      for (let petal = 0; petal < 4; petal++) {
+        const a = petal * Math.PI * .5 + angle;
+        dummy.position.set(
+          fx + Math.cos(a) * .026,
+          fy + (random() - .5) * .008,
+          fz + Math.sin(a) * .026
+        );
+        dummy.rotation.set((random() - .5) * .16, -a, (random() - .5) * .12);
+        dummy.scale.set(.035 + random() * .006, .012 + random() * .004, .018 + random() * .003);
+        dummy.updateMatrix();
+        petals.setMatrixAt(bloomIndex * 4 + petal, dummy.matrix);
+      }
+      dummy.position.set(fx, fy, fz);
+      dummy.rotation.set(0, random() * Math.PI * 2, 0);
+      dummy.scale.set(.012, .012, .012);
+      dummy.updateMatrix();
+      centers.setMatrixAt(bloomIndex, dummy.matrix);
+      bloomIndex++;
+    }
+    plantIndex++;
+  }
+
+  stems.count = plantIndex;
+  leaves.count = leafIndex;
+  petals.count = bloomIndex * 4;
+  centers.count = bloomIndex;
+  stems.instanceMatrix.needsUpdate = true;
+  leaves.instanceMatrix.needsUpdate = true;
+  petals.instanceMatrix.needsUpdate = true;
+  centers.instanceMatrix.needsUpdate = true;
+  for (const mesh of [stems, leaves, petals, centers]) {
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    group.add(mesh);
+  }
+  parent.add(group);
+
+  return {
+    group,
+    count: plantIndex,
+    update(time, reducedMotion = false) {
+      const t = reducedMotion ? 0 : time;
+      group.rotation.z = Math.sin(t * .42) * .0016;
+      group.rotation.x = Math.cos(t * .31) * .0011;
     }
   };
 }
