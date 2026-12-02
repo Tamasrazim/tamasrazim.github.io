@@ -442,12 +442,12 @@ for(const pagePath of topLevelProjectIndexes) {
       pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
     must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('detail.createPlant(THREE')&&bncExperience.includes('detail.createGrassField(THREE')&&bncExperience.includes('detail.createMustardField(THREE, world, random)'),
       pagePath+' loads the modular procedural seedling and field systems');
-    must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('Distant Field Ridges'),
+    must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('Cloud Bank')&&bncEnvironment.includes('BNC / Distant Pastel Atmosphere'),
       pagePath+' includes its procedural sky, clouds and distant horizon');
     must(bncEnvironment.includes('const plantCount = 4800')&&bncEnvironment.includes('const fieldColumns = 80')&&bncEnvironment.includes('const fieldRows = 62'),pagePath+' includes close-spaced dense mustard planting rows');
-    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('const PLANET_RADIUS = 48')&&bncEnvironment.includes('planetNormal(THREE'),
+    must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('const PLANET_RADIUS = 48')&&bncEnvironment.includes('planetNormal(THREE')&&bncEnvironment.includes('leavesPerPlant = 7'),
       pagePath+' wraps its procedural grass and mustard plants onto a curved miniature planet');
-    must(bncEnvironment.includes('High Atmospheric Wisps')&&bncEnvironment.includes('BNC / Planet Ink Outline')&&bncEnvironment.includes('BNC / Illustrated Planet Details')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
+    must(bncEnvironment.includes('High Atmospheric Strokes')&&bncEnvironment.includes('BNC / Planet Ink Outline')&&bncEnvironment.includes('BNC / Crop Plot')&&bncEnvironment.includes('cloudGeometry.computeVertexNormals'),
       pagePath+' includes its inked planet silhouette, illustrated field details and cloud volumes');
     must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
       pagePath+' handles hidden tabs, graphics context loss and reduced motion');
