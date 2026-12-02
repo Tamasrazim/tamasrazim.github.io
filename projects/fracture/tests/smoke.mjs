@@ -95,6 +95,13 @@ try {
     hint: document.querySelector("#hint")?.textContent
   }));
   assert(startState.hudDisplay === "flex", `Continue did not start the game: ${JSON.stringify(startState)}; browser errors: ${errors.join(" | ")}`);
+  assert(startState.heading.includes("FIRST FRACTURE"), `The first stage title is missing: ${startState.heading}`);
+  assert(startState.hint.includes("Training route"), `The opening tutorial hint is missing: ${startState.hint}`);
+  const crosshair = await page.locator("#cx").evaluate(node => ({
+    display: getComputedStyle(node).display,
+    marker: getComputedStyle(node, "::before").content
+  }));
+  assert(crosshair.display === "block" && crosshair.marker !== "none", `Combat crosshair did not appear: ${JSON.stringify(crosshair)}`);
   await page.locator("#combat.on").waitFor({ state: "visible" });
   await page.waitForFunction(
     () => {
@@ -116,6 +123,16 @@ try {
   }
   const pauseInset = await page.locator("#touch-pause").evaluate(node => getComputedStyle(node).right);
   assert(pauseInset !== "auto" && pauseInset !== "0px", "Touch pause safe-area positioning is not applied.");
+
+  // Sprint input should produce a real movement response without dropping the player immediately.
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("w");
+  await page.waitForTimeout(280);
+  await page.keyboard.up("w");
+  await page.keyboard.up("Shift");
+  const movementHud = await page.locator("#hr").textContent();
+  const speedKmh = Number(/(\\d+)\\s*km\\/h/.exec(movementHud || "")?.[1] || 0);
+  assert(speedKmh >= 18, `Sprint did not register in the HUD: ${movementHud}`);
 
   // Firing adds camera shake. This catches projection-matrix regressions in the render loop.
   await page.keyboard.press("f");
