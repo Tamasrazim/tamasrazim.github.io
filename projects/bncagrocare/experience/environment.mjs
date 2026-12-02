@@ -294,112 +294,6 @@ export function createAtmosphere(THREE, scene, random) {
   };
 }
 
-function createSoilTexture(THREE, random) {
-  const size = 1024;
-  const canvas = document.createElement("canvas");
-  const bumpCanvas = document.createElement("canvas");
-  canvas.width = canvas.height = bumpCanvas.width = bumpCanvas.height = size;
-  const ctx = canvas.getContext("2d");
-  const bump = bumpCanvas.getContext("2d");
-
-  ctx.fillStyle = "#49321f";
-  ctx.fillRect(0, 0, size, size);
-  bump.fillStyle = "#777777";
-  bump.fillRect(0, 0, size, size);
-
-  const base = ctx.createLinearGradient(0, 0, size, size);
-  base.addColorStop(0, "rgba(130,88,47,.38)");
-  base.addColorStop(.43, "rgba(62,43,28,.12)");
-  base.addColorStop(1, "rgba(18,15,11,.48)");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, size, size);
-
-  for (let i = 0; i < 62000; i++) {
-    const x = random() * size;
-    const y = random() * size;
-    const radius = .35 + random() * 3.15;
-    const warm = random() > .53;
-    const alpha = .05 + random() * .26;
-    const shade = Math.round(76 + random() * 145);
-    ctx.fillStyle = warm
-      ? "rgba(177,130,74," + alpha + ")"
-      : "rgba(8,8,7," + alpha + ")";
-    ctx.beginPath();
-    ctx.ellipse(x, y, radius * (1.15 + random() * 1.5), radius * .62, random() * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-
-    bump.fillStyle = "rgba(" + shade + "," + shade + "," + shade + "," + (.14 + alpha * .6) + ")";
-    bump.beginPath();
-    bump.ellipse(x, y, radius * (1.15 + random() * 1.5), radius * .62, 0, 0, Math.PI * 2);
-    bump.fill();
-  }
-
-  for (let i = 0; i < 980; i++) {
-    const x = random() * size;
-    const y = random() * size;
-    const length = 2 + random() * 21;
-    const curve = (random() - .5) * 7;
-    ctx.strokeStyle = random() > .5 ? "rgba(205,161,103,.18)" : "rgba(8,8,6,.21)";
-    ctx.lineWidth = .45 + random() * 1.2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + curve, y + length * .5, x + curve * .6, y + length);
-    ctx.stroke();
-
-    const gray = Math.round(74 + random() * 120);
-    bump.strokeStyle = "rgba(" + gray + "," + gray + "," + gray + ",.24)";
-    bump.lineWidth = .45 + random() * 1.05;
-    bump.beginPath();
-    bump.moveTo(x, y);
-    bump.quadraticCurveTo(x + curve, y + length * .5, x + curve * .6, y + length);
-    bump.stroke();
-  }
-
-  const colorTexture = new THREE.CanvasTexture(canvas);
-  colorTexture.colorSpace = THREE.SRGBColorSpace;
-  colorTexture.wrapS = THREE.RepeatWrapping;
-  colorTexture.wrapT = THREE.RepeatWrapping;
-  colorTexture.anisotropy = 8;
-
-  const bumpTexture = new THREE.CanvasTexture(bumpCanvas);
-  bumpTexture.colorSpace = THREE.NoColorSpace;
-  bumpTexture.wrapS = THREE.RepeatWrapping;
-  bumpTexture.wrapT = THREE.RepeatWrapping;
-  bumpTexture.anisotropy = 8;
-  return { color: colorTexture, bump: bumpTexture };
-}
-
-function createGroundGeometry(THREE, random) {
-  const size = 180, divisions = 144;
-  const positions = [], uvs = [], indices = [];
-  for (let row = 0; row <= divisions; row++) {
-    const z = size * .5 - size * row / divisions;
-    for (let col = 0; col <= divisions; col++) {
-      const x = -size * .5 + size * col / divisions;
-      const wave = Math.sin(x * .19) * .025 + Math.cos(z * .16) * .034 +
-        Math.sin((x + z) * .067) * .045 + (random() - .5) * .004;
-      positions.push(x, z, wave);
-      uvs.push(col / divisions * 24, row / divisions * 24);
-    }
-  }
-  for (let row = 0; row < divisions; row++) {
-    for (let col = 0; col < divisions; col++) {
-      const x = -size * .5 + size * (col + .5) / divisions;
-      const z = -size * .5 + size * (row + .5) / divisions;
-      if (Math.hypot(x, z) < 2.72) continue;
-      const a = row * (divisions + 1) + col;
-      const b = a + divisions + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
 function createTaperedTube(THREE, curve, radiusStart, radiusEnd, segments = 34, radialSegments = 7) {
   const frames = curve.computeFrenetFrames(segments, false);
   const positions = [], indices = [], uvs = [];
@@ -432,90 +326,6 @@ function createTaperedTube(THREE, curve, radiusStart, radiusEnd, segments = 34, 
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
-}
-
-function createSoilSlice(THREE, random, textures) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-5.1, -.02);
-  shape.bezierCurveTo(-4.1, -.14, -3.4, .035, -2.3, -.055);
-  shape.bezierCurveTo(-1.4, -.14, -.4, .02, .65, -.055);
-  shape.bezierCurveTo(1.6, -.13, 2.65, .06, 3.55, -.045);
-  shape.bezierCurveTo(4.25, -.11, 4.8, -.025, 5.1, -.08);
-  shape.lineTo(5.15, -4.65);
-  shape.bezierCurveTo(2.4, -4.9, -1.7, -4.78, -5.15, -4.58);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: .48, bevelEnabled: true, bevelSegments: 3, steps: 1,
-    bevelSize: .055, bevelThickness: .075, curveSegments: 18
-  });
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x99734a, map: textures.color, bumpMap: textures.bump, bumpScale: .16,
-    roughness: .99, metalness: 0, side: THREE.DoubleSide
-  });
-  const wall = new THREE.Group();
-  wall.name = "BNC / Soil Profile";
-  const slab = new THREE.Mesh(geometry, material);
-  slab.position.z = -.12;
-  slab.castShadow = true;
-  slab.receiveShadow = true;
-  wall.add(slab);
-
-  const stratumColors = [0x9e7b4f, 0x251b12, 0x9a7044, 0x1b1711, 0x80603b, 0x211910, 0x775737];
-  for (let layer = 0; layer < 12; layer++) {
-    const y = -.48 - layer * .315 - random() * .09;
-    const points = [];
-    for (let i = 0; i <= 34; i++) {
-      const x = -4.9 + 9.8 * i / 34;
-      const wave = Math.sin(x * (1.05 + layer * .06) + layer) * (.025 + layer * .002) +
-        Math.sin(x * 3.1 + layer * 1.7) * .012;
-      points.push(new THREE.Vector3(x, y + wave, .405));
-    }
-    wall.add(new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 56, .006 + random() * .009, 5, false),
-      new THREE.MeshStandardMaterial({
-        color: stratumColors[layer % stratumColors.length], roughness: 1,
-        transparent: true, opacity: .2 + random() * .2
-      })
-    ));
-  }
-
-  const pebbleGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const pebbleMaterial = new THREE.MeshStandardMaterial({ color: 0x87765e, roughness: .94 });
-  const pebbles = new THREE.InstancedMesh(pebbleGeometry, pebbleMaterial, 210);
-  const dummy = new THREE.Object3D(), tint = new THREE.Color();
-  for (let i = 0; i < pebbles.count; i++) {
-    const x = (random() - .5) * 9.7;
-    const y = -.24 - random() * 4.22;
-    const z = .43 + random() * .025;
-    const scale = .012 + Math.pow(random(), 2.2) * .09;
-    dummy.position.set(x, y, z);
-    dummy.rotation.set(random() * 2.4, random() * Math.PI, random() * 2.4);
-    dummy.scale.set(scale * (1.1 + random()), scale * .62, scale * .7);
-    dummy.updateMatrix();
-    pebbles.setMatrixAt(i, dummy.matrix);
-    tint.setHSL(.085 + random() * .045, .11 + random() * .16, .3 + random() * .3);
-    pebbles.setColorAt(i, tint);
-  }
-  pebbles.instanceMatrix.needsUpdate = true;
-  wall.add(pebbles);
-
-  const pockets = new THREE.Group();
-  for (let i = 0; i < 16; i++) {
-    const pocket = new THREE.Mesh(
-      new THREE.SphereGeometry(.2 + random() * .35, 12, 8),
-      new THREE.MeshStandardMaterial({
-        color: random() > .5 ? 0x261d14 : 0x694a2d,
-        roughness: 1, transparent: true, opacity: .38
-      })
-    );
-    pocket.position.set((random() - .5) * 8.6, -.35 - random() * 4, .38);
-    pocket.scale.set(1.4 + random(), .25 + random() * .3, .1);
-    pockets.add(pocket);
-  }
-  wall.add(pockets);
-  wall.position.set(0, 0, -2.55);
-  return wall;
 }
 
 export function createTerrain(THREE, random) {
@@ -728,8 +538,8 @@ export function createTerrain(THREE, random) {
 
   return {
     ground, outline, surface, slice, clods,
-    update(progress) {
-      surface.rotation.y = Math.sin(progress * Math.PI * 2) * .0012;
+    update() {
+      // The planet and its crops share one fixed coordinate frame.
     }
   };
 }
@@ -911,86 +721,6 @@ function createLeaf(THREE, length, width, index) {
     }
   }
   return root;
-}
-
-function createRootSystem(THREE, group, random) {
-  const materials = [0x9d8053,0xc0a16c,0x876a43,0xd0b17a].map(color =>
-    new THREE.MeshStandardMaterial({ color, roughness: .94, metalness: 0, transparent: true, opacity: .92 })
-  );
-  const tapRootPoints = [
-    new THREE.Vector3(0,-.03,0), new THREE.Vector3(.015,-.44,.025),
-    new THREE.Vector3(-.02,-1.05,.015), new THREE.Vector3(.045,-1.72,-.025),
-    new THREE.Vector3(-.04,-2.3,.015)
-  ];
-  const tapRoot = new THREE.Mesh(
-    createTaperedTube(THREE, new THREE.CatmullRomCurve3(tapRootPoints), .055, .006, 70, 10),
-    materials[1]
-  );
-  tapRoot.castShadow = true;
-  group.add(tapRoot);
-
-  for (let i = 0; i < 18; i++) {
-    const angle = i / 18 * Math.PI * 2 + (random() - .5) * .38;
-    const length = .72 + random() * 1.18;
-    const depth = .5 + random() * 1.05;
-    const startY = -.17 - random() * .32;
-    const bend = (random() - .5) * .42;
-    const points = [
-      new THREE.Vector3(0,startY,0),
-      new THREE.Vector3(Math.cos(angle)*length*.26,startY-depth*.28,Math.sin(angle)*length*.26),
-      new THREE.Vector3(Math.cos(angle+bend)*length*.66,startY-depth*.67,Math.sin(angle+bend)*length*.66),
-      new THREE.Vector3(Math.cos(angle+bend*1.7)*length,startY-depth,Math.sin(angle+bend*1.7)*length)
-    ];
-    const curve = new THREE.CatmullRomCurve3(points);
-    group.add(new THREE.Mesh(
-      createTaperedTube(THREE, curve, .027 + random() * .012, .0028, 44, 7),
-      materials[Math.floor(random() * materials.length)]
-    ));
-    for (let branch = 0; branch < 4; branch++) {
-      const t = .27 + branch * .14 + random() * .035;
-      const origin = curve.getPointAt(t);
-      const side = random() > .5 ? 1 : -1;
-      const branchAngle = angle + side * (.42 + random() * .72);
-      const branchLength = .28 + random() * .53;
-      const end = origin.clone().add(new THREE.Vector3(
-        Math.cos(branchAngle)*branchLength, -.18-random()*.4, Math.sin(branchAngle)*branchLength
-      ));
-      const branchCurve = new THREE.CatmullRomCurve3([
-        origin, origin.clone().lerp(end,.44).add(new THREE.Vector3(0,-.04,0)), end
-      ]);
-      group.add(new THREE.Mesh(
-        createTaperedTube(THREE, branchCurve, .008 + random() * .004, .0009, 18, 5),
-        materials[Math.floor(random() * materials.length)]
-      ));
-    }
-  }
-
-  const hairMaterial = new THREE.MeshStandardMaterial({
-    color: 0xc5a878, roughness: 1, transparent: true, opacity: .57
-  });
-  for (let i = 0; i < 82; i++) {
-    const angle = random() * Math.PI * 2;
-    const radius = .22 + random() * 1.18;
-    const y = -.2 - random() * 1.35;
-    const start = new THREE.Vector3(Math.cos(angle)*radius*.55,y,Math.sin(angle)*radius*.55);
-    const end = start.clone().add(new THREE.Vector3(
-      Math.cos(angle+(random()-.5)*.7)*(.11+random()*.25),
-      -.13-random()*.31,
-      Math.sin(angle+(random()-.5)*.7)*(.11+random()*.25)
-    ));
-    const curve = new THREE.CatmullRomCurve3([
-      start, start.clone().lerp(end,.55).add(new THREE.Vector3(0,-.035,0)), end
-    ]);
-    group.add(new THREE.Mesh(createTaperedTube(THREE, curve, .0027, .00025, 10, 4), hairMaterial));
-  }
-
-  const crown = new THREE.Mesh(
-    new THREE.SphereGeometry(.105, 22, 16),
-    new THREE.MeshStandardMaterial({ color: 0xa18759, roughness: .95 })
-  );
-  crown.position.set(0, -.085, 0);
-  crown.scale.set(1.08, .68, 1.08);
-  group.add(crown);
 }
 
 export function createPlant(THREE, random) {
@@ -1604,29 +1334,30 @@ export function createMustardField(THREE, parent, random) {
     group,
     count: plantIndex,
     leafCount: leafIndex,
-    bloomCount,
+    bloomCount: bloomIndex,
+    branchCount: branchIndex,
+    podCount: podIndex,
     update(time, reducedMotion = false) {
       const t = reducedMotion ? 0 : time;
-      if (!reducedMotion) {
-        for (let i = 0; i < leafIndex; i++) {
-          const offset = i * 12;
-          const phase = leafBase[offset + 10];
-          const strength = leafBase[offset + 11];
-          const sway = smoothWind(t * (.88 + strength * .24) + phase) * .072 * strength;
-          swayQuaternion.setFromAxisAngle(localWindAxis, sway);
-          dummy.position.set(leafBase[offset], leafBase[offset + 1], leafBase[offset + 2]);
-          dummy.quaternion.set(
-            leafBase[offset + 3],
-            leafBase[offset + 4],
-            leafBase[offset + 5],
-            leafBase[offset + 6]
-          ).multiply(swayQuaternion);
-          dummy.scale.set(leafBase[offset + 7], leafBase[offset + 8], leafBase[offset + 9]);
-          dummy.updateMatrix();
-          leaves.setMatrixAt(i, dummy.matrix);
-        }
-        leaves.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < leafIndex; i++) {
+        const offset = i * 12;
+        const phase = leafBase[offset + 10];
+        const strength = leafBase[offset + 11];
+        const sway = reducedMotion ? 0 :
+          smoothWind(t * (.88 + strength * .24) + phase) * .072 * strength;
+        swayQuaternion.setFromAxisAngle(localWindAxis, sway);
+        dummy.position.set(leafBase[offset], leafBase[offset + 1], leafBase[offset + 2]);
+        dummy.quaternion.set(
+          leafBase[offset + 3],
+          leafBase[offset + 4],
+          leafBase[offset + 5],
+          leafBase[offset + 6]
+        ).multiply(swayQuaternion);
+        dummy.scale.set(leafBase[offset + 7], leafBase[offset + 8], leafBase[offset + 9]);
+        dummy.updateMatrix();
+        leaves.setMatrixAt(i, dummy.matrix);
       }
+      leaves.instanceMatrix.needsUpdate = true;
       group.rotation.y = reducedMotion ? 0 : Math.sin(t * .055) * .0008;
     }
   };
