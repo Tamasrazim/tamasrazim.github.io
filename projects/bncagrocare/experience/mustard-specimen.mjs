@@ -47,8 +47,10 @@ function taperedTubeGeometry(THREE, curve, startRadius, endRadius, segments = 24
 }
 
 function makeLeafGeometry(THREE, length, width, family = "lower", seed = 0, lod = "high") {
-  const rows = lod === "low" ? 8 : family === "lower" ? 46 : family === "middle" ? 36 : 28;
-  const columns = lod === "low" ? 5 : 18;
+  const rows = lod === "low" ? 6 : lod === "field" ?
+    (family === "lower" ? 12 : family === "middle" ? 10 : 8) :
+    family === "lower" ? 46 : family === "middle" ? 36 : 28;
+  const columns = lod === "low" ? 4 : lod === "field" ? 6 : 18;
   const positions = [], colors = [], uvs = [], indices = [];
   const base = new THREE.Color(family === "lower" ? 0x47723a : 0x527a3d);
   const highlight = new THREE.Color(0x8b9b50);
@@ -135,8 +137,8 @@ function makeLeafVeins(THREE, length, width, family, seed) {
   return geometry;
 }
 
-function makePetalGeometry(THREE) {
-  const rows = 16, columns = 9, length = .010, width = .0058;
+function makePetalGeometry(THREE, rows = 16, columns = 9) {
+  const length = .010, width = .0058;
   const positions = [], indices = [];
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
@@ -450,12 +452,24 @@ export function createMustardSiliqueCutaway(THREE) {
   return cutaway;
 }
 
+function makeFourPetalFieldGeometry(THREE, rows, columns) {
+  const petal = makePetalGeometry(THREE, rows, columns);
+  const entries = [];
+  for (let index = 0; index < 4; index++) {
+    const matrix = new THREE.Matrix4().makeRotationY(index * Math.PI * .5 + Math.PI * .25);
+    entries.push({ geometry: petal, matrix });
+  }
+  const merged = mergeTransformed(THREE, entries);
+  petal.dispose();
+  return merged;
+}
+
 export function createMustardFieldAssets(THREE) {
   const baseWidth = .52;
   const leafFamilies = {};
   for (const family of ["lower", "middle", "upper"]) {
     leafFamilies[family] = {
-      high: makeLeafGeometry(THREE, 1, baseWidth, family, family.length, "high"),
+      high: makeLeafGeometry(THREE, 1, baseWidth, family, family.length, "field"),
       low: makeLeafGeometry(THREE, 1, baseWidth, family, family.length, "low"),
       baseWidth,
       // Per-leaf blade ranges in metres. These are field modelling envelopes,
@@ -466,7 +480,10 @@ export function createMustardFieldAssets(THREE) {
   }
   return {
     leafFamilies,
-    flowers: buildFlowerGeometrySet(THREE),
+    flowers: {
+      high: makeFourPetalFieldGeometry(THREE, 6, 4),
+      low: makeFourPetalFieldGeometry(THREE, 3, 2)
+    },
     silique: makeSiliqueGeometry(THREE),
     center: new THREE.SphereGeometry(.00105, 7, 5),
     bud: new THREE.SphereGeometry(.0026, 8, 6),
