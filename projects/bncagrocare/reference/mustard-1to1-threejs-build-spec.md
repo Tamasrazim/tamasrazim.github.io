@@ -751,3 +751,19 @@ These are allocated upper bounds, not the actual active counts in every scene. P
 ### Validation notes
 
 JavaScript syntax checks and static integration assertions pass for the new shared assets, metre conversions, variable branch counts, petiole-to-lamina transforms, primary/secondary raceme construction and instance capacities. Visual attachment, collision, shadow behaviour, browser WebGPU output and frame time still require a live-browser inspection.
+
+
+## 16. Macro organ implementation — 3 December 2026
+
+The hero flower geometry is now split into independently readable organ layers:
+
+- Four 10 mm clawed petals with a narrow basal claw, broad rounded limb, shallow cupping and vertex-colour variation.
+- Four sepals beneath the corolla, arranged in alternating pairs.
+- Six stamens in the tetradynamous 4-long + 2-short arrangement, each with a separate anther.
+- A superior bicarpellate ovary, style and bifid stigma.
+- Four basal nectary bodies, differentiated by scale.
+- Raceme instancing keeps petals, sepals, stamens, gynoecium and nectaries as separate instanced layers. Field flowers retain compact shared geometry; the complete flower is only used in the specimen/macro inspection.
+
+The silique macro cutaway uses two sculpted green valve surfaces with a subtle ridge/wax colour field; parted valves expose two seed locules, a central false septum, persistent replum margins, fourteen illustrative mustard seeds (seven per locule), and fine funiculi. A separate beak retains the 8.5 mm extension above the 34 mm body. Seed shape/reticulation is a visual scale study, not a claim that each mature cultivar pod contains exactly fourteen seeds.
+
+The isolated viewer now has Whole plant / Flower / Silique cutaway selection. The latter two are rendered at the geometry's metre dimensions without the website scale adapter. Field petal and pod materials enable their shared geometry's vertex colours; field instance counts and culling logic are unchanged.
