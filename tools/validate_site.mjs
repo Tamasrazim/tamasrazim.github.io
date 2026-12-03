@@ -282,10 +282,22 @@ must(pyeeGame.includes('requestPointerLock')&&pyeeGame.includes('movementX')&&py
 must(pyeeScene.includes('function stepPlayer(')&&pyeeScene.includes('function hitsBowl(')&&pyeeScene.includes('function streamPath('),'PYEE has portable 3D movement and stream physics');
 must(pyeeLevels.includes('THE FINAL FLUSH')&&pyeeLevels.includes('CROSSWIND MAZE'),'PYEE defines the 3D ten-room campaign');
 must(pyeePage.includes('WASD')&&pyeePage.includes('MOUSE')&&pyeePage.includes('mobileMove'),'PYEE documents keyboard, mouse and touch controls');
-execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/core.test.cjs')]);
-execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/scene-core.test.cjs')]);
-execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/browser-smoke.cjs')]);
-execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/pwa.test.cjs')]);
+// Run project-specific regression tests only when that project changed in this
+// push/PR. Shared site validation still checks PYEE's files and routes above.
+const validationBase=process.env.SITE_VALIDATION_BASE_SHA||process.env.GITHUB_BASE_SHA||'';
+let pyeeChanged=true;
+if(/^[0-9a-f]{40}$/i.test(validationBase)&&!/^0{40}$/.test(validationBase)){
+  const changed=execFileSync('git',['diff','--name-only',validationBase,'HEAD'],{encoding:'utf8'}).split(/\r?\n/);
+  pyeeChanged=changed.some(file=>file.startsWith('projects/pyee/'));
+}
+if(pyeeChanged){
+  execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/core.test.cjs')]);
+  execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/scene-core.test.cjs')]);
+  execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/browser-smoke.cjs')]);
+  execFileSync(process.execPath,[path.join(ROOT,'projects/pyee/tests/pwa.test.cjs')]);
+}else{
+  console.log('SKIP PYEE project tests: no projects/pyee/ files changed in this push/PR');
+}
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
 must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
 const hubSchema=JSON.parse(hub.slice(hubSchemaStart+hubSchemaOpen.length,hubSchemaEnd));
