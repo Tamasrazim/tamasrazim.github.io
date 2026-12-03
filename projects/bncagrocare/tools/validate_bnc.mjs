@@ -68,6 +68,10 @@ must(specimen.includes("makeSiliqueGeometry") && specimen.includes("bodyLength =
 must(specimen.includes("petalCountPerFlower: 4") && specimen.includes("sepalCountPerFlower: 4") &&
   specimen.includes("stamenCountPerFlower: 6") &&
   specimen.includes("createMustardFlowerAnatomy") &&
+  specimen.includes("filaments: mergeTransformed(THREE, filamentEntries)") &&
+  specimen.includes("anthers: mergeTransformed(THREE, antherEntries)") &&
+  specimen.includes("antherLength: .0018") &&
+  specimen.includes("flowerDiameterApprox: .018") &&
   specimen.includes("seedsPerLocule: 7") &&
   specimen.includes("falseSeptum: true"),
   "flower model documents four petals, four sepals and six stamens");
