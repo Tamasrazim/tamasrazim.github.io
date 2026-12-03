@@ -715,3 +715,39 @@ The field uses two leaves from each family per plant (six visible leaf instances
 ### Validation status
 
 The module and runtime scripts pass JavaScript syntax parsing. Static checks confirm the shared asset contract, family-index remapping for wind updates, spatial-key matching, metre conversion, and cache-busted integration. A real WebGPU browser render, GPU frame-time measurement, and photograph-based visual comparison are still required before describing the model as visually or performance-validated.
+
+---
+
+## 15. Implementation update — articulated plant architecture
+
+**Repository implementation pass: 3 December 2026.** The field and hero specimen now share the same structural vocabulary beyond leaf and flower silhouettes.
+
+### Node-to-organ structure
+
+- A central stem and soil collar ground each field plant.
+- Six field leaves are distributed through lower, middle and upper zones. Each lamina begins at the end of a shared 58 mm curved petiole; a small node marks the petiole's attachment to the central stem.
+- Primary branches attach at staggered stem heights. Field plants vary between two, three and four primary branches according to their growth-stage seed.
+- Each primary branch can carry one or two secondary branches. Secondary axes are attached at different positions along the primary branch, not placed as independent floating stems.
+- The terminal raceme grows from the upper central stem. Every primary and secondary branch can carry its own lateral raceme axis.
+- Flowers are positioned along those axes and joined by individual pedicels. Closed buds sit near raceme tips; developing siliques attach lower on lateral racemes.
+- The hero specimen uses four primary branches and two secondary branches per primary, with pod totals distributed over the terminal, primary and secondary racemes to preserve the selected cultivar profile's aggregate fruit count.
+
+### Instanced field architecture
+
+| Instance family | Maximum capacity |
+|---|---:|
+| Main stems | 7,200 |
+| Primary branches | 28,800 |
+| Secondary branches | 57,600 |
+| Petioles | 43,200 |
+| Raceme axes | 93,600 |
+| Flowers | 57,600 |
+| Stem / branch / leaf junction nodes | 129,600 |
+| Buds | 93,600 |
+| Siliques | 21,600 |
+
+These are allocated upper bounds, not the actual active counts in every scene. Plants below the corresponding growth stage use fewer branch, raceme, bud, flower and pod instances. The existing spatial partitioning keeps each family split into independently cullable field tiles.
+
+### Validation notes
+
+JavaScript syntax checks and static integration assertions pass for the new shared assets, metre conversions, variable branch counts, petiole-to-lamina transforms, primary/secondary raceme construction and instance capacities. Visual attachment, collision, shadow behaviour, browser WebGPU output and frame time still require a live-browser inspection.
