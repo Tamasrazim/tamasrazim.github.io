@@ -241,7 +241,7 @@ export const BARI_SARISHA_11 = Object.freeze({
   },
   siliques: {
     totalPerPlant: [75, 150],
-    targetBodyLength: [0.030, 0.050],
+    targetBodyLength: [0.020, 0.040],
     bodyWidth: [0.003, 0.005],
     beakLength: [0.005, 0.010],
     seedsPerFruit: [12, 15]
@@ -379,8 +379,8 @@ A mustard bud is not an oval bead. Use a compact elongated bud with four subtle 
 
 Build a dedicated pod geometry, not an oversized tube scaled along Y.
 
-- Overall body is 30–50 mm.
-- Width is 3–5 mm.
+- The valve-bearing body is 20–40 mm; with the separate 5–10 mm seedless beak, total fruit length is approximately 25–50 mm.
+- Body width is 3–5 mm.
 - Model a narrow cylindrical-to-slightly-four-angled cross-section.
 - Create subtle valve midribs / longitudinal keels.
 - Use slight constriction between developing seeds for a restrained torulose silhouette.
@@ -577,7 +577,7 @@ The builder should validate its output automatically. A visually attractive rend
 - Lower-leaf blades lie inside the configured 0.15–0.30 m length range.
 - Upper leaf blades do not exceed 0.10 m × 0.05 m.
 - Flower petal length is 0.008–0.011 m and width 0.005–0.0075 m.
-- Closed silique body is 0.030–0.050 m long and 0.003–0.005 m wide.
+- Closed silique body is 0.020–0.040 m long and 0.003–0.005 m wide.
 - The terminal beak is a distinct 0.005–0.010 m structure.
 - No mesh is scaled independently to break its physical measurement.
 - Geometry bounds update after custom vertex edits.
