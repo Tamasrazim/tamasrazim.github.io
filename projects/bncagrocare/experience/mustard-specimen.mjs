@@ -987,7 +987,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     flowerCount: profileName === "bari-sarisha-11-sylhet" ? 6 : 10,
     budCount: 7,
     stemMaterial: branchMaterial,
-    petalMaterial, sepalMaterial, reproductiveMaterial, budMaterial,
+    petalMaterial, sepalMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
     podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
   });
   terminal.position.copy(stemCurve.getPointAt(1));
