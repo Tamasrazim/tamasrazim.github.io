@@ -407,7 +407,10 @@
     warmRim.castShadow = false;
     scene.add(warmRim, warmRim.target);
 
-    const detail = await import("./environment.mjs?v=20261202-29");
+    const [detail, specimen] = await Promise.all([
+      import("./environment.mjs?v=20261203-01"),
+      import("./mustard-specimen.mjs?v=20261203-01")
+    ]);
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -426,9 +429,11 @@
     const grass = detail.createGrassField(THREE, world, random);
     const fieldDetails = detail.createFieldDetails(THREE, world, random);
 
-    const plant = detail.createPlant(THREE, random);
+    const plant = specimen.createMustardSpecimen(THREE, random, { profile: "bari-sarisha-11" });
+    // The botanical module is authored in metres; the cinematic field uses
+    // 0.32 m per world unit. Keep this adapter outside the specimen geometry.
     plant.position.set(2.05, .33, 2.5);
-    plant.scale.setScalar(1.38);
+    plant.scale.setScalar(3.125);
     plant.traverse(object => {
       if (object.isMesh) {
         object.castShadow = true;
