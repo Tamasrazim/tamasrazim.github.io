@@ -42,10 +42,12 @@ must(overview.includes('id="world-canvas"') && overview.includes("experience/mai
   "public page includes the dedicated field experience");
 must(runtime.includes("new THREE.WebGPURenderer") && runtime.includes("await renderer.init()"),
   "Three.js WebGPU renderer initializes");
-must(runtime.includes('import("./environment.mjs?v=20261203-04")') &&
-  runtime.includes('import("./mustard-specimen.mjs?v=20261203-04")') &&
-  runtime.includes("specimen.createMustardSpecimen(THREE, random"),
-  "runtime loads the field environment and independent botanical specimen module");
+must(runtime.includes('import("./environment.mjs?v=20261203-07")') &&
+  runtime.includes('import("./mustard-specimen.mjs?v=20261203-07")') &&
+  runtime.includes("specimen.createMustardFieldAssets(THREE)") &&
+  runtime.includes("detail.createMustardField(THREE, world, random, fieldAssets)") &&
+  runtime.includes("detail.createGrassField(THREE, world, random"),
+  "runtime loads shared botanical assets and builds the culling-aware mustard field");
 must(environment.includes("maxPrimaryBranches = 4") && environment.includes("secondaryBranchesPerPrimary = 2") &&
   environment.includes("writeRacemeAxis") && environment.includes("writeSegment(flowerPedicels") &&
   environment.includes("petioles.setMatrixAt") && environment.includes("writeNode(stemNode"),
@@ -54,8 +56,9 @@ must(specimen.includes("BNC / Secondary Mustard Raceme") && specimen.includes("s
   "hero specimen builds secondary flowering branches and racemes");
 must(environment.includes("specimenAssets.leafFamilies[family].high") && environment.includes("specimenAssets.flowers.high") && environment.includes("specimenAssets.silique") && environment.includes("specimenAssets.petiole") && environment.includes("meshTiles.leaves ="),
   "dense crop instances use specimen leaf families, flower geometry and true-size siliques");
-must(runtime.includes("plant.scale.setScalar(3.125)") && runtime.includes("plant.position.set(2.05, .33, 2.5)"),
-  "the 1:1 metre model uses an external site-scale adapter");
+must(runtime.includes("cropField.count") && runtime.includes("cropField.update(drift, reduced, camera)") &&
+  runtime.includes("grasses.update(drift, reduced, camera)"),
+  "the field scene updates spatial LOD and nearby wind without scaling a single hero plant");
 must(specimen.includes('units = "metres"') && specimen.includes("metreAuthored: true") &&
   specimen.includes("nominalHeight: profile.height"),
   "specimen geometry is authored and documented in metres");
@@ -84,13 +87,12 @@ must(viewer.includes('data-view="front"') && viewer.includes('data-view="side"')
 must(environment.includes("const plantCount = fieldColumns * fieldRows") &&
   environment.includes("const fieldColumns = 90") && environment.includes("const fieldRows = 80"),
   "existing 7,200-instance crop field remains intact");
-must(runtime.includes("specimen.createMustardSpecimen(THREE, random") &&
-  runtime.includes('composition: "single-specimen"') &&
-  runtime.includes("specimenCount: 1") &&
-  !runtime.includes("detail.createMustardField(") &&
-  !runtime.includes("detail.createGrassField(") &&
-  !runtime.includes("detail.createFieldDetails("),
-  "the public background builds one detailed mustard specimen without dense field, grass or floor-detail batches");
+must(runtime.includes("detail.createMustardField(THREE, world, random, fieldAssets)") &&
+  runtime.includes('composition: "mustard-field"') &&
+  runtime.includes("plantCount: cropField.count") &&
+  runtime.includes("detail.createGrassField(THREE, world, random)") &&
+  !runtime.includes("specimen.createMustardSpecimen(THREE, random"),
+  "the public background uses the instanced mustard field and grass instead of one isolated specimen");
 must(catalogue.includes('id="search"') && catalogue.includes('id="products"') &&
   catalogue.includes("../reference/products.js"),
   "customer catalogue uses shared product data and search");
