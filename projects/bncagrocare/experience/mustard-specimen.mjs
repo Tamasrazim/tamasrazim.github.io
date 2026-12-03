@@ -137,27 +137,42 @@ function makeLeafVeins(THREE, length, width, family, seed) {
   return geometry;
 }
 
-function makePetalGeometry(THREE, rows = 16, columns = 9) {
-  const length = .010, width = .0058;
-  const positions = [], indices = [];
+function makePetalGeometry(THREE, rows = 24, columns = 12) {
+  // 10 mm clawed petal: narrow basal claw, broad rounded limb and a
+  // gently cupped surface. Dimensions are metres.
+  const length = .010, maximumWidth = .0058, bladeStart = .27;
+  const positions = [], colors = [], indices = [];
+  const base = new THREE.Color(0xe5c94f);
+  const limb = new THREE.Color(0xf3dc72);
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
-    const fullness = Math.pow(Math.sin(Math.PI * Math.pow(t, .78)), .55);
-    const half = width * .5 * fullness * (.78 + .22 * t);
+    const u = clamp((t - bladeStart) / (1 - bladeStart), 0, 1);
+    const claw = .00042 * (1 - smoothstep(.16, .34, t));
+    const envelope = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, .82))), .42);
+    const tip = t > .94 ? Math.sqrt(Math.max(.05, 1 - Math.pow((t - .94) / .06, 2))) : 1;
+    const half = Math.max(.00013, claw + maximumWidth * .5 * envelope * tip);
     for (let column = 0; column <= columns; column++) {
       const side = column / columns * 2 - 1;
-      positions.push(t * length, .0015 * Math.sin(t * Math.PI) + (1 - Math.abs(side)) * .00065, side * half);
+      const cup = (1 - side * side) * .00072;
+      const arch = Math.sin(Math.PI * t) * .00085;
+      const twist = side * Math.sin(t * Math.PI * 1.15) * .00016;
+      positions.push(t * length, arch + cup + twist, side * half);
+      const shade = clamp(.10 + (1 - Math.abs(side)) * .12 + Math.sin(t * Math.PI) * .05, 0, .28);
+      const colour = base.clone().lerp(limb, shade);
+      colors.push(colour.r, colour.g, colour.b);
       if (row < rows && column < columns) {
-        const a = row * (columns + 1) + column;
-        const b = a + columns + 1;
+        const a = row * (columns + 1) + column, b = a + columns + 1;
         indices.push(a, b, a + 1, b, b + 1, a + 1);
       }
     }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.userData.dimensions = { length, maximumWidth, clawLength: length * bladeStart };
   return geometry;
 }
 
@@ -214,37 +229,88 @@ function buildFlowerGeometrySet(THREE) {
   const sepal = makeSepalGeometry(THREE);
   const up = new THREE.Vector3(0, 1, 0);
   const petalEntries = [], sepalEntries = [], filamentEntries = [], antherEntries = [];
+  const nectaryEntries = [], pistilEntries = [];
+
+  // Four cruciform petals and four sepals in two alternating pairs.
   for (let index = 0; index < 4; index++) {
     const angle = index * Math.PI * .5 + Math.PI * .25;
-    const matrix = new THREE.Matrix4().makeRotationY(angle);
-    petalEntries.push({ geometry: petal, matrix });
-    const sepalMatrix = new THREE.Matrix4().makeRotationY(angle);
-    sepalMatrix.multiply(new THREE.Matrix4().makeRotationZ(.12));
+    petalEntries.push({ geometry: petal, matrix: new THREE.Matrix4().makeRotationY(angle) });
+    const sepalMatrix = new THREE.Matrix4().makeRotationY(angle + Math.PI * .25);
+    sepalMatrix.multiply(new THREE.Matrix4().makeRotationZ(.18));
     sepalEntries.push({ geometry: sepal, matrix: sepalMatrix });
   }
-  for (let index = 0; index < 6; index++) {
-    const angle = index / 6 * Math.PI * 2;
-    const radial = new THREE.Vector3(Math.cos(angle) * .00115, 0, Math.sin(angle) * .00115);
-    const filamentLength = index < 4 ? .0056 : .0040;
-    const filament = new THREE.CylinderGeometry(.00022, .0003, filamentLength, 5, 1);
-    const filamentMatrix = new THREE.Matrix4().makeTranslation(radial.x, filamentLength * .5, radial.z);
+
+  // Tetradynamous androecium: four longer stamens paired around the centre,
+  // and two shorter lateral stamens. Each carries a distinct ovoid anther.
+  const layout = [
+    { x: -.00062, z: -.00048, length: .0058 },
+    { x:  .00062, z: -.00048, length: .0058 },
+    { x: -.00062, z:  .00048, length: .0058 },
+    { x:  .00062, z:  .00048, length: .0058 },
+    { x: 0, z: -.00125, length: .0041 },
+    { x: 0, z:  .00125, length: .0041 }
+  ];
+  for (const stamen of layout) {
+    const filament = new THREE.CylinderGeometry(.00017, .00023, 1, 6, 2);
+    const direction = new THREE.Vector3(stamen.x * 18, 1, stamen.z * 18).normalize();
+    const quaternion = new THREE.Quaternion().setFromUnitVectors(up, direction);
+    const filamentMatrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(stamen.x, stamen.length * .5, stamen.z),
+      quaternion, new THREE.Vector3(1, stamen.length, 1)
+    );
     filamentEntries.push({ geometry: filament, matrix: filamentMatrix });
-    const anther = new THREE.SphereGeometry(.00062, 7, 5);
-    const antherMatrix = new THREE.Matrix4().makeTranslation(radial.x, filamentLength, radial.z);
-    antherMatrix.multiply(new THREE.Matrix4().makeScale(.82, 1.45, .82));
+    const anther = new THREE.SphereGeometry(.00042, 10, 7);
+    const antherMatrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(
+        stamen.x + direction.x * stamen.length,
+        stamen.length + .00012,
+        stamen.z + direction.z * stamen.length
+      ),
+      quaternion, new THREE.Vector3(.82, 1.58, .72)
+    );
     antherEntries.push({ geometry: anther, matrix: antherMatrix });
   }
-  const pistil = new THREE.CylinderGeometry(.0003, .00046, .0053, 6, 1);
-  filamentEntries.push({ geometry: pistil, matrix: new THREE.Matrix4().makeTranslation(0, .00265, 0) });
+
+  // Superior bicarpellate ovary, short style and two-lobed stigma.
+  const ovary = new THREE.SphereGeometry(.00068, 12, 9);
+  pistilEntries.push({ geometry: ovary, matrix: new THREE.Matrix4().compose(
+    new THREE.Vector3(0, .00055, 0), new THREE.Quaternion(), new THREE.Vector3(.88, 1.22, .88)
+  ) });
+  const style = new THREE.CylinderGeometry(.00016, .00025, .00365, 7, 2);
+  pistilEntries.push({ geometry: style, matrix: new THREE.Matrix4().makeTranslation(0, .00215, 0) });
+  const stigma = new THREE.SphereGeometry(.00029, 9, 7);
+  for (const side of [-1, 1]) {
+    pistilEntries.push({ geometry: stigma, matrix: new THREE.Matrix4().compose(
+      new THREE.Vector3(side * .00022, .00403, 0),
+      new THREE.Quaternion().setFromAxisAngle(up, side * .18),
+      new THREE.Vector3(1.05, .72, .82)
+    ) });
+  }
+
+  // Four basal nectaries: a larger functional lateral pair and two smaller
+  // less-developed glands at the remaining stamen bases.
+  for (let index = 0; index < 4; index++) {
+    const angle = index * Math.PI * .5;
+    const radius = index % 2 === 0 ? .00117 : .00092;
+    const geometry = new THREE.SphereGeometry(1, 8, 6);
+    const scale = index % 2 === 0 ? .00038 : .00026;
+    const matrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(Math.cos(angle) * radius, .00018, Math.sin(angle) * radius),
+      new THREE.Quaternion(),
+      new THREE.Vector3(scale * .82, scale * .62, scale)
+    );
+    nectaryEntries.push({ geometry, matrix });
+  }
+
   const result = {
     petals: mergeTransformed(THREE, petalEntries),
     sepals: mergeTransformed(THREE, sepalEntries),
-    reproductive: mergeTransformed(THREE, [...filamentEntries, ...antherEntries])
+    reproductive: mergeTransformed(THREE, [...filamentEntries, ...antherEntries]),
+    gynoecium: mergeTransformed(THREE, pistilEntries),
+    nectaries: mergeTransformed(THREE, nectaryEntries)
   };
-  pistil.dispose();
-  for (const entry of [...filamentEntries, ...antherEntries, ...petalEntries, ...sepalEntries]) {
-    entry.geometry.dispose();
-  }
+  for (const entry of [...filamentEntries, ...antherEntries, ...petalEntries, ...sepalEntries,
+    ...pistilEntries, ...nectaryEntries]) entry.geometry.dispose();
   petal.dispose();
   sepal.dispose();
   return result;
