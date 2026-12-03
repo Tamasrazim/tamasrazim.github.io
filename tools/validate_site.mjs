@@ -475,8 +475,8 @@ for(const pagePath of topLevelProjectIndexes) {
     const bncSpecimen=read('projects/bncagrocare/experience/mustard-specimen.mjs');
     must(page.includes('id="world-canvas"')&&page.includes('experience/site.css')&&page.includes('experience/main.js')&&page.includes('experience/trilyva-field-film.js'),
       pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
-    must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('specimen.createMustardSpecimen(THREE, random')&&bncExperience.includes('plant.scale.setScalar(3.125)')&&bncExperience.includes('composition: "single-specimen"')&&bncExperience.includes('specimenCount: 1')&&!bncExperience.includes('detail.createMustardField(')&&!bncExperience.includes('detail.createGrassField('),
-      pagePath+' loads one metre-authored mustard specimen as the sole foreground crop');
+    must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('specimen.createMustardFieldAssets(THREE)')&&bncExperience.includes('detail.createMustardField(THREE, world, random, fieldAssets)')&&bncExperience.includes('detail.createGrassField(THREE, world, random)')&&bncExperience.includes('composition: "mustard-field"')&&bncExperience.includes('plantCount: cropField.count'),
+      pagePath+' loads the culling-aware metre-authored mustard crop field and natural grass layer');
     must(bncSpecimen.includes('metreAuthored: true')&&bncSpecimen.includes('createMustardSiliqueCutaway')&&bncSpecimen.includes('primaryBranches: profile.primaryBranches'),pagePath+' uses the metre-calibrated botanical specimen module');
     must(bncSpecimen.includes('createMustardFlowerAnatomy')&&bncSpecimen.includes('createMustardSiliqueCutaway')&&bncSpecimen.includes('createMustardFieldAssets'),pagePath+' uses the botanical specimen module with complete flower and fruit anatomy');
     must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('BNC / Natural Atmospheric Sky')&&bncEnvironment.includes('BNC / Distant Field Edge'),
