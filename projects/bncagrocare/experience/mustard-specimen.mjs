@@ -478,12 +478,24 @@ export function createMustardFieldAssets(THREE) {
       width: family === "lower" ? [.105, .126] : family === "middle" ? [.067, .082] : [.040, .050]
     };
   }
+  const petioleCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(.024, .002, 0),
+    new THREE.Vector3(.058, -.004, 0)
+  ]);
   return {
     leafFamilies,
     flowers: {
       high: makeFourPetalFieldGeometry(THREE, 6, 4),
       low: makeFourPetalFieldGeometry(THREE, 3, 2)
     },
+    petiole: taperedTubeGeometry(THREE, petioleCurve, .0022, .00085, 10, 5),
+    primaryBranch: new THREE.CylinderGeometry(.0018, .004, 1, 7, 2),
+    secondaryBranch: new THREE.CylinderGeometry(.0011, .0026, 1, 6, 1),
+    racemeAxis: new THREE.CylinderGeometry(.00065, .0012, 1, 5, 1),
+    flowerPedicel: new THREE.CylinderGeometry(.00035, .0006, 1, 5, 1),
+    stemNode: new THREE.SphereGeometry(.0025, 7, 5),
+    branchNode: new THREE.SphereGeometry(.0035, 7, 5),
     silique: makeSiliqueGeometry(THREE),
     center: new THREE.SphereGeometry(.00105, 7, 5),
     bud: new THREE.SphereGeometry(.0026, 8, 6),
