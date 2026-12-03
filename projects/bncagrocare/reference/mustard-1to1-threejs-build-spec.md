@@ -681,3 +681,37 @@ A multi-view dataset can support reconstruction, but one casual photograph canno
 The plant should be designed and validated as an individual specimen first. Once the 1:1 hero is correct, derive the field version from the same botanical parameters using simplified meshes and instancing. Never scale an anatomically incorrect field plant up and call it the hero.
 
 This is the build target for the next implementation phase.
+
+---
+
+## 14. Implementation update — shared field geometry
+
+**Repository implementation pass: 3 December 2026.** The first field LOD pass now consumes geometry exported by `createMustardFieldAssets(THREE)` in `experience/mustard-specimen.mjs`; the field no longer invents separate generic leaf, petal and pod proportions.
+
+### Shared organ dimensions
+
+| Field organ | Geometry source | Physical target |
+|---|---|---:|
+| Lower leaf blade | Shared lower family | 210–245 × 105–126 mm |
+| Middle leaf blade | Shared middle family | 150–185 × 67–82 mm |
+| Upper leaf blade | Shared upper family | 95–100 × 40–50 mm |
+| Four-petal field flower | Shared petal profile | 10 mm petal length |
+| Silique body | Same hero fruit geometry | 34 mm |
+| Terminal beak | Same hero fruit geometry | 8.5 mm |
+| Total silique | Body + beak | 42.5 mm |
+
+The field uses two leaves from each family per plant (six visible leaf instances per plant) as a deliberate crop-row LOD; the standalone hero retains its fourteen-leaf specimen graph and full reproductive anatomy. Field flowers use a combined four-petal silhouette and centre, while the hero keeps separate sepals, six stamens and pistil geometry.
+
+### Scene adapter and field population
+
+- Botanical dimensions remain metres in the shared asset module.
+- The cinematic environment uses 3.125 scene units per metre (1 scene unit = 0.32 m).
+- Field plant height now varies from 0.82 to 1.30 m, converted to approximately 2.56–4.06 scene units.
+- The existing 90 × 80 = 7,200 plant layout, row spacing, spatial tile partitioning and 24 Hz wind update remain.
+- Field leaf instances are separated into lower, middle and upper InstancedMesh batches, then partitioned into spatial tiles. Each family has matching high- and low-detail geometry.
+- Four-petal field flowers likewise have high/low tessellation variants. Tile visibility uses the shared spatial tile key so leaf and flower LODs switch together.
+- Field siliques reuse the hero's 34 mm body + 8.5 mm beak geometry and receive the same metric conversion.
+
+### Validation status
+
+The module and runtime scripts pass JavaScript syntax parsing. Static checks confirm the shared asset contract, family-index remapping for wind updates, spatial-key matching, metre conversion, and cache-busted integration. A real WebGPU browser render, GPU frame-time measurement, and photograph-based visual comparison are still required before describing the model as visually or performance-validated.
