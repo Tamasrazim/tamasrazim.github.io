@@ -42,10 +42,12 @@ must(overview.includes('id="world-canvas"') && overview.includes("experience/mai
   "public page includes the dedicated field experience");
 must(runtime.includes("new THREE.WebGPURenderer") && runtime.includes("await renderer.init()"),
   "Three.js WebGPU renderer initializes");
-must(runtime.includes('import("./environment.mjs?v=20261203-01")') &&
-  runtime.includes('import("./mustard-specimen.mjs?v=20261203-01")') &&
+must(runtime.includes('import("./environment.mjs?v=20261203-02")') &&
+  runtime.includes('import("./mustard-specimen.mjs?v=20261203-02")') &&
   runtime.includes("specimen.createMustardSpecimen(THREE, random"),
   "runtime loads the field environment and independent botanical specimen module");
+must(environment.includes("specimenAssets.leafFamilies[family].high") && environment.includes("specimenAssets.flowers.high") && environment.includes("specimenAssets.silique") && environment.includes("meshTiles.leaves ="),
+  "dense crop instances use specimen leaf families, flower geometry and true-size siliques");
 must(runtime.includes("plant.scale.setScalar(3.125)") && runtime.includes("plant.position.set(2.05, .33, 2.5)"),
   "the 1:1 metre model uses an external site-scale adapter");
 must(specimen.includes('units = "metres"') && specimen.includes("metreAuthored: true") &&
@@ -69,7 +71,7 @@ must(viewer.includes('data-view="front"') && viewer.includes('data-view="side"')
 must(environment.includes("const plantCount = fieldColumns * fieldRows") &&
   environment.includes("const fieldColumns = 90") && environment.includes("const fieldRows = 80"),
   "existing 7,200-instance crop field remains intact");
-must(runtime.includes("detail.createMustardField(THREE, world, random)") &&
+must(runtime.includes("specimen.createMustardFieldAssets(THREE)") && runtime.includes("detail.createMustardField(THREE, world, random, fieldAssets)") &&
   runtime.includes("detail.createGrassField(THREE, world, random)"),
   "the existing field and grass systems remain integrated");
 must(catalogue.includes('id="search"') && catalogue.includes('id="products"') &&
@@ -81,7 +83,7 @@ must(invoice.includes('id="itemsBody"') && invoice.includes('id="xlsxBtn"') &&
 must(app.includes("localStorage") && app.includes("downloadXLSX") &&
   app.includes("downloadCSV") && app.includes("window.print()"),
   "invoice drafts and export paths remain available");
-must((products.match(/\\{ code:/g) || []).length === 10, "shared catalogue retains 10 products");
+must((products.match(/\{ code:/g) || []).length === 10, "shared catalogue retains 10 products");
 must(!environment.includes("new THREE.ShaderMaterial") && !environment.includes("onBeforeCompile"),
   "BNC environment has no legacy WebGL-only shader path");
 
