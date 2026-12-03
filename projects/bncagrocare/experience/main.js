@@ -187,8 +187,8 @@
     if (!chapters.length) return;
 
     const stages = {
-      arrival: { title: "THE SPECIMEN", detail: "ONE MUSTARD PLANT · FULL BOTANICAL DETAIL" },
-      field: { title: "THE MAIN STEM", detail: "THE STRUCTURE BEHIND EVERY BRANCH" },
+      arrival: { title: "THE FIELD", detail: "A LIVING FIELD OF BARI SARISHA-11" },
+      field: { title: "CROP ROWS", detail: "MUSTARD PLANTS GROWING IN STAGGERED ROWS" },
       growth: { title: "FLOWERS & SILIQUES", detail: "FROM OPEN BLOOM TO DEVELOPING SEED POD" },
       products: { title: "PRODUCT RANGE", detail: "THE BNC AGROCARE RANGE" },
       contact: { title: "DIRECT CONTACT", detail: "SPEAK WITH THE BNC AGROCARE TEAM" }
@@ -408,8 +408,8 @@
     scene.add(warmRim, warmRim.target);
 
     const [detail, specimen] = await Promise.all([
-      import("./environment.mjs?v=20261203-06"),
-      import("./mustard-specimen.mjs?v=20261203-06")
+      import("./environment.mjs?v=20261203-07"),
+      import("./mustard-specimen.mjs?v=20261203-07")
     ]);
     let seed = 1912026;
     const random = () => {
@@ -418,27 +418,20 @@
     };
 
     const world = new THREE.Group();
-    world.name = "BNC / Single Mustard Specimen Background";
+    world.name = "BNC / Mustard Crop Field Background";
     scene.add(world);
 
     const atmosphere = detail.createAtmosphere(THREE, scene, random);
     const terrain = detail.createTerrain(THREE, random);
     world.add(terrain.ground, terrain.horizon);
 
-    // One full-resolution BARI Sarisha-11 specimen is the only foreground crop.
-    // No 7,200-plant field, grass batch or scattered floor-detail batch is built.
-    const plant = specimen.createMustardSpecimen(THREE, random, { profile: "bari-sarisha-11" });
-    // The botanical module is authored in metres; the cinematic field uses
-    // 0.32 m per world unit. Keep this adapter outside the specimen geometry.
-    plant.position.set(2.05, .33, 2.5);
-    plant.scale.setScalar(3.125);
-    plant.traverse(object => {
-      if (object.isMesh) {
-        object.castShadow = true;
-        object.receiveShadow = true;
-      }
-    });
-    scene.add(plant);
+    // Populate the cinematic background with the metre-derived
+    // Brassica juncea field system: staggered rows, mixed growth stages,
+    // articulated racemes, spatial tiles, distant organ LODs and local wind.
+    const fieldAssets = specimen.createMustardFieldAssets(THREE);
+    const cropField = detail.createMustardField(THREE, world, random, fieldAssets);
+    const plant = cropField.group;
+    const grasses = detail.createGrassField(THREE, world, random);
 
     const pollen = detail.createPollen(THREE, random);
     scene.add(pollen.points);
@@ -475,16 +468,15 @@
     // The scroll rail stays on one specimen: full-plant arrival, lower foliage,
     // branch architecture, flowers, siliques, then a calm full-plant reveal.
     const cameraKeys = [
-      { at: 0, pos: [2.35, 2.8, 9.4], target: [2.0, 1.9, 2.5], fov: 34, focalLength: 38, bokehScale: 1.9, roll: -.004 },
-      { at: .115, pos: [1.15, 1.75, 6.35], target: [2.05, 1.32, 2.5], fov: 30, focalLength: 50, bokehScale: 2.0, roll: .003 },
-      { at: .245, pos: [4.15, 2.75, 6.25], target: [2.55, 2.6, 2.5], fov: 30, focalLength: 62, bokehScale: 1.88, roll: .006 },
-      { at: .385, pos: [2.85, 4.35, 5.7], target: [2.15, 3.62, 2.55], fov: 30, focalLength: 70, bokehScale: 1.78, roll: -.004 },
-      { at: .54, pos: [.55, 3.0, 5.95], target: [2.12, 3.0, 2.55], fov: 30, focalLength: 74, bokehScale: 1.65, roll: -.006 },
-      { at: .69, pos: [5.25, 3.35, 7.1], target: [2.2, 2.28, 2.5], fov: 32, focalLength: 78, bokehScale: 1.52, roll: .004 },
-      { at: .85, pos: [-3.1, 3.1, 9.5], target: [2.05, 1.95, 2.5], fov: 36, focalLength: 84, bokehScale: 1.42, roll: -.003 },
-      { at: 1, pos: [2.05, 6.1, 10.2], target: [2.05, 1.95, 2.5], fov: 37, focalLength: 86, bokehScale: 1.35, roll: 0 }
-    ];
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+      { at: 0, pos: [0, 10, 25], target: [0, 4, -48], fov: 43, focalLength: 38, bokehScale: 1.25, roll: -.003 },
+      { at: .14, pos: [-5, 7, 12], target: [0, 3.5, -42], fov: 42, focalLength: 42, bokehScale: 1.18, roll: .002 },
+      { at: .29, pos: [-2.5, 4.2, 1], target: [0, 3, -30], fov: 40, focalLength: 48, bokehScale: 1.12, roll: .004 },
+      { at: .44, pos: [8, 5.5, -12], target: [0, 3.5, -48], fov: 41, focalLength: 54, bokehScale: 1.08, roll: -.003 },
+      { at: .61, pos: [-8, 7, -31], target: [0, 4, -72], fov: 42, focalLength: 60, bokehScale: 1.02, roll: -.004 },
+      { at: .78, pos: [-18, 11, -22], target: [0, 4, -70], fov: 45, focalLength: 66, bokehScale: .94, roll: .003 },
+      { at: .9, pos: [12, 13, -4], target: [0, 4, -62], fov: 47, focalLength: 72, bokehScale: .9, roll: -.002 },
+      { at: 1, pos: [0, 15, 8], target: [0, 4, -66], fov: 48, focalLength: 76, bokehScale: .86, roll: 0 }
+    ];    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
     let cameraProgress = 0;
     let lastFrameTime = 0;
@@ -602,23 +594,8 @@
         focalLengthNode.value = pose.focalLength;
         bokehScaleNode.value = pose.bokehScale;
       }
-      plant.rotation.y = reduced ? 0 : .04 * Math.sin(drift * .25);
-      plant.userData.leaves.forEach((leaf, index) => {
-        const amount = reduced ? 0 :
-          Math.sin(drift * (1.03 + index * .045) + leaf.userData.phase) * .052 * (leaf.userData.windWeight || 1);
-        leaf.rotation.z = leaf.userData.baseZ + amount;
-        leaf.rotation.y = leaf.userData.baseY + (reduced ? 0 : Math.sin(drift * .7 + leaf.userData.phase) * .03);
-      });
-      plant.userData.branches.forEach(branch => {
-        const amount = reduced ? 0 :
-          Math.sin(drift * .78 + branch.userData.phase) * .034 * branch.userData.windWeight;
-        branch.rotation.z = branch.userData.baseZ + amount;
-      });
-      plant.userData.flowerClusters.forEach((cluster, index) => {
-        const amount = reduced ? 0 :
-          Math.sin(drift * .94 + index * .8) * .018;
-        cluster.rotation.z = amount;
-      });
+      cropField.update(drift, reduced, camera);
+      grasses.update(drift, reduced, camera);
       atmosphere.update(drift, reduced);
       pollen.update(drift, reduced);
       sun.intensity = 3.35 + (reduced ? 0 : Math.sin(drift * .12) * .035);
@@ -674,8 +651,8 @@
     }, false);
     startRendering();
     window.__BNC_FIELD_EXPERIENCE__ = {
-      renderer, backend: "Three.js WebGPU", scene, camera, plant,
-      composition: "single-specimen", specimenCount: 1,
+      renderer, backend: "Three.js WebGPU", scene, camera, plant, cropField, grasses,
+      composition: "mustard-field", plantCount: cropField.count,
       atmosphere, terrain, pollen, postProcessing,
       get progress() { return scrollProgress; },
       get depthOfFieldEnabled() { return !!postProcessing; },
