@@ -73,13 +73,15 @@ All values are metres in the model configuration. Millimetres and centimetres ar
 | Part / property | Evidence | Build target | Confidence |
 |---|---|---:|---|
 | Mature plant height, soil to highest flower / stem tip | BARI Sarisha-11 local variety record: 120–130 cm | **1.25 m** nominal; randomised specimen range 1.20–1.30 m | A |
-| Main stem base diameter | A comparative *B. juncea* field study measured about 13.12 mm in its tested material; not BARI-11-specific | 0.010–0.013 m | C / provisional local transfer |
+| Main stem base diameter | No BARI-11-specific diameter found. An Iranian *B. juncea* field trial reports 5.17–11.63 mm across sowing-date treatments; not BARI-11-specific | 0.007–0.012 m | C / provisional transfer |
 | Main stem diameter near upper flowering section | No BARI-11-specific diameter found | 0.003–0.006 m | E |
 | Primary branches | BARI Sarisha-11 record: 3–5 | **4** nominal; vary 3–5 | A |
 | Secondary branches | A 151-accession *B. juncea* study reports a broad mean of 12.28, but this is not BARI-11 | 6–12 visible structural secondary axes as a starting range | D / E |
 | Main stem structural height before terminal raceme | Not separately reported | 1.08–1.17 m | E |
 | Terminal raceme / upper flowering extension | Species racemes can elongate substantially; BARI-11 total height constrains the complete plant | 0.08–0.17 m within the 1.25 m total envelope | C / E |
 | Crown spread | No verified BARI-11 spread measurement found | Start at 0.45–0.65 m total width; expose as a calibration parameter | E |
+
+**Unit caution:** a separate 2020 comparative paper for *B. juncea* cv. RLM-198 labels its stem-diameter column as centimetres and reports 13.12 cm. That value is not used here: it is inconsistent with the scale of the pictured herbaceous stem and the independent millimetre-based field data, and it may be a source-table unit error. Do not silently reinterpret that paper's value as millimetres. [Kumari et al., Frontiers in Plant Science, 2020](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2020.575591/full).
 
 The 2020 international association study measured 151 *B. juncea* accessions and reported plant height from 100 to 303 cm, primary branches from 3 to 18, and secondary branches from 3 to 23. That is useful evidence of genetic variation, but its 201.7 cm mean must **not** replace the Bangladesh BARI Sarisha-11 height target. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876).
 
@@ -208,7 +210,7 @@ export const BARI_SARISHA_11 = Object.freeze({
     provisionalMax: 0.65
   },
   stem: {
-    basalDiameter: [0.010, 0.013],
+    basalDiameter: [0.007, 0.012],
     upperDiameter: [0.003, 0.006],
     structuralTop: [1.08, 1.17]
   },
@@ -625,10 +627,11 @@ A multi-view dataset can support reconstruction, but one casual photograph canno
 
 ### Plant architecture / measurement methods
 
-10. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
+10. [Yeganeh et al., Annals of Biological Research, 2012](https://www.scholarsresearchlibrary.com/articles/morphological-traits-of-indian-mustard-brasica-juncea-l-as-influenced-by-sowing-date-and-manure-fertilizers.pdf) — *B. juncea* stem-diameter data reported in millimetres across sowing-date treatments (about 5.17–11.63 mm in the displayed table); Iranian trial, not BARI Sarisha-11, so use only as a provisional stem-thickness envelope.
+11. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
 11. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
 12. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
-13. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
+15. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
 
 ---
 
