@@ -1321,7 +1321,7 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
   const racemeCapacity = plantCount * maxRacemesPerPlant;
   const bloomCapacity = plantCount * bloomsPerPlant;
   const budCapacity = racemeCapacity;
-  const podCapacity = Math.ceil(plantCount * .24) * 3;
+  const podCapacity = plantCount * 3;
   const nodeCapacity = leafCapacity + branchCapacity + secondaryBranchCapacity;
 
   const stemGeometry = new THREE.CylinderGeometry(.0028, .0072, 1, 8, 3);
@@ -1343,7 +1343,7 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
   rootCollars.receiveShadow = false;
 
   const primaryBranchMaterial = new THREE.MeshStandardMaterial({
-    color: 0x72894a, roughness: .92, vertexColors: true
+    color: 0x72894a, roughness: .92
   });
   const branches = new THREE.InstancedMesh(
     specimenAssets.primaryBranch, primaryBranchMaterial, branchCapacity
@@ -1385,14 +1385,14 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
   }
 
   const petioleMaterial = new THREE.MeshStandardMaterial({
-    color: 0x78914e, roughness: .89, vertexColors: true
+    color: 0x78914e, roughness: .89
   });
   const petioles = new THREE.InstancedMesh(specimenAssets.petiole, petioleMaterial, leafCapacity);
   petioles.name = "BNC / Attached Leaf Petioles";
   petioles.castShadow = false;
   petioles.receiveShadow = false;
 
-  const nodeMaterial = new THREE.MeshStandardMaterial({ color: 0x81914e, roughness: .9, vertexColors: true });
+  const nodeMaterial = new THREE.MeshStandardMaterial({ color: 0x81914e, roughness: .9 });
   const nodes = new THREE.InstancedMesh(specimenAssets.stemNode, nodeMaterial, nodeCapacity);
   nodes.name = "BNC / Stem, Leaf and Branch Nodes";
   nodes.castShadow = false;
@@ -1449,8 +1449,6 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
   const windQuaternion = new THREE.Quaternion();
   const windEuler = new THREE.Euler();
   const leafBase = new Float32Array(leafCapacity * 12);
-  const primaryBranchPoints = new Float32Array(branchCapacity * 6);
-  const secondaryBranchPoints = new Float32Array(secondaryBranchCapacity * 6);
 
   let leafIndex = 0;
   let primaryBranchIndex = 0;
@@ -1547,11 +1545,6 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
           z + Math.sin(angle) * branchLengthMetres * metresToScene
         );
         writeSegment(branches, primaryBranchIndex, branchStart, branchEnd, .92 + random() * .16);
-        const primaryOffset = primaryBranchIndex * 6;
-        primaryBranchPoints.set(
-          [branchStart.x, branchStart.y, branchStart.z, branchEnd.x, branchEnd.y, branchEnd.z],
-          primaryOffset
-        );
         primaryBranchIndex++;
         writeNode(branchStart, .9 + random() * .2);
 
@@ -1572,11 +1565,6 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
             Math.sin(sideAngle) * secondaryLengthMetres * metresToScene
           ));
           writeSegment(secondaryBranches, secondaryBranchIndex, secondaryStart, secondaryEnd, .88 + random() * .2);
-          const secondaryOffset = secondaryBranchIndex * 6;
-          secondaryBranchPoints.set(
-            [secondaryStart.x, secondaryStart.y, secondaryStart.z, secondaryEnd.x, secondaryEnd.y, secondaryEnd.z],
-            secondaryOffset
-          );
           secondaryBranchIndex++;
           writeNode(secondaryStart, .72 + random() * .2);
 
