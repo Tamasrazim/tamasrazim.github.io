@@ -550,6 +550,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     pivot.add(midrib);
     const veinGeometry = makeLeafVeins(THREE, bladeLength, bladeWidth, family, index);
     veinGeometry.translate(.056, 0, 0);
+    veinGeometry.computeBoundingSphere();
     pivot.add(new THREE.LineSegments(veinGeometry, veinMaterial));
 
     group.add(pivot);
