@@ -42,8 +42,8 @@ must(overview.includes('id="world-canvas"') && overview.includes("experience/mai
   "public page includes the dedicated field experience");
 must(runtime.includes("new THREE.WebGPURenderer") && runtime.includes("await renderer.init()"),
   "Three.js WebGPU renderer initializes");
-must(runtime.includes('import("./environment.mjs?v=20261203-03")') &&
-  runtime.includes('import("./mustard-specimen.mjs?v=20261203-03")') &&
+must(runtime.includes('import("./environment.mjs?v=20261203-04")') &&
+  runtime.includes('import("./mustard-specimen.mjs?v=20261203-04")') &&
   runtime.includes("specimen.createMustardSpecimen(THREE, random"),
   "runtime loads the field environment and independent botanical specimen module");
 must(environment.includes("maxPrimaryBranches = 4") && environment.includes("secondaryBranchesPerPrimary = 2") &&
@@ -66,7 +66,10 @@ must(specimen.includes("makeSiliqueGeometry") && specimen.includes("bodyLength =
   specimen.includes("beakLength = .0085") && specimen.includes("createMustardSiliqueCutaway"),
   "fruit geometry has a measured body, terminal beak and internal anatomy cutaway");
 must(specimen.includes("petalCountPerFlower: 4") && specimen.includes("sepalCountPerFlower: 4") &&
-  specimen.includes("stamenCountPerFlower: 6"),
+  specimen.includes("stamenCountPerFlower: 6") &&
+  specimen.includes("createMustardFlowerAnatomy") &&
+  specimen.includes("seedsPerLocule: 7") &&
+  specimen.includes("falseSeptum: true"),
   "flower model documents four petals, four sepals and six stamens");
 must(specimen.includes("createRootSystem") && specimen.includes("showRoots"),
   "optional taproot and lateral root geometry is included");
