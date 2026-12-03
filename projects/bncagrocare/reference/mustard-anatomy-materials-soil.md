@@ -403,9 +403,9 @@ The flower has six stamens in a **tetradynamous** arrangement:
 - four longer stamens;
 - two shorter stamens.
 
-The longer four form the inner whorl. The shorter two occupy the outer/lateral positions. Their anthers are small and elongated.
+The longer four form the inner whorl. The shorter two occupy the outer/lateral positions. Published descriptions place the filaments around 4–7 mm and anthers around 1.5–2 mm long.
 
-For a macro model, keep six distinct filaments and small two-lobed anthers. They should be fine relative to the petals, not large orange spheres.
+For the macro model, keep the six filaments and six elongated anthers as separate geometry/material layers. The filaments are fine and pale green-yellow; the anthers are distinctly yellow, narrow ovoids around 1.8 mm long. They remain small relative to the 6–10 mm petals, not large round orange spheres.
 
 ### 6.5 Pistil and ovary
 
@@ -417,7 +417,7 @@ At the flower stage:
 - the stigma is a small terminal structure;
 - the developing fruit later elongates from this ovary.
 
-The flower centre should not become a large daisy-like disk.
+The flower centre should not become a large daisy-like disk. With four 10 mm petals arranged radially, an overall span around 18 mm is a plausible species-level visual envelope; published *B. juncea* flower diameters vary broadly and this is not a cultivar-specific measured value.
 
 ### 6.6 Nectaries
 
