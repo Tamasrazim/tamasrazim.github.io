@@ -139,7 +139,7 @@ Do not add rough brown bark, woody rings, tree-like branches, or a thick trunk.
 
 Branches emerge from the axils of leaves. They are not evenly spaced spokes. Their lengths, angles, and timing vary.
 
-For a Sarisha-11-inspired hero, a Bangladesh field study reported a mean of approximately 13.74 branches per plant in its tested conditions. Use this only as a plausibility reference: branching is strongly affected by cultivar, stand density, management, and growing conditions.
+For Sarisha-11, a Sher-e-Bangla Agricultural University field experiment in the 2015–2016 Rabi season recorded 13.74 branches per plant and 127.36 cm plant height as varietal-effect values under its tested conditions. This is a study result, not a fixed anatomical constant. Branching is affected by cultivar, stand density, management, and growing conditions.
 
 Recommended hierarchy:
 
@@ -435,7 +435,7 @@ For the BNC main visual, peak flowering should dominate, with enough stage varia
 | Duration | 95–100 days |
 | Season | Rabi |
 
-The BARC handbook includes a field photograph labelled for BARI Sarisha-11. It is useful as a Bangladesh crop-canopy reference, but it is not a detailed single-plant leaf or flower close-up.
+The BARC handbook includes a field photograph labelled for BARI Sarisha-11. It is useful as a Bangladesh crop-canopy reference, but it is not a detailed single-plant leaf or flower close-up. A Sher-e-Bangla Agricultural University trial recorded 127.36 cm plant height, 13.74 branches per plant and 179.58 siliques per plant for Sarisha-11 under its conditions. The siliqua count is higher than the BARC handbook's 75–150 range; retain both as context-specific reported values rather than choosing one as a universal plant constant.
 
 ### 10.2 BARI Sarisha-16 — separate tall-form reference
 
@@ -467,7 +467,7 @@ The current Three.js field generator creates 90 columns × 80 rows = 7,200 field
 
 Those values are **scene units**, not verified metres. Do not silently describe them as real agricultural spacing.
 
-Bangladesh field studies include several tested row/plant spacing combinations for Sarisha-11. One BARI annual report describes a Joydebpur observation trial sown at 30 cm between rows and 5 cm between plants. Other experiments test different planting geometries. Those are experimental/agronomic configurations, not a universal visual spacing rule.
+Local experiments use multiple tested geometries. A 2015–2016 Sher-e-Bangla Agricultural University trial compared 25 × 5, 30 × 5, 35 × 5 and 40 × 5 cm treatments; a BARI observation trial at Joydebpur also used 30 × 5 cm. These are experimental configurations, not a universal spacing rule. In the SAU thesis, the 30 × 5 cm treatment produced the largest average siliquae count among its geometry treatments, while 25 × 5 cm produced the highest seed yield; this is agronomy evidence, not a precise visual-spacing prescription.
 
 For a physically grounded field:
 
@@ -676,6 +676,12 @@ These change with cultivar, growth environment, development stage, and measureme
 
 Species-specific flora descriptions commonly report *B. juncea* fruits around 3–5 cm, with wider ranges around 2–6 cm. The OGTR document gives a longer 6–9 cm pod range in a section discussing both *B. napus* and *B. juncea*. Since that passage covers two related species together, the BNC base model should use the species-specific flora dimensions and leave room for cultivar variation.
 
+### Known local trial variation: branch and silique counts
+
+The BARC handbook lists 75–150 siliques per BARI Sarisha-11 plant. A 2015–2016 Sher-e-Bangla Agricultural University experiment reported 179.58 siliques per plant and 13.74 branches per plant for its tested variety treatment. The available sources do not fully reconcile the difference. Treat these as context-specific agronomic observations, not a fixed geometry count for every procedural plant.
+
+The BARC handbook gives a 95–100 day duration for Sarisha-11, while the SAU thesis's variety description cites 105–110 days. Cultivar descriptions and trial conditions can differ; the site model should not use crop duration as a rigid visual clock.
+
 ### Known measurement discrepancy: seeds per fruit
 
 Some floras express seed counts per locule (one chamber), whereas BARC reports seeds per whole silique for named local cultivars. Never compare the two values as if they were the same measurement.
@@ -696,6 +702,7 @@ Use several types of evidence together. A field photograph helps with canopy den
 8. [Assefa et al. (2023), Foods — 355 Brassica juncea accessions](https://www.mdpi.com/2304-8158/12/23/4374) — quantified intraspecific variation in leaf shape, wax, lobation, pubescence, plant habit, leaf dimensions, and leaf number.
 9. [UC / IDTools — Brassica juncea fruit and seed morphology](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Bra-jun.html) — close diagnostic details of siliques and seeds.
 10. [Flora of New Zealand — Brassica juncea](https://nzflora.info/factsheet/Taxon/Brassica-juncea.html) — compact flora description of the rosette, stem, leaves, raceme, flower and silique.
+11. [Sher-e-Bangla Agricultural University — Jahan, M. R. (2016), Planting Geometric Effect on Growth and Yield of Rapeseed and Mustard](https://www.saulibrary.edu.bd/daatj/public/uploads/REG.%20NO.%20%2015-06878_11.pdf) — Bangladesh field trial of BARI Sarisha-11/-14/-17, with branch count, height, silique count and tested planting geometries.
 
 ---
 
