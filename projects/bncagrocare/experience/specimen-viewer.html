@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171a15">
+  <title>Mustard Specimen — 1:1 Viewer | BNC AgroCare</title>
+  <style>
+    :root{color-scheme:dark;--ink:#e8e7dd;--muted:#a8aa9d;--line:rgba(232,231,221,.15);--panel:rgba(22,26,21,.88);--accent:#c9b65d}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171a15;color:var(--ink);font:13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
+    #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,#343a2b 0,#20251d 43%,#171a15 100%)}
+    canvas{display:block;width:100%;height:100%;outline:0}
+    .panel{position:fixed;z-index:2;top:18px;left:18px;width:min(360px,calc(100vw - 36px));padding:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 16px 50px #0005}
+    .eyebrow{font:10px/1.2 ui-monospace,monospace;letter-spacing:.17em;color:var(--accent);text-transform:uppercase}
+    h1{font-size:19px;line-height:1.2;font-weight:550;letter-spacing:-.035em;margin:8px 0 5px}
+    .sub{color:var(--muted);font-size:11px;margin:0 0 14px}
+    .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    button,select{min-width:0;background:#2a3026;border:1px solid var(--line);border-radius:3px;color:var(--ink);font:11px ui-monospace,monospace;padding:9px 8px}
+    button{cursor:pointer}button[aria-pressed=true]{background:#47442b;border-color:#b6a24e;color:#f0e8b9}
+    button:hover,select:hover{border-color:#c4b66c}
+    .profile{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:10px;margin-top:13px}
+    .profile label,.check{color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+    select{width:100%}
+    .check{display:flex;align-items:center;gap:8px;margin-top:12px}
+    input{accent-color:#c9b65d}
+    .metrics{border-top:1px solid var(--line);margin-top:13px;padding-top:11px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .metric b{display:block;font:18px/1.2 ui-monospace,monospace;color:#e8d889;font-weight:500}
+    .metric span{display:block;margin-top:3px;color:var(--muted);font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+    .status{margin-top:11px;font-size:10px;color:var(--muted)}
+    .status.error{color:#ef9d8c}
+    .help{position:fixed;z-index:2;right:18px;bottom:16px;padding:9px 12px;background:#171a15c9;border:1px solid var(--line);color:#b9bbae;font:10px ui-monospace,monospace;backdrop-filter:blur(12px)}
+    .scale-note{position:fixed;right:18px;top:18px;padding:8px 11px;background:#171a15b8;border:1px solid var(--line);color:#d7d5c8;font:10px ui-monospace,monospace;letter-spacing:.08em}
+    @media(max-width:620px){.panel{top:10px;left:10px;padding:12px}.scale-note{top:auto;right:10px;bottom:52px}.help{right:10px;bottom:10px}.metrics{gap:5px}.metric b{font-size:16px}}
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage"><canvas id="specimen-canvas" aria-label="Interactive one-to-one 3D mustard plant"></canvas></div>
+  <section class="panel" aria-label="Specimen controls">
+    <div class="eyebrow">BNC AGROCARE / BOTANICAL LAB</div>
+    <h1>Brassica juncea</h1>
+    <p class="sub">BARI Sarisha-11 · 1:1 geometry · model units are metres</p>
+    <div class="controls">
+      <button type="button" data-view="front" aria-pressed="true">Front</button>
+      <button type="button" data-view="side" aria-pressed="false">Side</button>
+      <button type="button" data-view="top" aria-pressed="false">Top</button>
+      <button type="button" data-view="macro" aria-pressed="false">Macro</button>
+    </div>
+    <div class="profile">
+      <label for="profile">Growth profile</label>
+      <select id="profile">
+        <option value="bari-sarisha-11">Cultivar descriptor · 1.25 m</option>
+        <option value="bari-sarisha-11-sylhet">Sylhet field observation · 0.8113 m</option>
+      </select>
+    </div>
+    <label class="check"><input id="roots" type="checkbox"> Reveal root system / hide ground</label>
+    <div class="metrics" id="metrics">
+      <div class="metric"><b>1.25 m</b><span>Plant height</span></div>
+      <div class="metric"><b>4</b><span>Primary branches</span></div>
+      <div class="metric"><b>90</b><span>Siliques</span></div>
+    </div>
+    <div class="status" id="status" role="status">Initializing WebGPU specimen viewer…</div>
+  </section>
+  <div class="scale-note">GRID 10 CM · RULER 1 M · SCENE SCALE 1:1</div>
+  <div class="help">DRAG ORBIT · SCROLL ZOOM · SHIFT + DRAG PAN</div>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { createMustardSpecimen } from "./mustard-specimen.mjs?v=20261203-01";
+
+    const canvas = document.getElementById("specimen-canvas");
+    const status = document.getElementById("status");
+    const profileSelect = document.getElementById("profile");
+    const rootToggle = document.getElementById("roots");
+    const metrics = document.getElementById("metrics");
+    const viewButtons = [...document.querySelectorAll("[data-view]")];
+    let renderer, camera, controls, plant, rootSystem, ground, running = true;
+    let seed = 1912026;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x20251d);
+    scene.fog = new THREE.FogExp2(0x20251d, .12);
+    camera = new THREE.PerspectiveCamera(38, 1, .01, 30);
+    camera.position.set(0.08, .68, 3.25);
+    scene.add(new THREE.HemisphereLight(0xe7efd9, 0x594c36, 1.8));
+    const key = new THREE.DirectionalLight(0xffe4b5, 3.2);
+    key.position.set(-2.8, 4.2, 3.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xd6e0c4, 1.15);
+    fill.position.set(2.5, 2.2, -2.8);
+    scene.add(fill);
+
+    ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4, 2.4),
+      new THREE.MeshStandardMaterial({ color: 0x514837, roughness: 1, metalness: 0 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -.004;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    const grid = new THREE.GridHelper(1.2, 12, 0x8c8a68, 0x565c49);
+    grid.position.y = .001;
+    scene.add(grid);
+    const axes = new THREE.AxesHelper(.14);
+    axes.position.y = .002;
+    scene.add(axes);
+
+    // A real metre ruler, marked every 10 cm with longer half-metre marks.
+    const rulerPositions = [];
+    const rulerX = .43;
+    rulerPositions.push(rulerX, 0, 0, rulerX, 1.25, 0);
+    for (let cm = 0; cm <= 125; cm += 10) {
+      const y = cm / 100;
+      const tick = cm % 50 === 0 ? .085 : .045;
+      rulerPositions.push(rulerX, y, 0, rulerX + tick, y, 0);
+    }
+    const rulerGeometry = new THREE.BufferGeometry();
+    rulerGeometry.setAttribute("position", new THREE.Float32BufferAttribute(rulerPositions, 3));
+    const ruler = new THREE.LineSegments(rulerGeometry, new THREE.LineBasicMaterial({ color: 0xe0cf82 }));
+    scene.add(ruler);
+
+    function disposeObject(root) {
+      root.traverse(object => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
+        }
+      });
+    }
+
+    function createPlant() {
+      if (plant) {
+        scene.remove(plant);
+        disposeObject(plant);
+      }
+      seed = 1912026;
+      plant = createMustardSpecimen(THREE, random, { profile: profileSelect.value, showRoots: rootToggle.checked });
+      plant.position.set(0, 0, 0);
+      plant.scale.setScalar(1);
+      scene.add(plant);
+      rootSystem = plant.userData.rootSystem;
+      const data = plant.userData.organs;
+      const height = plant.userData.dimensions.nominalHeight;
+      metrics.innerHTML =
+        '<div class="metric"><b>' + height.toFixed(height < 1 ? 4 : 2) + ' m</b><span>Plant height</span></div>' +
+        '<div class="metric"><b>' + data.primaryBranches + '</b><span>Primary branches</span></div>' +
+        '<div class="metric"><b>' + data.siliques + '</b><span>Siliques</span></div>';
+      status.textContent = "Loaded " + data.leaves + " leaves · " + data.openFlowers + " open flowers · " + data.racemes + " racemes. Geometry scale: 1 unit = 1 metre.";
+      status.classList.remove("error");
+      ground.visible = !rootToggle.checked;
+      grid.visible = !rootToggle.checked;
+    }
+
+    function setView(name) {
+      viewButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === name)));
+      controls.target.set(0, .62, 0);
+      camera.up.set(0, 1, 0);
+      if (name === "front") camera.position.set(.08, .67, 3.25);
+      if (name === "side") camera.position.set(3.25, .67, .04);
+      if (name === "top") {
+        camera.position.set(0, 3.4, .001);
+        camera.up.set(0, 0, -1);
+      }
+      if (name === "macro") {
+        controls.target.set(.02, .99, 0);
+        camera.position.set(.20, 1.08, .30);
+      }
+      controls.update();
+    }
+
+    viewButtons.forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
+    profileSelect.addEventListener("change", () => {
+      createPlant();
+      setView("front");
+    });
+    rootToggle.addEventListener("change", () => {
+      if (rootSystem) rootSystem.visible = rootToggle.checked;
+      ground.visible = !rootToggle.checked;
+      grid.visible = !rootToggle.checked;
+    });
+
+    try {
+      renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+      await renderer.init();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = .055;
+      controls.target.set(0, .62, 0);
+      controls.minDistance = .12;
+      controls.maxDistance = 7;
+      controls.update();
+      createPlant();
+      setView("front");
+
+      const resize = () => {
+        const width = Math.max(1, window.innerWidth);
+        const height = Math.max(1, window.innerHeight);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+      };
+      window.addEventListener("resize", resize, { passive: true });
+      document.addEventListener("visibilitychange", () => { running = !document.hidden; });
+      const clock = new THREE.Clock();
+      function tick() {
+        requestAnimationFrame(tick);
+        if (!running) return;
+        const elapsed = clock.getElapsedTime();
+        controls.update();
+        plant.rotation.y = Math.sin(elapsed * .22) * .025;
+        plant.userData.leaves.forEach((leaf, index) => {
+          const swing = Math.sin(elapsed * (1.05 + index * .035) + leaf.userData.phase) * .018 * leaf.userData.windWeight;
+          leaf.rotation.z = leaf.userData.baseZ + swing;
+        });
+        plant.userData.branches.forEach(branch => {
+          branch.rotation.z = branch.userData.baseZ + Math.sin(elapsed * .72 + branch.userData.phase) * .012;
+        });
+        plant.userData.flowerClusters.forEach((cluster, index) => {
+          cluster.rotation.z = Math.sin(elapsed * .9 + index * .8) * .008;
+        });
+        renderer.render(scene, camera);
+      }
+      tick();
+      status.textContent += " Drag to inspect; the ruler and 10 cm grid are development-only.";
+    } catch (error) {
+      console.error("Mustard specimen viewer failed", error);
+      status.textContent = "3D viewer could not initialize: " + (error?.message || error);
+      status.classList.add("error");
+    }
+  </script>
+</body>
+</html>
