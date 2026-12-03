@@ -767,3 +767,18 @@ The hero flower geometry is now split into independently readable organ layers:
 The silique macro cutaway uses two sculpted green valve surfaces with a subtle ridge/wax colour field; parted valves expose two seed locules, a central false septum, persistent replum margins, fourteen illustrative mustard seeds (seven per locule), and fine funiculi. A separate beak retains the 8.5 mm extension above the 34 mm body. Seed shape/reticulation is a visual scale study, not a claim that each mature cultivar pod contains exactly fourteen seeds.
 
 The isolated viewer now has Whole plant / Flower / Silique cutaway selection. The latter two are rendered at the geometry's metre dimensions without the website scale adapter. Field petal and pod materials enable their shared geometry's vertex colours; field instance counts and culling logic are unchanged.
+
+
+## 17. Macro reference correction — 3 December 2026
+
+Species-level descriptions and the inspected close photographs support the current petal and sepal dimensions, but exposed that the previous anther mesh was short and visually merged with the filament material. The updated macro flower keeps independent filament and anther layers:
+
+- Petal: 10 × 5.8 mm, clawed, obovate limb with a rounded apex.
+- Sepal: 5.4 × 1.15 mm.
+- Filaments: 4.1 mm for the shorter pair and 5.8 mm for the longer four.
+- Anthers: elongated ovoids, 1.8 mm long, separately shaded golden yellow.
+- Overall flower envelope: approximately 18 mm, calculated from the radial petal layout rather than asserted as an exact BARI cultivar measurement.
+
+Species sources give broader seed ranges (commonly 6–15 per locule), but the local BARI Sarisha-11 descriptor used for this model reports 12–15 seeds per whole silique. The cutaway therefore retains fourteen total seeds, seven per locule, as a local cultivar teaching configuration. The silique model remains 34 mm body + 8.5 mm seedless beak (42.5 mm total), approximately 4 mm wide, with restrained surface relief to match photographs of smooth, slender green fruits.
+
+The direct photograph comparison does not justify stronger pod lobing or a larger seed count for the local cultivar. Keep the pod wall narrow and smooth; reserve explicit valve separation, replum and septum for the educational cutaway view.
