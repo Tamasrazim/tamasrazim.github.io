@@ -46,9 +46,9 @@ function taperedTubeGeometry(THREE, curve, startRadius, endRadius, segments = 24
   return geometry;
 }
 
-function makeLeafGeometry(THREE, length, width, family = "lower", seed = 0) {
-  const rows = family === "lower" ? 46 : family === "middle" ? 36 : 28;
-  const columns = 18;
+function makeLeafGeometry(THREE, length, width, family = "lower", seed = 0, lod = "high") {
+  const rows = lod === "low" ? 8 : family === "lower" ? 46 : family === "middle" ? 36 : 28;
+  const columns = lod === "low" ? 5 : 18;
   const positions = [], colors = [], uvs = [], indices = [];
   const base = new THREE.Color(family === "lower" ? 0x47723a : 0x527a3d);
   const highlight = new THREE.Color(0x8b9b50);
@@ -448,6 +448,30 @@ export function createMustardSiliqueCutaway(THREE) {
   cutaway.add(seeds);
   cutaway.userData.dimensions = { bodyLength, seedCount: 12, locules: 2, valves: 2, falseSeptum: true };
   return cutaway;
+}
+
+export function createMustardFieldAssets(THREE) {
+  const baseWidth = .52;
+  const leafFamilies = {};
+  for (const family of ["lower", "middle", "upper"]) {
+    leafFamilies[family] = {
+      high: makeLeafGeometry(THREE, 1, baseWidth, family, family.length, "high"),
+      low: makeLeafGeometry(THREE, 1, baseWidth, family, family.length, "low"),
+      baseWidth,
+      // Per-leaf blade ranges in metres. These are field modelling envelopes,
+      // not cultivar-specific measurements for every leaf position.
+      length: family === "lower" ? [.21, .245] : family === "middle" ? [.15, .185] : [.095, .10],
+      width: family === "lower" ? [.105, .126] : family === "middle" ? [.067, .082] : [.040, .050]
+    };
+  }
+  return {
+    leafFamilies,
+    flowers: buildFlowerGeometrySet(THREE),
+    silique: makeSiliqueGeometry(THREE),
+    center: new THREE.SphereGeometry(.00105, 7, 5),
+    bud: new THREE.SphereGeometry(.0026, 8, 6),
+    worldUnitsPerMetre: 3.125
+  };
 }
 
 export function createMustardSpecimen(THREE, random = Math.random, options = {}) {
