@@ -118,7 +118,8 @@ function partitionInstancedMesh(THREE, source, options = {}) {
 function createInstancedLodTiles(THREE, sourceSplit, geometry, material, suffix, dynamic = false) {
   return sourceSplit.chunks.map(tile => {
     const source = tile.mesh;
-    const mesh = new THREE.InstancedMesh(geometry, material, source.count);
+    const tileGeometry = typeof geometry === "function" ? geometry(tile) : geometry;
+    const mesh = new THREE.InstancedMesh(tileGeometry, material, source.count);
     mesh.name = source.name + suffix;
     mesh.castShadow = false;
     mesh.receiveShadow = source.receiveShadow;
@@ -144,6 +145,8 @@ function createInstancedLodTiles(THREE, sourceSplit, geometry, material, suffix,
     source.parent.add(mesh);
     return {
       key: tile.key,
+      spatialKey: tile.spatialKey || tile.key,
+      family: tile.family,
       indices: tile.indices,
       center: tile.center.clone(),
       mesh
@@ -1293,7 +1296,11 @@ function createMustardLeafGeometry(THREE, rows = 64, columns = 28) {
   geometry.computeBoundingSphere();
   return geometry;
 }
-export function createMustardField(THREE, parent, random) {
+export function createMustardField(THREE, parent, random, specimenAssets) {
+  if (!specimenAssets || !specimenAssets.leafFamilies || !specimenAssets.flowers || !specimenAssets.silique) {
+    throw new Error("BNC mustard field requires metre-derived specimen geometry assets.");
+  }
+  const metresToScene = specimenAssets.worldUnitsPerMetre || 3.125;
   const group = new THREE.Group();
   group.name = "BNC / Dense Brassica juncea Crop";
 
@@ -1335,45 +1342,52 @@ export function createMustardField(THREE, parent, random) {
   branches.castShadow = false;
   branches.receiveShadow = false;
 
-  const leafGeometry = createMustardLeafGeometry(THREE, 12, 6);
   const leafMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: .76,
+    roughness: .81,
     metalness: 0,
-    sheen: .18,
-    sheenRoughness: .92,
+    sheen: .12,
+    sheenRoughness: .94,
     side: THREE.DoubleSide
   });
-  const leaves = new THREE.InstancedMesh(leafGeometry, leafMaterial, leafCapacity);
-  leaves.name = "BNC / Mature Lobed Mustard Leaves";
-  leaves.castShadow = false;
-  leaves.receiveShadow = false;
+  const leafFamilyNames = ["lower", "middle", "upper"];
+  const leafFamilyMeshes = {};
+  const leafFamilyCounts = { lower: 0, middle: 0, upper: 0 };
+  const leafGlobalIndices = { lower: [], middle: [], upper: [] };
+  for (const family of leafFamilyNames) {
+    const mesh = new THREE.InstancedMesh(
+      specimenAssets.leafFamilies[family].high,
+      leafMaterial,
+      Math.ceil(leafCapacity / 3)
+    );
+    mesh.name = "BNC / " + family + " Mustard Leaf LOD";
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    leafFamilyMeshes[family] = mesh;
+  }
 
-  const flowerGeometry = createMustardPetalGeometry(THREE, 6, 4);
   const flowerMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: .54, metalness: 0,
-    sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
+    color: 0xffffff, roughness: .58, metalness: 0,
+    sheen: .1, sheenColor: new THREE.Color(0xe2c45a),
+    side: THREE.DoubleSide
   });
-  const petals = new THREE.InstancedMesh(flowerGeometry, flowerMaterial, bloomCapacity * 4);
-  petals.name = "BNC / Natural Four-petal Yellow Blossoms";
+  const petals = new THREE.InstancedMesh(specimenAssets.flowers.high, flowerMaterial, bloomCapacity);
+  petals.name = "BNC / Four-petal Brassica Flowers";
   petals.castShadow = false;
   petals.receiveShadow = true;
 
-  const centerGeometry = new THREE.SphereGeometry(1, 7, 6);
-  const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xc39a42, roughness: .78 });
-  const centers = new THREE.InstancedMesh(centerGeometry, centerMaterial, bloomCapacity);
+  const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xc39a42, roughness: .82 });
+  const centers = new THREE.InstancedMesh(specimenAssets.center, centerMaterial, bloomCapacity);
   centers.name = "BNC / Flower Centers";
 
-  const budGeometry = new THREE.IcosahedronGeometry(1, 1);
-  const budMaterial = new THREE.MeshStandardMaterial({ color: 0x8b9c51, roughness: .84 });
-  const buds = new THREE.InstancedMesh(budGeometry, budMaterial, branchCapacity);
+  const budMaterial = new THREE.MeshStandardMaterial({ color: 0x8b9c51, roughness: .88 });
+  const buds = new THREE.InstancedMesh(specimenAssets.bud, budMaterial, branchCapacity);
   buds.name = "BNC / Green Flower Buds";
 
-  const podGeometry = createMustardSiliquaGeometry(THREE);
-  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x8fa356, roughness: .82 });
-  const pods = new THREE.InstancedMesh(podGeometry, podMaterial, podCapacity);
-  pods.name = "BNC / Mustard Siliqua Pods";
+  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x8fa356, roughness: .88 });
+  const pods = new THREE.InstancedMesh(specimenAssets.silique, podMaterial, podCapacity);
+  pods.name = "BNC / 42.5 mm Mustard Siliques";
 
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
@@ -1400,7 +1414,8 @@ export function createMustardField(THREE, parent, random) {
       const x = -57.5 + col * 1.29 + (row % 2) * .645 + (random() - .5) * .2;
       const z = -112 + row * 1.48 + (random() - .5) * .2 + Math.sin(col * .13) * .12;
       const groundY = fieldHeight(x, z);
-      const height = .92 + random() * .66;
+          const heightMetres = .82 + Math.pow(random(), .72) * .48;
+      const height = heightMetres * metresToScene;
       const maturity = random();
       const bloomCountForPlant = maturity < .055 ? 0 :
         maturity < .18 ? 3 : maturity > .91 ? 5 : bloomsPerPlant;
@@ -1431,8 +1446,8 @@ export function createMustardField(THREE, parent, random) {
       for (let branch = 0; branch < branchesPerPlant; branch++) {
         const angle = yaw + branch * (Math.PI * 2 / branchesPerPlant) + (random() - .5) * .52;
         const startHeight = height * (.38 + branch * .115);
-        const length = .24 + random() * .2;
-        const rise = .12 + random() * .12;
+        const length = .38 + random() * .28;
+        const rise = .12 + random() * .16;
         branchStart.set(x, groundY + startHeight, z);
         branchEnd.set(
           x + Math.cos(angle) * length,
@@ -1456,9 +1471,9 @@ export function createMustardField(THREE, parent, random) {
         branchPoints[offset + 5] = branchEnd.z;
         localBranches.push(branchIndex);
 
-        dummy.position.copy(branchEnd).add(new THREE.Vector3(0, .035, 0));
+        dummy.position.copy(branchEnd).add(new THREE.Vector3(0, .022, 0));
         dummy.quaternion.copy(baseQuaternion);
-        dummy.scale.set(.016, .032 + random() * .018, .016);
+        dummy.scale.setScalar(metresToScene * (.78 + random() * .32));
         dummy.updateMatrix();
         buds.setMatrixAt(budIndex, dummy.matrix);
         budIndex++;
@@ -1467,23 +1482,31 @@ export function createMustardField(THREE, parent, random) {
 
       const leafHeights = [.13, .22, .34, .46, .58, .68];
       for (let leaf = 0; leaf < leavesPerPlant; leaf++) {
+        const family = leaf < 2 ? "lower" : leaf < 4 ? "middle" : "upper";
+        const familySpec = specimenAssets.leafFamilies[family];
+        const familyLocalIndex = leafFamilyCounts[family]++;
+        const familyLength = familySpec.length[0] + random() * (familySpec.length[1] - familySpec.length[0]);
+        const familyWidth = familySpec.width[0] + random() * (familySpec.width[1] - familySpec.width[0]);
         const angle = leaf * (Math.PI * 2 / leavesPerPlant) + (random() - .5) * .48;
-        const t = leaf / (leavesPerPlant - 1);
         const leafHeight = height * leafHeights[leaf];
-        const length = (.78 - t * .28) * (.8 + random() * .42);
-        const width = .72 + random() * .42;
-        const droop = -.1 - random() * .24;
+        const droop = family === "lower" ? -.34 - random() * .18 :
+          family === "middle" ? -.19 - random() * .12 : -.07 - random() * .08;
         dummy.position.set(x, groundY + leafHeight, z);
         dummy.quaternion.copy(baseQuaternion).multiply(
           new THREE.Quaternion().setFromEuler(new THREE.Euler(
             (random() - .5) * .22, angle, droop
           ))
         );
-        dummy.scale.set(length, width, .85 + random() * .3);
+        dummy.scale.set(
+          familyLength * metresToScene,
+          metresToScene,
+          familyWidth * metresToScene / familySpec.baseWidth
+        );
         dummy.updateMatrix();
-        leaves.setMatrixAt(leafIndex, dummy.matrix);
-        tint.setHSL(.245 + random() * .055, .22 + random() * .23, .25 + random() * .15);
-        leaves.setColorAt(leafIndex, tint);
+        leafFamilyMeshes[family].setMatrixAt(familyLocalIndex, dummy.matrix);
+        leafGlobalIndices[family].push(leafIndex);
+        tint.setHSL(.245 + random() * .055, .2 + random() * .2, .25 + random() * .15);
+        leafFamilyMeshes[family].setColorAt(familyLocalIndex, tint);
 
         const offset = leafIndex * 12;
         leafBase[offset] = dummy.position.x;
@@ -1522,26 +1545,23 @@ export function createMustardField(THREE, parent, random) {
           branchStart.lerp(branchEnd, bloom % 2 ? .92 : .7);
         }
         const flowerPosition = branchStart.clone().add(new THREE.Vector3(
-          (random() - .5) * .035, .035 + random() * .018, (random() - .5) * .035
+          (random() - .5) * .022, .024 + random() * .012, (random() - .5) * .022
         ));
         const flowerAngle = yaw + bloom * 2.399;
-        for (let petal = 0; petal < 4; petal++) {
-          const angle = flowerAngle + petal * Math.PI * .5;
-          const flowerRadius = .011 + random() * .004;
-          dummy.position.set(
-            flowerPosition.x + Math.cos(angle) * flowerRadius,
-            flowerPosition.y + (random() - .5) * .003,
-            flowerPosition.z + Math.sin(angle) * flowerRadius
-          );
-          dummy.quaternion.setFromAxisAngle(up, -angle);
-          dummy.scale.set(.043 + random() * .008, .045 + random() * .012, .04 + random() * .008);
-          dummy.updateMatrix();
-          petals.setMatrixAt(bloomIndex * 4 + petal, dummy.matrix);
-          tint.setHSL(.125 + random() * .02, .74 + random() * .16, .58 + random() * .12);
-          petals.setColorAt(bloomIndex * 4 + petal, tint);
-        }
+        const flowerNormal = new THREE.Vector3(
+          Math.cos(flowerAngle) * .34, .92, Math.sin(flowerAngle) * .34
+        ).normalize();
         dummy.position.copy(flowerPosition);
-        dummy.scale.set(.009, .008, .009);
+        dummy.quaternion.setFromUnitVectors(up, flowerNormal)
+          .multiply(new THREE.Quaternion().setFromAxisAngle(up, flowerAngle));
+        dummy.scale.setScalar(metresToScene);
+        dummy.updateMatrix();
+        petals.setMatrixAt(bloomIndex, dummy.matrix);
+        tint.setHSL(.125 + random() * .02, .68 + random() * .14, .57 + random() * .1);
+        petals.setColorAt(bloomIndex, tint);
+
+        dummy.position.copy(flowerPosition);
+        dummy.scale.setScalar(metresToScene);
         dummy.updateMatrix();
         centers.setMatrixAt(bloomIndex, dummy.matrix);
         bloomIndex++;
@@ -1562,9 +1582,9 @@ export function createMustardField(THREE, parent, random) {
         const direction = branchEnd.clone().sub(branchStart);
         dummy.position.copy(branchStart)
           .lerp(branchEnd, .58 + random() * .28)
-          .add(new THREE.Vector3(0, .055 + random() * .025, 0));
+          .add(new THREE.Vector3(0, .018 + random() * .014, 0));
         dummy.quaternion.setFromUnitVectors(up, direction.normalize());
-        dummy.scale.set(.72, .8 + random() * .65, .72);
+        dummy.scale.setScalar(metresToScene);
         dummy.updateMatrix();
         pods.setMatrixAt(podIndex++, dummy.matrix);
       }
@@ -1575,14 +1595,19 @@ export function createMustardField(THREE, parent, random) {
 
   stems.count = plantIndex;
   branches.count = branchIndex;
-  leaves.count = leafIndex;
-  petals.count = bloomIndex * 4;
+  petals.count = bloomIndex;
   centers.count = bloomIndex;
   buds.count = budIndex;
   pods.count = podIndex;
-
   rootCollars.count = plantIndex;
-  const sourceMeshes = { stems, rootCollars, branches, leaves, petals, centers, buds, pods };
+  for (const family of leafFamilyNames) {
+    leafFamilyMeshes[family].count = leafFamilyCounts[family];
+    leafFamilyMeshes[family].instanceMatrix.needsUpdate = true;
+    if (leafFamilyMeshes[family].instanceColor) leafFamilyMeshes[family].instanceColor.needsUpdate = true;
+    group.add(leafFamilyMeshes[family]);
+  }
+
+  const sourceMeshes = { stems, rootCollars, branches, petals, centers, buds, pods };
   for (const mesh of Object.values(sourceMeshes)) {
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -1592,18 +1617,28 @@ export function createMustardField(THREE, parent, random) {
   const tileOptions = { tileSize: 36, originX: -72, originZ: -120 };
   const meshTiles = {};
   for (const [name, mesh] of Object.entries(sourceMeshes)) {
-    meshTiles[name] = partitionInstancedMesh(THREE, mesh, {
-      ...tileOptions,
-      dynamic: name === "leaves"
-    });
+    meshTiles[name] = partitionInstancedMesh(THREE, mesh, tileOptions);
   }
-  const lowLeafGeometry = createMustardLeafGeometry(THREE, 6, 4);
-  const lowPetalGeometry = createMustardPetalGeometry(THREE, 4, 3);
+
+  const leafChunks = [];
+  for (const family of leafFamilyNames) {
+    const split = partitionInstancedMesh(THREE, leafFamilyMeshes[family], { ...tileOptions, dynamic: true });
+    for (const tile of split.chunks) {
+      tile.family = family;
+      tile.spatialKey = tile.key;
+      tile.indices = Uint32Array.from(tile.indices, localIndex => leafGlobalIndices[family][localIndex]);
+      tile.key = family + "|" + tile.key;
+      leafChunks.push(tile);
+    }
+  }
+  meshTiles.leaves = { chunks: leafChunks, count: leafIndex, tileSize: tileOptions.tileSize };
+
   const lowLeafTiles = createInstancedLodTiles(
-    THREE, meshTiles.leaves, lowLeafGeometry, leafMaterial, " / Distant Leaf LOD", true
+    THREE, meshTiles.leaves, tile => specimenAssets.leafFamilies[tile.family].low,
+    leafMaterial, " / Distant " + "Leaf LOD", true
   );
   const lowPetalTiles = createInstancedLodTiles(
-    THREE, meshTiles.petals, lowPetalGeometry, flowerMaterial, " / Distant Blossom LOD"
+    THREE, meshTiles.petals, specimenAssets.flowers.low, flowerMaterial, " / Distant Blossom LOD"
   );
   const fieldTiles = meshTiles.stems.chunks;
   const leafTiles = meshTiles.leaves.chunks;
@@ -1633,7 +1668,7 @@ export function createMustardField(THREE, parent, random) {
       const shadowRangeSq = 38 * 38;
       const receiveRangeSq = 72 * 72;
       const petalTilesByKey = new Map(meshTiles.petals.chunks.map(tile => [tile.key, tile]));
-      const lowPetalTilesByKey = new Map(lowPetalTiles.map(tile => [tile.key, tile]));
+      const lowPetalTilesByKey = new Map(lowPetalTiles.map(tile => [tile.spatialKey || tile.key, tile]));
 
       for (const [name, split] of Object.entries(meshTiles)) {
         for (const tile of split.chunks) {
