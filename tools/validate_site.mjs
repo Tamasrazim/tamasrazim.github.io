@@ -470,9 +470,9 @@ for(const pagePath of topLevelProjectIndexes) {
       pagePath+' includes its natural sky texture, clouds and distant tree line');
     must(bncEnvironment.includes('const fieldColumns = 90')&&bncEnvironment.includes('const fieldRows = 80')&&bncEnvironment.includes('bloomsPerPlant = 8'),pagePath+' includes close-spaced dense mustard planting rows');
     must(bncEnvironment.includes('createGrassGeometry')&&bncEnvironment.includes('roughnessMap')&&bncEnvironment.includes('leavesPerPlant = 6')&&bncEnvironment.includes('maxPrimaryBranches = 4')&&bncEnvironment.includes('secondaryBranchesPerPrimary = 2'),
+      pagePath+' combines dense mustard rows with rough PBR soil and varied leaves');
     must(bncEnvironment.includes('specimenAssets.petiole')&&bncEnvironment.includes('petioles.setMatrixAt')&&bncEnvironment.includes('writeRacemeAxis')&&bncEnvironment.includes('writeSegment(flowerPedicels'),pagePath+' connects field leaves, flowers and fruit to real plant nodes and raceme axes');
     must(bncSpecimen.includes('BNC / Secondary Mustard Raceme')&&bncSpecimen.includes('secondaryBranches: profile.primaryBranches * secondaryBranchesPerPrimary'),pagePath+' has a primary/secondary branch hierarchy on its hero mustard specimen');
-      pagePath+' combines dense mustard rows with rough PBR soil and varied leaves');
     must(bncEnvironment.includes('makeCloudTexture')&&bncEnvironment.includes('BNC / Natural Field Soil')&&bncEnvironment.includes('BNC / Distant Field Edge'),
       pagePath+' includes atmospheric clouds, field-floor details and a natural terrain edge');
     must(bncExperience.includes('visibilitychange')&&bncExperience.includes('webglcontextlost')&&bncExperience.includes('prefers-reduced-motion'),
