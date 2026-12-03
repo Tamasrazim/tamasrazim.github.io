@@ -263,14 +263,15 @@ function buildFlowerGeometrySet(THREE) {
       quaternion, new THREE.Vector3(1, stamen.length, 1)
     );
     filamentEntries.push({ geometry: filament, matrix: filamentMatrix });
-    const anther = new THREE.SphereGeometry(.00042, 10, 7);
+    // Typical Brassica anthers are elongated, approximately 1.5–2 mm.
+    const anther = new THREE.SphereGeometry(.0005, 12, 8);
     const antherMatrix = new THREE.Matrix4().compose(
       new THREE.Vector3(
         stamen.x + direction.x * stamen.length,
         stamen.length + .00012,
         stamen.z + direction.z * stamen.length
       ),
-      quaternion, new THREE.Vector3(.82, 1.58, .72)
+      quaternion, new THREE.Vector3(.9, 1.8, .75)
     );
     antherEntries.push({ geometry: anther, matrix: antherMatrix });
   }
@@ -309,7 +310,8 @@ function buildFlowerGeometrySet(THREE) {
   const result = {
     petals: mergeTransformed(THREE, petalEntries),
     sepals: mergeTransformed(THREE, sepalEntries),
-    reproductive: mergeTransformed(THREE, [...filamentEntries, ...antherEntries]),
+    filaments: mergeTransformed(THREE, filamentEntries),
+    anthers: mergeTransformed(THREE, antherEntries),
     gynoecium: mergeTransformed(THREE, pistilEntries),
     nectaries: mergeTransformed(THREE, nectaryEntries)
   };
@@ -391,7 +393,7 @@ function addInstanced(THREE, parent, geometry, material, transforms, name) {
 function createRaceme(THREE, random, options) {
   const {
     name, length, podCount, flowerCount, budCount,
-    stemMaterial, petalMaterial, sepalMaterial, reproductiveMaterial,
+    stemMaterial, petalMaterial, sepalMaterial, filamentMaterial, reproductiveMaterial,
     gynoeciumMaterial, nectaryMaterial, budMaterial,
     podGeometry, podMaterial, pedicelGeometry, pedicelMaterial
   } = options;
@@ -452,7 +454,8 @@ function createRaceme(THREE, random, options) {
   if (flowerTransforms.length) {
     addInstanced(THREE, group, flowerSet.petals, petalMaterial, flowerTransforms, name + " / Four Petals");
     addInstanced(THREE, group, flowerSet.sepals, sepalMaterial, flowerTransforms, name + " / Four Sepals");
-    addInstanced(THREE, group, flowerSet.reproductive, reproductiveMaterial, flowerTransforms, name + " / Six Tetradynamous Stamens");
+    addInstanced(THREE, group, flowerSet.filaments, filamentMaterial || reproductiveMaterial, flowerTransforms, name + " / Six Pale Filaments");
+    addInstanced(THREE, group, flowerSet.anthers, reproductiveMaterial, flowerTransforms, name + " / Six Yellow Anthers");
     addInstanced(THREE, group, flowerSet.gynoecium, gynoeciumMaterial || reproductiveMaterial, flowerTransforms, name + " / Superior Ovary and Bifid Stigma");
     addInstanced(THREE, group, flowerSet.nectaries, nectaryMaterial || budMaterial, flowerTransforms, name + " / Four Basal Nectaries");
   }
@@ -670,7 +673,9 @@ export function createMustardFlowerAnatomy(THREE) {
       new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: .54, clearcoat: .12, clearcoatRoughness: .48, side: THREE.DoubleSide })],
     ["Four Sepals in Two Whorls", set.sepals,
       new THREE.MeshStandardMaterial({ color: 0x82954b, roughness: .9, side: THREE.DoubleSide })],
-    ["Six Tetradynamous Stamens", set.reproductive,
+    ["Six Pale Filaments", set.filaments,
+      new THREE.MeshStandardMaterial({ color: 0xb7aa70, roughness: .78 })],
+    ["Six Yellow Anthers", set.anthers,
       new THREE.MeshStandardMaterial({ color: 0xe1bd4b, roughness: .68 })],
     ["Superior Ovary and Bifid Stigma", set.gynoecium,
       new THREE.MeshStandardMaterial({ color: 0x78964e, roughness: .78 })],
@@ -704,7 +709,8 @@ export function createMustardFlowerAnatomy(THREE) {
     petalCount: 4, petalLength: .010, petalMaximumWidth: .0058,
     sepalCount: 4, stamenCount: 6, longStamens: 4, shortStamens: 2,
     nectaryCount: 4, gynoeciumCarpels: 2, ovaryPosition: "superior",
-    flowerDiameterApprox: .014
+    filamentLength: [.0041, .0058], antherLength: .0018,
+    flowerDiameterApprox: .018
   };
   return group;
 }
@@ -784,7 +790,8 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     sheenColor: new THREE.Color(0xe2c45a), side: THREE.DoubleSide
   });
   const sepalMaterial = new THREE.MeshStandardMaterial({ color: 0x758b45, roughness: .91, side: THREE.DoubleSide });
-  const reproductiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd45, roughness: .72 });
+  const filamentMaterial = new THREE.MeshStandardMaterial({ color: 0xb7aa70, roughness: .78 });
+  const reproductiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd45, roughness: .68 });
   const gynoeciumMaterial = new THREE.MeshStandardMaterial({ color: 0x78964e, roughness: .78 });
   const nectaryMaterial = new THREE.MeshPhysicalMaterial({ color: 0x94a84f, roughness: .62, clearcoat: .14 });
   const budMaterial = new THREE.MeshStandardMaterial({ color: 0x829950, roughness: .9 });
@@ -929,7 +936,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
       flowerCount: profileName === "bari-sarisha-11-sylhet" ? 4 : 6,
       budCount: 4,
       stemMaterial: branchMaterial,
-      petalMaterial, sepalMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
+      petalMaterial, sepalMaterial, filamentMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
       podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
     });
     raceme.position.copy(racemeOrigin);
@@ -968,7 +975,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
         flowerCount: profileName === "bari-sarisha-11-sylhet" ? 2 : 3,
         budCount: 2,
         stemMaterial: branchMaterial,
-        petalMaterial, sepalMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
+        petalMaterial, sepalMaterial, filamentMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
         podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
       });
       secondaryRaceme.position.copy(secondaryCurve.getPointAt(.74));
