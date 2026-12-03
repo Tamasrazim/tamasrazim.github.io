@@ -121,7 +121,7 @@
 
     // A real metre ruler, marked every 10 cm with longer half-metre marks.
     const rulerPositions = [];
-    const rulerX = .43;
+    const rulerX = .56;
     rulerPositions.push(rulerX, 0, 0, rulerX, 1.25, 0);
     for (let cm = 0; cm <= 125; cm += 10) {
       const y = cm / 100;
@@ -222,7 +222,7 @@
         renderer.setSize(width, height, false);
       };
       window.addEventListener("resize", resize, { passive: true });
-      document.addEventListener("visibilitychange", () => { running = !document.hidden; });
+      document.addEventListener("visibilitychange", () => {\n        running = !document.hidden;\n        if (running) requestAnimationFrame(tick);\n      });
       const clock = new THREE.Clock();
       function tick() {
         requestAnimationFrame(tick);
