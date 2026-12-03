@@ -1414,7 +1414,7 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
       const x = -57.5 + col * 1.29 + (row % 2) * .645 + (random() - .5) * .2;
       const z = -112 + row * 1.48 + (random() - .5) * .2 + Math.sin(col * .13) * .12;
       const groundY = fieldHeight(x, z);
-          const heightMetres = .82 + Math.pow(random(), .72) * .48;
+      const heightMetres = .82 + Math.pow(random(), .72) * .48;
       const height = heightMetres * metresToScene;
       const maturity = random();
       const bloomCountForPlant = maturity < .055 ? 0 :
@@ -1687,8 +1687,8 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
       }
 
       // The standalone hero specimen keeps its full botanical mesh detail.
-      // Field tiles use compact 12 x 6 leaves and 6 x 4 petals; distant tiles
-      // drop to 6 x 4 leaves and 4 x 3 petals with matching transforms and tints.
+      // Field high/low tiles share specimen-derived lower, middle and upper leaf
+      // silhouettes plus matching four-petal flower forms and identical transforms.
       // The crop remains dense while depth-of-field turns distant geometry into bokeh.
       for (let tileIndex = 0; tileIndex < leafTiles.length; tileIndex++) {
         const tile = leafTiles[tileIndex];
@@ -1701,8 +1701,9 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
         }
         const highDetail = !camera || distanceSq < highDetailRangeSq;
         const lowLeaves = lowLeafTiles[tileIndex];
-        const lowPetals = lowPetalTilesByKey.get(tile.key);
-        const petalTile = petalTilesByKey.get(tile.key);
+        const spatialKey = tile.spatialKey || tile.key;
+        const lowPetals = lowPetalTilesByKey.get(spatialKey);
+        const petalTile = petalTilesByKey.get(spatialKey);
         if (tile.mesh.visible !== highDetail) tile.mesh.visible = highDetail;
         if (lowLeaves.mesh.visible === highDetail) lowLeaves.mesh.visible = !highDetail;
         if (petalTile && petalTile.mesh.visible !== highDetail) petalTile.mesh.visible = highDetail;
