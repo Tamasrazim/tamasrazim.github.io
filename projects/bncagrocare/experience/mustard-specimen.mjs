@@ -324,8 +324,8 @@ function makeSiliqueGeometry(THREE) {
     let radius;
     if (y <= bodyLength) {
       const bodyT = y / bodyLength;
-      const seedLobes = .94 + .065 * Math.cos(bodyT * Math.PI * 10);
-      radius = .00022 + .00175 * Math.pow(Math.sin(Math.PI * bodyT), .48) * seedLobes;
+      const seedLobes = .975 + .024 * Math.cos(bodyT * Math.PI * 10);
+      radius = .00018 + .00178 * Math.pow(Math.sin(Math.PI * bodyT), .48) * seedLobes;
     } else {
       const beakT = (y - bodyLength) / beakLength;
       radius = .00105 * (1 - smoothstep(0, 1, beakT)) + .00008;
@@ -485,37 +485,211 @@ function createRootSystem(THREE, random, materials) {
   return roots;
 }
 
+function makeSiliqueValveGeometry(THREE, side) {
+  const rows = 42, columns = 20;
+  const positions = [], colors = [], indices = [];
+  const base = new THREE.Color(0x78934c);
+  const ridge = new THREE.Color(0xa6ae62);
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const taper = Math.pow(Math.max(.025, Math.sin(Math.PI * t)), .44);
+    const radiusX = .00118 * taper;
+    const radiusZ = .00142 * taper;
+    const y = t * .034;
+    for (let column = 0; column <= columns; column++) {
+      const angle = -Math.PI * .5 + column / columns * Math.PI;
+      const x = side * (.00076 + radiusX * Math.cos(angle));
+      const z = radiusZ * Math.sin(angle);
+      positions.push(x, y, z);
+      const vein = Math.pow(Math.max(0, Math.cos(angle * 2)), 12);
+      const colour = base.clone().lerp(ridge, vein * .22 + .025 * Math.sin(t * 17 + column * .6));
+      colors.push(colour.r, colour.g, colour.b);
+      if (row < rows && column < columns) {
+        const a = row * (columns + 1) + column, b = a + columns + 1;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function makeMustardSeedGeometry(THREE) {
+  const geometry = new THREE.SphereGeometry(1, 16, 12);
+  const position = geometry.getAttribute("position");
+  const colors = [];
+  const dark = new THREE.Color(0x68462f);
+  const light = new THREE.Color(0xa27a4e);
+  for (let index = 0; index < position.count; index++) {
+    const x = position.getX(index), y = position.getY(index), z = position.getZ(index);
+    const longitude = Math.atan2(z, x);
+    const latitude = Math.asin(clamp(y, -1, 1));
+    const reticulation = Math.sin(longitude * 13 + Math.sin(latitude * 9) * 2.2) *
+      Math.sin(latitude * 17 + longitude * 3);
+    const colour = dark.clone().lerp(light, .28 + .15 * reticulation);
+    colors.push(colour.r, colour.g, colour.b);
+    const relief = 1 + .018 * reticulation;
+    position.setXYZ(index, x * relief, y * (1 + .012 * Math.cos(longitude * 7)), z * relief);
+  }
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 export function createMustardSiliqueCutaway(THREE) {
   const cutaway = new THREE.Group();
   cutaway.name = "BNC / Mustard Silique Anatomy Cutaway";
   const bodyLength = .034;
-  const valveMaterial = new THREE.MeshStandardMaterial({ color: 0x829b50, roughness: .9, side: THREE.DoubleSide });
-  const septumMaterial = new THREE.MeshStandardMaterial({ color: 0xd4c99c, roughness: .96, side: THREE.DoubleSide });
-  const seedMaterial = new THREE.MeshStandardMaterial({ color: 0x775039, roughness: .86 });
+  const valveMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, vertexColors: true, roughness: .72,
+    clearcoat: .12, clearcoatRoughness: .55, side: THREE.DoubleSide
+  });
+  const septumMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd8cfa8, roughness: .95, side: THREE.DoubleSide
+  });
+  const replumMaterial = new THREE.MeshStandardMaterial({ color: 0xb2a47b, roughness: .9 });
+  const funiculusMaterial = new THREE.MeshStandardMaterial({ color: 0xc2af7c, roughness: .94 });
+  const seedMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .88 });
+
+  // Two valves are parted slightly to reveal the two seed chambers.
   for (const side of [-1, 1]) {
-    const valve = new THREE.Mesh(new THREE.PlaneGeometry(.0036, bodyLength, 1, 12), valveMaterial);
-    valve.position.set(side * .0015, bodyLength * .5, 0);
-    valve.rotation.y = side * .28;
+    const valve = new THREE.Mesh(makeSiliqueValveGeometry(THREE, side), valveMaterial);
+    valve.name = side < 0 ? "BNC / Left Silique Valve" : "BNC / Right Silique Valve";
+    valve.position.x = side * .00165;
+    valve.rotation.z = -side * .035;
+    valve.castShadow = true;
     cutaway.add(valve);
   }
-  const septum = new THREE.Mesh(new THREE.PlaneGeometry(.0025, bodyLength, 1, 1), septumMaterial);
+
+  // The false septum forms the partition; the two marginal rails represent
+  // the persistent replum frame to which the seeds are attached.
+  const septum = new THREE.Mesh(new THREE.PlaneGeometry(.00215, bodyLength, 1, 28), septumMaterial);
+  septum.name = "BNC / False Septum Between Two Locules";
+  septum.rotation.y = Math.PI * .5;
   septum.position.y = bodyLength * .5;
   cutaway.add(septum);
-  const seedGeometry = new THREE.SphereGeometry(.00078, 8, 6);
-  const seeds = new THREE.InstancedMesh(seedGeometry, seedMaterial, 12);
+
+  for (const side of [-1, 1]) {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, .0015, side * .00112),
+      new THREE.Vector3(0, .011, side * .00112),
+      new THREE.Vector3(0, .023, side * .00112),
+      new THREE.Vector3(0, .034, side * .00112)
+    ]);
+    const rail = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .00022, 6, false), replumMaterial);
+    rail.name = "BNC / Persistent Replum Margin";
+    cutaway.add(rail);
+  }
+
+  // Seven seeds per locule preserve the two rows in the 34 mm silique body.
+  const seedGeometry = makeMustardSeedGeometry(THREE);
+  const seedCount = 14;
+  const seeds = new THREE.InstancedMesh(seedGeometry, seedMaterial, seedCount);
+  seeds.name = "BNC / Fourteen Mustard Seeds in Two Locules";
   const dummy = new THREE.Object3D();
-  for (let index = 0; index < 12; index++) {
-    const y = .0025 + index * .00245;
-    dummy.position.set(index % 2 ? .00065 : -.00065, y, .0001);
-    dummy.scale.set(1, 1.15, .82);
-    dummy.rotation.set(.2 * (index % 3), 0, .12 * (index % 2));
-    dummy.updateMatrix();
-    seeds.setMatrixAt(index, dummy.matrix);
+  let seedIndex = 0;
+  for (const side of [-1, 1]) {
+    for (let index = 0; index < 7; index++) {
+      const y = .0032 + index * .00458;
+      dummy.position.set(side * .00078, y, index % 2 ? .00008 : -.00008);
+      dummy.quaternion.setFromEuler(new THREE.Euler(.12 * (index % 3), .18 * side, .08 * (index % 2)));
+      dummy.scale.set(.00058, .00069, .00052);
+      dummy.updateMatrix();
+      seeds.setMatrixAt(seedIndex++, dummy.matrix);
+    }
   }
   seeds.instanceMatrix.needsUpdate = true;
+  seeds.computeBoundingSphere();
   cutaway.add(seeds);
-  cutaway.userData.dimensions = { bodyLength, seedCount: 12, locules: 2, valves: 2, falseSeptum: true };
+
+  // Fine funiculi connect each seed back toward the placental/replum axis.
+  const funiculusGeometry = new THREE.CylinderGeometry(.000055, .000075, 1, 4, 1);
+  const funiculi = new THREE.InstancedMesh(funiculusGeometry, funiculusMaterial, seedCount);
+  funiculi.name = "BNC / Seed Funiculi";
+  for (let index = 0; index < seedCount; index++) {
+    const side = index < 7 ? -1 : 1;
+    const local = index % 7;
+    const y = .0032 + local * .00458;
+    const start = new THREE.Vector3(0, y, 0);
+    const end = new THREE.Vector3(side * .00078, y, local % 2 ? .00008 : -.00008);
+    const direction = end.clone().sub(start);
+    const length = direction.length();
+    dummy.position.copy(start).add(end).multiplyScalar(.5);
+    dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    dummy.scale.set(1, length, 1);
+    dummy.updateMatrix();
+    funiculi.setMatrixAt(index, dummy.matrix);
+  }
+  funiculi.instanceMatrix.needsUpdate = true;
+  cutaway.add(funiculi);
+
+  const beakMaterial = new THREE.MeshStandardMaterial({ color: 0x829950, roughness: .86 });
+  const beak = new THREE.Mesh(new THREE.CylinderGeometry(.00008, .00072, .0085, 9, 4), beakMaterial);
+  beak.name = "BNC / Persistent Silique Beak";
+  beak.position.y = bodyLength + .00425;
+  cutaway.add(beak);
+
+  cutaway.userData.dimensions = {
+    bodyLength, beakLength: .0085, totalLength: .0425,
+    seedCount, seedsPerLocule: 7, locules: 2, valves: 2,
+    falseSeptum: true, replumRails: 2, funiculi: seedCount
+  };
+  cutaway.userData.cutaway = "Two valves parted to expose two locules, a false septum, the persistent replum margins, funiculi and paired seed rows.";
   return cutaway;
+}
+
+export function createMustardFlowerAnatomy(THREE) {
+  const set = buildFlowerGeometrySet(THREE);
+  const group = new THREE.Group();
+  group.name = "BNC / Brassica juncea Flower Anatomy";
+  const parts = [
+    ["Four Clawed Petals", set.petals,
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: .54, clearcoat: .12, clearcoatRoughness: .48, side: THREE.DoubleSide })],
+    ["Four Sepals in Two Whorls", set.sepals,
+      new THREE.MeshStandardMaterial({ color: 0x82954b, roughness: .9, side: THREE.DoubleSide })],
+    ["Six Tetradynamous Stamens", set.reproductive,
+      new THREE.MeshStandardMaterial({ color: 0xe1bd4b, roughness: .68 })],
+    ["Superior Ovary and Bifid Stigma", set.gynoecium,
+      new THREE.MeshStandardMaterial({ color: 0x78964e, roughness: .78 })],
+    ["Four Basal Nectaries", set.nectaries,
+      new THREE.MeshPhysicalMaterial({ color: 0x94a84f, roughness: .62, clearcoat: .14 })]
+  ];
+  for (const [name, geometry, material] of parts) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = "BNC / " + name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  const receptacle = new THREE.Mesh(
+    new THREE.SphereGeometry(.00105, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0x7f914a, roughness: .9 })
+  );
+  receptacle.scale.set(.9, .52, .9);
+  receptacle.position.y = -.00025;
+  group.add(receptacle);
+  const pedicelCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -.0004, 0),
+    new THREE.Vector3(0, -.0024, 0),
+    new THREE.Vector3(.0002, -.005, 0)
+  ]);
+  group.add(new THREE.Mesh(
+    taperedTubeGeometry(THREE, pedicelCurve, .00072, .00046, 14, 6),
+    new THREE.MeshStandardMaterial({ color: 0x738b4b, roughness: .92 })
+  ));
+  group.userData.dimensions = {
+    petalCount: 4, petalLength: .010, petalMaximumWidth: .0058,
+    sepalCount: 4, stamenCount: 6, longStamens: 4, shortStamens: 2,
+    nectaryCount: 4, gynoeciumCarpels: 2, ovaryPosition: "superior",
+    flowerDiameterApprox: .014
+  };
+  return group;
 }
 
 function makeFourPetalFieldGeometry(THREE, rows, columns) {
