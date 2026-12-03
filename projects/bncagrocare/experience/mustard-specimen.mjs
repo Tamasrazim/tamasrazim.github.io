@@ -1,0 +1,665 @@
+/*
+ * BNC Agro Care — metre-authored Brassica juncea specimen.
+ * Geometry is authored in metres. The presentation scene applies its own
+ * 1 / 0.32 scale adapter; do not bake website scale into this module.
+ */
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const smoothstep = (a, b, value) => {
+  const t = clamp((value - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const gaussian = (value, center, spread) =>
+  Math.exp(-Math.pow((value - center) / spread, 2) * 0.5);
+
+function taperedTubeGeometry(THREE, curve, startRadius, endRadius, segments = 24, radialSegments = 7) {
+  const frames = curve.computeFrenetFrames(segments, false);
+  const positions = [];
+  const indices = [];
+  const uvs = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const center = curve.getPointAt(t);
+    const radius = endRadius + (startRadius - endRadius) * Math.pow(1 - t, .82);
+    for (let j = 0; j <= radialSegments; j++) {
+      const v = j / radialSegments * Math.PI * 2;
+      const normal = frames.normals[i].clone().multiplyScalar(Math.cos(v));
+      const binormal = frames.binormals[i].clone().multiplyScalar(Math.sin(v));
+      const point = center.clone()
+        .addScaledVector(normal, radius)
+        .addScaledVector(binormal, radius);
+      positions.push(point.x, point.y, point.z);
+      uvs.push(t, j / radialSegments);
+      if (i < segments && j < radialSegments) {
+        const a = i * (radialSegments + 1) + j;
+        const b = a + radialSegments + 1;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function makeLeafGeometry(THREE, length, width, family = "lower", seed = 0) {
+  const rows = family === "lower" ? 46 : family === "middle" ? 36 : 28;
+  const columns = 18;
+  const positions = [], colors = [], uvs = [], indices = [];
+  const base = new THREE.Color(family === "lower" ? 0x47723a : 0x527a3d);
+  const highlight = new THREE.Color(0x8b9b50);
+  const underside = new THREE.Color(0x66844a);
+
+  const halfWidthAt = t => {
+    const envelope = Math.pow(Math.sin(Math.PI * Math.pow(t, .86)), .58);
+    if (family === "upper") {
+      return width * .5 * envelope * (.86 + .14 * Math.sin(t * Math.PI));
+    }
+    const lobeCount = family === "lower" ? 4 : 2;
+    const wave = .74 + .15 * Math.cos(t * Math.PI * lobeCount * 2 + .35);
+    const terminalLobe = family === "lower" ? .28 * gaussian(t, .82, .12) : .12 * gaussian(t, .82, .15);
+    const basalLobes = family === "lower"
+      ? .09 * gaussian(t, .23, .075) + .08 * gaussian(t, .43, .085) + .06 * gaussian(t, .62, .085)
+      : .05 * gaussian(t, .38, .12);
+    return width * .5 * envelope * clamp(wave + terminalLobe + basalLobes, .38, 1.13);
+  };
+
+  const surfaceY = (t, side) =>
+    Math.sin(t * Math.PI) * .012 + (1 - Math.abs(side)) * .0055 + side * side * .004;
+
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const x = t * length;
+    const halfWidth = halfWidthAt(t);
+    for (let column = 0; column <= columns; column++) {
+      const side = column / columns * 2 - 1;
+      const y = surfaceY(t, side);
+      const z = side * halfWidth;
+      positions.push(x, y, z);
+      const edge = Math.abs(side);
+      const vein = Math.max(0, 1 - edge * 7.5);
+      const mottling = .035 * Math.sin(t * 49 + seed * 3.7) * Math.sin(side * 12 + seed);
+      const colour = base.clone()
+        .lerp(highlight, clamp(.12 + vein * .18 + (1 - t) * .08 + mottling, 0, .5))
+        .lerp(underside, edge * .08);
+      colors.push(colour.r, colour.g, colour.b);
+      uvs.push(t, column / columns);
+      if (row < rows && column < columns) {
+        const a = row * (columns + 1) + column;
+        const b = a + columns + 1;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.userData.dimensions = { length, width, family };
+  return geometry;
+}
+
+function makeLeafVeins(THREE, length, width, family, seed) {
+  const positions = [];
+  const steps = family === "lower" ? [ .19, .34, .49, .64, .76 ] : family === "middle" ? [ .28, .5, .7 ] : [ .42, .7 ];
+  const halfWidthAt = t => {
+    const envelope = Math.pow(Math.sin(Math.PI * Math.pow(t, .86)), .58);
+    if (family === "upper") return width * .5 * envelope * .92;
+    const wave = .74 + .15 * Math.cos(t * Math.PI * (family === "lower" ? 8 : 4) + .35);
+    const terminal = (family === "lower" ? .28 : .12) * gaussian(t, .82, .13);
+    return width * .5 * envelope * clamp(wave + terminal, .38, 1.13);
+  };
+  const yAt = (t, side) => Math.sin(t * Math.PI) * .012 + (1 - Math.abs(side)) * .0055 + side * side * .004;
+  for (const t of steps) {
+    for (const side of [-1, 1]) {
+      const start = new THREE.Vector3(t * length, yAt(t, 0) + .001, 0);
+      const endT = Math.min(.96, t + (family === "lower" ? .14 : .12));
+      const end = new THREE.Vector3(endT * length, yAt(endT, side * .82) + .001, side * halfWidthAt(endT) * .84);
+      const middle = start.clone().lerp(end, .56);
+      middle.y += .0025;
+      positions.push(start.x, start.y, start.z, middle.x, middle.y, middle.z);
+      positions.push(middle.x, middle.y, middle.z, end.x, end.y, end.z);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function makePetalGeometry(THREE) {
+  const rows = 16, columns = 9, length = .010, width = .0058;
+  const positions = [], indices = [];
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const fullness = Math.pow(Math.sin(Math.PI * Math.pow(t, .78)), .55);
+    const half = width * .5 * fullness * (.78 + .22 * t);
+    for (let column = 0; column <= columns; column++) {
+      const side = column / columns * 2 - 1;
+      positions.push(t * length, .0015 * Math.sin(t * Math.PI) + (1 - Math.abs(side)) * .00065, side * half);
+      if (row < rows && column < columns) {
+        const a = row * (columns + 1) + column;
+        const b = a + columns + 1;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function makeSepalGeometry(THREE) {
+  const rows = 8, columns = 5, length = .0054, width = .00115;
+  const positions = [], indices = [];
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const half = width * .5 * Math.pow(Math.sin(Math.PI * (t * .82 + .08)), .8) * (1 - .25 * t);
+    for (let column = 0; column <= columns; column++) {
+      const side = column / columns * 2 - 1;
+      positions.push(t * length, -.0004 + Math.sin(t * Math.PI) * .0005, side * half);
+      if (row < rows && column < columns) {
+        const a = row * (columns + 1) + column, b = a + columns + 1;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function mergeTransformed(THREE, entries) {
+  const positions = [], indices = [];
+  let vertexOffset = 0;
+  for (const entry of entries) {
+    const geometry = entry.geometry.clone();
+    geometry.applyMatrix4(entry.matrix);
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      positions.push(position.getX(i), position.getY(i), position.getZ(i));
+    }
+    if (geometry.index) {
+      for (const index of geometry.index.array) indices.push(index + vertexOffset);
+    } else {
+      for (let i = 0; i < position.count; i++) indices.push(i + vertexOffset);
+    }
+    vertexOffset += position.count;
+    geometry.dispose();
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  merged.setIndex(indices);
+  merged.computeVertexNormals();
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+function buildFlowerGeometrySet(THREE) {
+  const petal = makePetalGeometry(THREE);
+  const sepal = makeSepalGeometry(THREE);
+  const up = new THREE.Vector3(0, 1, 0);
+  const petalEntries = [], sepalEntries = [], filamentEntries = [], antherEntries = [];
+  for (let index = 0; index < 4; index++) {
+    const angle = index * Math.PI * .5 + Math.PI * .25;
+    const matrix = new THREE.Matrix4().makeRotationY(angle);
+    petalEntries.push({ geometry: petal, matrix });
+    const sepalMatrix = new THREE.Matrix4().makeRotationY(angle);
+    sepalMatrix.multiply(new THREE.Matrix4().makeRotationZ(.12));
+    sepalEntries.push({ geometry: sepal, matrix: sepalMatrix });
+  }
+  for (let index = 0; index < 6; index++) {
+    const angle = index / 6 * Math.PI * 2;
+    const radial = new THREE.Vector3(Math.cos(angle) * .00115, 0, Math.sin(angle) * .00115);
+    const filamentLength = index < 4 ? .0056 : .0040;
+    const filament = new THREE.CylinderGeometry(.00022, .0003, filamentLength, 5, 1);
+    const filamentMatrix = new THREE.Matrix4().makeTranslation(radial.x, filamentLength * .5, radial.z);
+    filamentEntries.push({ geometry: filament, matrix: filamentMatrix });
+    const anther = new THREE.SphereGeometry(.00062, 7, 5);
+    const antherMatrix = new THREE.Matrix4().makeTranslation(radial.x, filamentLength, radial.z);
+    antherMatrix.multiply(new THREE.Matrix4().makeScale(.82, 1.45, .82));
+    antherEntries.push({ geometry: anther, matrix: antherMatrix });
+    filament.dispose();
+    anther.dispose();
+  }
+  const pistil = new THREE.CylinderGeometry(.0003, .00046, .0053, 6, 1);
+  filamentEntries.push({ geometry: pistil, matrix: new THREE.Matrix4().makeTranslation(0, .00265, 0) });
+  pistil.dispose();
+  petal.dispose();
+  sepal.dispose();
+  return {
+    petals: mergeTransformed(THREE, petalEntries),
+    sepals: mergeTransformed(THREE, sepalEntries),
+    reproductive: mergeTransformed(THREE, [...filamentEntries, ...antherEntries])
+  };
+}
+
+function makeSiliqueGeometry(THREE) {
+  const bodyLength = .034, beakLength = .0085, totalLength = bodyLength + beakLength;
+  const rings = 28, radial = 10, positions = [], indices = [], uvs = [];
+  for (let ring = 0; ring <= rings; ring++) {
+    const t = ring / rings, y = t * totalLength;
+    let radius;
+    if (y <= bodyLength) {
+      const bodyT = y / bodyLength;
+      const seedLobes = .94 + .065 * Math.cos(bodyT * Math.PI * 10);
+      radius = .00022 + .00175 * Math.pow(Math.sin(Math.PI * bodyT), .48) * seedLobes;
+    } else {
+      const beakT = (y - bodyLength) / beakLength;
+      radius = .00105 * (1 - smoothstep(0, 1, beakT)) + .00008;
+    }
+    for (let side = 0; side <= radial; side++) {
+      const angle = side / radial * Math.PI * 2;
+      const ridge = 1 + .09 * Math.cos(angle * 2);
+      positions.push(Math.cos(angle) * radius * ridge, y, Math.sin(angle) * radius * .78 * ridge);
+      uvs.push(side / radial, t);
+      if (ring < rings && side < radial) {
+        const a = ring * (radial + 1) + side, b = a + radial + 1;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.userData.dimensions = { bodyLength, beakLength, totalLength, bodyWidth: .004 };
+  return geometry;
+}
+
+function addInstanced(THREE, parent, geometry, material, transforms, name) {
+  const mesh = new THREE.InstancedMesh(geometry, material, transforms.length);
+  mesh.name = name;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  const dummy = new THREE.Object3D();
+  for (let index = 0; index < transforms.length; index++) {
+    const transform = transforms[index];
+    dummy.position.copy(transform.position);
+    dummy.quaternion.copy(transform.quaternion);
+    dummy.scale.copy(transform.scale || new THREE.Vector3(1, 1, 1));
+    dummy.updateMatrix();
+    mesh.setMatrixAt(index, dummy.matrix);
+    if (transform.color && mesh.setColorAt) mesh.setColorAt(index, transform.color);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  if (typeof mesh.computeBoundingBox === "function") mesh.computeBoundingBox();
+  parent.add(mesh);
+  return mesh;
+}
+
+function createRaceme(THREE, random, options) {
+  const {
+    name, length, podCount, flowerCount, budCount,
+    stemMaterial, petalMaterial, sepalMaterial, reproductiveMaterial,
+    budMaterial, podGeometry, podMaterial, pedicelGeometry, pedicelMaterial
+  } = options;
+  const group = new THREE.Group();
+  group.name = name;
+  group.userData.baseZ = 0;
+  group.userData.phase = random() * Math.PI * 2;
+  group.userData.windWeight = .45 + random() * .2;
+
+  const axisCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(.003, length * .32, 0),
+    new THREE.Vector3(-.002, length * .68, .002),
+    new THREE.Vector3(0, length, 0)
+  ]);
+  group.add(new THREE.Mesh(taperedTubeGeometry(THREE, axisCurve, .0022, .00075, 24, 6), stemMaterial));
+
+  const up = new THREE.Vector3(0, 1, 0);
+  const podTransforms = [], pedicelTransforms = [];
+  for (let index = 0; index < podCount; index++) {
+    const t = .10 + (index / Math.max(1, podCount - 1)) * .50 + (random() - .5) * .025;
+    const y = clamp(t * length, .018, length * .68);
+    const angle = index * 2.399 + random() * .28;
+    const radial = .004 + random() * .006;
+    const base = new THREE.Vector3(Math.cos(angle) * radial, y, Math.sin(angle) * radial);
+    const direction = new THREE.Vector3(Math.cos(angle) * (.72 + random() * .2),
+      .35 + random() * .35, Math.sin(angle) * (.72 + random() * .2)).normalize();
+    const pedicelLength = .006 + random() * .004;
+    const podPosition = base.clone().addScaledVector(direction, pedicelLength * .5);
+    const podQuaternion = new THREE.Quaternion().setFromUnitVectors(up, direction);
+    podTransforms.push({ position: podPosition, quaternion: podQuaternion, scale: new THREE.Vector3(1, 1, 1) });
+    const attachment = base.clone().addScaledVector(direction, pedicelLength);
+    const pedicelDirection = attachment.clone().sub(new THREE.Vector3(0, y, 0));
+    const lengthOfPedicel = pedicelDirection.length();
+    pedicelTransforms.push({
+      position: new THREE.Vector3(0, y, 0).add(attachment).multiplyScalar(.5),
+      quaternion: new THREE.Quaternion().setFromUnitVectors(up, pedicelDirection.normalize()),
+      scale: new THREE.Vector3(1, lengthOfPedicel, 1)
+    });
+  }
+  if (podTransforms.length) {
+    addInstanced(THREE, group, podGeometry, podMaterial, podTransforms, name + " / Siliques");
+    addInstanced(THREE, group, pedicelGeometry, pedicelMaterial, pedicelTransforms, name + " / Fruit Pedicels");
+  }
+
+  const flowerSet = options.flowerSet;
+  const flowerTransforms = [];
+  for (let index = 0; index < flowerCount; index++) {
+    const t = .68 + index / Math.max(1, flowerCount - 1) * .22;
+    const angle = index * 2.399 + random() * .22;
+    const radial = .005 + random() * .006;
+    const position = new THREE.Vector3(Math.cos(angle) * radial, t * length, Math.sin(angle) * radial);
+    const face = new THREE.Vector3(Math.cos(angle) * .72, .62, Math.sin(angle) * .72).normalize();
+    const quaternion = new THREE.Quaternion().setFromUnitVectors(up, face);
+    quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(up, random() * Math.PI * 2));
+    flowerTransforms.push({ position, quaternion, scale: new THREE.Vector3(1, 1, 1) });
+  }
+  if (flowerTransforms.length) {
+    addInstanced(THREE, group, flowerSet.petals, petalMaterial, flowerTransforms, name + " / Four Petals");
+    addInstanced(THREE, group, flowerSet.sepals, sepalMaterial, flowerTransforms, name + " / Four Sepals");
+    addInstanced(THREE, group, flowerSet.reproductive, reproductiveMaterial, flowerTransforms, name + " / Six Stamens and Pistil");
+  }
+
+  if (budCount > 0) {
+    const budGeometry = options.budGeometry;
+    const transforms = [];
+    for (let index = 0; index < budCount; index++) {
+      const t = .89 + index / Math.max(1, budCount - 1) * .09;
+      const angle = index * 2.399 + random();
+      const position = new THREE.Vector3(Math.cos(angle) * (.003 + random() * .005), t * length,
+        Math.sin(angle) * (.003 + random() * .005));
+      const quaternion = new THREE.Quaternion().setFromAxisAngle(up, angle);
+      const size = .8 + random() * .35;
+      transforms.push({ position, quaternion, scale: new THREE.Vector3(size, 1.25 * size, size) });
+    }
+    addInstanced(THREE, group, budGeometry, budMaterial, transforms, name + " / Green Buds");
+  }
+  return group;
+}
+
+function createRootSystem(THREE, random, materials) {
+  const roots = new THREE.Group();
+  roots.name = "BNC / Optional Mustard Taproot and Lateral Roots";
+  const trunkCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -.008, 0),
+    new THREE.Vector3(-.004, -.18, .006),
+    new THREE.Vector3(.009, -.42, -.006),
+    new THREE.Vector3(.018, -.67, .012)
+  ]);
+  roots.add(new THREE.Mesh(taperedTubeGeometry(THREE, trunkCurve, .0042, .00065, 46, 7), materials.root));
+  for (let index = 0; index < 18; index++) {
+    const depth = .10 + (index % 6) * .085;
+    const angle = index * 2.399;
+    const reach = .10 + random() * .20;
+    const start = new THREE.Vector3(0, -depth, 0);
+    const end = new THREE.Vector3(Math.cos(angle) * reach, -depth - .035 - random() * .075,
+      Math.sin(angle) * reach);
+    const curve = new THREE.CatmullRomCurve3([
+      start,
+      start.clone().lerp(end, .48).add(new THREE.Vector3(0, -.015, 0)),
+      end
+    ]);
+    roots.add(new THREE.Mesh(taperedTubeGeometry(THREE, curve, .0017, .00022, 14, 5), materials.root));
+  }
+  roots.visible = false;
+  return roots;
+}
+
+export function createMustardSiliqueCutaway(THREE) {
+  const cutaway = new THREE.Group();
+  cutaway.name = "BNC / Mustard Silique Anatomy Cutaway";
+  const bodyLength = .034;
+  const valveMaterial = new THREE.MeshStandardMaterial({ color: 0x829b50, roughness: .9, side: THREE.DoubleSide });
+  const septumMaterial = new THREE.MeshStandardMaterial({ color: 0xd4c99c, roughness: .96, side: THREE.DoubleSide });
+  const seedMaterial = new THREE.MeshStandardMaterial({ color: 0x775039, roughness: .86 });
+  for (const side of [-1, 1]) {
+    const valve = new THREE.Mesh(new THREE.PlaneGeometry(.0036, bodyLength, 1, 12), valveMaterial);
+    valve.position.set(side * .0015, bodyLength * .5, 0);
+    valve.rotation.y = side * .28;
+    cutaway.add(valve);
+  }
+  const septum = new THREE.Mesh(new THREE.PlaneGeometry(.0025, bodyLength, 1, 1), septumMaterial);
+  septum.position.y = bodyLength * .5;
+  cutaway.add(septum);
+  const seedGeometry = new THREE.SphereGeometry(.00078, 8, 6);
+  const seeds = new THREE.InstancedMesh(seedGeometry, seedMaterial, 12);
+  const dummy = new THREE.Object3D();
+  for (let index = 0; index < 12; index++) {
+    const y = .0025 + index * .00245;
+    dummy.position.set(index % 2 ? .00065 : -.00065, y, .0001);
+    dummy.scale.set(1, 1.15, .82);
+    dummy.rotation.set(.2 * (index % 3), 0, .12 * (index % 2));
+    dummy.updateMatrix();
+    seeds.setMatrixAt(index, dummy.matrix);
+  }
+  seeds.instanceMatrix.needsUpdate = true;
+  cutaway.add(seeds);
+  cutaway.userData.dimensions = { bodyLength, seedCount: 12, locules: 2, valves: 2, falseSeptum: true };
+  return cutaway;
+}
+
+export function createMustardSpecimen(THREE, random = Math.random, options = {}) {
+  const profileName = options.profile || "bari-sarisha-11";
+  const profile = profileName === "bari-sarisha-11-sylhet"
+    ? { height: .8113, primaryBranches: 3, leaves: 12, pods: 27 }
+    : { height: 1.25, primaryBranches: 4, leaves: 14, pods: 90 };
+  const group = new THREE.Group();
+  group.name = "BNC / 1:1 Brassica juncea — BARI Sarisha-11";
+  group.userData.units = "metres";
+  group.userData.profile = profileName;
+  group.userData.leaves = [];
+  group.userData.branches = [];
+  group.userData.flowerClusters = [];
+
+  const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x69864b, roughness: .91, metalness: 0 });
+  const branchMaterial = new THREE.MeshStandardMaterial({ color: 0x718c4c, roughness: .93 });
+  const petioleMaterial = new THREE.MeshStandardMaterial({ color: 0x78914e, roughness: .87 });
+  const nodeMaterial = new THREE.MeshStandardMaterial({ color: 0x81914e, roughness: .9 });
+  const leafMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .83, metalness: 0, side: THREE.DoubleSide });
+  const veinMaterial = new THREE.LineBasicMaterial({ color: 0x385c35, transparent: true, opacity: .7 });
+  const petalMaterial = new THREE.MeshPhysicalMaterial({ color: 0xf0d15a, roughness: .62, sheen: .12, side: THREE.DoubleSide });
+  const sepalMaterial = new THREE.MeshStandardMaterial({ color: 0x758b45, roughness: .91, side: THREE.DoubleSide });
+  const reproductiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd45, roughness: .72 });
+  const budMaterial = new THREE.MeshStandardMaterial({ color: 0x829950, roughness: .9 });
+  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x829a51, roughness: .88 });
+  const pedicelMaterial = new THREE.MeshStandardMaterial({ color: 0x748c4c, roughness: .92 });
+  const materials = {
+    root: new THREE.MeshStandardMaterial({ color: 0x88724e, roughness: 1 })
+  };
+
+  const stemTop = profile.height - .29;
+  const stemCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(.003, stemTop * .22, -.003),
+    new THREE.Vector3(-.006, stemTop * .48, .004),
+    new THREE.Vector3(.012, stemTop * .74, .002),
+    new THREE.Vector3(.016, stemTop, -.006)
+  ]);
+  const stem = new THREE.Mesh(taperedTubeGeometry(THREE, stemCurve, .0048, .00145, 70, 10), stemMaterial);
+  stem.name = "BNC / Main Tapered Mustard Stem";
+  stem.castShadow = true;
+  stem.receiveShadow = true;
+  group.add(stem);
+
+  const nodeCount = 9;
+  for (let index = 0; index < nodeCount; index++) {
+    const t = .10 + index / (nodeCount - 1) * .78;
+    const point = stemCurve.getPointAt(t);
+    const node = new THREE.Mesh(new THREE.SphereGeometry(.0062 * (1 - t * .25), 8, 6), nodeMaterial);
+    node.position.copy(point);
+    node.scale.set(1, .78, 1);
+    node.name = "BNC / Stem Node " + (index + 1);
+    group.add(node);
+  }
+
+  const leafNodes = [];
+  for (let index = 0; index < profile.leaves; index++) {
+    const t = index / Math.max(1, profile.leaves - 1);
+    const y = .085 + t * stemTop * .79;
+    const point = stemCurve.getPointAt(clamp(y / stemTop, 0, 1));
+    const family = t < .43 ? "lower" : t < .78 ? "middle" : "upper";
+    const bladeLength = family === "lower" ? .245 - t * .035 :
+      family === "middle" ? .185 - t * .035 : .095;
+    const bladeWidth = family === "lower" ? .126 - t * .018 :
+      family === "middle" ? .078 - t * .012 : .046;
+    const angle = index * 2.399 + (index % 2 ? .12 : -.08);
+    const pivot = new THREE.Group();
+    pivot.position.copy(point);
+    pivot.rotation.y = angle;
+    pivot.rotation.z = family === "lower" ? -.34 - (index % 3) * .055 :
+      family === "middle" ? -.2 : -.08;
+    pivot.userData.baseZ = pivot.rotation.z;
+    pivot.userData.baseY = pivot.rotation.y;
+    pivot.userData.phase = random() * Math.PI * 2;
+    pivot.userData.windWeight = .7 + random() * .42;
+    pivot.name = "BNC / " + family + " Mustard Leaf " + (index + 1);
+
+    const petioleCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(.024, .002, 0),
+      new THREE.Vector3(.058, -.004, 0)
+    ]);
+    pivot.add(new THREE.Mesh(taperedTubeGeometry(THREE, petioleCurve, .0025, .00105, 12, 5), petioleMaterial));
+
+    const blade = new THREE.Mesh(makeLeafGeometry(THREE, bladeLength, bladeWidth, family, index), leafMaterial);
+    blade.position.x = .056;
+    blade.castShadow = true;
+    blade.receiveShadow = true;
+    blade.name = "BNC / " + family + " Leaf Lamina";
+    pivot.add(blade);
+
+    const midribCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(.056, .0015, 0),
+      new THREE.Vector3(.056 + bladeLength * .32, .012, 0),
+      new THREE.Vector3(.056 + bladeLength * .68, .009, 0),
+      new THREE.Vector3(.056 + bladeLength, .001, 0)
+    ]);
+    const midrib = new THREE.Mesh(taperedTubeGeometry(THREE, midribCurve, .0016, .00055, 24, 5), petioleMaterial);
+    pivot.add(midrib);
+    const veinGeometry = makeLeafVeins(THREE, bladeLength, bladeWidth, family, index);
+    veinGeometry.translate(.056, 0, 0);
+    pivot.add(new THREE.LineSegments(veinGeometry, veinMaterial));
+
+    group.add(pivot);
+    group.userData.leaves.push(pivot);
+    leafNodes.push(pivot);
+  }
+
+  const podGeometry = makeSiliqueGeometry(THREE);
+  const pedicelGeometry = new THREE.CylinderGeometry(.00065, .001, 1, 5, 1);
+  const flowerSet = buildFlowerGeometrySet(THREE);
+  const budGeometry = new THREE.IcosahedronGeometry(.0024, 1);
+  const terminalPods = profileName === "bari-sarisha-11-sylhet" ? 9 : 22;
+  const sidePods = Math.max(0, Math.floor((profile.pods - terminalPods) / profile.primaryBranches));
+
+  const branchBaseY = profile.height * .49;
+  for (let index = 0; index < profile.primaryBranches; index++) {
+    const t = index / Math.max(1, profile.primaryBranches - 1);
+    const y = branchBaseY + t * profile.height * .15;
+    const angle = index * (Math.PI * 2 / profile.primaryBranches) + .5;
+    const branchPivot = new THREE.Group();
+    branchPivot.position.copy(stemCurve.getPointAt(clamp(y / stemTop, 0, 1)));
+    branchPivot.rotation.y = angle;
+    branchPivot.rotation.z = -.18 - random() * .08;
+    branchPivot.userData.baseZ = branchPivot.rotation.z;
+    branchPivot.userData.phase = random() * Math.PI * 2;
+    branchPivot.userData.windWeight = .62 + random() * .3;
+    branchPivot.name = "BNC / Primary Flowering Branch " + (index + 1);
+
+    const branchLength = .145 + random() * .045;
+    const branchRise = .09 + random() * .035;
+    const branchCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(branchLength * .28, branchRise * .18, 0),
+      new THREE.Vector3(branchLength * .66, branchRise * .62, .003),
+      new THREE.Vector3(branchLength, branchRise, 0)
+    ]);
+    branchPivot.add(new THREE.Mesh(taperedTubeGeometry(THREE, branchCurve, .0028, .0009, 22, 6), branchMaterial));
+
+    const racemeOrigin = branchCurve.getPointAt(.78);
+    const raceme = createRaceme(THREE, random, {
+      name: "BNC / Lateral Mustard Raceme " + (index + 1),
+      length: .205 + random() * .025,
+      podCount: sidePods,
+      flowerCount: profileName === "bari-sarisha-11-sylhet" ? 4 : 6,
+      budCount: 4,
+      stemMaterial: branchMaterial,
+      petalMaterial, sepalMaterial, reproductiveMaterial, budMaterial,
+      podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
+    });
+    raceme.position.copy(racemeOrigin);
+    branchPivot.add(raceme);
+    group.add(branchPivot);
+    group.userData.branches.push(branchPivot);
+    group.userData.flowerClusters.push(raceme);
+  }
+
+  const terminal = createRaceme(THREE, random, {
+    name: "BNC / Terminal Mustard Raceme",
+    length: .29,
+    podCount: terminalPods,
+    flowerCount: profileName === "bari-sarisha-11-sylhet" ? 6 : 10,
+    budCount: 7,
+    stemMaterial: branchMaterial,
+    petalMaterial, sepalMaterial, reproductiveMaterial, budMaterial,
+    podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
+  });
+  terminal.position.copy(stemCurve.getPointAt(1));
+  group.add(terminal);
+  group.userData.flowerClusters.push(terminal);
+
+  const rootSystem = createRootSystem(THREE, random, materials);
+  rootSystem.visible = !!options.showRoots;
+  group.add(rootSystem);
+
+  group.userData.organs = {
+    mainStem: 1,
+    primaryBranches: profile.primaryBranches,
+    leaves: profile.leaves,
+    siliques: terminalPods + sidePods * profile.primaryBranches,
+    openFlowers: profile.primaryBranches * (profileName === "bari-sarisha-11-sylhet" ? 4 : 6) +
+      (profileName === "bari-sarisha-11-sylhet" ? 6 : 10),
+    racemes: profile.primaryBranches + 1,
+    roots: 1,
+    leafFamilies: ["lower", "middle", "upper"],
+    petalCountPerFlower: 4,
+    sepalCountPerFlower: 4,
+    stamenCountPerFlower: 6
+  };
+  group.userData.dimensions = {
+    units: "metres",
+    nominalHeight: profile.height,
+    stemHeight: stemTop,
+    leafBladeLower: [ .21, .245 ],
+    leafBladeUpper: [ .095, .10 ],
+    flowerPetalLength: .010,
+    flowerPetalWidth: .0058,
+    siliqueBodyLength: .034,
+    siliqueTotalLength: .0425,
+    siliqueWidth: .004,
+    rootDepth: .67,
+    worldScaleAdapter: 3.125
+  };
+  group.userData.createSiliqueCutaway = () => createMustardSiliqueCutaway(THREE);
+  group.userData.validation = {
+    metreAuthored: true,
+    identity: "Brassica juncea",
+    cultivar: "BARI Sarisha-11",
+    profile: profileName,
+    nominalHeight: profile.height,
+    organCounts: { ...group.userData.organs }
+  };
+  group.userData.leafNodes = leafNodes;
+  group.userData.rootSystem = rootSystem;
+  return group;
+}
