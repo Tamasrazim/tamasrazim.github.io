@@ -379,7 +379,50 @@ This document links to reference photographs; it does not copy them into the BNC
 
 ---
 
-## 7. Final inspection conclusion
+## 7. Macro flower and fruit cross-check — 3 December 2026
+
+This pass compares the existing macro meshes with species-identified photographs and botanical descriptions rather than using a generic yellow-flower reference.
+
+### Flower photographs inspected
+
+- [Useful Tropical Plants — *Brassica juncea* flower photograph](https://tropical.theferns.info/plantimages/8/4/84619acff5bf2b96ece61a23aa1d918cd7bcd73a.jpg) — species-labelled close flower/raceme image with opened flowers and unopened buds.
+- [BRIS crop-germplasm image — *Brassica juncea*](https://www.bris.go.kr/life/images/2013/12/21/200002_3.jpg) — close flower view showing the four rounded yellow petals and central reproductive organs.
+- [World Flora Online species morphology](https://www.worldfloraonline.org/taxon/wfo-0000571186) — petal, sepal, stamen/anther and fruit dimensions.
+
+### Visual findings
+
+- Petals are broad, obovate and clawed, with rounded or occasionally shallow-notched ends. Four petals create a cross; they are not thin radial strips.
+- Sepals are narrow, green and mostly tucked immediately behind the corolla, with some outward spreading.
+- Six stamens rise from the flower centre. The anthers are elongated and visibly distinct from the finer filaments.
+- The raceme presents opened flowers below and closed buds near its apex; the images support a natural mixed-stage cluster rather than a single flat flower head.
+- The inspected green-pod photograph from Flora of Zimbabwe shows slender, smooth siliques on fine pedicels, with pointed seedless tips and subtle longitudinal definition. It does not support strongly inflated seed lobes or a thick bean-like wall.
+
+### Measured comparison and current BNC macro values
+
+| Organ | Species-level reference | BNC macro geometry |
+|---|---:|---:|
+| Petal | about 6.5–13 mm long, 5–7.5 mm wide | 10 × 5.8 mm |
+| Sepal | about 3.5–7 mm long, 1–1.7 mm wide | 5.4 × 1.15 mm |
+| Filament | about 4–7 mm | 4.1 mm / 5.8 mm |
+| Anther | about 1.5–2 mm | 1.8 mm |
+| Silique | about 25–60 mm total; beak commonly 5–10 mm | 42.5 mm total: 34 mm body + 8.5 mm beak |
+| Silique width | about 2–5 mm | about 4 mm |
+| Seeds | broader species references often report 6–15 per locule; BARI Sarisha-11 descriptor reports 12–15 per fruit | 14 total: 7 per locule |
+
+The 14-seed cutaway is intentionally the local BARI Sarisha-11 teaching baseline, not a claim that every *B. juncea* accession has exactly seven seeds per locule. The two visible rows are one row in each locule.
+
+### Geometry corrections made
+
+- Anthers are now separate from filaments, with an approximately 1.8 mm long ovoid form and distinct material response.
+- The flower metadata now reports an approximately 18 mm overall span; this is derived from the radial 10 mm petal model and is labelled as an approximate species-level envelope.
+- The cutaway keeps 14 total seeds, matching the BARI descriptor more closely than a generic per-locule maximum.
+- The silique exterior remains restrained: smooth, narrow, slightly torulose, with a visible midrib and a seedless beak. The surface should read as a real green fruit, not a lumpy decorative pod.
+
+The photographs are reference evidence only and are not rehosted in the project. The image source licences must be checked independently before reuse in the public website or training material.
+
+---
+
+## 8. Final inspection conclusion
 
 The photographs confirm that a believable *Brassica juncea* oilseed plant is defined by the relationship between its lower broad foliage, smaller upper leaves, slender branching stems, and separate flowering racemes. The visual identity comes from this structure, not from simply adding more yellow petals.
 
