@@ -42,11 +42,17 @@ must(overview.includes('id="world-canvas"') && overview.includes("experience/mai
   "public page includes the dedicated field experience");
 must(runtime.includes("new THREE.WebGPURenderer") && runtime.includes("await renderer.init()"),
   "Three.js WebGPU renderer initializes");
-must(runtime.includes('import("./environment.mjs?v=20261203-02")') &&
-  runtime.includes('import("./mustard-specimen.mjs?v=20261203-02")') &&
+must(runtime.includes('import("./environment.mjs?v=20261203-03")') &&
+  runtime.includes('import("./mustard-specimen.mjs?v=20261203-03")') &&
   runtime.includes("specimen.createMustardSpecimen(THREE, random"),
   "runtime loads the field environment and independent botanical specimen module");
-must(environment.includes("specimenAssets.leafFamilies[family].high") && environment.includes("specimenAssets.flowers.high") && environment.includes("specimenAssets.silique") && environment.includes("meshTiles.leaves ="),
+must(environment.includes("maxPrimaryBranches = 4") && environment.includes("secondaryBranchesPerPrimary = 2") &&
+  environment.includes("writeRacemeAxis") && environment.includes("writeSegment(flowerPedicels") &&
+  environment.includes("petioles.setMatrixAt") && environment.includes("writeNode(stemNode"),
+  "field architecture includes variable primary/secondary branching, attached petioles and individual flower pedicels");
+must(specimen.includes("BNC / Secondary Mustard Raceme") && specimen.includes("secondaryBranches: profile.primaryBranches * secondaryBranchesPerPrimary"),
+  "hero specimen builds secondary flowering branches and racemes");
+must(environment.includes("specimenAssets.leafFamilies[family].high") && environment.includes("specimenAssets.flowers.high") && environment.includes("specimenAssets.silique") && environment.includes("specimenAssets.petiole") && environment.includes("meshTiles.leaves ="),
   "dense crop instances use specimen leaf families, flower geometry and true-size siliques");
 must(runtime.includes("plant.scale.setScalar(3.125)") && runtime.includes("plant.position.set(2.05, .33, 2.5)"),
   "the 1:1 metre model uses an external site-scale adapter");
