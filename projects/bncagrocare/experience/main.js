@@ -187,9 +187,9 @@
     if (!chapters.length) return;
 
     const stages = {
-      arrival: { title: "THE SPECIMEN", detail: "A CLOSER LOOK AT THE MUSTARD PLANT" },
-      field: { title: "THROUGH THE ROWS", detail: "A FIELD BUILT FROM INDIVIDUAL PLANTS" },
-      growth: { title: "THE CANOPY", detail: "LEAVES, BLOSSOMS AND SEED PODS" },
+      arrival: { title: "THE SPECIMEN", detail: "ONE MUSTARD PLANT · FULL BOTANICAL DETAIL" },
+      field: { title: "THE MAIN STEM", detail: "THE STRUCTURE BEHIND EVERY BRANCH" },
+      growth: { title: "FLOWERS & SILIQUES", detail: "FROM OPEN BLOOM TO DEVELOPING SEED POD" },
       products: { title: "PRODUCT RANGE", detail: "THE BNC AGROCARE RANGE" },
       contact: { title: "DIRECT CONTACT", detail: "SPEAK WITH THE BNC AGROCARE TEAM" }
     };
@@ -418,18 +418,15 @@
     };
 
     const world = new THREE.Group();
-    world.name = "BNC / Living Field";
+    world.name = "BNC / Single Mustard Specimen Background";
     scene.add(world);
 
     const atmosphere = detail.createAtmosphere(THREE, scene, random);
     const terrain = detail.createTerrain(THREE, random);
     world.add(terrain.ground, terrain.horizon);
 
-    const fieldAssets = specimen.createMustardFieldAssets(THREE);
-    const mustardField = detail.createMustardField(THREE, world, random, fieldAssets);
-    const grass = detail.createGrassField(THREE, world, random);
-    const fieldDetails = detail.createFieldDetails(THREE, world, random);
-
+    // One full-resolution BARI Sarisha-11 specimen is the only foreground crop.
+    // No 7,200-plant field, grass batch or scattered floor-detail batch is built.
     const plant = specimen.createMustardSpecimen(THREE, random, { profile: "bari-sarisha-11" });
     // The botanical module is authored in metres; the cinematic field uses
     // 0.32 m per world unit. Keep this adapter outside the specimen geometry.
@@ -475,17 +472,17 @@
     }
 
     const focusTarget = new THREE.Vector3();
-    // Timed camera marks form one continuous field-film move:
-    // specimen macro -> crop-height passage -> canopy reveal -> aerial field.
+    // The scroll rail stays on one specimen: full-plant arrival, lower foliage,
+    // branch architecture, flowers, siliques, then a calm full-plant reveal.
     const cameraKeys = [
-      { at: 0, pos: [2.35, 2.8, 9.4], target: [2.0, 1.62, 2.5], fov: 34, focalLength: 38, bokehScale: 2.05, roll: -.004 },
-      { at: .115, pos: [1.95, 2.62, 7.1], target: [2.0, 2.22, 2.62], fov: 31, focalLength: 48, bokehScale: 2.15, roll: .003 },
-      { at: .245, pos: [-1.8, 3.8, 13.2], target: [-.2, 1.4, -12], fov: 37, focalLength: 56, bokehScale: 1.85, roll: .006 },
-      { at: .385, pos: [6.2, 7.6, 28], target: [0, .9, -34], fov: 41, focalLength: 70, bokehScale: 1.65, roll: -.005 },
-      { at: .54, pos: [-11.5, 14.2, 54], target: [0, .45, -63], fov: 45, focalLength: 83, bokehScale: 1.48, roll: -.008 },
-      { at: .69, pos: [16, 22, 84], target: [0, .55, -90], fov: 43, focalLength: 91, bokehScale: 1.32, roll: .005 },
-      { at: .85, pos: [-27, 32, 120], target: [0, .7, -105], fov: 40, focalLength: 96, bokehScale: 1.2, roll: -.003 },
-      { at: 1, pos: [0, 43, 138], target: [0, .8, -112], fov: 39, focalLength: 96, bokehScale: 1.12, roll: 0 }
+      { at: 0, pos: [2.35, 2.8, 9.4], target: [2.0, 1.9, 2.5], fov: 34, focalLength: 38, bokehScale: 1.9, roll: -.004 },
+      { at: .115, pos: [1.15, 1.75, 6.35], target: [2.05, 1.32, 2.5], fov: 30, focalLength: 50, bokehScale: 2.0, roll: .003 },
+      { at: .245, pos: [4.15, 2.75, 6.25], target: [2.55, 2.6, 2.5], fov: 30, focalLength: 62, bokehScale: 1.88, roll: .006 },
+      { at: .385, pos: [2.85, 4.35, 5.7], target: [2.15, 3.62, 2.55], fov: 30, focalLength: 70, bokehScale: 1.78, roll: -.004 },
+      { at: .54, pos: [.55, 3.0, 5.95], target: [2.12, 3.0, 2.55], fov: 30, focalLength: 74, bokehScale: 1.65, roll: -.006 },
+      { at: .69, pos: [5.25, 3.35, 7.1], target: [2.2, 2.28, 2.5], fov: 32, focalLength: 78, bokehScale: 1.52, roll: .004 },
+      { at: .85, pos: [-3.1, 3.1, 9.5], target: [2.05, 1.95, 2.5], fov: 36, focalLength: 84, bokehScale: 1.42, roll: -.003 },
+      { at: 1, pos: [2.05, 6.1, 10.2], target: [2.05, 1.95, 2.5], fov: 37, focalLength: 86, bokehScale: 1.35, roll: 0 }
     ];
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let scrollProgress = 0;
@@ -623,9 +620,6 @@
         cluster.rotation.z = amount;
       });
       atmosphere.update(drift, reduced);
-      mustardField.update(drift, reduced, camera);
-      grass.update(drift, reduced, camera);
-      fieldDetails.update(drift, reduced);
       pollen.update(drift, reduced);
       sun.intensity = 3.35 + (reduced ? 0 : Math.sin(drift * .12) * .035);
       skyFill.intensity = .52 + (reduced ? 0 : Math.sin(drift * .1 + 1.4) * .018);
@@ -680,8 +674,9 @@
     }, false);
     startRendering();
     window.__BNC_FIELD_EXPERIENCE__ = {
-      renderer, backend: "Three.js WebGPU", scene, camera, plant, mustardField, grass: grass.near,
-      atmosphere, terrain, fieldDetails, postProcessing,
+      renderer, backend: "Three.js WebGPU", scene, camera, plant,
+      composition: "single-specimen", specimenCount: 1,
+      atmosphere, terrain, pollen, postProcessing,
       get progress() { return scrollProgress; },
       get depthOfFieldEnabled() { return !!postProcessing; },
       get running() { return running; }
