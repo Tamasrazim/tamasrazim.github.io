@@ -384,9 +384,9 @@
     }
 
     function drawHeroPlant(time, progress) {
-      const scale = 1 - progress * .58;
+      const scale = 1 - progress * .16;
       const baseX = width * .53;
-      const baseY = height * (.97 - progress * .045);
+      const baseY = height * (.97 - progress * .015);
       const stemHeight = Math.min(height * .55, Math.min(width, height) * .58) * scale;
       const sway = motionQuery.matches ? 0 : Math.sin(time * .0007) * stemHeight * .012;
       const topY = baseY - stemHeight;
@@ -481,18 +481,46 @@
       });
     }
 
+    function drawSpecimenGround(horizon) {
+      const ground = ctx.createLinearGradient(0, horizon, 0, height);
+      ground.addColorStop(0, "#8b7956");
+      ground.addColorStop(.14, "#766246");
+      ground.addColorStop(.55, "#554832");
+      ground.addColorStop(1, "#383329");
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, horizon, width, height - horizon);
+
+      // A shallow, irregular soil collar anchors the single foreground specimen.
+      const moundX = width * .53;
+      const moundY = height * .99;
+      const mound = ctx.createRadialGradient(moundX, moundY, 1, moundX, moundY, Math.max(width, height) * .42);
+      mound.addColorStop(0, "rgba(156,132,91,.42)");
+      mound.addColorStop(.32, "rgba(113,94,63,.22)");
+      mound.addColorStop(1, "rgba(62,54,39,0)");
+      ctx.fillStyle = mound;
+      ctx.fillRect(0, horizon, width, height - horizon);
+
+      ctx.save();
+      ctx.globalAlpha = .32;
+      soilFlecks.forEach((fleck, index) => {
+        if (index % 2) return;
+        const x = fleck.x * width;
+        const y = horizon + fleck.y * (height - horizon);
+        ctx.fillStyle = fleck.shade > .5 ? "rgba(205,177,129,.7)" : "rgba(30,27,20,.78)";
+        ctx.beginPath();
+        ctx.ellipse(x, y, fleck.radius * 1.2, fleck.radius * .55, fleck.rotation, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
     function draw(time) {
       const progress = scrollProgress;
-      const zoomOut = smooth(.12, .9, progress);
-      const horizon = height * (.425 - zoomOut * .12);
-      const focal = height * (.72 - zoomOut * .12);
+      const horizon = height * .43;
 
       drawSky(time, horizon);
       drawDistantLandscape(horizon);
-      drawFieldRows(horizon, time, focal);
-
-      cropPlants.forEach(plant => drawCropPlant(plant, horizon, time, focal));
-      drawForegroundGrass(horizon, time);
+      drawSpecimenGround(horizon);
       drawHeroPlant(time, progress);
 
       const grainTime = motionQuery.matches ? 0 : time * .00009;
