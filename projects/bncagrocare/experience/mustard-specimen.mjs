@@ -933,8 +933,8 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
       name: "BNC / Primary Lateral Mustard Raceme " + (index + 1),
       length: .17 + random() * .025,
       podCount: nextLateralPodCount(),
-      flowerCount: profileName === "bari-sarisha-11-sylhet" ? 4 : 6,
-      budCount: 4,
+      flowerCount: profileName === "bari-sarisha-11-sylhet" ? 7 : 14,
+      budCount: 7,
       stemMaterial: branchMaterial,
       petalMaterial, sepalMaterial, filamentMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
       podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
@@ -972,8 +972,8 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
         name: "BNC / Secondary Mustard Raceme " + (index + 1) + "." + (secondary + 1),
         length: .115 + random() * .025,
         podCount: nextLateralPodCount(),
-        flowerCount: profileName === "bari-sarisha-11-sylhet" ? 2 : 3,
-        budCount: 2,
+        flowerCount: profileName === "bari-sarisha-11-sylhet" ? 4 : 8,
+        budCount: 4,
         stemMaterial: branchMaterial,
         petalMaterial, sepalMaterial, filamentMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
         podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
@@ -994,8 +994,8 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     name: "BNC / Terminal Mustard Raceme",
     length: .29,
     podCount: terminalPods,
-    flowerCount: profileName === "bari-sarisha-11-sylhet" ? 6 : 10,
-    budCount: 7,
+    flowerCount: profileName === "bari-sarisha-11-sylhet" ? 12 : 24,
+    budCount: 12,
     stemMaterial: branchMaterial,
     petalMaterial, sepalMaterial, filamentMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
     podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
