@@ -199,14 +199,17 @@ function makeSepalGeometry(THREE) {
 }
 
 function mergeTransformed(THREE, entries) {
-  const positions = [], indices = [];
+  const positions = [], colors = [], indices = [];
+  const hasColors = entries.length > 0 && entries.every(entry => entry.geometry.getAttribute("color"));
   let vertexOffset = 0;
   for (const entry of entries) {
     const geometry = entry.geometry.clone();
     geometry.applyMatrix4(entry.matrix);
     const position = geometry.getAttribute("position");
+    const color = geometry.getAttribute("color");
     for (let i = 0; i < position.count; i++) {
       positions.push(position.getX(i), position.getY(i), position.getZ(i));
+      if (hasColors && color) colors.push(color.getX(i), color.getY(i), color.getZ(i));
     }
     if (geometry.index) {
       for (const index of geometry.index.array) indices.push(index + vertexOffset);
@@ -218,6 +221,7 @@ function mergeTransformed(THREE, entries) {
   }
   const merged = new THREE.BufferGeometry();
   merged.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  if (hasColors) merged.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   merged.setIndex(indices);
   merged.computeVertexNormals();
   merged.computeBoundingSphere();
@@ -318,7 +322,10 @@ function buildFlowerGeometrySet(THREE) {
 
 function makeSiliqueGeometry(THREE) {
   const bodyLength = .034, beakLength = .0085, totalLength = bodyLength + beakLength;
-  const rings = 28, radial = 10, positions = [], indices = [], uvs = [];
+  const rings = 36, radial = 14, positions = [], colors = [], indices = [], uvs = [];
+  const bodyBase = new THREE.Color(0x718b4d);
+  const ridgeLight = new THREE.Color(0xa6b16a);
+  const waxBloom = new THREE.Color(0xc1bf7d);
   for (let ring = 0; ring <= rings; ring++) {
     const t = ring / rings, y = t * totalLength;
     let radius;
@@ -332,9 +339,15 @@ function makeSiliqueGeometry(THREE) {
     }
     for (let side = 0; side <= radial; side++) {
       const angle = side / radial * Math.PI * 2;
-      const ridge = 1 + .09 * Math.cos(angle * 2);
+      const longitudinalRidge = Math.pow(Math.max(0, Math.cos(angle * 2)), 12);
+      const fineRidge = .012 * Math.cos(angle * 6);
+      const ridge = 1 + .045 * Math.cos(angle * 2) + fineRidge;
       positions.push(Math.cos(angle) * radius * ridge, y, Math.sin(angle) * radius * .78 * ridge);
       uvs.push(side / radial, t);
+      const colour = bodyBase.clone()
+        .lerp(ridgeLight, longitudinalRidge * .22)
+        .lerp(waxBloom, .035 + .025 * Math.sin(t * 41 + angle * 3));
+      colors.push(colour.r, colour.g, colour.b);
       if (ring < rings && side < radial) {
         const a = ring * (radial + 1) + side, b = a + radial + 1;
         indices.push(a, b, a + 1, b, b + 1, a + 1);
@@ -343,6 +356,7 @@ function makeSiliqueGeometry(THREE) {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
@@ -378,7 +392,8 @@ function createRaceme(THREE, random, options) {
   const {
     name, length, podCount, flowerCount, budCount,
     stemMaterial, petalMaterial, sepalMaterial, reproductiveMaterial,
-    budMaterial, podGeometry, podMaterial, pedicelGeometry, pedicelMaterial
+    gynoeciumMaterial, nectaryMaterial, budMaterial,
+    podGeometry, podMaterial, pedicelGeometry, pedicelMaterial
   } = options;
   const group = new THREE.Group();
   group.name = name;
@@ -437,7 +452,9 @@ function createRaceme(THREE, random, options) {
   if (flowerTransforms.length) {
     addInstanced(THREE, group, flowerSet.petals, petalMaterial, flowerTransforms, name + " / Four Petals");
     addInstanced(THREE, group, flowerSet.sepals, sepalMaterial, flowerTransforms, name + " / Four Sepals");
-    addInstanced(THREE, group, flowerSet.reproductive, reproductiveMaterial, flowerTransforms, name + " / Six Stamens and Pistil");
+    addInstanced(THREE, group, flowerSet.reproductive, reproductiveMaterial, flowerTransforms, name + " / Six Tetradynamous Stamens");
+    addInstanced(THREE, group, flowerSet.gynoecium, gynoeciumMaterial || reproductiveMaterial, flowerTransforms, name + " / Superior Ovary and Bifid Stigma");
+    addInstanced(THREE, group, flowerSet.nectaries, nectaryMaterial || budMaterial, flowerTransforms, name + " / Four Basal Nectaries");
   }
 
   if (budCount > 0) {
@@ -766,7 +783,9 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
   const sepalMaterial = new THREE.MeshStandardMaterial({ color: 0x758b45, roughness: .91, side: THREE.DoubleSide });
   const reproductiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd45, roughness: .72 });
   const budMaterial = new THREE.MeshStandardMaterial({ color: 0x829950, roughness: .9 });
-  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x829a51, roughness: .88 });
+  const podMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, vertexColors: true, roughness: .68, clearcoat: .14, clearcoatRoughness: .52
+  });
   const pedicelMaterial = new THREE.MeshStandardMaterial({ color: 0x748c4c, roughness: .92 });
   const materials = {
     root: new THREE.MeshStandardMaterial({ color: 0x88724e, roughness: 1 })
