@@ -72,14 +72,35 @@ All values are metres in the model configuration. Millimetres and centimetres ar
 
 | Part / property | Evidence | Build target | Confidence |
 |---|---|---:|---|
-| Mature plant height, soil to highest flower / stem tip | BARI Sarisha-11 local variety record: 120–130 cm | **1.25 m** nominal; randomised specimen range 1.20–1.30 m | A |
+| Mature plant height, soil to highest flower / stem tip | Variety descriptor: 120–130 cm; 2026-published Sylhet farmer-field trial: 81.13 cm for BARI Sarisha-11 in the 2019–20 season | Two distinct presets: **1.25 m** descriptor profile; **0.8113 m** Sylhet observed-field profile | A / B |
 | Main stem base diameter | No BARI-11-specific diameter found. An Iranian *B. juncea* field trial reports 5.17–11.63 mm across sowing-date treatments; not BARI-11-specific | 0.007–0.012 m | C / provisional transfer |
 | Main stem diameter near upper flowering section | No BARI-11-specific diameter found | 0.003–0.006 m | E |
-| Primary branches | BARI Sarisha-11 record: 3–5 | **4** nominal; vary 3–5 | A |
+| Primary / main branches | Variety descriptor: 3–5; 2026-published Sylhet trial graph gives approximately 2.5 total branches per plant for BARI Sarisha-11 (graph read-off; not tabulated as primary-only) | Descriptor profile: 3–5; Sylhet observed-field profile: about 2–3 | A / B |
 | Secondary branches | A 151-accession *B. juncea* study reports a broad mean of 12.28, but this is not BARI-11 | 6–12 visible structural secondary axes as a starting range | D / E |
 | Main stem structural height before terminal raceme | Not separately reported | 1.08–1.17 m | E |
 | Terminal raceme / upper flowering extension | Species racemes can elongate substantially; BARI-11 total height constrains the complete plant | 0.08–0.17 m within the 1.25 m total envelope | C / E |
 | Crown spread | No verified BARI-11 spread measurement found | Start at 0.45–0.65 m total width; expose as a calibration parameter | E |
+
+
+### Bangladesh field-observed phenotype (do not merge into the descriptor preset)
+
+A newer Bangladesh study was published on **30 June 2026** in the *Journal of the Sylhet Agricultural University*. Its experiment was actually conducted during the **2019–20 Rabi season** at a farmer's field in Sotero, Shiberbazar, Sylhet (AEZ-20; clay-loam soil, pH 5.80; seed broadcast on 16 November 2019).
+
+For BARI Sarisha-11, that one field trial measured:
+- plant height: **81.13 cm**;
+- branches per plant: **approximately 2.5**, read from Figure 3 (the article does not tabulate this exact treatment mean in text, and the graph does not say “primary branches”);
+- siliques per plant: **26.60**;
+- silique length: **4.07 cm**;
+- seeds per silique: **10.80**;
+- thousand-seed weight: **3.80 g**;
+- final plant population: **212 plants/m²**.
+
+These values are not a replacement for the BARI cultivar descriptor. They are one farmer-field outcome under one location, season, sowing method and management regime. They show why a cultivar must not be represented by a single immutable height or fruit count. In particular, the 81.13 cm field result is substantially shorter than the 120–130 cm variety descriptor, and the trial's 26.6 siliques per plant is well below the descriptor's 75–150. Preserve both data sets as explicit, selectable phenotypes.
+
+**Practical build choice:** retain the **1.25 m descriptor preset** as the standard cultivar reference, but implement a second **0.8113 m Sylhet field-observed preset**. Both presets reuse the same organ-level metre dimensions unless a measured difference is published; alter internode length, branching and reproductive load rather than uniformly scaling the entire plant. This is important for 1:1 geometry: organ size should not shrink merely because the whole plant grew shorter.
+
+Source: [Gupta et al. (2026), *Performance of Seventeen Mustard Varieties Under Farmers' Field Conditions in Sylhet, Bangladesh*](https://doi.org/10.3329/jsau.v13i1.93565), pp. 103–107. The article states the actual study season and site, reports plant height in its results text, and tabulates siliques, fruit length, seeds per silique and 1000-seed weight.
+
 
 **Unit caution:** a separate 2020 comparative paper for *B. juncea* cv. RLM-198 labels its stem-diameter column as centimetres and reports 13.12 cm. That value is not used here: it is inconsistent with the scale of the pictured herbaceous stem and the independent millimetre-based field data, and it may be a source-table unit error. Do not silently reinterpret that paper's value as millimetres. [Kumari et al., Frontiers in Plant Science, 2020](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2020.575591/full).
 
@@ -204,6 +225,23 @@ export const BARI_SARISHA_11 = Object.freeze({
     target: 1.25,
     max: 1.30
   },
+  environmentProfiles: {
+    descriptor: {
+      height: 1.25,
+      primaryBranches: [3, 5],
+      siliquesPerPlant: [75, 150],
+      seedsPerSilique: [12, 15]
+    },
+    sylhetFieldObserved2019_20: {
+      height: 0.8113,
+      branchesPerPlantApprox: 2.5,
+      siliquesPerPlant: 26.60,
+      siliqueLength: 0.0407,
+      seedsPerSilique: 10.80,
+      thousandSeedWeightGrams: 3.80,
+      plantPopulationPerSquareMetre: 212
+    }
+  },
   crownWidth: {
     provisionalMin: 0.45,
     target: 0.55,
@@ -265,7 +303,7 @@ All values must remain configurable. Random variation should be deterministic fr
 - The main stem base is near (0, 0, 0).
 - The ground footprint is centred around the stem base.
 - The specimen group has scale (1, 1, 1).
-- The final bounding box should be close to 1.25 m tall, with the chosen crown width exposed as a measured output.
+- The above-ground bounding-box height must match the selected phenotype: 1.20–1.30 m for the cultivar-descriptor profile, or approximately 0.8113 m for the Sylhet 2019–20 field-observed profile. Crown width must be exposed as a measured output.
 - Root geometry, if enabled, extends below Y = 0 and must not alter above-ground height validation.
 
 The output should be a reusable Group with meaningful named children, for example:
@@ -570,8 +608,8 @@ The builder should validate its output automatically. A visually attractive rend
 
 - Root group has scale (1, 1, 1).
 - Root origin lies at the soil line.
-- Above-ground bounding-box height is 1.20–1.30 m.
-- Nominal target is approximately 1.25 m.
+- Above-ground bounding-box height matches the selected preset: 1.20–1.30 m for the descriptor profile or approximately 0.8113 m for the Sylhet observed-field profile.
+- Nominal target is 1.25 m for the descriptor preset; the measured Sylhet field preset is 0.8113 m.
 - Primary branch count is 3–5.
 - Visible leaf count is 12–16 for the developed reference stage.
 - Lower-leaf blades lie inside the configured 0.15–0.30 m length range.
@@ -616,22 +654,23 @@ A multi-view dataset can support reconstruction, but one casual photograph canno
 2. [BARC Hand Book of Agricultural Technology, 2013](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-barc/2024/12/053a0722429448d4903412ce683a7d06.pdf#page=62) — Bangladesh cultivar reference for BARI Sarisha-11.
 3. [Rahman et al., “Growth and yield performance of mustard varieties under natural pest management condition,” Ecology Journal, 2022](https://journal.esbangladesh.org/public/Issues/Vol.%204%20No.%201%20%282022%29/Ecology%20Journal-Vol.%204%20No.%201%20%282022%291717690731.pdf) — Bangladesh field trial with BARI Sarisha-11 leaf number, branch development, flowers / inflorescence and reproductive measurements.
 4. [Khulna University publication record — mustard variety trial](https://ku.ac.bd/publication-details/212) — Bangladesh Rabi 2016–17 trial, variety differences in plant height / yield.
+5. [Gupta et al., Journal of the Sylhet Agricultural University, 2026](https://doi.org/10.3329/jsau.v13i1.93565) — 2019–20 farmer-field trial in Sylhet; BARI Sarisha-11 measured at 81.13 cm, approximately 2.5 branches per plant (graph read-off), 26.60 siliques per plant, 4.07 cm silique length and 10.80 seeds per silique.
 
 ### Botanical morphology
 
 5. [World Flora Online — *Brassica juncea*](https://www.worldfloraonline.org/taxon/wfo-0000571186) — species-level leaf, flower, fruit and seed dimensions.
-6. [Flora of China / eFloras — *Brassica juncea*](https://www.efloras.org/florataxon.aspx?flora_id=2&taxon_id=200009253) — lower and upper leaf morphology, inflorescence structure, pedicel and reproductive-organ description.
-7. [NHM Wien — Botanik im Bild, *Brassica juncea*](https://flora.nhm-wien.ac.at/Seiten-Arten/Brassica-juncea.htm) — real specimen photograph and organ dimensions.
-8. [FAO EcoCrop — *Brassica juncea*](https://ecocrop.apps.fao.org/ecocrop/srv/en/cropView?id=548) — annual herb habit and general 60–80 cm taproot depth.
-9. [Biology of *Brassica juncea*, Bangladesh Biosafety](https://bangladeshbiosafety.org/wp-content/uploads/2017/06/Biology_of_Brassica_juncea_Mustard_In.pdf) — reproductive anatomy, including tetradynamous stamens and fruit structure.
+7. [Flora of China / eFloras — *Brassica juncea*](https://www.efloras.org/florataxon.aspx?flora_id=2&taxon_id=200009253) — lower and upper leaf morphology, inflorescence structure, pedicel and reproductive-organ description.
+8. [NHM Wien — Botanik im Bild, *Brassica juncea*](https://flora.nhm-wien.ac.at/Seiten-Arten/Brassica-juncea.htm) — real specimen photograph and organ dimensions.
+9. [FAO EcoCrop — *Brassica juncea*](https://ecocrop.apps.fao.org/ecocrop/srv/en/cropView?id=548) — annual herb habit and general 60–80 cm taproot depth.
+10. [Biology of *Brassica juncea*, Bangladesh Biosafety](https://bangladeshbiosafety.org/wp-content/uploads/2017/06/Biology_of_Brassica_juncea_Mustard_In.pdf) — reproductive anatomy, including tetradynamous stamens and fruit structure.
 
 ### Plant architecture / measurement methods
 
-10. [Yeganeh et al., Annals of Biological Research, 2012](https://www.scholarsresearchlibrary.com/articles/morphological-traits-of-indian-mustard-brasica-juncea-l-as-influenced-by-sowing-date-and-manure-fertilizers.pdf) — *B. juncea* stem-diameter data reported in millimetres across sowing-date treatments (about 5.17–11.63 mm in the displayed table); Iranian trial, not BARI Sarisha-11, so use only as a provisional stem-thickness envelope.
-11. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
-12. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
-13. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
-14. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
+11. [Yeganeh et al., Annals of Biological Research, 2012](https://www.scholarsresearchlibrary.com/articles/morphological-traits-of-indian-mustard-brasica-juncea-l-as-influenced-by-sowing-date-and-manure-fertilizers.pdf) — *B. juncea* stem-diameter data reported in millimetres across sowing-date treatments (about 5.17–11.63 mm in the displayed table); Iranian trial, not BARI Sarisha-11, so use only as a provisional stem-thickness envelope.
+12. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
+13. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
+14. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
+15. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
 
 ---
 
