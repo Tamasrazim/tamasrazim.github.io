@@ -462,9 +462,10 @@ for(const pagePath of topLevelProjectIndexes) {
     const bncSpecimen=read('projects/bncagrocare/experience/mustard-specimen.mjs');
     must(page.includes('id="world-canvas"')&&page.includes('experience/site.css')&&page.includes('experience/main.js')&&page.includes('experience/trilyva-field-film.js'),
       pagePath+' loads its dedicated Three.js field experience and TRILYVA animation');
-    must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('specimen.createMustardSpecimen(THREE, random')&&bncExperience.includes('plant.scale.setScalar(3.125)')&&bncExperience.includes('detail.createGrassField(THREE')&&bncExperience.includes('detail.createMustardField(THREE, world, random)'),
+    must(bncExperience.includes('new THREE.WebGPURenderer')&&bncExperience.includes('specimen.createMustardSpecimen(THREE, random')&&bncExperience.includes('plant.scale.setScalar(3.125)')&&bncExperience.includes('detail.createGrassField(THREE')&&bncExperience.includes('specimen.createMustardFieldAssets(THREE)')&&bncExperience.includes('detail.createMustardField(THREE, world, random, fieldAssets)'),
       pagePath+' loads the metre-authored hero specimen and modular crop field systems');
     must(bncSpecimen.includes('metreAuthored: true')&&bncSpecimen.includes('createMustardSiliqueCutaway')&&bncSpecimen.includes('primaryBranches: profile.primaryBranches'),pagePath+' uses the metre-calibrated botanical specimen module');
+    must(bncEnvironment.includes('specimenAssets.leafFamilies[family].high')&&bncEnvironment.includes('specimenAssets.flowers.high')&&bncEnvironment.includes('specimenAssets.silique')&&bncExperience.includes('specimen.createMustardFieldAssets(THREE)'),pagePath+' derives crop leaves, flowers and siliques from the same specimen geometry source');
     must(bncEnvironment.includes('createAtmosphere')&&bncEnvironment.includes('BNC / Natural Atmospheric Sky')&&bncEnvironment.includes('BNC / Distant Field Edge'),
       pagePath+' includes its natural sky texture, clouds and distant tree line');
     must(bncEnvironment.includes('const fieldColumns = 90')&&bncEnvironment.includes('const fieldRows = 80')&&bncEnvironment.includes('bloomsPerPlant = 8'),pagePath+' includes close-spaced dense mustard planting rows');
