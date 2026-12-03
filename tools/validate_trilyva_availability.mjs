@@ -49,7 +49,13 @@ must(maintenance.includes('location.replace("/projects/trilyva/")'), 'old mainte
 
 const siteValidation = spawnSync(process.execPath, ['tools/validate_site.mjs'], {
   cwd: root,
-  stdio: 'inherit'
+  stdio: 'inherit',
+  // The route/runtime validation already ran in the parent workflow step.
+  // Avoid re-running unrelated project test suites without their change scope.
+  env: {
+    ...process.env,
+    SITE_VALIDATION_BASE_SHA: process.env.SITE_VALIDATION_BASE_SHA || 'HEAD'
+  }
 });
 if (siteValidation.error) throw siteValidation.error;
 if (siteValidation.status !== 0) process.exit(siteValidation.status ?? 1);
