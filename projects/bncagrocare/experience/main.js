@@ -408,8 +408,8 @@
     scene.add(warmRim, warmRim.target);
 
     const [detail, specimen] = await Promise.all([
-      import("./environment.mjs?v=20261203-01"),
-      import("./mustard-specimen.mjs?v=20261203-01")
+      import("./environment.mjs?v=20261203-02"),
+      import("./mustard-specimen.mjs?v=20261203-02")
     ]);
     let seed = 1912026;
     const random = () => {
@@ -425,7 +425,8 @@
     const terrain = detail.createTerrain(THREE, random);
     world.add(terrain.ground, terrain.horizon);
 
-    const mustardField = detail.createMustardField(THREE, world, random);
+    const fieldAssets = specimen.createMustardFieldAssets(THREE);
+    const mustardField = detail.createMustardField(THREE, world, random, fieldAssets);
     const grass = detail.createGrassField(THREE, world, random);
     const fieldDetails = detail.createFieldDetails(THREE, world, random);
 
