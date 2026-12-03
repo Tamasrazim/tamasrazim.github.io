@@ -90,6 +90,8 @@ jobs:
           node tools/validate_vectyz.mjs
       - name: Validate site routes, DOM ids and runtime scripts
         if: steps.scope.outputs.vectyz_only != 'true'
+        env:
+          SITE_VALIDATION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/validate_site.mjs
       - name: Validate TRILYVA availability
         if: steps.scope.outputs.vectyz_only != 'true'
