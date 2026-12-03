@@ -467,7 +467,7 @@ The current Three.js field generator creates 90 columns × 80 rows = 7,200 field
 
 Those values are **scene units**, not verified metres. Do not silently describe them as real agricultural spacing.
 
-Local experiments use multiple tested geometries. A 2015–2016 Sher-e-Bangla Agricultural University trial compared 25 × 5, 30 × 5, 35 × 5 and 40 × 5 cm treatments; a BARI observation trial at Joydebpur also used 30 × 5 cm. These are experimental configurations, not a universal spacing rule. In the SAU thesis, the 30 × 5 cm treatment produced the largest average siliquae count among its geometry treatments, while 25 × 5 cm produced the highest seed yield; this is agronomy evidence, not a precise visual-spacing prescription.
+Local experiments use multiple tested geometries. A 2015–2016 Sher-e-Bangla Agricultural University trial compared 25 × 5, 30 × 5, 35 × 5 and 40 × 5 cm treatments. These are experimental configurations, not a universal spacing rule. In that SAU thesis, the 30 × 5 cm treatment produced the largest average siliquae count among its geometry treatments, while 25 × 5 cm produced the highest seed yield; this is agronomy evidence, not a precise visual-spacing prescription.
 
 For a physically grounded field:
 
