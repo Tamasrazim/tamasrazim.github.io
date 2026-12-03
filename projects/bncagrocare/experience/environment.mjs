@@ -1335,7 +1335,7 @@ export function createMustardField(THREE, parent, random) {
   branches.castShadow = false;
   branches.receiveShadow = false;
 
-  const leafGeometry = createMustardLeafGeometry(THREE, 24, 12);
+  const leafGeometry = createMustardLeafGeometry(THREE, 12, 6);
   const leafMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     vertexColors: true,
@@ -1350,7 +1350,7 @@ export function createMustardField(THREE, parent, random) {
   leaves.castShadow = false;
   leaves.receiveShadow = false;
 
-  const flowerGeometry = createMustardPetalGeometry(THREE, 10, 6);
+  const flowerGeometry = createMustardPetalGeometry(THREE, 6, 4);
   const flowerMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness: .54, metalness: 0,
     sheen: .12, sheenColor: new THREE.Color(0xe2c45a)
@@ -1597,8 +1597,8 @@ export function createMustardField(THREE, parent, random) {
       dynamic: name === "leaves"
     });
   }
-  const lowLeafGeometry = createMustardLeafGeometry(THREE, 12, 7);
-  const lowPetalGeometry = createMustardPetalGeometry(THREE, 6, 4);
+  const lowLeafGeometry = createMustardLeafGeometry(THREE, 6, 4);
+  const lowPetalGeometry = createMustardPetalGeometry(THREE, 4, 3);
   const lowLeafTiles = createInstancedLodTiles(
     THREE, meshTiles.leaves, lowLeafGeometry, leafMaterial, " / Distant Leaf LOD", true
   );
@@ -1651,10 +1651,10 @@ export function createMustardField(THREE, parent, random) {
         }
       }
 
-      // Visible close tiles use the full 64 x 28 leaf surface and 20 x 14 petals.
-      // Beyond the detail radius, matching 18 x 10 leaves and 8 x 6 petals take
-      // over with identical instance transforms and colours. The full field stays
-      // visually continuous, without spending close-up tessellation on tiny pixels.
+      // The standalone hero specimen keeps its full botanical mesh detail.
+      // Field tiles use compact 12 x 6 leaves and 6 x 4 petals; distant tiles
+      // drop to 6 x 4 leaves and 4 x 3 petals with matching transforms and tints.
+      // The crop remains dense while depth-of-field turns distant geometry into bokeh.
       for (let tileIndex = 0; tileIndex < leafTiles.length; tileIndex++) {
         const tile = leafTiles[tileIndex];
         let distanceSq = 0;
