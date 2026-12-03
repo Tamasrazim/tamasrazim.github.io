@@ -66,6 +66,8 @@ jobs:
 
       - name: Validate routes, markup, metadata, and runtime scripts
         if: steps.scope.outputs.vectyz_only != 'true'
+        env:
+          SITE_VALIDATION_BASE_SHA: ${{ github.event.before }}
         run: node tools/validate_site.mjs
 
       - name: Validate TRILYVA availability
