@@ -47,14 +47,18 @@ must(true, 'service worker JavaScript parses');
 const maintenance = read('maintenance/index.html');
 must(maintenance.includes('location.replace("/projects/trilyva/")'), 'old maintenance URL redirects to the live TRILYVA page');
 
+const currentCommit = spawnSync('git', ['rev-parse', 'HEAD'], {
+  cwd: root, encoding: 'utf8'
+});
+if (currentCommit.status !== 0) throw new Error('Could not resolve the checked-out commit for scoped site validation.');
 const siteValidation = spawnSync(process.execPath, ['tools/validate_site.mjs'], {
   cwd: root,
   stdio: 'inherit',
-  // The route/runtime validation already ran in the parent workflow step.
-  // Avoid re-running unrelated project test suites without their change scope.
+  // Route/runtime validation already ran in the parent workflow step. Use the
+  // checked-out commit as the base so unrelated project suites aren't rerun.
   env: {
     ...process.env,
-    SITE_VALIDATION_BASE_SHA: process.env.SITE_VALIDATION_BASE_SHA || 'HEAD'
+    SITE_VALIDATION_BASE_SHA: process.env.SITE_VALIDATION_BASE_SHA || currentCommit.stdout.trim()
   }
 });
 if (siteValidation.error) throw siteValidation.error;
