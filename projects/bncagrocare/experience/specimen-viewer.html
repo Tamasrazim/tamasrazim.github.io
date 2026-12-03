@@ -19,6 +19,9 @@
     button,select{min-width:0;background:#2a3026;border:1px solid var(--line);border-radius:3px;color:var(--ink);font:11px ui-monospace,monospace;padding:9px 8px}
     button{cursor:pointer}button[aria-pressed=true]{background:#47442b;border-color:#b6a24e;color:#f0e8b9}
     button:hover,select:hover{border-color:#c4b66c}
+    .anatomy-label{margin:14px 0 7px;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+    .anatomy-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .anatomy-controls button{font-size:10px}
     .profile{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:10px;margin-top:13px}
     .profile label,.check{color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
     select{width:100%}
@@ -55,6 +58,12 @@
       <button type="button" data-view="top" aria-pressed="false">Top</button>
       <button type="button" data-view="macro" aria-pressed="false">Macro</button>
     </div>
+    <div class="anatomy-label">Inspection target</div>
+    <div class="anatomy-controls">
+      <button type="button" data-anatomy="plant" aria-pressed="true">Whole plant</button>
+      <button type="button" data-anatomy="flower" aria-pressed="false">Flower</button>
+      <button type="button" data-anatomy="fruit" aria-pressed="false">Silique cutaway</button>
+    </div>
     <div class="profile">
       <label for="profile">Growth profile</label>
       <select id="profile">
@@ -75,7 +84,11 @@
   <script type="module">
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-    import { createMustardSpecimen } from "./mustard-specimen.mjs?v=20261203-03";
+    import {
+      createMustardSpecimen,
+      createMustardFlowerAnatomy,
+      createMustardSiliqueCutaway
+    } from "./mustard-specimen.mjs?v=20261203-04";
 
     const canvas = document.getElementById("specimen-canvas");
     const status = document.getElementById("status");
@@ -83,7 +96,9 @@
     const rootToggle = document.getElementById("roots");
     const metrics = document.getElementById("metrics");
     const viewButtons = [...document.querySelectorAll("[data-view]")];
-    let renderer, camera, controls, plant, rootSystem, ground, running = true;
+    const anatomyButtons = [...document.querySelectorAll("[data-anatomy]")];
+    const scaleNote = document.querySelector(".scale-note");
+    let renderer, camera, controls, plant, rootSystem, ground, macroObject = null, activeAnatomy = "plant", running = true;
     let seed = 1912026;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -164,6 +179,77 @@
       status.classList.remove("error");
       ground.visible = !rootToggle.checked;
       grid.visible = !rootToggle.checked;
+      ruler.visible = true;
+      axes.visible = true;
+    }
+
+    function setAnatomy(name) {
+      activeAnatomy = name;
+      anatomyButtons.forEach(button =>
+        button.setAttribute("aria-pressed", String(button.dataset.anatomy === name))
+      );
+      if (macroObject) {
+        scene.remove(macroObject);
+        disposeObject(macroObject);
+        macroObject = null;
+      }
+      const isPlant = name === "plant";
+      plant.visible = isPlant;
+      ground.visible = isPlant && !rootToggle.checked;
+      grid.visible = isPlant && !rootToggle.checked;
+      ruler.visible = isPlant;
+      axes.visible = isPlant;
+      camera.up.set(0, 1, 0);
+
+      if (isPlant) {
+        controls.minDistance = .12;
+        controls.maxDistance = 7;
+        scaleNote.textContent = "GRID 10 CM · RULER 1 M · SCENE SCALE 1:1";
+        const data = plant.userData.organs;
+        const height = plant.userData.dimensions.nominalHeight;
+        metrics.innerHTML =
+          '<div class="metric"><b>' + height.toFixed(height < 1 ? 4 : 2) + ' m</b><span>Plant height</span></div>' +
+          '<div class="metric"><b>' + data.primaryBranches + '</b><span>Primary branches</span></div>' +
+          '<div class="metric"><b>' + data.siliques + '</b><span>Siliques</span></div>';
+        status.textContent = "Whole plant · 1 geometry unit = 1 metre. Drag to inspect the growth architecture.";
+        setView("front");
+        return;
+      }
+
+      ground.visible = false;
+      grid.visible = false;
+      ruler.visible = false;
+      axes.visible = false;
+      plant.visible = false;
+      controls.minDistance = .004;
+      controls.maxDistance = 1.5;
+
+      if (name === "flower") {
+        macroObject = createMustardFlowerAnatomy(THREE);
+        macroObject.position.set(0, 0, 0);
+        scene.add(macroObject);
+        controls.target.set(0, .0005, 0);
+        camera.position.set(.002, .010, .052);
+        metrics.innerHTML =
+          '<div class="metric"><b>4</b><span>Petals</span></div>' +
+          '<div class="metric"><b>4</b><span>Sepals</span></div>' +
+          '<div class="metric"><b>6</b><span>Stamens · 4+2</span></div>';
+        scaleNote.textContent = "FLOWER MACRO · ACTUAL ORGAN DIMENSIONS";
+        status.textContent = "Flower anatomy · 10 mm petals, four sepals, four long + two short stamens, superior ovary, bifid stigma and basal nectaries. Geometry remains 1:1.";
+      } else {
+        macroObject = createMustardSiliqueCutaway(THREE);
+        macroObject.position.set(0, 0, 0);
+        scene.add(macroObject);
+        controls.target.set(0, .020, 0);
+        camera.position.set(.014, .023, .12);
+        metrics.innerHTML =
+          '<div class="metric"><b>42.5 mm</b><span>Fruit length</span></div>' +
+          '<div class="metric"><b>2</b><span>Locules</span></div>' +
+          '<div class="metric"><b>14</b><span>Seeds</span></div>';
+        scaleNote.textContent = "SILIQUE CUTAWAY · VALVES PARTED";
+        status.textContent = "Fruit anatomy · two valves opened to expose two locules, septum, replum, seed funiculi and fourteen seeds. Geometry remains 1:1.";
+      }
+      controls.update();
     }
 
     function setView(name) {
@@ -183,15 +269,26 @@
       controls.update();
     }
 
-    viewButtons.forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
+    viewButtons.forEach(button => button.addEventListener("click", () => {
+      if (activeAnatomy !== "plant") setAnatomy("plant");
+      setView(button.dataset.view);
+    }));
+    anatomyButtons.forEach(button => button.addEventListener("click", () => setAnatomy(button.dataset.anatomy)));
     profileSelect.addEventListener("change", () => {
+      if (macroObject) {
+        scene.remove(macroObject);
+        disposeObject(macroObject);
+        macroObject = null;
+      }
       createPlant();
-      setView("front");
+      setAnatomy("plant");
     });
     rootToggle.addEventListener("change", () => {
       if (rootSystem) rootSystem.visible = rootToggle.checked;
-      ground.visible = !rootToggle.checked;
-      grid.visible = !rootToggle.checked;
+      if (activeAnatomy === "plant") {
+        ground.visible = !rootToggle.checked;
+        grid.visible = !rootToggle.checked;
+      }
     });
 
     try {
@@ -212,6 +309,7 @@
       controls.maxDistance = 7;
       controls.update();
       createPlant();
+      setAnatomy("plant");
       setView("front");
 
       const resize = () => {
