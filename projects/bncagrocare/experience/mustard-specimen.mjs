@@ -231,19 +231,21 @@ function buildFlowerGeometrySet(THREE) {
     const antherMatrix = new THREE.Matrix4().makeTranslation(radial.x, filamentLength, radial.z);
     antherMatrix.multiply(new THREE.Matrix4().makeScale(.82, 1.45, .82));
     antherEntries.push({ geometry: anther, matrix: antherMatrix });
-    filament.dispose();
-    anther.dispose();
   }
   const pistil = new THREE.CylinderGeometry(.0003, .00046, .0053, 6, 1);
   filamentEntries.push({ geometry: pistil, matrix: new THREE.Matrix4().makeTranslation(0, .00265, 0) });
-  pistil.dispose();
-  petal.dispose();
-  sepal.dispose();
-  return {
+  const result = {
     petals: mergeTransformed(THREE, petalEntries),
     sepals: mergeTransformed(THREE, sepalEntries),
     reproductive: mergeTransformed(THREE, [...filamentEntries, ...antherEntries])
   };
+  pistil.dispose();
+  for (const entry of [...filamentEntries, ...antherEntries, ...petalEntries, ...sepalEntries]) {
+    entry.geometry.dispose();
+  }
+  petal.dispose();
+  sepal.dispose();
+  return result;
 }
 
 function makeSiliqueGeometry(THREE) {
