@@ -408,8 +408,8 @@
     scene.add(warmRim, warmRim.target);
 
     const [detail, specimen] = await Promise.all([
-      import("./environment.mjs?v=20261203-04"),
-      import("./mustard-specimen.mjs?v=20261203-04")
+      import("./environment.mjs?v=20261203-05"),
+      import("./mustard-specimen.mjs?v=20261203-05")
     ]);
     let seed = 1912026;
     const random = () => {
