@@ -629,9 +629,9 @@ A multi-view dataset can support reconstruction, but one casual photograph canno
 
 10. [Yeganeh et al., Annals of Biological Research, 2012](https://www.scholarsresearchlibrary.com/articles/morphological-traits-of-indian-mustard-brasica-juncea-l-as-influenced-by-sowing-date-and-manure-fertilizers.pdf) — *B. juncea* stem-diameter data reported in millimetres across sowing-date treatments (about 5.17–11.63 mm in the displayed table); Iranian trial, not BARI Sarisha-11, so use only as a provisional stem-thickness envelope.
 11. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
-11. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
-12. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
-15. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
+12. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
+13. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
+14. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
 
 ---
 
