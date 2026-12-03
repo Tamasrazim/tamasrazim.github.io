@@ -520,8 +520,10 @@
 
       drawSky(time, horizon);
       drawDistantLandscape(horizon);
-      drawSpecimenGround(horizon);
-      drawHeroPlant(time, progress);
+      const focal = height * 1.2;
+      drawFieldRows(horizon, time, focal);
+      cropPlants.forEach(plant => drawCropPlant(plant, horizon, time, focal));
+      drawForegroundGrass(horizon, time);
 
       const grainTime = motionQuery.matches ? 0 : time * .00009;
       pollen.forEach(dot => {
