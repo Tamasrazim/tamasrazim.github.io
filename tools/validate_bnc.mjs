@@ -7,7 +7,7 @@ const must=(condition,message)=>{if(!condition)throw new Error(message);console.
 const required=[
 "index.html","reference/products.js","catalog/index.html","catalog/sw.js","catalog/manifest.webmanifest",
 "invoice/index.html","invoice/css/app.css","invoice/js/app.js","invoice/sw.js","invoice/manifest.webmanifest",
-"experience/site.css","experience/main.js","experience/environment.mjs","experience/trilyva-field-film.js","experience/canvas-field-fallback.js"
+"experience/site.css","experience/main.js","experience/environment.mjs","experience/mustard-specimen.mjs","experience/specimen-viewer.html","experience/trilyva-field-film.js","experience/canvas-field-fallback.js"
 ];
 for(const path of required)must(fs.existsSync(root+"/"+path),"exists: "+path);
 const overview=read(root+"/index.html");
@@ -19,13 +19,15 @@ const experience=read(root+"/experience/main.js");
 const environment=read(root+"/experience/environment.mjs");
 const film=read(root+"/experience/trilyva-field-film.js");
 const fallback=read(root+"/experience/canvas-field-fallback.js");
+const specimen=read(root+"/experience/mustard-specimen.mjs");
+const specimenViewer=read(root+"/experience/specimen-viewer.html");
 const css=read(root+"/experience/site.css");
 must(overview.includes('href="/projects/bncagrocare/catalog/"')&&overview.includes('href="/projects/bncagrocare/invoice/"'),"overview links to both workspaces");
 must(overview.includes('id="world-canvas"')&&overview.includes('id="film-canvas"')&&overview.includes('experience/main.js')&&overview.includes('class="hero-composition'),"landing page includes the 3D scene and branded hero composition");
 must(overview.includes('id="scene-hud-title"')&&overview.includes('id="scene-hud-detail"')&&overview.includes('id="scene-hud-progress"'),"field-film HUD follows the active chapter with a live stage label and progress line");
 must(experience.includes("function sampleCamera(progress)")&&experience.includes("cameraProgress += (scrollProgress - cameraProgress)")&&experience.includes("pose.focalLength")&&experience.includes("pose.bokehScale"),"cinematic camera rail uses a smoothed spline path and shot-specific depth-of-field settings");
 must(experience.includes("plant.position.set(2.05, .33, 2.5)")&&experience.includes("plant.scale.setScalar(1.38)")&&experience.includes("bokehScale: clamp(interpolate(\"bokehScale\"), .35, 2.2)"),"hero mustard specimen is enlarged and framed with a stronger tracked macro-bokeh lens");
-must(experience.includes('import("./environment.mjs?v=20261202-29")')&&experience.includes("mustardField.update(drift, reduced, camera)")&&experience.includes("grass.update(drift, reduced, camera)")&&overview.includes("main.js?v=20261202-30"),"renderer supplies the live camera to the spatial culling system with fresh module cache versions");
+must(experience.includes('import("./environment.mjs?v=20261203-01")')&&experience.includes("mustardField.update(drift, reduced, camera)")&&experience.includes("grass.update(drift, reduced, camera)")&&overview.includes("main.js?v=20261203-01"),"renderer supplies the live camera to the spatial culling system with fresh module cache versions");
 must(css.includes(".scene-hud-track i")&&css.includes(".scene-hud-counter"),"field-film HUD has responsive styling and a moving chapter progress indicator");
 must(catalogue.includes('id="search"')&&catalogue.includes('id="products"')&&catalogue.includes("../reference/products.js"),"catalogue has search and shared product data");
 must(catalogue.includes('src="./FB_IMG_1789811611633.jpg"'),"catalogue cover image exists");
@@ -36,8 +38,11 @@ must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoi
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
+must(specimen.includes("metreAuthored: true")&&specimen.includes("createMustardSiliqueCutaway")&&specimen.includes("petalCountPerFlower: 4")&&specimen.includes("stamenCountPerFlower: 6"),"hero specimen is metre-authored with complete flower and silique anatomy");
+must(experience.includes("plant.scale.setScalar(3.125)")&&experience.includes("specimen.createMustardSpecimen"),"cinematic site uses a separate metric-to-scene scale adapter for the 1:1 specimen");
+must(specimenViewer.includes('data-view="front"')&&specimenViewer.includes('data-view="side"')&&specimenViewer.includes('data-view="top"')&&specimenViewer.includes('data-view="macro"')&&specimenViewer.includes("GridHelper(1.2, 12"),"standalone viewer exposes orthogonal review views and a 10 cm grid");
 must(environment.includes("const plantCount = fieldColumns * fieldRows")&&environment.includes("const fieldColumns = 90")&&environment.includes("const fieldRows = 80")&&environment.includes("bloomsPerPlant = 8")&&environment.includes("leavesPerPlant = 6")&&environment.includes("branchesPerPlant = 3"),"mustard field uses dense close-spaced planting rows, foliage and branching flower clusters");
-must(experience.includes("new THREE.WebGPURenderer")&&experience.includes('import("./environment.mjs?v=20261202-28")')&&experience.includes("detail.createPlant(THREE")&&experience.includes("detail.createGrassField(THREE")&&experience.includes("detail.createMustardField(THREE, world, random)"),"modular Three.js field renderer loads the full procedural environment and mustard field");
+must(experience.includes("new THREE.WebGPURenderer")&&experience.includes('import("./environment.mjs?v=20261203-01")')&&experience.includes("specimen.createMustardSpecimen(THREE, random")&&experience.includes("detail.createGrassField(THREE")&&experience.includes("detail.createMustardField(THREE, world, random)"),"modular Three.js field renderer loads the full procedural environment and mustard field");
 must(experience.includes("build/three.webgpu.js")&&experience.includes("await renderer.init()")&&experience.includes("startBNCFieldCanvasFallback"),"field renderer initializes Three.js WebGPU and retains the Canvas fallback");
 must(fallback.includes("drawFieldRows")&&fallback.includes("drawHeroPlant")&&fallback.includes("drawCloud")&&fallback.includes("drawCropPlant"),"Canvas fallback draws a natural tree line, crop rows, mustard plants and a foreground specimen");
 must(fallback.includes("prefers-reduced-motion: reduce")&&fallback.includes("visibilitychange"),"Canvas fallback respects reduced motion and hidden tabs");
@@ -79,7 +84,7 @@ must(experience.includes('"02": "./catalog/IMG-20260713-WA0002.jpg"')&&experienc
 for(const path of ["catalog/IMG-20260713-WA0000.jpg","catalog/IMG-20260713-WA0001.jpg","catalog/IMG-20260713-WA0002.jpg","catalog/IMG-20260713-WA0003.jpg"])must(fs.existsSync(root+"/"+path),"product packshot exists: "+path);
 must(film.includes("window.renderFrame = function")&&film.includes("window.renderFrameGPU")&&film.includes("@fragment fn fsMain"),"TRILYVA-compatible Canvas and WGSL animation paths exist");
 must(film.includes('const drift = (t / loop) * cycles;')&&film.includes('ctx.fillStyle = "#052d55"'),"TRILYVA field loop wraps particle motion cleanly and includes its opaque Canvas fallback");
-for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/environment.mjs","experience/trilyva-field-film.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
+for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/environment.mjs","experience/mustard-specimen.mjs","experience/trilyva-field-film.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
 must(overview.includes('experience/site.css?')&&css.includes("--blue:#12609b")&&css.includes("--green:#3ca653")&&css.includes("--orange:#f38731"),"public website uses the BNC blue, green and orange brand palette");
 must(catalogue.includes("--green:#0b4d80")&&catalogue.includes("--orange:#f38731")&&read(root+"/invoice/css/app.css").includes("BNC AgroCare brand pass"),"catalogue and invoice workspaces share the BNC brand palette");
 const catalogueManifest=JSON.parse(read(root+"/catalog/manifest.webmanifest"));
