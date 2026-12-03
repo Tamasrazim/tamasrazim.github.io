@@ -446,7 +446,8 @@ const standaloneProjectPages = new Set([
   'projects/bteb-fast-results/index.html',
   'projects/splytie/index.html',
   'projects/typing-lesson/index.html',
-  'projects/vectyz/index.html'
+  'projects/vectyz/index.html',
+  'projects/thrilyva/index.html'
 ]);
 const customExperienceProjectPages = new Set([
   'projects/bncagrocare/index.html'
