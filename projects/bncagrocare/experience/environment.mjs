@@ -1399,7 +1399,7 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
   nodes.receiveShadow = false;
 
   const flowerMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: .58, metalness: 0,
+    color: 0xffffff, vertexColors: true, roughness: .58, metalness: 0,
     sheen: .1, sheenColor: new THREE.Color(0xe2c45a),
     side: THREE.DoubleSide
   });
@@ -1430,7 +1430,9 @@ export function createMustardField(THREE, parent, random, specimenAssets) {
   const buds = new THREE.InstancedMesh(specimenAssets.bud, budMaterial, budCapacity);
   buds.name = "BNC / Raceme-tip Flower Buds";
 
-  const podMaterial = new THREE.MeshStandardMaterial({ color: 0x8fa356, roughness: .88 });
+  const podMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, vertexColors: true, roughness: .68, clearcoat: .14, clearcoatRoughness: .52
+  });
   const pods = new THREE.InstancedMesh(specimenAssets.silique, podMaterial, podCapacity);
   pods.name = "BNC / 42.5 mm Mustard Siliques";
 
