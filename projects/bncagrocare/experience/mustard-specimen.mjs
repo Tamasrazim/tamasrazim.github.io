@@ -578,7 +578,7 @@ export function createMustardSiliqueCutaway(THREE) {
   for (const side of [-1, 1]) {
     const valve = new THREE.Mesh(makeSiliqueValveGeometry(THREE, side), valveMaterial);
     valve.name = side < 0 ? "BNC / Left Silique Valve" : "BNC / Right Silique Valve";
-    valve.position.x = side * .00165;
+    valve.position.x = side * .00055;
     valve.rotation.z = -side * .035;
     valve.castShadow = true;
     cutaway.add(valve);
@@ -779,7 +779,10 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
   const nodeMaterial = new THREE.MeshStandardMaterial({ color: 0x81914e, roughness: .9 });
   const leafMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .83, metalness: 0, side: THREE.DoubleSide });
   const veinMaterial = new THREE.LineBasicMaterial({ color: 0x385c35, transparent: true, opacity: .7 });
-  const petalMaterial = new THREE.MeshPhysicalMaterial({ color: 0xf0d15a, roughness: .62, sheen: .12, side: THREE.DoubleSide });
+  const petalMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, vertexColors: true, roughness: .58, sheen: .12,
+    sheenColor: new THREE.Color(0xe2c45a), side: THREE.DoubleSide
+  });
   const sepalMaterial = new THREE.MeshStandardMaterial({ color: 0x758b45, roughness: .91, side: THREE.DoubleSide });
   const reproductiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd45, roughness: .72 });
   const gynoeciumMaterial = new THREE.MeshStandardMaterial({ color: 0x78964e, roughness: .78 });
