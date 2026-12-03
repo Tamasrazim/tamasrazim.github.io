@@ -166,16 +166,16 @@ Sources for flower dimensions: [World Flora Online](https://www.worldfloraonline
 
 | Part / property | Local cultivar evidence / species evidence | 1:1 target |
 |---|---|---:|
-| Total fruit length | Species ranges mostly 3–5 cm; broader range 2–6 cm | 0.030–0.050 m |
+| Total fruit length | Species ranges mostly 3–5 cm; 2026 Sylhet BARI-11 field trial measured 4.07 cm | 0.030–0.050 m; field preset uses 0.0407 m |
 | Valve-bearing body | Commonly roughly 2–4.5 cm depending on specimen | 0.020–0.040 m |
 | Body width | Roughly 3–5 mm | 0.003–0.005 m |
 | Terminal beak | Commonly 5–10 mm; broader flora ranges reach 15 mm | 0.005–0.010 m |
-| Seeds per silique | BARI Sarisha-11: 12–15 in local variety description; one Bangladesh trial recorded 13.0 ± 0.5 | **12–15 total** for the local model |
+| Seeds per silique | Variety descriptor: 12–15; Bangladesh trials reported 13.0 ± 0.5 (2022) and 10.80 (2026 Sylhet field) | Descriptor preset: 12–15; Sylhet observed-field preset: 10.80 |
 | Seed diameter | About 1–1.7 mm species-wide | 0.001–0.0017 m |
 
 A silique is a narrow, elongated fruit. It has two valves, two chambers (locules), a false septum between them, and a persistent replum after dehiscence. The terminal beak is seedless. Model the pod as a slim, slightly curved / subtly torulose capsule, not a pea pod, bean, cucumber, or thick green tube.
 
-**Important count discrepancy:** the BARC / Digital Herbarium variety description reports 75–150 siliques per BARI Sarisha-11 plant. The 2022 Bangladesh trial separately reports 23.3 inflorescences per plant and 35.3 siliques per inflorescence. Multiplying those two trial means yields a total that does not reconcile with the published cultivar-level 75–150 range. These likely reflect differing definitions, counting procedures, stage or trial conditions. Do not multiply the two values and silently claim an exact per-plant count. For this asset use **75–150 total siliques** as the local cultivar profile and allow their distribution over branches / racemes to vary.
+**Important count discrepancy:** the BARC / Digital Herbarium variety descriptor reports 75–150 siliques per BARI Sarisha-11 plant. A 2022 Bangladesh trial reported 23.3 inflorescences per plant and 35.3 siliques per inflorescence; multiplying those means does not reconcile with the cultivar descriptor. The 2026 Sylhet farmer-field trial directly counted 26.60 siliques per BARI Sarisha-11 plant. These are different study outcomes and should be represented as separate presets, not averaged into a fictional “true” count. Use **75–150** for the descriptor phenotype and **26.60** for the Sylhet 2019–20 field-observed phenotype.
 
 Sources: [BARC 2013](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-barc/2024/12/053a0722429448d4903412ce683a7d06.pdf#page=62), [WFO morphology](https://www.worldfloraonline.org/taxon/wfo-0000571186), [2022 Bangladesh field study](https://journal.esbangladesh.org/public/Issues/Vol.%204%20No.%201%20%282022%29/Ecology%20Journal-Vol.%204%20No.%201%20%282022%291717690731.pdf).
 
@@ -610,12 +610,12 @@ The builder should validate its output automatically. A visually attractive rend
 - Root origin lies at the soil line.
 - Above-ground bounding-box height matches the selected preset: 1.20–1.30 m for the descriptor profile or approximately 0.8113 m for the Sylhet observed-field profile.
 - Nominal target is 1.25 m for the descriptor preset; the measured Sylhet field preset is 0.8113 m.
-- Primary branch count is 3–5.
-- Visible leaf count is 12–16 for the developed reference stage.
+- Branch count matches the selected phenotype: 3–5 for the descriptor profile; about 2–3 for the Sylhet field profile (approximate graph read-off, not a primary-only count).
+- Visible leaf count is 12–16 for the developed reference stage; treat this as a field-stage reference, not a guaranteed mature-plant total.
 - Lower-leaf blades lie inside the configured 0.15–0.30 m length range.
 - Upper leaf blades do not exceed 0.10 m × 0.05 m.
 - Flower petal length is 0.008–0.011 m and width 0.005–0.0075 m.
-- Closed silique body is 0.020–0.040 m long and 0.003–0.005 m wide.
+- Closed silique body is 0.020–0.040 m long and 0.003–0.005 m wide; selected field preset may target 0.0407 m total fruit length including the beak.
 - The terminal beak is a distinct 0.005–0.010 m structure.
 - No mesh is scaled independently to break its physical measurement.
 - Geometry bounds update after custom vertex edits.
@@ -658,7 +658,7 @@ A multi-view dataset can support reconstruction, but one casual photograph canno
 
 ### Botanical morphology
 
-5. [World Flora Online — *Brassica juncea*](https://www.worldfloraonline.org/taxon/wfo-0000571186) — species-level leaf, flower, fruit and seed dimensions.
+6. [World Flora Online — *Brassica juncea*](https://www.worldfloraonline.org/taxon/wfo-0000571186) — species-level leaf, flower, fruit and seed dimensions.
 7. [Flora of China / eFloras — *Brassica juncea*](https://www.efloras.org/florataxon.aspx?flora_id=2&taxon_id=200009253) — lower and upper leaf morphology, inflorescence structure, pedicel and reproductive-organ description.
 8. [NHM Wien — Botanik im Bild, *Brassica juncea*](https://flora.nhm-wien.ac.at/Seiten-Arten/Brassica-juncea.htm) — real specimen photograph and organ dimensions.
 9. [FAO EcoCrop — *Brassica juncea*](https://ecocrop.apps.fao.org/ecocrop/srv/en/cropView?id=548) — annual herb habit and general 60–80 cm taproot depth.
@@ -666,17 +666,17 @@ A multi-view dataset can support reconstruction, but one casual photograph canno
 
 ### Plant architecture / measurement methods
 
-11. [Yeganeh et al., Annals of Biological Research, 2012](https://www.scholarsresearchlibrary.com/articles/morphological-traits-of-indian-mustard-brasica-juncea-l-as-influenced-by-sowing-date-and-manure-fertilizers.pdf) — *B. juncea* stem-diameter data reported in millimetres across sowing-date treatments (about 5.17–11.63 mm in the displayed table); Iranian trial, not BARI Sarisha-11, so use only as a provisional stem-thickness envelope.
-12. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
-13. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
-14. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
-15. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
+12. [Yeganeh et al., Annals of Biological Research, 2012](https://www.scholarsresearchlibrary.com/articles/morphological-traits-of-indian-mustard-brasica-juncea-l-as-influenced-by-sowing-date-and-manure-fertilizers.pdf) — *B. juncea* stem-diameter data reported in millimetres across sowing-date treatments (about 5.17–11.63 mm in the displayed table); Iranian trial, not BARI Sarisha-11, so use only as a provisional stem-thickness envelope.
+13. [Harper et al., The Plant Journal, 2020](https://onlinelibrary.wiley.com/doi/10.1111/tpj.14876) — 151-accession *B. juncea* architecture-trait variation.
+14. [Harandi et al., Plant Methods, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288709/) — review of 3D plant representations, multi-view, point-cloud and organ-level phenotyping methods.
+15. [Mendeley Data — multi-view Indian mustard image dataset](https://data.mendeley.com/datasets/n5ywfj4mhj/1) — side / top views and masks for 10 *B. juncea* genotypes; not established as BARI Sarisha-11.
+16. [MDPI Foods, 2023 — *B. juncea* leaf-mustard germplasm variability](https://www.mdpi.com/2304-8158/12/23/4374) — valuable evidence of leaf-shape variability, but not a BARI-11 oilseed dimension standard.
 
 ---
 
 ## 13. Build decision
 
-**Build the BARI Sarisha-11 mature specimen in metres, at 1.25 m nominal height, with approximately 15 visible leaves, four main primary branches, a true lower-to-upper leaf transition, individual flowers along racemes and 75–150 correctly sized 30–50 mm siliques across the complete fruiting plant.**
+**Build the BARI Sarisha-11 mature specimen in metres with two explicit phenotype presets:** a 1.25 m cultivar-descriptor specimen (3–5 primary branches, 75–150 siliques, 12–15 seeds per silique) and a 0.8113 m Sylhet 2019–20 field-observed specimen (about 2.5 branches per plant, 26.60 siliques, 40.7 mm total fruit length and 10.80 seeds per silique). Both share anatomically plausible organ dimensions; change internode spacing, branch count and reproductive load rather than scaling the entire mesh uniformly. The standard default remains the 1.25 m descriptor preset until BNC confirms which field-grown variety / growth conditions it wants to represent.
 
 The plant should be designed and validated as an individual specimen first. Once the 1:1 hero is correct, derive the field version from the same botanical parameters using simplified meshes and instancing. Never scale an anatomically incorrect field plant up and call it the hero.
 
