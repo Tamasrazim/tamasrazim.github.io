@@ -84,9 +84,13 @@ must(viewer.includes('data-view="front"') && viewer.includes('data-view="side"')
 must(environment.includes("const plantCount = fieldColumns * fieldRows") &&
   environment.includes("const fieldColumns = 90") && environment.includes("const fieldRows = 80"),
   "existing 7,200-instance crop field remains intact");
-must(runtime.includes("specimen.createMustardFieldAssets(THREE)") && runtime.includes("detail.createMustardField(THREE, world, random, fieldAssets)") &&
-  runtime.includes("detail.createGrassField(THREE, world, random)"),
-  "the existing field and grass systems remain integrated");
+must(runtime.includes("specimen.createMustardSpecimen(THREE, random") &&
+  runtime.includes('composition: "single-specimen"') &&
+  runtime.includes("specimenCount: 1") &&
+  !runtime.includes("detail.createMustardField(") &&
+  !runtime.includes("detail.createGrassField(") &&
+  !runtime.includes("detail.createFieldDetails("),
+  "the public background builds one detailed mustard specimen without dense field, grass or floor-detail batches");
 must(catalogue.includes('id="search"') && catalogue.includes('id="products"') &&
   catalogue.includes("../reference/products.js"),
   "customer catalogue uses shared product data and search");
