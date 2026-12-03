@@ -616,9 +616,19 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
   const flowerSet = buildFlowerGeometrySet(THREE);
   const budGeometry = new THREE.IcosahedronGeometry(.0024, 1);
   const terminalPods = profileName === "bari-sarisha-11-sylhet" ? 9 : 22;
-  const sidePods = Math.max(0, Math.floor((profile.pods - terminalPods) / profile.primaryBranches));
+  const secondaryBranchesPerPrimary = 2;
+  const lateralRacemeCount = profile.primaryBranches * (secondaryBranchesPerPrimary + 1);
+  const lateralPodTotal = Math.max(0, profile.pods - terminalPods);
+  const podsPerLateralRaceme = Math.floor(lateralPodTotal / lateralRacemeCount);
+  const extraLateralPods = lateralPodTotal % lateralRacemeCount;
+  let lateralRacemeIndex = 0;
+  const nextLateralPodCount = () => {
+    const count = podsPerLateralRaceme + (lateralRacemeIndex < extraLateralPods ? 1 : 0);
+    lateralRacemeIndex++;
+    return count;
+  };
 
-  const branchBaseY = profile.height * .49;
+  const branchBaseY = profile.height * .47;
   for (let index = 0; index < profile.primaryBranches; index++) {
     const t = index / Math.max(1, profile.primaryBranches - 1);
     const y = branchBaseY + t * profile.height * .15;
@@ -642,11 +652,16 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     ]);
     branchPivot.add(new THREE.Mesh(taperedTubeGeometry(THREE, branchCurve, .0028, .0009, 22, 6), branchMaterial));
 
-    const racemeOrigin = branchCurve.getPointAt(.78);
+    const branchJunction = new THREE.Mesh(new THREE.SphereGeometry(.0048, 8, 6), nodeMaterial);
+    branchJunction.position.set(0, 0, 0);
+    branchJunction.scale.set(1, 1.2, 1);
+    branchPivot.add(branchJunction);
+
+    const racemeOrigin = branchCurve.getPointAt(.76);
     const raceme = createRaceme(THREE, random, {
-      name: "BNC / Lateral Mustard Raceme " + (index + 1),
-      length: .205 + random() * .025,
-      podCount: sidePods,
+      name: "BNC / Primary Lateral Mustard Raceme " + (index + 1),
+      length: .17 + random() * .025,
+      podCount: nextLateralPodCount(),
       flowerCount: profileName === "bari-sarisha-11-sylhet" ? 4 : 6,
       budCount: 4,
       stemMaterial: branchMaterial,
@@ -655,6 +670,50 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     });
     raceme.position.copy(racemeOrigin);
     branchPivot.add(raceme);
+
+    for (let secondary = 0; secondary < secondaryBranchesPerPrimary; secondary++) {
+      const secondaryPivot = new THREE.Group();
+      const attachmentT = secondary === 0 ? .46 : .76;
+      secondaryPivot.position.copy(branchCurve.getPointAt(attachmentT));
+      secondaryPivot.rotation.y = secondary === 0 ? -.82 : .82;
+      secondaryPivot.rotation.z = -.12 - random() * .08;
+      secondaryPivot.userData.baseZ = secondaryPivot.rotation.z;
+      secondaryPivot.userData.phase = random() * Math.PI * 2;
+      secondaryPivot.userData.windWeight = .72 + random() * .24;
+      secondaryPivot.name = "BNC / Secondary Flowering Branch " + (index + 1) + "." + (secondary + 1);
+
+      const secondaryLength = .075 + random() * .045;
+      const secondaryRise = .035 + random() * .035;
+      const secondaryCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(secondaryLength * .32, secondaryRise * .18, .002),
+        new THREE.Vector3(secondaryLength * .68, secondaryRise * .62, -.002),
+        new THREE.Vector3(secondaryLength, secondaryRise, 0)
+      ]);
+      secondaryPivot.add(new THREE.Mesh(
+        taperedTubeGeometry(THREE, secondaryCurve, .0019, .00062, 16, 5),
+        branchMaterial
+      ));
+      const secondaryJunction = new THREE.Mesh(new THREE.SphereGeometry(.0034, 7, 5), nodeMaterial);
+      secondaryPivot.add(secondaryJunction);
+
+      const secondaryRaceme = createRaceme(THREE, random, {
+        name: "BNC / Secondary Mustard Raceme " + (index + 1) + "." + (secondary + 1),
+        length: .115 + random() * .025,
+        podCount: nextLateralPodCount(),
+        flowerCount: profileName === "bari-sarisha-11-sylhet" ? 2 : 3,
+        budCount: 2,
+        stemMaterial: branchMaterial,
+        petalMaterial, sepalMaterial, reproductiveMaterial, budMaterial,
+        podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
+      });
+      secondaryRaceme.position.copy(secondaryCurve.getPointAt(.74));
+      secondaryPivot.add(secondaryRaceme);
+      branchPivot.add(secondaryPivot);
+      group.userData.branches.push(secondaryPivot);
+      group.userData.flowerClusters.push(secondaryRaceme);
+    }
+
     group.add(branchPivot);
     group.userData.branches.push(branchPivot);
     group.userData.flowerClusters.push(raceme);
@@ -681,11 +740,13 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
   group.userData.organs = {
     mainStem: 1,
     primaryBranches: profile.primaryBranches,
+    secondaryBranches: profile.primaryBranches * secondaryBranchesPerPrimary,
     leaves: profile.leaves,
-    siliques: terminalPods + sidePods * profile.primaryBranches,
-    openFlowers: profile.primaryBranches * (profileName === "bari-sarisha-11-sylhet" ? 4 : 6) +
-      (profileName === "bari-sarisha-11-sylhet" ? 6 : 10),
-    racemes: profile.primaryBranches + 1,
+    siliques: terminalPods + lateralPodTotal,
+    openFlowers: (profileName === "bari-sarisha-11-sylhet" ? 6 : 10) +
+      profile.primaryBranches * (profileName === "bari-sarisha-11-sylhet" ? 4 : 6) +
+      profile.primaryBranches * secondaryBranchesPerPrimary * (profileName === "bari-sarisha-11-sylhet" ? 2 : 3),
+    racemes: 1 + profile.primaryBranches * (secondaryBranchesPerPrimary + 1),
     roots: 1,
     leafFamilies: ["lower", "middle", "upper"],
     petalCountPerFlower: 4,
