@@ -441,17 +441,36 @@ function createRaceme(THREE, random, options) {
 
   const flowerSet = options.flowerSet;
   const flowerTransforms = [];
+  const flowerPedicelTransforms = [];
   for (let index = 0; index < flowerCount; index++) {
-    const t = .68 + index / Math.max(1, flowerCount - 1) * .22;
-    const angle = index * 2.399 + random() * .22;
-    const radial = .005 + random() * .006;
+    // Raceme flowers progress upward; spacing and orientation remain irregular,
+    // while each flower is supported by a real slender pedicel.
+    const t = .57 + index / Math.max(1, flowerCount - 1) * .31 + (random() - .5) * .018;
+    const angle = index * 2.399 + random() * .42;
+    const radial = .006 + random() * .007;
     const position = new THREE.Vector3(Math.cos(angle) * radial, t * length, Math.sin(angle) * radial);
-    const face = new THREE.Vector3(Math.cos(angle) * .72, .62, Math.sin(angle) * .72).normalize();
+    const attachment = new THREE.Vector3(0, position.y - .002, 0);
+    const pedicelVector = position.clone().sub(attachment);
+    const pedicelLength = pedicelVector.length();
+    flowerPedicelTransforms.push({
+      position: attachment.clone().add(position).multiplyScalar(.5),
+      quaternion: new THREE.Quaternion().setFromUnitVectors(up, pedicelVector.normalize()),
+      scale: new THREE.Vector3(1, pedicelLength, 1)
+    });
+    const face = new THREE.Vector3(Math.cos(angle) * (.65 + random() * .22), .68 + random() * .22,
+      Math.sin(angle) * (.65 + random() * .22)).normalize();
     const quaternion = new THREE.Quaternion().setFromUnitVectors(up, face);
     quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(up, random() * Math.PI * 2));
-    flowerTransforms.push({ position, quaternion, scale: new THREE.Vector3(1, 1, 1) });
+    const size = .78 + random() * .34;
+    const warmVariation = random() * .12;
+    const flowerColor = new THREE.Color(0xf4d34c).lerp(new THREE.Color(0xffe58a), warmVariation);
+    flowerTransforms.push({
+      position, quaternion, color: flowerColor,
+      scale: new THREE.Vector3(size, size, size)
+    });
   }
   if (flowerTransforms.length) {
+    addInstanced(THREE, group, pedicelGeometry, pedicelMaterial, flowerPedicelTransforms, name + " / Flower Pedicels");
     addInstanced(THREE, group, flowerSet.petals, petalMaterial, flowerTransforms, name + " / Four Petals");
     addInstanced(THREE, group, flowerSet.sepals, sepalMaterial, flowerTransforms, name + " / Four Sepals");
     addInstanced(THREE, group, flowerSet.filaments, filamentMaterial || reproductiveMaterial, flowerTransforms, name + " / Six Pale Filaments");
@@ -464,7 +483,7 @@ function createRaceme(THREE, random, options) {
     const budGeometry = options.budGeometry;
     const transforms = [];
     for (let index = 0; index < budCount; index++) {
-      const t = .89 + index / Math.max(1, budCount - 1) * .09;
+      const t = .88 + index / Math.max(1, budCount - 1) * .105 + (random() - .5) * .012;
       const angle = index * 2.399 + random();
       const position = new THREE.Vector3(Math.cos(angle) * (.003 + random() * .005), t * length,
         Math.sin(angle) * (.003 + random() * .005));
@@ -885,7 +904,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
   const podGeometry = makeSiliqueGeometry(THREE);
   const pedicelGeometry = new THREE.CylinderGeometry(.00065, .001, 1, 5, 1);
   const flowerSet = buildFlowerGeometrySet(THREE);
-  const budGeometry = new THREE.IcosahedronGeometry(.0024, 1);
+  const budGeometry = new THREE.SphereGeometry(.00215, 12, 8);
   const terminalPods = profileName === "bari-sarisha-11-sylhet" ? 9 : 22;
   const secondaryBranchesPerPrimary = 2;
   const lateralRacemeCount = profile.primaryBranches * (secondaryBranchesPerPrimary + 1);
@@ -1014,9 +1033,9 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
     secondaryBranches: profile.primaryBranches * secondaryBranchesPerPrimary,
     leaves: profile.leaves,
     siliques: terminalPods + lateralPodTotal,
-    openFlowers: (profileName === "bari-sarisha-11-sylhet" ? 6 : 10) +
-      profile.primaryBranches * (profileName === "bari-sarisha-11-sylhet" ? 4 : 6) +
-      profile.primaryBranches * secondaryBranchesPerPrimary * (profileName === "bari-sarisha-11-sylhet" ? 2 : 3),
+    openFlowers: (profileName === "bari-sarisha-11-sylhet" ? 12 : 24) +
+      profile.primaryBranches * (profileName === "bari-sarisha-11-sylhet" ? 7 : 14) +
+      profile.primaryBranches * secondaryBranchesPerPrimary * (profileName === "bari-sarisha-11-sylhet" ? 4 : 8),
     racemes: 1 + profile.primaryBranches * (secondaryBranchesPerPrimary + 1),
     roots: 1,
     leafFamilies: ["lower", "middle", "upper"],
