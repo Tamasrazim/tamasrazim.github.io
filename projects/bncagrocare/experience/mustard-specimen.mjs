@@ -782,6 +782,8 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
   const petalMaterial = new THREE.MeshPhysicalMaterial({ color: 0xf0d15a, roughness: .62, sheen: .12, side: THREE.DoubleSide });
   const sepalMaterial = new THREE.MeshStandardMaterial({ color: 0x758b45, roughness: .91, side: THREE.DoubleSide });
   const reproductiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd45, roughness: .72 });
+  const gynoeciumMaterial = new THREE.MeshStandardMaterial({ color: 0x78964e, roughness: .78 });
+  const nectaryMaterial = new THREE.MeshPhysicalMaterial({ color: 0x94a84f, roughness: .62, clearcoat: .14 });
   const budMaterial = new THREE.MeshStandardMaterial({ color: 0x829950, roughness: .9 });
   const podMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, vertexColors: true, roughness: .68, clearcoat: .14, clearcoatRoughness: .52
@@ -924,7 +926,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
       flowerCount: profileName === "bari-sarisha-11-sylhet" ? 4 : 6,
       budCount: 4,
       stemMaterial: branchMaterial,
-      petalMaterial, sepalMaterial, reproductiveMaterial, budMaterial,
+      petalMaterial, sepalMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
       podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
     });
     raceme.position.copy(racemeOrigin);
@@ -963,7 +965,7 @@ export function createMustardSpecimen(THREE, random = Math.random, options = {})
         flowerCount: profileName === "bari-sarisha-11-sylhet" ? 2 : 3,
         budCount: 2,
         stemMaterial: branchMaterial,
-        petalMaterial, sepalMaterial, reproductiveMaterial, budMaterial,
+        petalMaterial, sepalMaterial, reproductiveMaterial, gynoeciumMaterial, nectaryMaterial, budMaterial,
         podGeometry, podMaterial, pedicelGeometry, pedicelMaterial, budGeometry, flowerSet
       });
       secondaryRaceme.position.copy(secondaryCurve.getPointAt(.74));
