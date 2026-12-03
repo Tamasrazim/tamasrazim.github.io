@@ -222,11 +222,14 @@
         renderer.setSize(width, height, false);
       };
       window.addEventListener("resize", resize, { passive: true });
-      document.addEventListener("visibilitychange", () => {\n        running = !document.hidden;\n        if (running) requestAnimationFrame(tick);\n      });
+      document.addEventListener("visibilitychange", () => {
+        running = !document.hidden;
+        if (running) requestAnimationFrame(tick);
+      });
       const clock = new THREE.Clock();
       function tick() {
-        requestAnimationFrame(tick);
         if (!running) return;
+        requestAnimationFrame(tick);
         const elapsed = clock.getElapsedTime();
         controls.update();
         plant.rotation.y = Math.sin(elapsed * .22) * .025;
