@@ -1,5 +1,5 @@
 // What this does: Caches the rebuilt product catalogue and local assets needed to reopen it offline.
-const CACHE="bnc-catalog-v5";
+const CACHE="bnc-catalog-v6";
 const CORE=["./","./index.html","./manifest.webmanifest","./FB_IMG_1789811599210.jpg","./FB_IMG_1789811611633.jpg","./IMG-20260713-WA0000.jpg","./IMG-20260713-WA0001.jpg","./IMG-20260713-WA0002.jpg","./IMG-20260713-WA0003.jpg","../reference/products.js","../assets/botanical-motion.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("bnc-catalog-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
