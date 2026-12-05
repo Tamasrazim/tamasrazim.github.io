@@ -1,4 +1,4 @@
-import { createMustardFieldScene } from "./bnc-mustard-field-engine.js";
+import { createMustardFieldScene } from "./bnc-mustard-field-engine.js?v=20261205-01";
 
 const mount = document.getElementById("mustard-field");
 const params = new URLSearchParams(location.search);
