@@ -22,14 +22,22 @@ export function createWindUniforms() {
 }
 
 /**
- * Deterministic wind state: direction wanders slowly, gust envelope produces
- * occasional stronger wind. Pure function of time -> same time, same wind.
+ * Deterministic, slowly veering prevailing wind with a broad, smooth speed envelope.
+ * Local gust fronts are advected in the vertex shader so the crop does not pulse as one.
  */
 export function updateWindUniforms(u, time, strength) {
-  const a = 0.95 + 0.5 * Math.sin(time * 0.021) + 0.25 * Math.sin(time * 0.057 + 1.0) + 0.1 * Math.sin(time * 0.173 + 2.0);
-  u.uWindDir.value.set(Math.cos(a), Math.sin(a));
-  const e = 0.5 + 0.5 * Math.sin(time * 0.13 + 0.6) * Math.sin(time * 0.047 + 2.2);
-  u.uGust.value = Math.pow(Math.max(0, e - 0.35) / 0.65, 2);
+  const angle =
+    0.82 +
+    0.065 * Math.sin(time * 0.010) +
+    0.026 * Math.sin(time * 0.031 + 1.1);
+  u.uWindDir.value.set(Math.cos(angle), Math.sin(angle));
+
+  const envelope =
+    0.50 +
+    0.24 * Math.sin(time * 0.16 + 0.4) +
+    0.15 * Math.sin(time * 0.29 + 2.0) +
+    0.08 * Math.sin(time * 0.071 + 4.2);
+  u.uGust.value = Math.max(0, Math.min(1, envelope));
   u.uWindStrength.value = strength;
   u.uTime.value = time;
 }
