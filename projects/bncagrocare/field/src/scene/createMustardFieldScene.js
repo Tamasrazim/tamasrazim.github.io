@@ -19,6 +19,7 @@ import { createGroundCover } from '../environment/groundCover.js';
 import { createSoilTextures, createSoilMaterial, createFarGroundMaterial } from '../environment/soil.js';
 import { createNearSoil, createMidGround, createFarGround } from '../environment/terrain.js';
 import { createField } from '../field/generateField.js';
+import { createBncHillsideLandmark } from '../environment/hillsideLandmark.js';
 
 /**
  * Create the mustard field inside `container` (any element; it never touches the rest of the page).
@@ -57,6 +58,9 @@ export function createMustardFieldScene(container, options = {}) {
   const ground = new THREE.Group(); ground.name = 'ground';
   ground.add(createNearSoil(soilMat, quality.soilCell), createMidGround(soilMatBack), createFarGround(farMat));
   scene.add(ground);
+
+  const landmark = createBncHillsideLandmark();
+  scene.add(landmark.group);
 
   const groundCover = createGroundCover(windUniforms, quality, opts.seed);
   scene.add(groundCover.group);
@@ -114,7 +118,7 @@ export function createMustardFieldScene(container, options = {}) {
     loop.stop(); stopObserving();
     orbit?.dispose();
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-    [lighting, sky, atmosphere, clouds, groundCover, trees, field, materials, rain].forEach((x) => x.dispose?.());
+    [lighting, sky, atmosphere, clouds, groundCover, trees, field, materials, rain, landmark].forEach((x) => x.dispose?.());
     [soilMat, soilMatBack, farMat, soilTex.map, soilTex.bump].forEach((x) => x.dispose());
     scene.environment?.dispose?.();
     renderer.dispose();
@@ -131,6 +135,6 @@ export function createMustardFieldScene(container, options = {}) {
       poseLocked = true; camera.position.copy(position); camera.lookAt(target);
     },
     get time() { return time; },
-    stats: field.stats, field, weather: weatherUniforms, wind: windUniforms, rain,
+    stats: field.stats, field, weather: weatherUniforms, wind: windUniforms, rain, landmark,
   };
 }
