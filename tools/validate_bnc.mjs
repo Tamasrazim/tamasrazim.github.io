@@ -7,10 +7,11 @@ const must=(condition,message)=>{if(!condition)throw new Error(message);console.
 const required=[
 "index.html","reference/products.js","catalog/index.html","catalog/sw.js","catalog/manifest.webmanifest",
 "invoice/index.html","invoice/css/app.css","invoice/js/app.js","invoice/sw.js","invoice/manifest.webmanifest",
-"experience/site.css","experience/main.js","experience/field-runtime.js","experience/environment.mjs","experience/mustard-specimen.mjs","experience/specimen-viewer.html","experience/trilyva-field-film.js","experience/canvas-field-fallback.js"
+"experience/site.css","experience/main.js","experience/field-runtime.js","field/standalone-runtime.js","field/field-engine-entry.js","field/vite.engine.config.js","experience/environment.mjs","experience/mustard-specimen.mjs","experience/specimen-viewer.html","experience/trilyva-field-film.js","experience/canvas-field-fallback.js","field/index.html","field/standalone-runtime.js","field/field-engine-entry.js","field/vite.engine.config.js","field/README.md"
 ];
 for(const path of required)must(fs.existsSync(root+"/"+path),"exists: "+path);
 const overview=read(root+"/index.html");
+const pagesBuildWorkflow=read(".github/workflows/pages.yml");
 const catalogue=read(root+"/catalog/index.html");
 const invoice=read(root+"/invoice/index.html");
 const app=read(root+"/invoice/js/app.js");
@@ -79,7 +80,17 @@ must(environment.includes("lastWindUpdate")&&environment.includes("time - lastWi
 must(specimen.includes('length: family === "lower" ? [.21, .245]')&&specimen.includes(': family === "middle" ? [.15, .185] : [.095, .10]')&&specimen.includes("makeFourPetalFieldGeometry(THREE, 6, 4)")&&specimen.includes("makeFourPetalFieldGeometry(THREE, 3, 2)"),"shared field assets define distinct real-scale lower, middle and upper leaves plus high/low flower silhouettes");
 must(experience.includes('import("three/tsl")')&&experience.includes('import("three/addons/tsl/display/DepthOfFieldNode.js")')&&experience.includes("new THREE.PostProcessing(renderer)")&&experience.includes("focusDistanceNode.value = camera.position.distanceTo(focusTarget)"),"WebGPU depth of field tracks the scroll-driven camera focus and has a direct-render fallback");
 const packagedFieldRuntime=read(root+"/experience/field-runtime.js");
-must(packagedFieldRuntime.includes("createMustardFieldScene")&&packagedFieldRuntime.includes("plantCount: 24000")&&packagedFieldRuntime.includes("sampleCamera(cameraProgress)"),"live BNC background integrates the packaged 24,000-plant Three.js field with scroll-driven camera movement");
+must(packagedFieldRuntime.includes('../field/bnc-mustard-field-engine.js')&&packagedFieldRuntime.includes("plantCount: 24000")&&packagedFieldRuntime.includes("sampleCamera(cameraProgress)")&&!packagedFieldRuntime.includes("./field/src/scene/"),"live BNC background loads the built 24,000-plant field bundle with scroll-driven camera movement");
+const fieldEntry=read(root+"/field/field-engine-entry.js");
+const fieldBuildConfig=read(root+"/field/vite.engine.config.js");
+const standaloneRuntime=read(root+"/field/standalone-runtime.js");
+const standalonePage=read(root+"/field/index.html");
+must(fieldEntry.includes("createMustardFieldScene")&&fieldEntry.includes("export { THREE, createMustardFieldScene }"),"field bundle exports the scene factory and matching Three.js instance");
+must(fieldBuildConfig.includes("inlineDynamicImports: true")&&fieldBuildConfig.includes("bnc-mustard-field-engine.js"),"production build emits one self-contained ESM field engine with bundled GLSL imports");
+must(standaloneRuntime.includes("./bnc-mustard-field-engine.js")&&standaloneRuntime.includes("createMustardFieldScene"),"standalone route loads the compiled browser-safe field engine");
+must(standalonePage.includes("./standalone-runtime.js")&&standalonePage.includes("../experience/canvas-field-fallback.js")&&!standalonePage.includes("./src/main.js"),"standalone page uses the compiled engine and has a Canvas compatibility fallback");
+must(overview.includes('<script type="module" src="./experience/field-runtime.js?')&&overview.includes('id="mustard-field-engine"'),"BNC page mounts the packaged field renderer in its dedicated background layer");
+must(pagesBuildWorkflow.includes("Build BNC mustard-field engine")&&pagesBuildWorkflow.includes("cp dist-engine/bnc-mustard-field-engine.js ./bnc-mustard-field-engine.js"),"GitHub Pages build compiles the field engine before uploading the site artifact");
 must(overview.includes('<script type="module" src="./experience/field-runtime.js?')&&overview.includes('id="mustard-field-engine"'),"BNC page mounts the packaged field renderer in its dedicated background layer");
 must(overview.includes('<script type="importmap">')&&overview.includes('"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"'),"the Three.js r180 module map pins the DOF addon dependency versions");
 must(experience.includes("const renderInterval = 1000 / 60")&&experience.includes("sun.shadow.mapSize.set(2048, 2048)")&&experience.includes("antialias: true")&&experience.includes("window.innerWidth < 700 ? 1.2 : 1.5"),"renderer keeps a 60fps ceiling while restoring antialiasing, full shadow resolution and high-DPI output");
@@ -91,7 +102,7 @@ must(experience.includes('"02": "./catalog/IMG-20260713-WA0002.jpg"')&&experienc
 for(const path of ["catalog/IMG-20260713-WA0000.jpg","catalog/IMG-20260713-WA0001.jpg","catalog/IMG-20260713-WA0002.jpg","catalog/IMG-20260713-WA0003.jpg"])must(fs.existsSync(root+"/"+path),"product packshot exists: "+path);
 must(film.includes("window.renderFrame = function")&&film.includes("window.renderFrameGPU")&&film.includes("@fragment fn fsMain"),"TRILYVA-compatible Canvas and WGSL animation paths exist");
 must(film.includes('const drift = (t / loop) * cycles;')&&film.includes('ctx.fillStyle = "#052d55"'),"TRILYVA field loop wraps particle motion cleanly and includes its opaque Canvas fallback");
-for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/field-runtime.js","experience/environment.mjs","experience/mustard-specimen.mjs","experience/trilyva-field-film.js","field/src/main.js","field/src/scene/createMustardFieldScene.js","field/src/field/generateField.js","field/src/plants/mustardPlant.js","field/src/environment/terrain.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
+for(const path of ["reference/products.js","catalog/reference/products.js","catalog/sw.js","invoice/sw.js","invoice/js/app.js","experience/main.js","experience/field-runtime.js","field/standalone-runtime.js","field/field-engine-entry.js","field/vite.engine.config.js","experience/environment.mjs","experience/mustard-specimen.mjs","experience/trilyva-field-film.js","field/src/main.js","field/src/scene/createMustardFieldScene.js","field/src/field/generateField.js","field/src/plants/mustardPlant.js","field/src/environment/terrain.js"])execFileSync(process.execPath,["--check",root+"/"+path],{stdio:"inherit"});
 must(overview.includes('experience/site.css?')&&css.includes("--blue:#12609b")&&css.includes("--green:#3ca653")&&css.includes("--orange:#f38731"),"public website uses the BNC blue, green and orange brand palette");
 must(catalogue.includes("--green:#0b4d80")&&catalogue.includes("--orange:#f38731")&&read(root+"/invoice/css/app.css").includes("BNC AgroCare brand pass"),"catalogue and invoice workspaces share the BNC brand palette");
 const catalogueManifest=JSON.parse(read(root+"/catalog/manifest.webmanifest"));

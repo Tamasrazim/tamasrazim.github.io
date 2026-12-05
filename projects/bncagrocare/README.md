@@ -2,12 +2,12 @@
 
 ## Current 3D field deployment
 
-The public website now uses the packaged procedural Three.js mustard-field engine in
-`field/src/`. The live background uses the high-quality field preset (24,000 instanced
+The public website now uses the packaged procedural Three.js mustard-field engine, compiled into
+`field/bnc-mustard-field-engine.js` during GitHub Actions deployment. The live background uses the high-quality field preset (24,000 instanced
 plants, three levels of detail and a 2,048 px shadow map). Its camera follows page scrolling,
 moving from a crop-height view to a wider field reveal.
 
-`experience/field-runtime.js` mounts the packaged engine. The previous WebGPU field remains
+`experience/field-runtime.js` mounts the self-contained production bundle, including the field's shader imports and its own Three.js version. The previous WebGPU field remains
 available as a compatibility fallback for browsers that cannot initialize the packaged
 WebGL2 renderer; the procedural Canvas landscape remains the final fallback.
 

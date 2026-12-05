@@ -27,3 +27,8 @@ jobs:
           node-version: 20
       - name: Validate BNC project
         run: node tools/validate_bnc.mjs
+      - name: Build standalone field engine
+        working-directory: projects/bncagrocare/field
+        run: |
+          npm ci --no-audit --no-fund
+          npx vite build --config vite.engine.config.js

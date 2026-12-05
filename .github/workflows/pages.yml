@@ -74,6 +74,16 @@ jobs:
         if: steps.scope.outputs.vectyz_only != 'true'
         run: node tools/validate_trilyva_availability.mjs
 
+      - name: Build BNC mustard-field engine
+        if: steps.scope.outputs.vectyz_only != 'true'
+        working-directory: projects/bncagrocare/field
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npx vite build --config vite.engine.config.js
+          cp dist-engine/bnc-mustard-field-engine.js ./bnc-mustard-field-engine.js
+          rm -rf node_modules dist-engine
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

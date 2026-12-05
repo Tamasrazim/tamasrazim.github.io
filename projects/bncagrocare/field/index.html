@@ -1,22 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#a7aa88"><meta name="description" content="Procedural Three.js mustard field — BNC AgroCare.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a7aa88">
+<meta name="description" content="Procedural Three.js mustard field — BNC AgroCare.">
 <title>BNC AgroCare — 3D Mustard Field</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#a7aa88}
-#mustard-field{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#a7aa88}
+#mustard-field{position:fixed;z-index:0;inset:0;width:100%;height:100%;overflow:hidden}
 #mustard-field canvas{display:block;width:100%;height:100%}
-.field-label{position:fixed;left:22px;bottom:18px;z-index:2;color:#fff;text-shadow:0 2px 12px #24301d;font:11px/1.5 ui-monospace,monospace;letter-spacing:.12em}
+.field-label{position:fixed;left:22px;bottom:18px;z-index:3;color:#fff;text-shadow:0 2px 12px #24301d;font:11px/1.5 ui-monospace,monospace;letter-spacing:.12em}
 .field-label a{color:inherit;text-decoration:none}
+#field-status{position:fixed;z-index:4;top:16px;left:16px;max-width:360px;padding:9px 12px;background:rgba(15,22,16,.8);color:#fff;font:12px/1.5 system-ui,sans-serif}
 </style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
-</script>
 </head>
 <body>
 <div id="mustard-field" aria-label="Animated three-dimensional mustard field"></div>
+<p id="field-status" hidden>The 3D renderer is unavailable in this browser. Showing the compatibility field view.</p>
 <div class="field-label"><a href="../">BNC AGROCARE</a> / PROCEDURAL MUSTARD FIELD</div>
-<script type="module" src="./src/main.js"></script>
-</body></html>
+<script src="../experience/canvas-field-fallback.js"></script>
+<script type="module" src="./standalone-runtime.js"></script>
+</body>
+</html>
