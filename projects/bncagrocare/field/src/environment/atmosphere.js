@@ -15,13 +15,13 @@ export function createAtmosphere(scene, hazeColor, density = 0.00135, weatherUni
     fog: false,
     uniforms,
     vertexShader: 'varying float vY; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vY = wp.y; gl_Position = projectionMatrix*viewMatrix*wp; }',
-    fragmentShader: \`uniform vec3 uColor; uniform float uHumidity; varying float vY;
+    fragmentShader: `uniform vec3 uColor; uniform float uHumidity; varying float vY;
       void main(){
         float a = pow(1.0 - smoothstep(-40.0, 900.0, vY), 1.8) * (0.72 + 0.20 * uHumidity);
         gl_FragColor = vec4(uColor, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }\`,
+      }`,
   });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(7600, 7600, 1500, 64, 1, true), mat);
   mesh.renderOrder = 10;
