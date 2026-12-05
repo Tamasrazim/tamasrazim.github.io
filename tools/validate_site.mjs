@@ -75,6 +75,7 @@ const htmlFiles=[
   'projects/code-motion/index.html',
   'projects/trilyva/renderer/index.html',
   'projects/bncagrocare/index.html',
+  'projects/bncagrocare/field/index.html',
   'projects/bncagrocare/catalog/index.html',
   'projects/bncagrocare/invoice/index.html',
   'projects/repo-token-meter/index.html',

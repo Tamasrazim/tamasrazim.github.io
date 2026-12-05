@@ -13,6 +13,7 @@
 <body>
 <div class="site-progress" aria-hidden="true"><span id="page-progress"></span></div>
 <canvas id="world-canvas" aria-hidden="true"></canvas>
+<div id="mustard-field-engine" aria-hidden="true"></div>
 <canvas id="film-canvas" aria-hidden="true"></canvas>
 <div class="screen-vignette" aria-hidden="true"></div>
 
@@ -157,12 +158,15 @@
 <script type="importmap">
 {
   "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
     "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
     "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
   }
 }
 </script>
-<script type="module" src="./experience/main.js?v=20261203-07"></script>
+<script type="module" src="./experience/main.js?v=20261205-field"></script>
+<script type="module" src="./experience/field-runtime.js?v=20261205-01"></script>
 </body>
 </html>

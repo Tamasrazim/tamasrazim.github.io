@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a7aa88"><meta name="description" content="Procedural Three.js mustard field — BNC AgroCare.">
+<title>BNC AgroCare — 3D Mustard Field</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#a7aa88}
+#mustard-field{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+#mustard-field canvas{display:block;width:100%;height:100%}
+.field-label{position:fixed;left:22px;bottom:18px;z-index:2;color:#fff;text-shadow:0 2px 12px #24301d;font:11px/1.5 ui-monospace,monospace;letter-spacing:.12em}
+.field-label a{color:inherit;text-decoration:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="mustard-field" aria-label="Animated three-dimensional mustard field"></div>
+<div class="field-label"><a href="../">BNC AGROCARE</a> / PROCEDURAL MUSTARD FIELD</div>
+<script type="module" src="./src/main.js"></script>
+</body></html>

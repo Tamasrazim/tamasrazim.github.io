@@ -660,7 +660,10 @@
     };
   }
 
-  bootExperience().catch(error => {
+  // Keep the previous WebGPU field as a compatibility fallback when WebGL2 is unavailable.
+  window.__BNC_BOOT_LEGACY_FIELD__ = function bootLegacyField() {
+    document.documentElement.classList.add("legacy-field-active");
+    return bootExperience().catch(error => {
     console.error("BNC field experience failed to initialise.", error);
     document.documentElement.classList.add("scene-unavailable");
 
@@ -683,6 +686,7 @@
       status.textContent = "The field animation could not start in this browser.";
       document.body.appendChild(status);
     }
-    status.hidden = false;
-  });
+      status.hidden = false;
+    });
+  };
 })();
