@@ -12,7 +12,7 @@ export function createSky(sunDir, weatherUniforms) {
       uHumidity: weatherUniforms.uHumidity,
     },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }',
-    fragmentShader: \`
+    fragmentShader: `
       varying vec3 vDir;
       uniform vec3 uSun;
       uniform float uCloudCover;
@@ -42,7 +42,7 @@ export function createSky(sunDir, weatherUniforms) {
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }\`,
+      }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat);
   mesh.scale.setScalar(9000);
