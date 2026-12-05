@@ -2,15 +2,15 @@ import * as THREE from 'three';
 import { Random } from '../utils/seededRandom.js';
 import { fbm2 } from '../utils/noise.js';
 
-const VERT = /* glsl */ \`
+const VERT = /* glsl */ `
 varying vec3 vWorld;
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWorld = wp.xyz;
   gl_Position = projectionMatrix * viewMatrix * wp;
-}\`;
+}`;
 
-const FRAG = /* glsl */ \`
+const FRAG = /* glsl */ `
 uniform float uTime;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
@@ -72,7 +72,7 @@ void main() {
   gl_FragColor = vec4(col, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-}\`;
+}`;
 
 function puffTexture() {
   const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
@@ -130,7 +130,7 @@ function createCumulus(sunDir, hazeColor, windUniforms, weatherUniforms) {
       uCloudCover: weatherUniforms.uCloudCover,
       uSunVisibility: weatherUniforms.uSunVisibility,
     },
-    vertexShader: \`
+    vertexShader: `
       attribute vec3 aOffset; attribute vec2 aSizeShade; uniform vec3 uShift;
       varying vec2 vUv; varying float vShade; varying float vDist;
       void main() {
@@ -142,8 +142,8 @@ function createCumulus(sunDir, hazeColor, windUniforms, weatherUniforms) {
         mv.xy += position.xy * aSizeShade.x;
         gl_Position = projectionMatrix * mv;
         vUv = uv; vShade = aSizeShade.y;
-      }\`,
-    fragmentShader: \`
+      }`,
+    fragmentShader: `
       uniform sampler2D uTex; uniform vec2 uSunScreen; uniform vec3 uHaze;
       uniform float uCloudCover; uniform float uSunVisibility;
       varying vec2 vUv; varying float vShade; varying float vDist;
@@ -158,7 +158,7 @@ function createCumulus(sunDir, hazeColor, windUniforms, weatherUniforms) {
         gl_FragColor = vec4(col, a * (0.68 + 0.24 * uCloudCover));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }\`,
+      }`,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
