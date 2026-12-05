@@ -1,5 +1,5 @@
 // Cache-busted restore build. Network-first navigation prevents stale invoice HTML.
-const VERSION="20261205-restore-1";
+const VERSION="20261205-gyp-pack-1";
 const CACHE="bnc-invoice-"+VERSION;
 const CORE=[
   "./",
