@@ -835,15 +835,55 @@
 }
 
 
-/* Editable net payable amount in the live summary strip. */
+/* Net payable editor — preserves the existing summary card styling. */
 @media screen{
-  .summary-strip .payable-editor{display:flex;align-items:baseline;gap:3px;min-width:0;margin-top:5px;font-variant-numeric:tabular-nums}
-  .summary-strip .payable-editor>span{flex:0 0 auto;font-size:14px;font-weight:800;letter-spacing:-.035em;color:inherit}
-  .summary-strip input#payableMetric{display:block;flex:1 1 auto;width:100%;min-width:0;height:auto;margin:0;padding:0 0 2px;border:0;border-bottom:1px dashed rgba(9,45,78,.28);border-radius:0;outline:0;background:transparent;color:#294632;font:inherit;font-size:15px;font-weight:760;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-  .summary-strip input#payableMetric:focus{border-bottom-color:currentColor;box-shadow:0 1px 0 currentColor}
-  .summary-strip>div:last-child input#payableMetric{color:#fff;border-bottom-color:rgba(255,255,255,.42)}
-  .summary-strip>div:last-child input#payableMetric:focus{border-bottom-color:#fff}
-  .summary-strip input#payableMetric::-webkit-inner-spin-button,.summary-strip input#payableMetric::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-  .summary-strip input#payableMetric{-moz-appearance:textfield;appearance:textfield}
+  .summary-strip .payable-editor{
+    display:flex;
+    align-items:baseline;
+    gap:3px;
+    min-width:0;
+    margin-top:5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .summary-strip .payable-editor>span{
+    flex:0 0 auto;
+    color:inherit;
+    font-size:14px;
+    font-weight:850;
+  }
+  .summary-strip input#payableMetric{
+    display:block;
+    flex:1 1 auto;
+    width:100%;
+    min-width:0;
+    height:auto;
+    margin:0;
+    padding:0 0 3px;
+    border:0;
+    border-bottom:1px dashed rgba(255,255,255,.45);
+    border-radius:0;
+    outline:0;
+    background:transparent;
+    color:#fff;
+    font:inherit;
+    font-size:16px;
+    font-weight:850;
+    letter-spacing:-.035em;
+    font-variant-numeric:tabular-nums;
+    appearance:textfield;
+    -moz-appearance:textfield;
+  }
+  .summary-strip input#payableMetric:focus{
+    border-bottom-color:#fff;
+    box-shadow:0 1px 0 #fff;
+  }
+  .summary-strip input#payableMetric::-webkit-inner-spin-button,
+  .summary-strip input#payableMetric::-webkit-outer-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
 }
-@media(max-width:680px){.summary-strip input#payableMetric{font-size:12px}.summary-strip .payable-editor>span{font-size:12px}}
+@media(max-width:680px){
+  .summary-strip .payable-editor>span{font-size:12px}
+  .summary-strip input#payableMetric{font-size:12px}
+}
