@@ -48,24 +48,27 @@ export function createSoilTextures(anisotropy) {
 }
 
 /** Soil material: two scales of the albedo, tram line ruts / compaction and row mounds shaded in world space. */
-export function createSoilMaterial(tex, { polygonOffset = false } = {}) {
+export function createSoilMaterial(tex, { polygonOffset = false, weatherUniforms = null } = {}) {
   const m = new THREE.MeshStandardMaterial({
     map: tex.map, bumpMap: tex.bump, bumpScale: 4.0, vertexColors: true, roughness: 0.97, metalness: 0,
     polygonOffset, polygonOffsetFactor: 3, polygonOffsetUnits: 3,
   });
-  m.customProgramCacheKey = () => 'soil-v1';
+  m.customProgramCacheKey = () => 'soil-v2-weather-wetness';
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'varying vec3 vSoilPos;\nvoid main() {')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSoilPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.uniforms.uRainIntensity = weatherUniforms ? weatherUniforms.uPrecipitation : { value: 0 };
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'varying vec3 vSoilPos;\nvoid main() {')
+      .replace('void main() {', 'varying vec3 vSoilPos;\nuniform float uRainIntensity;\nvoid main() {')
       .replace('#include <map_fragment>', /* glsl */ `
         vec4 s1 = texture2D(map, vMapUv);
         vec4 s2 = texture2D(map, vMapUv * 0.213 + vec2(0.37, 0.11));
         vec4 s3 = texture2D(map, vMapUv * 3.1 + vec2(0.7, 0.3));
         vec3 soilTex = mix(s1.rgb, s2.rgb, 0.4) * (0.72 + 0.56 * dot(s3.rgb, vec3(0.33)) / max(dot(s1.rgb, vec3(0.33)), 0.02) * 0.5);
         diffuseColor.rgb *= soilTex;
+        // Rain darkens compacted earth and lowers its apparent surface roughness.
+        diffuseColor.rgb *= 1.0 - 0.18 * uRainIntensity;
         {
           float x = vSoilPos.x;
           float ld = abs(mod(x + ${(LANE_SPACING / 2).toFixed(1)}, ${LANE_SPACING.toFixed(1)}) - ${(LANE_SPACING / 2).toFixed(1)});
@@ -78,7 +81,8 @@ export function createSoilMaterial(tex, { polygonOffset = false } = {}) {
           diffuseColor.rgb *= 1.0 - 0.38 * rut * fine;                           // darker, moister wheel ruts
           diffuseColor.rgb *= mix(1.0, mix(0.72, 1.08, rowp), (1.0 - lane) * fine); // furrows vs mounds
         }
-      `);
+      `)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.66, clamp(uRainIntensity * 1.7, 0.0, 0.5));');
   };
   return m;
 }
