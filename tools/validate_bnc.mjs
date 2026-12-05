@@ -37,6 +37,36 @@ must(!catalogue.includes("./invoice/")&&!catalogue.includes("../invoice/")&&!cat
 must(catalogue.includes("© Robiul Rumman Razim"),"catalogue has the requested footer credit");
 must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoice.includes('id="csvBtn"')&&invoice.includes('id="printBtn"'),"invoice editor and export controls exist");
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
+must(invoice.includes('id="payableMetric"')&&invoice.includes('data-field="netPayable"'),"net payable editor uses the shared invoice field pipeline");
+must(app.includes('key==="netPayable"')&&app.includes('renderSummary();renderPreview();saveCurrent();'),"net payable edits update summary, live sheet and local draft through one handler");
+must(app.includes('id="netPayablePreview"')&&app.includes('id="netPayableWordsPreview"'),"live sheet exposes stable net payable and amount-in-words cells");
+must(app.includes('"Net payable",totals.payable.toFixed(2)')&&app.includes('set("L"+net,state.netPayable==null?{formula:"L"+tr+"*(1-L"+cr+"/100)",result:totals.payable}:totals.payable)'),"CSV and XLSX exports use the same net payable calculation");
+const invoiceNumber=value=>{const parsed=Number(value);return Number.isFinite(parsed)&&parsed>0?parsed:0;};
+const handlerStart=app.indexOf("function handleFieldChange(event){");
+const handlerEnd=app.indexOf("\n",handlerStart);
+const fieldHandlerSource=app.slice(handlerStart,handlerEnd);
+must(fieldHandlerSource.includes('key==="netPayable"'),"net payable field handler is available for runtime regression testing");
+const fieldState={netPayable:null,commission:"0",items:[]};
+const fieldCalls=[];
+const fieldHandler=new Function("state","renderSummary","renderPreview","saveCurrent","n",fieldHandlerSource+";return handleFieldChange;")(
+  fieldState,
+  ()=>fieldCalls.push("summary"),
+  ()=>fieldCalls.push("preview"),
+  ()=>fieldCalls.push("save"),
+  invoiceNumber
+);
+fieldHandler({target:{dataset:{field:"netPayable"},value:"48000.50"}});
+must(Number(fieldState.netPayable)===48000.5&&fieldCalls.join(",")==="summary,preview,save","editing net payable stores the amount and refreshes summary, preview and draft");
+fieldCalls.length=0;
+fieldHandler({target:{dataset:{field:"netPayable"},value:""}});
+must(fieldState.netPayable===null&&fieldCalls.join(",")==="summary,preview,save","clearing net payable restores automatic calculation and refreshes all outputs");
+const calcStart=app.indexOf("function calc(){");
+const calcEnd=app.indexOf("\n",calcStart);
+const calcSource=app.slice(calcStart,calcEnd);
+const calcFactory=new Function("state","n",calcSource+";return calc;");
+const payableCalc=calcFactory({...fieldState,items:[{name:"A",pack:"",qty:"2",rate:"5000"}],commission:"10",netPayable:"48000.5"},invoiceNumber);
+must(payableCalc().payable===48000.5,"manual net payable overrides calculated subtotal in the shared export calculation");
+
 must(app.includes("localStorage")&&app.includes("downloadXLSX")&&app.includes("downloadCSV")&&app.includes("window.print()"),"local drafts and export paths exist");
 must((products.match(/\{ code:/g)||[]).length===10,"shared catalogue has 10 products");
 must(specimen.includes("metreAuthored: true")&&specimen.includes("createMustardSiliqueCutaway")&&specimen.includes("createMustardFlowerAnatomy")&&specimen.includes("petalCountPerFlower: 4")&&specimen.includes("sepalCountPerFlower: 4")&&specimen.includes("stamenCountPerFlower: 6")&&specimen.includes("gynoeciumMaterial")&&specimen.includes("nectaryMaterial"),"hero specimen is metre-authored with complete flower and silique anatomy");
