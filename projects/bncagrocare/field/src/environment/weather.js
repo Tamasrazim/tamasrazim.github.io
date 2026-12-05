@@ -13,6 +13,7 @@ export function createWeatherUniforms() {
     uSunVisibility: { value: 0.82 },
     uHumidity: { value: 0.60 },
     uPrecipitation: { value: 0 },
+    uWetness: { value: 0 },
   };
 }
 
@@ -53,7 +54,14 @@ export function updateWeatherUniforms(uniforms, time) {
   uniforms.uCloudCover.value = cloudCover;
   uniforms.uSunVisibility.value = sunVisibility;
   uniforms.uHumidity.value = humidity;
-  uniforms.uPrecipitation.value = precipitation;
+  const wetness = clamp(
+    precipitation * 2.35 + smoothstep(0.58, 0.88, cloudCover) * 0.12 + humidity * 0.025,
+    0,
+    0.82
+  );
 
-  return { cloudCover, overcast, humidity, sunVisibility, precipitation };
+  uniforms.uPrecipitation.value = precipitation;
+  uniforms.uWetness.value = wetness;
+
+  return { cloudCover, overcast, humidity, sunVisibility, precipitation, wetness };
 }

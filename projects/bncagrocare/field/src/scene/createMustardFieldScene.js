@@ -63,7 +63,7 @@ export function createMustardFieldScene(container, options = {}) {
   const trees = createDistantTrees(windUniforms, quality.trees, opts.seed);
   scene.add(trees.group);
 
-  const materials = createPlantMaterials(renderer, windUniforms);
+  const materials = createPlantMaterials(renderer, windUniforms, weatherUniforms);
   const field = createField({ windUniforms, materials, quality, seed: opts.seed, sunDir, plantCount: quality.plantCount });
   scene.add(field.group);
 
@@ -84,8 +84,8 @@ export function createMustardFieldScene(container, options = {}) {
 
   function update(t, dt = 0) {
     time = t;
-    updateWindUniforms(windUniforms, t, opts.windStrength);
-    updateWeatherUniforms(weatherUniforms, t);
+    const weather = updateWeatherUniforms(weatherUniforms, t);
+    updateWindUniforms(windUniforms, t, opts.windStrength, weather);
     if (!poseLocked) {
       if (mode === 'cinematic') cinematic.update(t); else if (orbit) orbit.update();
     }
@@ -131,6 +131,6 @@ export function createMustardFieldScene(container, options = {}) {
       poseLocked = true; camera.position.copy(position); camera.lookAt(target);
     },
     get time() { return time; },
-    stats: field.stats, field, weather: weatherUniforms, rain,
+    stats: field.stats, field, weather: weatherUniforms, wind: windUniforms, rain,
   };
 }

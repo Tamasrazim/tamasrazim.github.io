@@ -24,6 +24,8 @@ The crop uses a deterministic, physically inspired response model rather than a 
 - Aerodynamic load responds non-linearly to wind speed and spatial gust intensity.
 - Travelling gust fronts are evaluated in world space, so nearby plants and the far canopy share the same moving weather pattern without swaying in lockstep.
 - Branches lag and briefly overshoot the main stem; leaves and petals respond to smaller, quicker turbulence.
+- Wet foliage carries extra mass, so rain slightly damps blade flutter and adds a subtle droop.
+- Lower leaves retain the broad, lobed rosette form; leaves higher on the stem become narrower and less divided, matching the non-clasping upper foliage of *B. juncea*.
 - Every response is a function of scene time and fixed procedural plant attributes, so scrubbing or repeating a timestamp remains deterministic.
 
 The implementation lives in `src/animation/wind.js`, `src/shaders/windVertex.glsl` and `src/field/fieldMaterials.js`.
@@ -35,10 +37,16 @@ A slow, seeded weather cycle moves through clearer, broken-cloud and overcast co
 - Shared cloud-cover, sun-visibility and humidity values drive the sky gradient, cloud density, sunlight, ambient fill and horizon fog.
 - Cloud layers and cumulus formations advect in the same prevailing wind direction as the crop.
 - Heavier cloud fronts can produce light, camera-local drizzle.
-- Drizzle darkens the soil slightly and lowers its roughness to suggest damp ground.
+- Drizzle darkens the soil slightly and lowers its roughness to suggest damp ground; leaf, stem and flower surfaces also gain a restrained wet sheen.
+- Cloud fronts and showers increase wind loading and gust strength, while the same wind state advects the clouds and rain.
 - Weather is deterministic for a given scene timestamp and does not require a network request.
 
 Weather state is defined in `src/environment/weather.js`; cloud rendering is in `src/environment/clouds.js`; drizzle is in `src/environment/rain.js`.
+
+## Botanical proportions
+
+- The open flower is represented as four diagonally opposed yellow petals with a pale claw, sepals, six stamens and a central pistil. The petal length is held close to the roughly 8–10 mm range described for *B. juncea*.
+- Developing fruits are narrow, slightly appressed siliquas with shallow seed-chamber swellings and a separate seedless beak. The current procedural range is 26–42 mm for the body plus a 6–10 mm beak, with an approximately 2–3 mm body diameter.
 
 ## Technology
 

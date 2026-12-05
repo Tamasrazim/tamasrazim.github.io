@@ -36,8 +36,10 @@ export function buildRaceme(rng, poly, startFrac, spacing, stage) {
     } else {
       const t = (u - flowerEnd) / (1 - flowerEnd);
       o.kind = 'pod'; o.t = t;
-      o.len = lerp(0.02, 0.058, Math.pow(t, 0.8)) * rng.range(0.85, 1.15);
-      o.radius = lerp(0.0018, 0.0028, t) * rng.range(0.9, 1.1);
+      o.bodyLength = lerp(0.028, 0.040, Math.pow(t, 0.8)) * rng.range(0.95, 1.05);
+      o.beakLength = rng.range(0.006, 0.010);
+      o.seeds = rng.int(12, 18);
+      o.radius = lerp(0.00105, 0.00135, t) * rng.range(0.92, 1.08);
       o.age = clamp(t * rng.range(0.7, 1.1), 0, 1);
       o.ped = rng.range(0.008, 0.016);
     }
@@ -65,7 +67,7 @@ export function emitRaceme(builders, raceme, cfg, H, ao) {
 
     if (o.kind === 'bud') _dir.copy(_r).multiplyScalar(0.4).addScaledVector(_T, 1.0).normalize();
     else if (o.kind === 'flower') _dir.copy(_r).multiplyScalar(0.9).addScaledVector(_T, 0.55).normalize();
-    else _dir.copy(_r).multiplyScalar(0.8).addScaledVector(_T, 0.35).normalize();
+    else _dir.copy(_r).multiplyScalar(0.45).addScaledVector(_T, 0.90).normalize();
 
     const pedMul = cfg.podStride > 1 && o.kind === 'pod' ? 1.0 : 1.0;
     _tip.copy(_P).addScaledVector(_dir, o.ped * pedMul);
@@ -80,7 +82,7 @@ export function emitRaceme(builders, raceme, cfg, H, ao) {
     if (o.kind === 'flower') {
       _ax.copy(_dir).multiplyScalar(0.8).addScaledVector(UP, 0.55).addScaledVector(_T, 0.2).normalize();
       addFlower(builders.flower, {
-        pos: _tip.clone(), axis: _ax.clone(), spin: o.spin, jit: o.jit, size: 0.0165 * o.sizeJ * cfg.sizeMul,
+        pos: _tip.clone(), axis: _ax.clone(), spin: o.spin, jit: o.jit, size: 0.0095 * o.sizeJ * cfg.sizeMul,
         open: o.open, hue: o.hue, ao: aoo, H, ph: o.ph,
       }, cfg.flower);
     } else if (o.kind === 'bud') {
@@ -88,10 +90,10 @@ export function emitRaceme(builders, raceme, cfg, H, ao) {
         continue;
       }
       _ax.copy(_dir).multiplyScalar(0.6).addScaledVector(_T, 0.7).addScaledVector(UP, 0.3).normalize();
-      addBud(builders.flower, { pos: _tip.clone(), axis: _ax.clone(), len: 0.0095 * o.sizeJ, radius: 0.0034 * o.sizeJ, ripe: o.ripe, ao: aoo, H, ph: o.ph }, cfg.bud);
+      addBud(builders.flower, { pos: _tip.clone(), axis: _ax.clone(), len: 0.0065 * o.sizeJ, radius: 0.0025 * o.sizeJ, ripe: o.ripe, ao: aoo, H, ph: o.ph }, cfg.bud);
     } else {
-      const d = _dir.clone().multiplyScalar(0.9).addScaledVector(_T, 0.55).normalize();
-      addPod(builders.stem, { p0: _tip.clone(), dir: d, length: o.len, radius: o.radius * (cfg.podStride > 1 ? 1.35 : 1), age: o.age, bend: 0.55, H, ph: o.ph }, cfg.pod);
+      const d = _dir.clone().multiplyScalar(0.92).addScaledVector(_T, 0.38).normalize();
+      addPod(builders.stem, { p0: _tip.clone(), dir: d, bodyLength: o.bodyLength, beakLength: o.beakLength, seeds: o.seeds, radius: o.radius * (cfg.podStride > 1 ? 1.35 : 1), age: o.age, bend: 0.32, H, ph: o.ph }, cfg.pod);
     }
   }
 }

@@ -86,17 +86,17 @@ function makeLeafSpec(rng, origin, yaw, type, u, H) {
     veinN: rng.int(7, 9),
   };
   if (type === 'basal') {
-    const L = rng.range(0.32, 0.48);
+    const L = rng.range(0.24, 0.36);
     return { ...base, length: L, width: L * rng.range(0.4, 0.52), skew: rng.range(1.15, 1.45), sharp: rng.range(0.65, 0.9),
-      pitch0: rng.range(0.1, 0.75), curl: rng.range(0.6, 1.3), lobeCount: rng.range(2.6, 3.7), lobeDepth: rng.range(0.4, 0.62),
+      pitch0: rng.range(0.1, 0.75), curl: rng.range(0.6, 1.3), lobeCount: rng.range(2.1, 2.8), lobeDepth: rng.range(0.38, 0.56),
       teeth: 0.08, teethN: 22, petiole: rng.range(0.24, 0.34), fold: rng.range(0.1, 0.32), quilt: L * rng.range(0.008, 0.016),
       senescence: rng.chance(0.4) ? rng.range(0.25, 0.75) : 0, ao: 0.74, flutter: 0.7, wave: base.wave * 1.3 };
   }
   if (type === 'stem') {
-    const L = lerp(0.31, 0.09, Math.pow(u, 0.9)) * rng.range(0.85, 1.1);
-    return { ...base, length: L, width: L * lerp(0.42, 0.26, u), skew: lerp(1.25, 1.0, u), sharp: lerp(0.8, 1.0, u),
-      pitch0: lerp(0.8, 1.05, u) + rng.range(-0.1, 0.1), curl: lerp(0.95, 0.45, u), lobeCount: 2.4, lobeDepth: lerp(0.34, 0.0, u * 1.2),
-      teeth: lerp(0.08, 0.16, u), teethN: 18, petiole: lerp(0.2, 0.0, u * 1.4), fold: rng.range(0.15, 0.4), quilt: L * rng.range(0.006, 0.012),
+    const L = lerp(0.26, 0.055, Math.pow(u, 0.88)) * rng.range(0.85, 1.1);
+    return { ...base, length: L, width: L * lerp(0.39, 0.19, u), skew: lerp(1.22, 1.0, u), sharp: lerp(0.82, 1.0, u),
+      pitch0: lerp(0.8, 1.05, u) + rng.range(-0.1, 0.1), curl: lerp(0.88, 0.38, u), lobeCount: 2.25, lobeDepth: lerp(0.28, 0.0, u * 1.2),
+      teeth: lerp(0.09, 0.045, u), teethN: 16, petiole: lerp(0.17, 0.015, u * 1.4), fold: rng.range(0.15, 0.4), quilt: L * rng.range(0.006, 0.012),
       senescence: 0, ao: lerp(0.7, 0.9, u), flutter: 0.9 };
   }
   const L = rng.range(0.055, 0.115) * u;

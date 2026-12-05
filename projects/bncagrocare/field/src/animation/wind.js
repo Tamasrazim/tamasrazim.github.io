@@ -17,6 +17,7 @@ export function createWindUniforms() {
     uWindSpeed: { value: 0.82 },
     uWindStrength: { value: 1 },
     uGust: { value: 0.42 },
+    uWetness: { value: 0 },
     uSunDirView: { value: new THREE.Vector3(0, 1, 0) },
     uSunColor: { value: new THREE.Color(1, 0.9, 0.75) },
   };
@@ -26,7 +27,7 @@ export function createWindUniforms() {
  * A slow, deterministic synoptic wind with local gust fronts.
  * Speed and direction are shared by the crop, canopy and cloud advection.
  */
-export function updateWindUniforms(u, time, strength = 1) {
+export function updateWindUniforms(u, time, strength = 1, weather = null) {
   const angle =
     0.82 +
     0.052 * Math.sin(time * 0.008 + 0.4) +
@@ -43,8 +44,12 @@ export function updateWindUniforms(u, time, strength = 1) {
     0.095 * Math.sin(time * 0.047 + 2.1) +
     0.045 * Math.sin(time * 0.017 + 4.0);
 
-  u.uWindSpeed.value = THREE.MathUtils.clamp(synoptic, 0.58, 1.12);
-  u.uGust.value = THREE.MathUtils.clamp(gustEnvelope, 0.16, 0.78);
+  const stormLoad = weather
+    ? THREE.MathUtils.clamp(weather.overcast * 0.38 + weather.precipitation * 1.15, 0, 0.82)
+    : 0;
+  u.uWindSpeed.value = THREE.MathUtils.clamp(synoptic * (1 + stormLoad * 0.22), 0.58, 1.30);
+  u.uGust.value = THREE.MathUtils.clamp(gustEnvelope + stormLoad * 0.18, 0.16, 0.92);
+  u.uWetness.value = weather?.wetness ?? 0;
   u.uWindStrength.value = strength;
   u.uTime.value = time;
 }
@@ -60,6 +65,7 @@ export function patchWindMaterial(material, uniforms, { amp = 0.2, translucency 
       uWindSpeed: uniforms.uWindSpeed,
       uWindStrength: uniforms.uWindStrength,
       uGust: uniforms.uGust,
+      uWetness: uniforms.uWetness,
     });
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', '#define WIND_AMP ' + amp.toFixed(4) + '\n' + VERT.pars + '\nvoid main() {')

@@ -63,7 +63,23 @@ function makeLeafTextures(anisotropy) {
   return { map: tex(albedo, true), bump: tex(bump, false) };
 }
 
-export function createPlantMaterials(renderer, windUniforms) {
+function patchWeatherWetness(material, weatherUniforms, targetRoughness, response) {
+  if (!weatherUniforms?.uWetness) return material;
+  const compileWind = material.onBeforeCompile;
+  const cacheKey = material.customProgramCacheKey;
+  material.customProgramCacheKey = () => `${cacheKey()}-wet-surface-${targetRoughness}`;
+  material.onBeforeCompile = (shader) => {
+    compileWind(shader);
+    shader.uniforms.uPlantWetness = weatherUniforms.uWetness;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform float uPlantWetness;\nvoid main() {')
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat cropWetness = clamp(uPlantWetness, 0.0, 1.0);\nroughnessFactor = mix(roughnessFactor, ${targetRoughness.toFixed(2)}, cropWetness * ${response.toFixed(2)});\ndiffuseColor.rgb *= 1.0 - cropWetness * 0.035;`);
+  };
+  material.needsUpdate = true;
+  return material;
+}
+
+export function createPlantMaterials(renderer, windUniforms, weatherUniforms = null) {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const leafTex = makeLeafTextures(aniso);
 
@@ -72,12 +88,15 @@ export function createPlantMaterials(renderer, windUniforms) {
     roughness: 0.6, metalness: 0, side: THREE.DoubleSide,
   });
   patchWindMaterial(leaf, windUniforms, { amp: 0.2, translucency: 0.85 });
+  patchWeatherWetness(leaf, weatherUniforms, 0.26, 0.62);
 
   const stem = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide });
   patchWindMaterial(stem, windUniforms, { amp: 0.2, translucency: 0.25 });
+  patchWeatherWetness(stem, weatherUniforms, 0.30, 0.48);
 
   const flower = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide });
   patchWindMaterial(flower, windUniforms, { amp: 0.2, translucency: 0.55 });
+  patchWeatherWetness(flower, weatherUniforms, 0.28, 0.55);
 
   const depth = createWindDepthMaterial(windUniforms, 0.2);
   const dispose = () => { leaf.dispose(); stem.dispose(); flower.dispose(); depth.dispose(); leafTex.map.dispose(); leafTex.bump.dispose(); };

@@ -4,6 +4,7 @@ uniform vec2 uWindDir;
 uniform float uWindSpeed;
 uniform float uWindStrength;
 uniform float uGust;
+uniform float uWetness;
 attribute vec4 aWind;   // x: height weight, y: blade flutter, z: organ phase, w: branchiness
 attribute vec4 aInst;   // x: plant phase, y: plant wind strength
 
@@ -136,7 +137,8 @@ vec3 mustardWindOffset(vec3 lp) {
     lp.x * 19.0 + lp.z * 17.0 + phase * 0.17;
   float flutter = dampedResponse(flutterPhase, flutterHz, 6.0, 0.88);
   float torsion = dampedResponse(flutterPhase * 0.71 + 1.3, flutterHz * 0.71, 5.2, 0.92);
-  float flutterAmp = (0.0018 + 0.0046 * aerodynamicLoad) * WIND_AMP * 5.0 * plantStrength;
+  float wetMass = 1.0 - 0.38 * uWetness;
+  float flutterAmp = (0.0018 + 0.0046 * aerodynamicLoad) * wetMass * WIND_AMP * 5.0 * plantStrength;
   off += (
     W * flutter +
     P * 0.58 * torsion +
@@ -144,6 +146,8 @@ vec3 mustardWindOffset(vec3 lp) {
   ) * aWind.y * flutterAmp;
 
   // Small vertical compensation preserves approximate stem arc length under lateral bending.
+  // Wet leaf blades gain mass, hang fractionally lower and flutter less in rain.
+  off.y -= aWind.y * uWetness * height * 0.0014;
   off.y -= dot(off.xz, off.xz) * 0.48;
 
   off *= scale;
