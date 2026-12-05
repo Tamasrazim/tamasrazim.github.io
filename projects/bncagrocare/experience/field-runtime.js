@@ -33,7 +33,7 @@ function sampleCamera(progress) {
 
 async function boot() {
   // The Vite-built module bundles Three.js and inlines the field's GLSL ?raw imports.
-  const { THREE, createMustardFieldScene } = await import("../field/bnc-mustard-field-engine.js");
+  const { THREE, createMustardFieldScene } = await import("../field/bnc-mustard-field-engine.js?v=20261205-wind01");
   const field = createMustardFieldScene(mount, {
     quality: "high",
     plantCount: 24000,
