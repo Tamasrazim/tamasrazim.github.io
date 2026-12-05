@@ -1,4 +1,4 @@
-// What this does: Exercises Net Payable editing in a real Chromium page, including the live sheet and CSV export.
+// What this does: Exercises the real invoice editor in Chromium from line-item edits through manual Net Payable, preview, persistence and CSV export.
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
@@ -33,48 +33,25 @@ try{
   page.on("pageerror",error=>pageErrors.push(error.message));
   await page.route("**/cdn.jsdelivr.net/**",route=>route.fulfill({status:200,contentType:"application/javascript",body:""}));
   await page.route("**/projects/bncagrocare/assets/botanical-motion.js*",route=>route.fulfill({status:200,contentType:"application/javascript",body:""}));
-  await page.addInitScript(()=>{
-    const nativeAdd=EventTarget.prototype.addEventListener;
-    EventTarget.prototype.addEventListener=function(type,listener,options){
-      if(this instanceof HTMLInputElement&&this.id==="payableMetric"){
-        window.__fieldListeners=window.__fieldListeners||[];
-        window.__fieldListeners.push({type,name:listener&&listener.name||typeof listener});
-      }
-      return nativeAdd.call(this,type,listener,options);
-    };
-  });
   await page.goto("http://127.0.0.1:4173/projects/bncagrocare/invoice/",{waitUntil:"load"});
   const payable=page.locator("#payableMetric");
   await payable.waitFor({state:"visible"});
-  assert(await payable.getAttribute("type")==="text","Net Payable is a text editor with decimal keyboard support");
+  assert(await payable.getAttribute("type")==="text","Net Payable is a decimal text editor");
+  assert((await page.locator("#status").textContent()).includes("Local draft ready"),"invoice boot completes and reports ready");
 
-  await page.evaluate(()=>{
-    window.__payableEvents=[];
-    document.addEventListener("input",event=>{if(event.target&&event.target.id==="payableMetric")window.__payableEvents.push({type:"input",value:event.target.value});},true);
-    document.addEventListener("change",event=>{if(event.target&&event.target.id==="payableMetric")window.__payableEvents.push({type:"change",value:event.target.value});},true);
-  });
+  await page.locator('[data-row="0"] [data-item="qty"]').fill("2");
+  await page.locator('[data-row="0"] [data-item="rate"]').fill("5000");
+  assert((await page.locator("#subtotalMetric").textContent()).includes("10,000.00"),"line-item input events recalculate the subtotal");
+
   await payable.fill("48000.50");
-  const payableDebug=await page.evaluate(errors=>({
-    input:{value:document.querySelector("#payableMetric")?.value,type:document.querySelector("#payableMetric")?.type,active:document.activeElement?.id},
-    preview:document.querySelector("#netPayablePreview")?.textContent,
-    words:document.querySelector("#netPayableWordsPreview")?.textContent,
-    saved:localStorage.getItem("bnc-agrocare-invoice-current-v2"),
-    status:document.querySelector("#status")?.textContent,
-    events:window.__payableEvents,
-    scripts:Array.from(document.scripts).map(script=>script.src).filter(Boolean),
-    readyState:document.readyState,
-    pageErrors:errors,
-    fieldListeners:window.__fieldListeners||[]
-  }),pageErrors);
-  console.log("PAYABLE DEBUG",JSON.stringify(payableDebug));
-  assert((payableDebug.preview||"").includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
-  assert((await page.locator("#netPayableWordsPreview").textContent()).includes("Forty Eight Thousand One Taka Only"),"typing a manual amount updates the live amount-in-words cell");
+  assert((await page.locator("#netPayablePreview").textContent()).includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
+  assert((await page.locator("#netPayableWordsPreview").textContent()).includes("Forty Eight Thousand One Taka Only"),"typing a manual amount updates amount-in-words immediately");
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("bnc-agrocare-invoice-current-v2")||"null"));
-  assert(Number(saved?.netPayable)===48000.5,"the edited amount is persisted to the current local draft");
+  assert(Number(saved?.netPayable)===48000.5&&saved?.items?.[0]?.qty==="2"&&saved?.items?.[0]?.rate==="5000","manual payable and line items persist to the current draft");
 
   await payable.fill("");
-  assert((await page.locator("#netPayablePreview").textContent()).includes("0.00"),"clearing the editor restores the calculated invoice total");
-  assert((await page.locator("#netPayableWordsPreview").textContent()).includes("Zero Taka Only"),"clearing the editor restores calculated amount-in-words");
+  assert((await page.locator("#netPayablePreview").textContent()).includes("10,000.00"),"clearing Net Payable restores the calculated total");
+  assert((await page.locator("#netPayableWordsPreview").textContent()).includes("Ten Thousand Taka Only"),"clearing Net Payable restores calculated amount-in-words");
 
   await payable.fill("48000.50");
   const downloadPromise=page.waitForEvent("download");
@@ -83,7 +60,7 @@ try{
   const downloadPath=await download.path();
   assert(!!downloadPath,"CSV export produces a downloadable file");
   const csv=fs.readFileSync(downloadPath,"utf8");
-  assert(csv.includes("48000.50")&&csv.includes("Forty Eight Thousand One Taka Only"),"CSV export contains the same manual Net Payable value and words");
+  assert(csv.includes("48000.50")&&csv.includes("Forty Eight Thousand One Taka Only"),"CSV export contains the manual amount and matching words");
   assert(pageErrors.length===0,"invoice page runs without JavaScript errors");
   await context.close();
 }catch(error){

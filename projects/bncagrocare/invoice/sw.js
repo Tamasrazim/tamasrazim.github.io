@@ -1,6 +1,6 @@
 // What this does: Caches the invoice workspace shell, shared product data and local brand asset for offline editing.
-const CACHE="bnc-invoice-v21";
-const CORE=["./","./index.html","./css/app.css?v=20261205-07","./js/app.js?v=20261205-11","./manifest.webmanifest","./icons/icon.svg","../reference/products.js","../FB_IMG_1789811599210.jpg","../assets/botanical-motion.js"];
+const CACHE="bnc-invoice-v22";
+const CORE=["./","./index.html","./css/app.css?v=20261205-07","./js/app.js?v=20261205-12","./manifest.webmanifest","./icons/icon.svg","../reference/products.js","../FB_IMG_1789811599210.jpg","../assets/botanical-motion.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("bnc-invoice-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{if(event.request.method!=="GET")return;const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request).then(response=>{if(response.ok)caches.open(CACHE).then(cache=>cache.put(event.request,response.clone()));return response;}).catch(()=>caches.match("./index.html"))));});

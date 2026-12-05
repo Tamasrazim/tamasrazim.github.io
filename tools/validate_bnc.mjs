@@ -39,6 +39,7 @@ must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoi
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
 must(invoice.includes('id="payableMetric"')&&invoice.includes('type="text"')&&invoice.includes('inputmode="decimal"')&&!invoice.includes('data-field="netPayable"'),"net payable uses a dedicated decimal text editor");
 must(app.includes("function handleNetPayableInput(event)")&&app.includes("function updateNetPayablePreview(totals)")&&app.includes("updateNetPayablePreview(totals);"),"net payable uses a dedicated input handler and direct live-sheet cell updates");
+must(app.includes('renderHistory();$$("[data-field]").forEach(function(input){')&&!app.includes('renderHistory();$("[data-field]").forEach(function(input){'),"invoice boot wires every data-field input through the collection selector");
 must(app.includes('id="netPayablePreview"')&&app.includes('id="netPayableWordsPreview"'),"live sheet exposes stable net payable and amount-in-words cells");
 must(app.includes('"Net payable",totals.payable.toFixed(2)')&&app.includes('set("L"+net,state.netPayable==null?{formula:"L"+tr+"*(1-L"+cr+"/100)",result:totals.payable}:totals.payable)'),"CSV and XLSX exports use the same net payable calculation");
 const invoiceNumber=value=>{const parsed=Number(value);return Number.isFinite(parsed)&&parsed>0?parsed:0;};
