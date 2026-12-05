@@ -38,8 +38,24 @@ try{
   await payable.waitFor({state:"visible"});
   assert(await payable.getAttribute("type")==="text","Net Payable is a text editor with decimal keyboard support");
 
+  await page.evaluate(()=>{
+    window.__payableEvents=[];
+    document.addEventListener("input",event=>{if(event.target&&event.target.id==="payableMetric")window.__payableEvents.push({type:"input",value:event.target.value});},true);
+    document.addEventListener("change",event=>{if(event.target&&event.target.id==="payableMetric")window.__payableEvents.push({type:"change",value:event.target.value});},true);
+  });
   await payable.fill("48000.50");
-  assert((await page.locator("#netPayablePreview").textContent()).includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
+  const payableDebug=await page.evaluate(()=>({
+    input:{value:document.querySelector("#payableMetric")?.value,type:document.querySelector("#payableMetric")?.type,active:document.activeElement?.id},
+    preview:document.querySelector("#netPayablePreview")?.textContent,
+    words:document.querySelector("#netPayableWordsPreview")?.textContent,
+    saved:localStorage.getItem("bnc-agrocare-invoice-current-v2"),
+    status:document.querySelector("#status")?.textContent,
+    events:window.__payableEvents,
+    scripts:Array.from(document.scripts).map(script=>script.src).filter(Boolean),
+    readyState:document.readyState
+  }));
+  console.log("PAYABLE DEBUG",JSON.stringify(payableDebug));
+  assert((payableDebug.preview||"").includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
   assert((await page.locator("#netPayableWordsPreview").textContent()).includes("Forty Eight Thousand One Taka Only"),"typing a manual amount updates the live amount-in-words cell");
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("bnc-agrocare-invoice-current-v2")||"null"));
   assert(Number(saved?.netPayable)===48000.5,"the edited amount is persisted to the current local draft");
