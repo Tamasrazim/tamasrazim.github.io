@@ -52,7 +52,8 @@ try{
     status:document.querySelector("#status")?.textContent,
     events:window.__payableEvents,
     scripts:Array.from(document.scripts).map(script=>script.src).filter(Boolean),
-    readyState:document.readyState
+    readyState:document.readyState,
+    pageErrors
   }));
   console.log("PAYABLE DEBUG",JSON.stringify(payableDebug));
   assert((payableDebug.preview||"").includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
