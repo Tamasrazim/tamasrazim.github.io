@@ -8,6 +8,8 @@ import { observeResize } from '../core/resize.js';
 import { AnimationLoop } from '../core/animation.js';
 import { CinematicCamera } from '../animation/cameraMotion.js';
 import { createWindUniforms, updateWindUniforms } from '../animation/wind.js';
+import { createWeatherUniforms, updateWeatherUniforms } from '../environment/weather.js';
+import { createRain } from '../environment/rain.js';
 import { createPlantMaterials } from '../plants/plantMaterials.js';
 import { createSky } from '../environment/sky.js';
 import { createClouds } from '../environment/clouds.js';
@@ -35,21 +37,22 @@ export function createMustardFieldScene(container, options = {}) {
   const scene = new THREE.Scene();
   const camera = createCamera(width / height);
   const windUniforms = createWindUniforms();
+  const weatherUniforms = createWeatherUniforms();
   const sunDir = sunDirection(-52, 32);
 
-  const lighting = createLighting(scene, renderer, quality, windUniforms, sunDir);
-  const sky = createSky(sunDir);
+  const lighting = createLighting(scene, renderer, quality, windUniforms, sunDir, weatherUniforms);
+  const sky = createSky(sunDir, weatherUniforms);
   scene.add(sky.mesh);
-  const atmosphere = createAtmosphere(scene, opts.hazeColor);
+  const atmosphere = createAtmosphere(scene, opts.hazeColor, 0.00135, weatherUniforms);
   scene.add(atmosphere.mesh);
-  const clouds = createClouds(sunDir, lighting.sunColor, quality.cloudLayers, opts.hazeColor);
+  const clouds = createClouds(sunDir, lighting.sunColor, quality.cloudLayers, opts.hazeColor, windUniforms, weatherUniforms);
   scene.add(clouds.group);
 
   // ground
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const soilTex = createSoilTextures(aniso);
-  const soilMat = createSoilMaterial(soilTex);
-  const soilMatBack = createSoilMaterial(soilTex, { polygonOffset: true });
+  const soilMat = createSoilMaterial(soilTex, { weatherUniforms });
+  const soilMatBack = createSoilMaterial(soilTex, { polygonOffset: true, weatherUniforms });
   const farMat = createFarGroundMaterial();
   const ground = new THREE.Group(); ground.name = 'ground';
   ground.add(createNearSoil(soilMat, quality.soilCell), createMidGround(soilMatBack), createFarGround(farMat));
@@ -63,6 +66,9 @@ export function createMustardFieldScene(container, options = {}) {
   const materials = createPlantMaterials(renderer, windUniforms);
   const field = createField({ windUniforms, materials, quality, seed: opts.seed, sunDir, plantCount: quality.plantCount });
   scene.add(field.group);
+
+  const rain = createRain(weatherUniforms, windUniforms);
+  scene.add(rain.group);
 
   // camera control
   const cinematic = new CinematicCamera(camera, opts.cinematicDuration);
@@ -79,13 +85,18 @@ export function createMustardFieldScene(container, options = {}) {
   function update(t, dt = 0) {
     time = t;
     updateWindUniforms(windUniforms, t, opts.windStrength);
+    updateWeatherUniforms(weatherUniforms, t);
     if (!poseLocked) {
       if (mode === 'cinematic') cinematic.update(t); else if (orbit) orbit.update();
     }
     camera.updateMatrixWorld();
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     lighting.update(camera);
-    sky.follow(camera); atmosphere.follow(camera); clouds.update(t, camera);
+    sky.follow(camera);
+    atmosphere.follow(camera);
+    atmosphere.update();
+    clouds.update(t, camera);
+    rain.update(t, camera);
     field.update(camera);
   }
   const render = () => renderer.render(scene, camera);
@@ -103,7 +114,7 @@ export function createMustardFieldScene(container, options = {}) {
     loop.stop(); stopObserving();
     orbit?.dispose();
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-    [lighting, sky, atmosphere, clouds, groundCover, trees, field, materials].forEach((x) => x.dispose?.());
+    [lighting, sky, atmosphere, clouds, groundCover, trees, field, materials, rain].forEach((x) => x.dispose?.());
     [soilMat, soilMatBack, farMat, soilTex.map, soilTex.bump].forEach((x) => x.dispose());
     scene.environment?.dispose?.();
     renderer.dispose();
@@ -120,6 +131,6 @@ export function createMustardFieldScene(container, options = {}) {
       poseLocked = true; camera.position.copy(position); camera.lookAt(target);
     },
     get time() { return time; },
-    stats: field.stats, field,
+    stats: field.stats, field, weather: weatherUniforms, rain,
   };
 }
