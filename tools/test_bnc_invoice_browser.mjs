@@ -33,6 +33,16 @@ try{
   page.on("pageerror",error=>pageErrors.push(error.message));
   await page.route("**/cdn.jsdelivr.net/**",route=>route.fulfill({status:200,contentType:"application/javascript",body:""}));
   await page.route("**/projects/bncagrocare/assets/botanical-motion.js*",route=>route.fulfill({status:200,contentType:"application/javascript",body:""}));
+  await page.addInitScript(()=>{
+    const nativeAdd=EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener=function(type,listener,options){
+      if(this instanceof HTMLInputElement&&this.id==="payableMetric"){
+        window.__fieldListeners=window.__fieldListeners||[];
+        window.__fieldListeners.push({type,name:listener&&listener.name||typeof listener});
+      }
+      return nativeAdd.call(this,type,listener,options);
+    };
+  });
   await page.goto("http://127.0.0.1:4173/projects/bncagrocare/invoice/",{waitUntil:"load"});
   const payable=page.locator("#payableMetric");
   await payable.waitFor({state:"visible"});
@@ -44,7 +54,7 @@ try{
     document.addEventListener("change",event=>{if(event.target&&event.target.id==="payableMetric")window.__payableEvents.push({type:"change",value:event.target.value});},true);
   });
   await payable.fill("48000.50");
-  const payableDebug=await page.evaluate(()=>({
+  const payableDebug=await page.evaluate(errors=>({
     input:{value:document.querySelector("#payableMetric")?.value,type:document.querySelector("#payableMetric")?.type,active:document.activeElement?.id},
     preview:document.querySelector("#netPayablePreview")?.textContent,
     words:document.querySelector("#netPayableWordsPreview")?.textContent,
@@ -53,8 +63,9 @@ try{
     events:window.__payableEvents,
     scripts:Array.from(document.scripts).map(script=>script.src).filter(Boolean),
     readyState:document.readyState,
-    pageErrors
-  }));
+    pageErrors:errors,
+    fieldListeners:window.__fieldListeners||[]
+  }),pageErrors);
   console.log("PAYABLE DEBUG",JSON.stringify(payableDebug));
   assert((payableDebug.preview||"").includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
   assert((await page.locator("#netPayableWordsPreview").textContent()).includes("Forty Eight Thousand One Taka Only"),"typing a manual amount updates the live amount-in-words cell");
