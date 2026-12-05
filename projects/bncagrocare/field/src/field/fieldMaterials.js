@@ -15,6 +15,8 @@ const GLSL_COMMON = /* glsl */ `
 varying vec3 vCanopyPos;
 uniform float uTime;
 uniform vec2 uWindDir;
+uniform float uWindSpeed;
+uniform float uGust;
 uniform vec2 uFocus;
 uniform float uInner;
 float cHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
