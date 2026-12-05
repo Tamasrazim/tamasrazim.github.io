@@ -60,7 +60,7 @@
   
   function render(){var q=String(search.value||"").trim().toLowerCase();var found=products.filter(function(p){return (p.code+" "+p.name+" "+p.packs.join(" ")).toLowerCase().indexOf(q)!==-1;});count.textContent=found.length+" PRODUCT"+(found.length===1?"":"S");if(!found.length){host.innerHTML='<div class="empty"><strong>No matching product</strong><br>Try another name, code or pack format.</div>';return;}host.innerHTML=found.map(function(p){var packs=p.packs.map(function(pack){return '<span class="pack">'+esc(pack)+'</span>';}).join("");return '<article class="product"><div class="product-head"><span class="code">PRODUCT / '+esc(p.code)+'</span><span class="pack-count">'+p.packs.length+' PACK FORMAT'+(p.packs.length===1?"":"S")+'</span></div><h2>'+esc(p.name)+'</h2><div class="pack-label">Available pack formats · select to use</div><div class="packs">'+packs+'</div><div class="product-actions"><a class="action" href="mailto:bncagrocare@gmail.com?subject='+encodeURIComponent("Product enquiry: "+p.name)+'&body='+encodeURIComponent("Hello BNC AgroCare,\n\nPlease share current details for "+p.name+".\n\nThank you.")+'">Ask about product</a></div></article>';}).join("");}
   search.addEventListener("input",render);render();
-  if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=3").catch(function(){});}
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js?v=4",{updateViaCache:"none"}).catch(function(){});}
 })();
 </script><script defer src="../assets/botanical-motion.js?v=1.0.0"></script>
 </body></html>
