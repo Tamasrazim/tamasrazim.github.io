@@ -11,7 +11,7 @@ function buildEnvironment(renderer, sunDir) {
     side: THREE.BackSide,
     uniforms: { uSun: { value: sunDir.clone() } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: \`varying vec3 vD; uniform vec3 uSun;
+    fragmentShader: `varying vec3 vD; uniform vec3 uSun;
       void main(){
         vec3 d = normalize(vD);
         vec3 zenith = vec3(0.10, 0.24, 0.62), horizon = vec3(0.62, 0.72, 0.84), ground = vec3(0.22, 0.20, 0.09);
@@ -19,7 +19,7 @@ function buildEnvironment(renderer, sunDir) {
         vec3 col = d.y >= 0.0 ? sky : mix(horizon * 0.5, ground, smoothstep(0.0, 0.5, -d.y));
         col += vec3(1.0, 0.82, 0.55) * 0.35 * pow(max(dot(d, uSun), 0.0), 6.0);
         gl_FragColor = vec4(col, 1.0);
-      }\`,
+      }`,
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), mat));
   const pm = new THREE.PMREMGenerator(renderer);
