@@ -3,7 +3,7 @@ uniform float uTime;
 uniform vec2 uWindDir;
 uniform float uWindStrength;
 uniform float uGust;
-attribute vec4 aWind;   // x: height weight, y: flutter weight, z: organ phase, w: branchiness
+attribute vec4 aWind;   // x: height weight, y: blade flutter, z: organ phase, w: branchiness
 attribute vec4 aInst;   // x: plant phase, y: plant wind strength
 
 float wHash(vec2 p) {
@@ -11,59 +11,110 @@ float wHash(vec2 p) {
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
 }
+
 float wNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x),
-             mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x), f.y);
+  return mix(
+    mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x),
+    mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
 }
 
-// Returns the wind displacement in the instance's local frame.
+// Returns a wind displacement in the instance's local frame.
+// The response approximates a flexible, root-fixed stem with damped organ motion.
 vec3 mustardWindOffset(vec3 lp) {
   mat4 im = mat4(1.0);
   #ifdef USE_INSTANCING
     im = instanceMatrix;
   #endif
-  float s2 = max(dot(im[0].xyz, im[0].xyz), 1e-6);
-  float s = sqrt(s2);
-  vec3 basePos = im[3].xyz;
-  vec2 d2 = normalize(uWindDir);
-  vec2 pr = vec2(-d2.y, d2.x);
-  float along = dot(basePos.xz, d2);
-  float across = dot(basePos.xz, pr);
-  float ph = aInst.x;
-  float h = aWind.x;
-  float h2 = h * h;
+
+  float scale2 = max(dot(im[0].xyz, im[0].xyz), 1e-6);
+  float scale = sqrt(scale2);
+  vec3 plantOrigin = im[3].xyz;
+
+  vec2 windDir = normalize(uWindDir);
+  vec2 crossDir = vec2(-windDir.y, windDir.x);
+  float along = dot(plantOrigin.xz, windDir);
+  float across = dot(plantOrigin.xz, crossDir);
+
+  float phase = aInst.x;
+  float plantStrength = max(0.0, aInst.y) * uWindStrength;
+  float height = clamp(aWind.x, 0.0, 1.0);
+  // Cantilever-beam deflection under distributed loading: pinned at the soil,
+  // with most of the visible displacement concentrated toward the upper stem.
+  float bendProfile = height * height * (6.0 - 4.0 * height + height * height) / 3.0;
   float t = uTime;
 
-  // slow rolling swell + travelling gust patches (different across the field)
-  float swell = 0.5 + 0.5 * sin(along * 0.13 - t * 1.35 + 1.6 * sin(across * 0.045 + t * 0.11));
-  float g = wNoise(vec2(along * 0.05 - t * 1.1, across * 0.07 + t * 0.06));
-  float gust = smoothstep(0.38, 0.82, g);
-  float amp = (0.32 + 0.30 * swell + 0.75 * gust + 0.55 * uGust) * uWindStrength * aInst.y;
+  // Advected gust patches move across the field instead of appearing everywhere
+  // at once. The previous sample gives stems a small, deterministic response lag.
+  float patchNow = wNoise(vec2(
+    along * 0.026 - t * 0.13,
+    across * 0.038 + t * 0.022
+  ));
+  float patchBefore = wNoise(vec2(
+    along * 0.026 - (t - 0.42) * 0.13,
+    across * 0.038 + (t - 0.42) * 0.022
+  ));
+  float gustNow = smoothstep(0.55, 0.82, patchNow);
+  float gustBefore = smoothstep(0.55, 0.82, patchBefore);
+  float gustFront = mix(gustBefore, gustNow, 0.38);
 
-  vec3 W = vec3(d2.x, 0.0, d2.y);
-  vec3 P = vec3(pr.x, 0.0, pr.y);
+  // Broad crop waves travel with the prevailing wind; smaller pulses remain local.
+  float swell = 0.5 + 0.5 * sin(
+    along * 0.075 - t * 0.46 +
+    1.15 * sin(across * 0.026 + t * 0.06)
+  );
+  float load = clamp(
+    0.28 + 0.21 * uGust + 0.20 * swell + 0.42 * gustFront,
+    0.16,
+    1.18
+  );
 
-  // 1. plant scale lean (grows with height squared -> flexible stem)
-  vec3 off = W * (amp * h2 * WIND_AMP);
-  // 2. plant scale oscillation, every plant on its own phase
-  float sw1 = sin(t * (1.55 + 0.5 * gust) + ph + along * 0.35);
-  float sw2 = sin(t * (1.15 + 0.4 * gust) + ph * 1.37 + 1.1 + across * 0.3);
-  off += (W * sw1 * 0.55 + P * sw2) * (0.010 + 0.030 * amp) * h2 * WIND_AMP * 5.0;
-  // 3. branch level secondary motion, delayed by the organ phase
-  float bp = aWind.z;
-  float b1 = sin(t * 2.3 + ph + bp);
-  float b2 = sin(t * 1.7 + bp * 1.3 + ph + 0.8);
-  off += (W * b1 * 0.7 + P * b2 + vec3(0.0, 0.25 * sin(t * 2.9 + bp + ph), 0.0)) * aWind.w * h * (0.008 + 0.022 * amp) * WIND_AMP * 5.0;
-  // 4. leaf / petal flutter
-  float ff = t * (8.5 + 5.0 * gust) + bp * 3.7 + lp.x * 43.0 + lp.z * 37.0;
-  off += (W * sin(ff) + P * 0.6 * sin(ff * 0.77 + 1.3) + vec3(0.0, 0.6 * sin(ff * 1.31 + 1.0), 0.0)) * aWind.y * (0.0035 + 0.011 * amp) * WIND_AMP * 5.0;
-  // keep the arc length roughly constant: bending pulls the tip down
-  off.y -= dot(off.xz, off.xz) * 1.6;
-  off *= s;
+  vec3 W = vec3(windDir.x, 0.0, windDir.y);
+  vec3 P = vec3(crossDir.x, 0.0, crossDir.y);
+
+  // Main stem: a steady aerodynamic lean with a slower, slightly lagged sway.
+  float stemWaveA = sin(t * 0.78 - along * 0.068 + across * 0.022 + phase);
+  float stemWaveB = sin(t * 1.13 - along * 0.11 + phase * 1.31 + 1.2);
+  float stemSway = 0.68 * stemWaveA + 0.32 * stemWaveB;
+  float lean = (0.12 + 0.55 * load) * WIND_AMP * plantStrength;
+  float sway = stemSway * (0.035 + 0.055 * load) * WIND_AMP * plantStrength;
+
+  vec3 off = W * (lean + sway) * bendProfile;
+  off += P * sin(t * 0.66 - along * 0.052 + phase * 1.17 + 2.1) *
+    0.008 * WIND_AMP * plantStrength * bendProfile;
+
+  // Branches follow the main stem, but their own phase creates a softer delayed response.
+  float organPhase = aWind.z;
+  float branchWave = sin(t * 1.18 - along * 0.092 + phase * 0.58 + organPhase);
+  float branchTwist = sin(t * 0.91 - along * 0.06 + across * 0.05 + phase + organPhase * 1.3 + 1.0);
+  off += (
+    W * branchWave * 0.78 +
+    P * branchTwist * 0.28 +
+    vec3(0.0, 0.08 * sin(t * 1.35 + organPhase + phase), 0.0)
+  ) * aWind.w * height * (0.028 + 0.045 * load) * WIND_AMP * 4.0 * plantStrength;
+
+  // Leaf blades and petals flutter faster than their supporting stems, with
+  // amplitude tied to local airflow and strongest toward the blade margins/tips.
+  float flutterPhase = t * (3.1 + 2.3 * load) +
+    organPhase * 2.9 + lp.x * 19.0 + lp.z * 17.0 + phase * 0.17;
+  float flutter = sin(flutterPhase);
+  float torsion = sin(flutterPhase * 0.71 + 1.3);
+  float flutterAmp = (0.0020 + 0.0055 * load) * WIND_AMP * 5.0 * plantStrength;
+  off += (
+    W * flutter +
+    P * 0.6 * torsion +
+    vec3(0.0, 0.2 * sin(flutterPhase * 1.17), 0.0)
+  ) * aWind.y * flutterAmp;
+
+  // A small downward correction preserves the approximate arc length of bent stems.
+  off.y -= dot(off.xz, off.xz) * 0.48;
+
+  off *= scale;
   mat3 im3 = mat3(im);
-  return (transpose(im3) * off) / s2;
+  return (transpose(im3) * off) / scale2;
 }
 // ---APPLY---
 transformed += mustardWindOffset(position);
