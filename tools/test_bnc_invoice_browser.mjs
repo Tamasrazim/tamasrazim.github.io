@@ -40,7 +40,10 @@ try{
 
   await page.locator('[data-row="0"] [data-item="qty"]').fill("2");
   await page.locator('[data-row="0"] [data-item="rate"]').fill("5000");
-  assert((await page.locator("#subtotalMetric").textContent()).includes("10,000.00"),"line-item edits recalculate the invoice subtotal");
+  const subtotalAfterLineItems=await page.locator("#subtotalMetric").textContent();
+  const lineItemDebug=await page.evaluate(()=>({rows:Array.from(document.querySelectorAll("#itemsBody tr")).map(row=>Array.from(row.querySelectorAll("input")).map(input=>({key:input.dataset.item,value:input.value}))),stored:JSON.parse(localStorage.getItem("bnc-agrocare-invoice-current-v2")||"null")}));
+  console.log("LINE ITEM DEBUG",JSON.stringify({subtotalAfterLineItems,lineItemDebug}));
+  assert(subtotalAfterLineItems.includes("10,000.00"),"line-item edits recalculate the invoice subtotal");
 
   await payable.fill("48000.50");
   assert((await page.locator("#netPayablePreview").textContent()).includes("48,000.50"),"typing a manual amount updates the live invoice sheet immediately");
