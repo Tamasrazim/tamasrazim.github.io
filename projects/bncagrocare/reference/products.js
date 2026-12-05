@@ -8,6 +8,6 @@ window.BNC_PRODUCTS = [
   { code: "06", name: "Pa-Cola- Paclobutazol 25 SC", packs: ["20 Ltr", "5 Ltr", "1 Ltr x 12 Bottle", "100 ml x 30 Bottle"] },
   { code: "07", name: "NC Vit- (NAA 98%)", packs: ["1kg. x 10 Pack"] },
   { code: "08", name: "NC Leaf- GA-3", packs: ["10 gm x 100 Pack", "1 gm x 100 Pack"] },
-  { code: "09", name: "NC Gyp- Calcium 20% & Sulfur 16%", packs: ["10 kg. x 5 Pack", "5 kg. x 10 Pack"] },
+  { code: "09", name: "NC Gyp- Calcium 20% & Sulfur 16%", packs: ["10 kg. x 5 Pack", "5 kg. x 10 Pack", "5 kg. x 5 Pack"] },
   { code: "10", name: "NC-Darma", packs: ["500 ml x 12 Bottle", "100 ml x 30 Bottle"] }
 ];
