@@ -48,6 +48,12 @@ Weather state is defined in `src/environment/weather.js`; cloud rendering is in 
 - The open flower is represented as four diagonally opposed yellow petals with a pale claw, sepals, six stamens and a central pistil. The petal length is held close to the roughly 8–10 mm range described for *B. juncea*.
 - Developing fruits are narrow, slightly appressed siliquas with shallow seed-chamber swellings and a separate seedless beak. The current procedural range is 26–42 mm for the body plus a 6–10 mm beak, with an approximately 2–3 mm body diameter.
 
+
+## Botanical references
+
+- [Canadian Food Inspection Agency — The Biology of *Brassica juncea*](https://inspection.canada.ca/en/plant-varieties/plants-novel-traits/applicants/directive-94-08/biology-documents/brassica-juncea)
+- [Flora of New Zealand — *Brassica juncea* taxon profile](https://www.nzflora.info/factsheet/Taxon/Brassica-juncea.html)
+
 ## Technology
 
 Three.js `0.170.0`, ES modules and Vite `5.4.11`. Plant geometry, soil, terrain, clouds,
