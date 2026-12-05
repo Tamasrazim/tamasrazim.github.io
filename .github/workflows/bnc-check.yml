@@ -8,11 +8,13 @@ on:
       - 'projects/bncagrocare/**'
       - '.github/workflows/bnc-check.yml'
       - 'tools/validate_bnc.mjs'
+      - 'tools/test_bnc_invoice_browser.mjs'
   pull_request:
     paths:
       - 'projects/bncagrocare/**'
       - '.github/workflows/bnc-check.yml'
       - 'tools/validate_bnc.mjs'
+      - 'tools/test_bnc_invoice_browser.mjs'
 
 permissions:
   contents: read
@@ -25,8 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install Chromium for invoice interaction test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bnc-playwright" --no-save --no-package-lock playwright
+          "$RUNNER_TEMP/bnc-playwright/node_modules/.bin/playwright" install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/bnc-playwright/node_modules/playwright" >> "$GITHUB_ENV"
       - name: Validate BNC project
         run: node tools/validate_bnc.mjs
+      - name: Test editable Net Payable in Chromium
+        run: node tools/test_bnc_invoice_browser.mjs
       - name: Build standalone field engine
         working-directory: projects/bncagrocare/field
         run: |

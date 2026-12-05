@@ -37,29 +37,40 @@ must(!catalogue.includes("./invoice/")&&!catalogue.includes("../invoice/")&&!cat
 must(catalogue.includes("© Robiul Rumman Razim"),"catalogue has the requested footer credit");
 must(invoice.includes('id="itemsBody"')&&invoice.includes('id="xlsxBtn"')&&invoice.includes('id="csvBtn"')&&invoice.includes('id="printBtn"'),"invoice editor and export controls exist");
 must(invoice.includes('id="history"')&&invoice.includes('id="paper"'),"invoice history and live preview exist");
-must(invoice.includes('id="payableMetric"')&&invoice.includes('data-field="netPayable"'),"net payable editor uses the shared invoice field pipeline");
-must(app.includes('key==="netPayable"')&&app.includes('renderSummary();renderPreview();saveCurrent();'),"net payable edits update summary, live sheet and local draft through one handler");
+must(invoice.includes('id="payableMetric"')&&invoice.includes('type="text"')&&invoice.includes('inputmode="decimal"')&&!invoice.includes('data-field="netPayable"'),"net payable uses a dedicated decimal text editor");
+must(app.includes("function handleNetPayableInput(event)")&&app.includes("function updateNetPayablePreview(totals)")&&app.includes("updateNetPayablePreview(totals);"),"net payable uses a dedicated input handler and direct live-sheet cell updates");
 must(app.includes('id="netPayablePreview"')&&app.includes('id="netPayableWordsPreview"'),"live sheet exposes stable net payable and amount-in-words cells");
 must(app.includes('"Net payable",totals.payable.toFixed(2)')&&app.includes('set("L"+net,state.netPayable==null?{formula:"L"+tr+"*(1-L"+cr+"/100)",result:totals.payable}:totals.payable)'),"CSV and XLSX exports use the same net payable calculation");
 const invoiceNumber=value=>{const parsed=Number(value);return Number.isFinite(parsed)&&parsed>0?parsed:0;};
-const handlerStart=app.indexOf("function handleFieldChange(event){");
+const helperStart=app.indexOf("function updateNetPayablePreview(totals){");
+const helperEnd=app.indexOf("\n",helperStart);
+const helperSource=app.slice(helperStart,helperEnd);
+const previewCells={"#netPayablePreview":{textContent:""},"#netPayableWordsPreview":{textContent:""}};
+const previewUpdater=new Function("$","currency","amountWords",helperSource+";return updateNetPayablePreview;")(
+  selector=>previewCells[selector],
+  value=>"৳"+Number(value).toFixed(2),
+  value=>"WORDS "+Math.round(value)
+);
+previewUpdater({payable:48000.5});
+must(previewCells["#netPayablePreview"].textContent==="৳48000.50"&&previewCells["#netPayableWordsPreview"].textContent==="WORDS 48001","live Net Payable amount and amount-in-words cells update directly from totals");
+const handlerStart=app.indexOf("function handleNetPayableInput(event){");
 const handlerEnd=app.indexOf("\n",handlerStart);
 const fieldHandlerSource=app.slice(handlerStart,handlerEnd);
-must(fieldHandlerSource.includes('key==="netPayable"'),"net payable field handler is available for runtime regression testing");
-const fieldState={netPayable:null,commission:"0",items:[]};
+const fieldState={netPayable:null};
 const fieldCalls=[];
-const fieldHandler=new Function("state","renderSummary","renderPreview","saveCurrent","n",fieldHandlerSource+";return handleFieldChange;")(
+const fieldHandler=new Function("state","renderSummary","saveCurrent",fieldHandlerSource+";return handleNetPayableInput;")(
   fieldState,
   ()=>fieldCalls.push("summary"),
-  ()=>fieldCalls.push("preview"),
-  ()=>fieldCalls.push("save"),
-  invoiceNumber
+  ()=>fieldCalls.push("save")
 );
-fieldHandler({target:{dataset:{field:"netPayable"},value:"48000.50"}});
-must(Number(fieldState.netPayable)===48000.5&&fieldCalls.join(",")==="summary,preview,save","editing net payable stores the amount and refreshes summary, preview and draft");
+fieldHandler({target:{value:"48,000.50"}});
+must(Number(fieldState.netPayable)===48000.5&&fieldCalls.join(",")==="summary,save","typing a grouped decimal amount stores it and refreshes the live totals and draft");
 fieldCalls.length=0;
-fieldHandler({target:{dataset:{field:"netPayable"},value:""}});
-must(fieldState.netPayable===null&&fieldCalls.join(",")==="summary,preview,save","clearing net payable restores automatic calculation and refreshes all outputs");
+fieldHandler({target:{value:""}});
+must(fieldState.netPayable===null&&fieldCalls.join(",")==="summary,save","clearing Net Payable restores automatic calculation");
+const previousPayable=fieldState.netPayable;
+fieldHandler({target:{value:"invalid"}});
+must(fieldState.netPayable===previousPayable,"invalid text is ignored instead of replacing the last valid payable");
 const calcStart=app.indexOf("function calc(){");
 const calcEnd=app.indexOf("\n",calcStart);
 const calcSource=app.slice(calcStart,calcEnd);
@@ -139,4 +150,6 @@ const catalogueManifest=JSON.parse(read(root+"/catalog/manifest.webmanifest"));
 const invoiceManifest=JSON.parse(read(root+"/invoice/manifest.webmanifest"));
 must(catalogueManifest.start_url==="./"&&invoiceManifest.start_url==="./","PWA start URLs are relative");
 must(catalogueManifest.icons?.length>0&&invoiceManifest.icons?.length>0,"both PWA manifests declare icons");
+execFileSync(process.execPath,["--check","tools/test_bnc_invoice_browser.mjs"],{stdio:"inherit"});
+must(fs.existsSync("tools/test_bnc_invoice_browser.mjs"),"Chromium invoice interaction test exists");
 console.log("BNC validation complete.");
