@@ -37,9 +37,10 @@ float canopyH(vec2 p, float px) {
 export function createCanopyMaterial(windUniforms) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0 });
   const uniforms = { uFocus: { value: new THREE.Vector2() }, uInner: { value: 22 } };
-  m.customProgramCacheKey = () => 'canopy-v1';
+  m.customProgramCacheKey = () => 'canopy-v2-shared-weather-wind';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniforms.uTime; shader.uniforms.uWindDir = windUniforms.uWindDir;
+    shader.uniforms.uWindSpeed = windUniforms.uWindSpeed; shader.uniforms.uGust = windUniforms.uGust;
     shader.uniforms.uFocus = uniforms.uFocus; shader.uniforms.uInner = uniforms.uInner;
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'varying vec3 vCanopyPos;\nvoid main() {')
@@ -66,14 +67,19 @@ export function createCanopyMaterial(windUniforms) {
         yel *= 1.0 - 0.22 * (1.0 - rows) * rowF;
         yel *= 0.80 + 0.35 * smoothstep(0.35, 0.7, cFbm(cp * 0.012 + 40.0));
         vec3 canCol = mix(leafCol, flowerCol, clamp(yel, 0.0, 1.0));
-        // gusts and wind waves rolling through the crop
+        // Shared advected gust front: same spatial frequency, direction and travel rate as plant stems.
         vec2 wd = normalize(uWindDir);
         float along = dot(cp, wd), across = dot(cp, vec2(-wd.y, wd.x));
-        float wave = 0.5 + 0.5 * sin(along * 0.42 - uTime * 1.7 + 2.5 * cNoise(cp * 0.05));
-        float gust = smoothstep(0.4, 0.8, cNoise(vec2(along * 0.05 - uTime * 1.1, across * 0.07 + uTime * 0.06)));
+        float speed = uWindSpeed;
+        float wave = 0.5 + 0.5 * sin(along * 0.075 - uTime * (0.23 + speed * 0.24) + 1.15 * sin(across * 0.026 + uTime * 0.052));
+        float advect = 0.09 + speed * 0.045;
+        float patchNow = cNoise(vec2(along * 0.026 - uTime * advect, across * 0.038 + uTime * 0.022));
+        float patchBefore = cNoise(vec2(along * 0.026 - (uTime - 0.48) * advect, across * 0.038 + (uTime - 0.48) * 0.022));
+        float gust = mix(smoothstep(0.55, 0.82, patchBefore), smoothstep(0.55, 0.82, patchNow), 0.34);
+        float aerodynamicLoad = clamp((0.28 + 0.19 * uGust + 0.20 * wave + 0.43 * gust) * (0.68 + 0.56 * speed), 0.12, 1.24);
         canCol *= 0.78 + 0.5 * cFbm(cp * 0.06 + 7.0);
         canCol *= 0.62 + 0.75 * smoothstep(0.22, 0.78, crown * 0.7 + clus * 0.3);
-        canCol *= 1.0 + 0.16 * (wave - 0.5) * (1.0 - 0.6 * smoothstep(50.0, 400.0, dF)) + 0.12 * gust;
+        canCol *= 1.0 + 0.14 * (wave - 0.5) * (1.0 - 0.6 * smoothstep(50.0, 400.0, dF)) + 0.12 * gust * aerodynamicLoad;
         // far tram lines: averaged over the pixel footprint
         float laneM = 1.0 - smoothstep(0.45, 0.75, ld);
         float laneAvg = mix(laneM, 0.10, smoothstep(0.8, 3.0, px));
@@ -88,7 +94,7 @@ export function createCanopyMaterial(windUniforms) {
           float hx = canopyH(cp + vec2(e, 0.0), px), hz = canopyH(cp + vec2(0.0, e), px);
           vec3 nw = inverseTransformDirection(normal, viewMatrix);
           nw.xz -= vec2(hx - h, hz - h) / e * k;
-          nw.xz += wd * gust * 0.10 * (wave - 0.3);
+          nw.xz += wd * gust * 0.075 * (wave - 0.3) * aerodynamicLoad;
           normal = normalize(transformDirection(normalize(nw), viewMatrix));
         }
       `);
