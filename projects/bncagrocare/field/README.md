@@ -15,17 +15,30 @@ The package source remains in `src/`; the compiled production engine is generate
 `vite.engine.config.js` during GitHub Actions deployment. The package is also available as a standalone public route:
 `/projects/bncagrocare/field/`.
 
-## Wind model
+## Crop physics and wind
 
-The wind is a deterministic, physically inspired approximation rather than a full fluid or finite-element simulation.
+The crop uses a deterministic, physically inspired response model rather than a full fluid or finite-element solver.
 
-- A prevailing wind direction veers slowly instead of oscillating rapidly.
-- Broad gust fronts are spatially advected across the field, so nearby plants respond to a shared weather pattern without moving in exact synchrony.
-- Stem displacement is root-fixed and increases non-linearly toward the upper plant, approximating a flexible cantilever.
-- Branches respond with a separate, phase-lagged motion; leaf blades and petals receive smaller, faster local flutter.
-- Wind is evaluated from scene time and fixed plant/organ attributes, keeping frames reproducible at a given timestamp.
+- Stems stay anchored at soil level and bend with a height-dependent cantilever profile.
+- A damped-oscillator transfer function gives the main stem, branches and leaves different stiffness, damping, amplitude and phase lag.
+- Aerodynamic load responds non-linearly to wind speed and spatial gust intensity.
+- Travelling gust fronts are evaluated in world space, so nearby plants and the far canopy share the same moving weather pattern without swaying in lockstep.
+- Branches lag and briefly overshoot the main stem; leaves and petals respond to smaller, quicker turbulence.
+- Every response is a function of scene time and fixed procedural plant attributes, so scrubbing or repeating a timestamp remains deterministic.
 
-The implementation lives in `src/animation/wind.js` and `src/shaders/windVertex.glsl`.
+The implementation lives in `src/animation/wind.js`, `src/shaders/windVertex.glsl` and `src/field/fieldMaterials.js`.
+
+## Procedural weather
+
+A slow, seeded weather cycle moves through clearer, broken-cloud and overcast conditions. It is a visual simulation, not a live forecast.
+
+- Shared cloud-cover, sun-visibility and humidity values drive the sky gradient, cloud density, sunlight, ambient fill and horizon fog.
+- Cloud layers and cumulus formations advect in the same prevailing wind direction as the crop.
+- Heavier cloud fronts can produce light, camera-local drizzle.
+- Drizzle darkens the soil slightly and lowers its roughness to suggest damp ground.
+- Weather is deterministic for a given scene timestamp and does not require a network request.
+
+Weather state is defined in `src/environment/weather.js`; cloud rendering is in `src/environment/clouds.js`; drizzle is in `src/environment/rain.js`.
 
 ## Technology
 
