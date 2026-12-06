@@ -45,6 +45,7 @@ assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be vi
 assert(!/<source\b/.test(html), "Hero source choice should be controlled by the responsive media controller.");
 assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
+assert(html.includes('property="og:title"') && html.includes('name="twitter:card"'), "Social preview metadata is missing.");
 
 const projectRoutes = [
   "/projects/trilyva/", "/projects/bncagrocare/", "/projects/trss/",
