@@ -70,3 +70,10 @@ Window labels are not user display names. Account IDs used in labels must be 1â€
 5. Can a lower-privilege bubble operate on another account?
 6. Does the command return sanitized, structured errors?
 7. Are tests included for rejected callers and malformed input?
+
+
+## Preference file
+
+Bubble preferences are written to the Tauri-resolved app config directory in a schema-versioned `preferences.json` file. It contains only window size, edge tuck ratio, auto-tuck enabled state, and delay. The native layer bounds each value before persisting it or applying it to a window.
+
+Only the main dashboard may write preferences. Bubble windows may read them to calculate their own UI timing and size. The frontend does not supply a filesystem path, and preferences never contain provider secrets.

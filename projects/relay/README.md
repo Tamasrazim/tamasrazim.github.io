@@ -15,6 +15,8 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/ADAPTER-CONTRACT.md` — provider adapter and account contract.
 - `docs/PLATFORM-DATA-MODEL.md` — normalized account, conversation, and message contracts.
 - `docs/TELEGRAM-TDLIB-PLAN.md` — first provider integration and native packaging plan.
+- `docs/PREFERENCES.md` — persisted bubble settings and ranges.
+- `docs/LOCAL-STORAGE.md` — account, cache, and credential storage boundaries.
 - `docs/SECURITY.md` — native IPC and credential security rules.
 
 ## Platform map
@@ -41,7 +43,7 @@ npm install
 npm run tauri dev
 ```
 
-The Inbox view has a **Launch bubble** action. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for an automatic 850 ms tuck when it is near an edge. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
+The Inbox view has a **Launch bubble** action. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
 
 Browser preview is UI-only. The native bubble command is not available there.
 

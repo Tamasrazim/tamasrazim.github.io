@@ -51,3 +51,16 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 - Pointer-leave tuck/reveal is implemented with an 850 ms UI timer, and auto-tuck only applies near an edge. A native background idle timer and spring animation are not implemented.
 - Native drag and transparent composition still require manual Windows testing.
 - macOS and Linux behavior is not yet validated.
+
+
+## Preference persistence checks
+
+1. Open Preferences in the native app.
+2. Change bubble diameter, edge tuck amount, auto-tuck enabled state, and delay.
+3. Save, close RELAY completely, and start it again.
+4. Verify the displayed values reload from the app config directory.
+5. Launch a bubble and verify its native window size matches the saved diameter.
+6. Change diameter while the bubble is open and verify the open window resizes.
+7. Change auto-tuck delay and verify the next pointer-leave cycle uses the new delay.
+8. Disable auto-tuck and verify pointer leave no longer schedules an automatic tuck; the manual Dock control should still work.
+9. Inspect the generated `preferences.json`: it must contain only the versioned, non-secret bubble settings. No account credentials or message data should be present.

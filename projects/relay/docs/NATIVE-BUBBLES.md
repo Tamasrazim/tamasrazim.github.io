@@ -18,7 +18,7 @@ A bubble is a real native desktop window, not an HTML element positioned over th
 
 | Setting | Initial value | Notes |
 | --- | ---: | --- |
-| Window size | 84 × 84 logical px | CSS avatar face is 62 × 62 px inside the transparent window |
+| Window size | 84 × 84 logical px | Configurable from 64–112 px in Preferences |
 | Edge tuck ratio | 0.75 | Leaves approximately one quarter visible |
 | Edge margin | 0 px | Edge alignment |
 | Vertical work-area margin | 12 logical px | Avoid taskbar / panel overlap |
@@ -64,7 +64,7 @@ References:
 - macOS: skip-taskbar is not supported by the Tauri API. Use native behavior appropriate to macOS rather than assuming Windows parity.
 - Linux: window managers and compositors vary; transparency and always-on-top must be tested on supported X11 and Wayland sessions. Tauri documents shadow as unsupported on Linux.
 
-The current 850 ms delay is a front-end pointer-leave timer that invokes native positioning. The native command checks proximity to the work-area edge before moving the bubble; a free-floating bubble in the middle is left alone. A native background idle timer and a user-configurable delay are not implemented.
+The default 850 ms delay is a persisted preference; the front-end reads the latest value on pointer leave and invokes native positioning. The native command checks proximity to the work-area edge before moving the bubble; a free-floating bubble in the middle is left alone. A native background idle timer and a user-configurable delay are not implemented.
 
 ## What is not done by this milestone
 

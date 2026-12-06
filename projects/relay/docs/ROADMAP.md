@@ -25,11 +25,12 @@ This roadmap separates code that exists from features that still need implementa
 
 ## M2 — Bubble engine
 
-- [ ] Native background idle timer with user-configurable delay
+- [ ] Native background idle timer with user-configurable delay (current pointer-leave delay is configured and persisted)
 - [ ] Spring animation and velocity constraints
 - [ ] Multiple bubble collision and column layout
 - [ ] Monitor selection and hot-plug recovery
-- [ ] Per-platform bubble size and visibility settings
+- [x] Global bubble size, tuck amount, auto-tuck toggle, and delay persisted in the application config directory
+- [ ] Per-platform and per-account bubble overrides
 - [ ] Fullscreen app behavior and focus restoration
 
 ## M3 — Local account/session foundation
