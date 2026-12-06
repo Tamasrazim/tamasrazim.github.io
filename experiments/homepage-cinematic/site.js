@@ -7,6 +7,8 @@
   const menuButton = doc.getElementById("menuToggle");
   const nav = doc.getElementById("siteNav");
   const video = doc.getElementById("heroVideo");
+  const motionToggle = doc.getElementById("motionToggle");
+  const motionToggleLabel = doc.getElementById("motionToggleLabel");
   const copyButton = doc.getElementById("copyEmail");
   const copyStatus = doc.getElementById("copyStatus");
   const reducedMotion = win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -71,6 +73,7 @@
     let inView = !("IntersectionObserver" in win);
     let pageVisible = doc.visibilityState !== "hidden";
     let loadRequested = false;
+    let userPaused = false;
 
     function mediaVariant() {
       return mobileLayout && mobileLayout.matches ? "hero-mobile" : "hero-desktop";
@@ -99,9 +102,21 @@
       }
     }
 
+    function syncMotionControl() {
+      if (!motionToggle) return;
+      const motionUnavailable = Boolean(reducedMotion?.matches || connection?.saveData);
+      motionToggle.disabled = motionUnavailable;
+      motionToggle.setAttribute("aria-pressed", String(userPaused || motionUnavailable));
+      if (motionToggleLabel) {
+        motionToggleLabel.textContent = motionUnavailable
+          ? (reducedMotion?.matches ? "Reduced motion" : "Data saver")
+          : (userPaused ? "Play motion" : "Pause motion");
+      }
+    }
+
     function syncPlayback() {
       const motionAllowed = !reducedMotion?.matches && !connection?.saveData;
-      if (!motionAllowed) {
+      if (!motionAllowed || userPaused) {
         video.pause();
         video.classList.remove("is-ready");
         return;
@@ -162,13 +177,28 @@
     });
 
     if (reducedMotion && typeof reducedMotion.addEventListener === "function") {
-      reducedMotion.addEventListener("change", syncPlayback);
+      reducedMotion.addEventListener("change", function () {
+        syncMotionControl();
+        syncPlayback();
+      });
     }
     if (connection && typeof connection.addEventListener === "function") {
-      connection.addEventListener("change", syncPlayback);
+      connection.addEventListener("change", function () {
+        syncMotionControl();
+        syncPlayback();
+      });
     }
 
     syncLayout();
+    syncMotionControl();
+    if (motionToggle) {
+      motionToggle.addEventListener("click", function () {
+        if (reducedMotion?.matches || connection?.saveData) return;
+        userPaused = !userPaused;
+        syncMotionControl();
+        syncPlayback();
+      });
+    }
     if (mobileLayout && typeof mobileLayout.addEventListener === "function") {
       mobileLayout.addEventListener("change", function () {
         syncLayout();
