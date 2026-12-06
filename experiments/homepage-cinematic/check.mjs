@@ -53,11 +53,11 @@ const projectRoutes = [
   "/projects/neo/", "/projects/kynestra/", "/projects/tunrun/",
   "/projects/code-to-svg/", "/projects/format-forge/", "/projects/asset-vault/",
   "/projects/repo-token-meter/", "/projects/webedyts/", "/projects/qalyvyron/",
-  "/projects/phasebreak/", "/projects/", "/about/", "/approach/", "/licences/"
+  "/projects/phasebreak/", "/projects/vectyz/", "/projects/", "/about/", "/approach/", "/licences/"
 ];
 const featuredCount = html.split('class="project-card').length - 1 + (html.includes('class="feature-project') ? 1 : 0);
-assert(featuredCount >= 13, "Expected the feature project plus all selected projects and TrSS; found " + featuredCount + ".");
-for (const name of ["TRILYVA", "BNC AgroCare", "TrSS", "NEO", "TUNRUN", "CODE → SVG / EPS", "Format Forge", "Stock Asset Vault", "KYNESTRA", "Repo Token Meter", "WEBEDYTS", "QALYVYRON", "PHASEBREAK"]) {
+assert(featuredCount >= 14, "Expected the feature project plus the complete selected-work gallery; found " + featuredCount + ".");
+for (const name of ["TRILYVA", "BNC AgroCare", "TrSS", "NEO", "TUNRUN", "CODE → SVG / EPS", "Format Forge", "Stock Asset Vault", "KYNESTRA", "Repo Token Meter", "WEBEDYTS", "QALYVYRON", "PHASEBREAK", "Vectyz"]) {
   assert(html.includes(name), "Selected project is missing: " + name);
 }
 for (const route of projectRoutes) {
