@@ -39,7 +39,7 @@ The application icon is stored at `src-tauri/icons/icon.ico` and is required by 
 9. Hover and click the edge-dock control to force an immediate tuck.
 10. Hover and click close. Verify only the bubble window closes; RELAY remains open.
 11. Launch the same bubble again. Verify it creates one window, not duplicates.
-12. Click the bubble face. Verify the dashboard receives focus.
+12. Click the bubble face. Verify its native window expands into a conversation preview, then use the minus control to collapse it.
 13. Test with different display scaling, a secondary monitor to the left of the primary, and the taskbar on a non-default edge.
 
 Record the Windows build, screen resolutions, scale factors, and observed results before setting `native_bubbles_ready` to true.

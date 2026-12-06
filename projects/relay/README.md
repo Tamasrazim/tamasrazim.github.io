@@ -2,7 +2,7 @@
 
 RELAY is a native, local-first desktop messaging workspace. Conversations from different services share one calm interface, while every service keeps its own adapter, authentication flow, permissions, and data boundary.
 
-**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, hover reveal, configurable edge tuck, live native-window inventory, and persisted bubble preferences are in place. The inbox and all launched platform bubbles use preview/sample context; no messaging provider is connected yet.
+**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, draggable native bubbles, hover reveal, configurable edge tuck, live native-window inventory, persisted bubble preferences, and expandable conversation previews are in place. The inbox and all launched platform bubbles use preview/sample context; no messaging provider is connected yet.
 
 ## Project layout
 
@@ -18,6 +18,7 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/PREFERENCES.md` — persisted bubble settings and ranges.
 - `docs/BUBBLE-LAYOUT.md` — multi-window spawn layout, monitor isolation, and overlap rules.
 - `docs/BUBBLE-MANAGER.md` — native window inventory, dock/close controls, and preview-account separation.
+- `docs/CONVERSATION-SURFACE.md` — expanded local conversation UI, window sizing, and preview-only send behavior.
 - `docs/WINDOW-LIFECYCLE.md` — transactional bubble creation, reuse, failure cleanup, and capacity checks.
 - `docs/LOCAL-STORAGE.md` — account, cache, and credential storage boundaries.
 - `docs/SECURITY.md` — native IPC and credential security rules.
@@ -46,7 +47,7 @@ npm install
 npm run tauri dev
 ```
 
-The Inbox view can launch a preview bubble for the selected platform, each platform card can launch its own independent preview bubble, and the Accounts view can inspect, dock, and close live native windows. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. Click a platform bubble to expand its own compact local conversation preview; messages typed there remain in that window and are never sent to a provider. No provider is connected or contacted.
+The Inbox view can launch a preview bubble for the selected platform, each platform card can launch its own independent preview bubble, and the Accounts view can inspect, dock, and close live native windows. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. Click the platform marker to expand its local conversation preview. Click a platform bubble to expand its own compact local conversation preview; messages typed there remain in that window and are never sent to a provider. No provider is connected or contacted.
 
 Browser preview is UI-only. The native bubble command is not available there.
 

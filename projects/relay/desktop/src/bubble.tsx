@@ -175,10 +175,10 @@ function Bubble() {
       className={expanded ? "bubble-stage expanded" : "bubble-stage"}
       aria-label={`${platform.name} RELAY preview bubble`}
       onMouseEnter={() => {
-        if (!expanded) void reveal();
+        if (!expanded && !busy) void reveal();
       }}
       onMouseLeave={() => {
-        if (!expanded) void scheduleTuck();
+        if (!expanded && !busy) void scheduleTuck();
       }}
     >
       {!expanded ? (

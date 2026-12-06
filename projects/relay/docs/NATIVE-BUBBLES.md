@@ -52,7 +52,7 @@ A bubble is a real native desktop window, not an HTML element positioned over th
 
 ## Tauri API notes
 
-The implementation uses Tauri 2's `WebviewWindowBuilder`. It supports transparency, undecorated windows, always-on-top, taskbar skipping, focus control, logical position, and window size. Tauri documents a Windows-specific WebView2 deadlock warning: create WebviewWindows from an async command rather than a synchronous command.
+The implementation uses Tauri 2's `WebviewWindowBuilder`. Clicking a collapsed marker resizes the same native window into a compact conversation preview; collapsing restores the saved bubble diameter and tuck behavior. It supports transparency, undecorated windows, always-on-top, taskbar skipping, focus control, logical position, and window size. Tauri documents a Windows-specific WebView2 deadlock warning: create WebviewWindows from an async command rather than a synchronous command.
 
 References:
 - https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html
