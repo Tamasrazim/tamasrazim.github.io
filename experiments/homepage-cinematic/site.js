@@ -1,0 +1,157 @@
+(function () {
+  "use strict";
+
+  const doc = document;
+  const win = window;
+  const root = doc.documentElement;
+  const menuButton = doc.getElementById("menuToggle");
+  const nav = doc.getElementById("siteNav");
+  const video = doc.getElementById("heroVideo");
+  const copyButton = doc.getElementById("copyEmail");
+  const copyStatus = doc.getElementById("copyStatus");
+  const reducedMotion = win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const finePointer = win.matchMedia ? win.matchMedia("(pointer: fine)") : null;
+  const saveData = Boolean(win.navigator.connection && win.navigator.connection.saveData);
+
+  root.classList.remove("no-js");
+  root.classList.add("js");
+
+  function closeMenu() {
+    if (!menuButton || !nav) return;
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open navigation");
+    nav.classList.remove("is-open");
+  }
+
+  if (menuButton && nav) {
+    menuButton.addEventListener("click", function () {
+      const open = menuButton.getAttribute("aria-expanded") !== "true";
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      nav.classList.toggle("is-open", open);
+    });
+
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeMenu();
+    });
+
+    doc.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    doc.addEventListener("click", function (event) {
+      if (!nav.classList.contains("is-open")) return;
+      if (nav.contains(event.target) || menuButton.contains(event.target)) return;
+      closeMenu();
+    });
+  }
+
+  /* Reveal motion is progressive; the page is visible by default. */
+  if (!reducedMotion?.matches && "IntersectionObserver" in win) {
+    const observer = new IntersectionObserver(function (entries, currentObserver) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+    doc.querySelectorAll(".reveal").forEach(function (element) {
+      observer.observe(element);
+    });
+  } else {
+    doc.querySelectorAll(".reveal").forEach(function (element) {
+      element.classList.add("is-visible");
+    });
+  }
+
+  /* The background movie is optional. The poster remains the complete fallback. */
+  if (video) {
+    const motionAllowed = !reducedMotion?.matches && !saveData;
+    let inView = true;
+    let pageVisible = doc.visibilityState !== "hidden";
+
+    function syncPlayback() {
+      if (!motionAllowed || !inView || !pageVisible || !video.isConnected || video.error) {
+        video.pause();
+        return;
+      }
+      const playResult = video.play();
+      if (playResult && typeof playResult.catch === "function") {
+        playResult.catch(function () {
+          video.classList.remove("is-ready");
+        });
+      }
+    }
+
+    video.addEventListener("playing", function () {
+      video.classList.add("is-ready");
+    });
+    video.addEventListener("error", function () {
+      video.classList.remove("is-ready");
+      video.pause();
+    });
+
+    if ("IntersectionObserver" in win) {
+      const videoObserver = new IntersectionObserver(function (entries) {
+        inView = entries.some(function (entry) {
+          return entry.isIntersecting;
+        });
+        syncPlayback();
+      }, { threshold: 0.08 });
+      videoObserver.observe(video);
+    }
+    doc.addEventListener("visibilitychange", function () {
+      pageVisible = doc.visibilityState !== "hidden";
+      syncPlayback();
+    });
+
+    if (motionAllowed) {
+      video.load();
+      syncPlayback();
+    }
+  }
+
+  /* A very small tilt is a desktop-only detail; touch cards remain stable. */
+  if (finePointer?.matches && !reducedMotion?.matches) {
+    doc.querySelectorAll("[data-card-tilt]").forEach(function (card) {
+      card.addEventListener("pointermove", function (event) {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / Math.max(1, rect.width);
+        const y = (event.clientY - rect.top) / Math.max(1, rect.height);
+        card.style.setProperty("--rx", ((0.5 - y) * 1.15).toFixed(2) + "deg");
+        card.style.setProperty("--ry", ((x - 0.5) * 1.5).toFixed(2) + "deg");
+      }, { passive: true });
+      card.addEventListener("pointerleave", function () {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      }, { passive: true });
+    });
+  }
+
+  /* Contact copy with a selection fallback for browsers without Clipboard API. */
+  if (copyButton && copyStatus) {
+    copyButton.addEventListener("click", async function () {
+      const address = "admin@tamasrazim.anonaddy.com";
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(address);
+        } else {
+          const field = doc.createElement("textarea");
+          field.value = address;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          doc.body.appendChild(field);
+          field.select();
+          const copied = doc.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Copy was unavailable.");
+        }
+        copyStatus.textContent = "Email address copied.";
+      } catch (error) {
+        copyStatus.textContent = "Copy was blocked. Select the address above.";
+      }
+    });
+  }
+})();

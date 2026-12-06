@@ -1,0 +1,17 @@
+{
+  "name": "tamasrazim-home-hero-render",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "render:desktop": "node render.mjs --layout desktop",
+    "render:mobile": "node render.mjs --layout mobile",
+    "render:all": "npm run render:desktop && npm run render:mobile"
+  },
+  "dependencies": {
+    "playwright": "1.65.2",
+    "three": "0.187.0"
+  }
+}

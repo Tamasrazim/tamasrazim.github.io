@@ -1,0 +1,53 @@
+# Local Three.js → WebM renderer
+
+This tool builds the homepage hero environment in Three.js, renders deterministic frames in headless Chromium, and encodes WebM plus an MP4 fallback. It is not imported by the public homepage.
+
+## Requirements
+
+- Node.js 22 or newer.
+- FFmpeg with the `libvpx-vp9` and `libx264` encoders.
+- The Playwright Chromium browser.
+
+## Install
+
+From this directory:
+
+```sh
+npm install
+npx playwright install chromium
+```
+
+## Render both compositions
+
+```sh
+npm run render:desktop
+npm run render:mobile
+```
+
+Desktop defaults to 1920×1080. Mobile defaults to 900×1200. Both render 10 seconds at 30 fps. You can override values:
+
+```sh
+node render.mjs --layout desktop --width 1920 --height 1080 --fps 30 --seconds 10
+node render.mjs --layout mobile --width 900 --height 1200 --fps 30 --seconds 10
+```
+
+Outputs are written to:
+
+`../assets/media/home-hero/`
+
+Each layout produces a WebM/VP9 file, MP4/H.264 fallback, PNG poster, and JSON render manifest.
+
+## Scene contract
+
+- The scene is created once in `scene.js`.
+- `window.renderFrame(frameIndex, totalFrames)` computes every animated property from the frame index.
+- There is no wall-clock animation loop and no dependence on the previous frame.
+- The same frame index and render settings produce the same scene state.
+- Camera, object, and light animation use periodic functions for a continuous loop.
+- The public page receives only encoded media and its poster; it never loads Three.js.
+
+## Notes
+
+The script streams PNG frames directly into FFmpeg instead of writing thousands of temporary images to disk. It also writes the opening frame as a poster. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
+
+Before promoting the video, inspect the desktop and mobile posters, verify the loop in a player, and check the JSON manifests and encoded durations. Rendering performance depends on the local CPU, browser, and FFmpeg build.

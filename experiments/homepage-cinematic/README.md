@@ -1,0 +1,50 @@
+# Tamasrazim — Cinematic Homepage
+
+A complete, isolated redesign prototype for the Tamasrazim homepage.
+
+**Preview route after publishing this branch:**  
+`/experiments/homepage-cinematic/`
+
+The live root homepage is not changed by this experiment.
+
+## Direction
+
+A monochrome architectural environment gives the homepage a distinct visual identity. It is built in Three.js, rendered offline to WebM/MP4, and played as ordinary video by the website. Visitors do not initialize a Three.js scene or WebGL renderer.
+
+The page keeps the name, role, selected work, about, approach, public profiles, and contact information visible and usable even when video playback is unavailable.
+
+Read [the design direction](../homepage-25d/DESIGN-DIRECTION.md) and [the motion pipeline](../homepage-25d/MOTION-PIPELINE.md) for the full creative and technical constraints.
+
+## Project layout
+
+- `index.html` — semantic homepage prototype.
+- `site.css` — responsive monochrome layout and visual system.
+- `site.js` — navigation, reveal, video lifecycle, project tilt, and contact-copy behavior.
+- `assets/media/home-hero/hero-poster.svg` — first-paint and no-video fallback.
+- `render/` — local Three.js scene and deterministic frame-to-video export tool.
+- `render/README.md` — render setup and commands.
+
+## Run the page
+
+Serve the repository root with any static HTTP server and open:
+
+`/experiments/homepage-cinematic/`
+
+The hero poster works before the video assets exist. After rendering, the page automatically uses the generated media paths:
+
+- `assets/media/home-hero/hero-desktop.webm`
+- `assets/media/home-hero/hero-desktop.mp4`
+- `assets/media/home-hero/hero-mobile.webm`
+- `assets/media/home-hero/hero-mobile.mp4`
+
+## Render the hero
+
+See [render/README.md](./render/README.md). The renderer is a separate local tool; Three.js and Playwright are not loaded by the public page.
+
+## Content and compatibility
+
+All project cards point to existing project pages. Work states are stated conservatively. The page uses the established Unbounded and JetBrains Mono typography direction, preserves the monochrome identity, and keeps navigation, reduced motion, and mobile layouts functional.
+
+## Current limitation
+
+The repository includes the scene source, renderer, poster artwork, and export pipeline. The binary WebM/MP4 outputs are created by running the local render command; they are not committed as empty or placeholder video files.

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Robiul Rumman Razim">
+  <meta name="description" content="An independent practice across software, games, creative tools, motion, and technical experiments by Robiul Rumman Razim — Tamasrazim.">
+  <title>Robiul Rumman Razim — Tamasrazim / Cinematic Homepage Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Tamasrazim home">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span class="brand-name">tamasrazim</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#approach">Approach</a>
+        <a href="#elsewhere">Elsewhere</a>
+        <a href="/licences/">Licences</a>
+      </nav>
+
+      <a class="header-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero-media" aria-hidden="true">
+        <video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="./assets/media/home-hero/hero-poster.svg">
+          <source src="./assets/media/home-hero/hero-mobile.webm" type="video/webm" media="(max-width: 720px)">
+          <source src="./assets/media/home-hero/hero-mobile.mp4" type="video/mp4" media="(max-width: 720px)">
+          <source src="./assets/media/home-hero/hero-desktop.webm" type="video/webm">
+          <source src="./assets/media/home-hero/hero-desktop.mp4" type="video/mp4">
+        </video>
+        <div class="hero-shade"></div>
+        <div class="hero-edge-light"></div>
+      </div>
+
+      <div class="hero-content page-shell">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> DEVELOPER / TECHNICAL EXPERIMENTER</p>
+          <h1 id="heroTitle">Robiul Rumman<br><span>Razim</span><i>.</i></h1>
+          <p class="hero-role">I make software, games, and creative tools.</p>
+          <p class="hero-description">I work across native applications, browser tools, game systems, and procedural motion. Some ideas become real projects; others are experiments worth keeping.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">Explore the work <span aria-hidden="true">↘</span></a>
+            <a class="button button-quiet" href="#about">A bit about me <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div class="hero-signature" aria-hidden="true">
+          <span class="signature-rule"></span>
+          <span>ONLINE AS</span>
+          <strong>TAMASRAZIM</strong>
+        </div>
+
+        <div class="hero-bottom" aria-label="Areas of work">
+          <div class="hero-disciplines">
+            <span>Software</span><span>Games</span><span>Creative tools</span>
+          </div>
+          <a class="scroll-cue" href="#work"><span class="scroll-line" aria-hidden="true"></span> Scroll to explore</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="work-section section-shell" id="work" aria-labelledby="workTitle">
+      <div class="section-top">
+        <p class="eyebrow">SELECTED WORK</p>
+        <a class="text-link" href="/projects/">All projects <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="section-heading reveal">
+        <h2 id="workTitle">Things I've<br><em>been building.</em></h2>
+        <p>Software, tools, games, and experiments. The work is the point; the details and current state should be easy to find.</p>
+      </div>
+
+      <article class="feature-project reveal">
+        <a class="feature-art art-trilyva" href="/projects/trilyva/" aria-label="Explore TRILYVA">
+          <svg class="art-svg" viewBox="0 0 900 560" role="img" aria-label="Abstract layered motion frames representing TRILYVA">
+            <defs>
+              <linearGradient id="trilyvaFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9d9d4"/><stop offset=".48" stop-color="#73746f"/><stop offset="1" stop-color="#242522"/></linearGradient>
+              <linearGradient id="trilyvaSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#101110"/><stop offset="1" stop-color="#777873"/></linearGradient>
+            </defs>
+            <g transform="translate(450 280) rotate(-18)">
+              <path d="M-190-154 L120-154 L212-94 L-98-94Z" fill="#191a18" stroke="#777873"/>
+              <path d="M-190-154 L-98-94 L-98 186 L-190 126Z" fill="#111210" stroke="#555650"/>
+              <path d="M-98-94 L212-94 L212 186 L-98 186Z" fill="url(#trilyvaFace)" stroke="#c5c5be" stroke-opacity=".48"/>
+              <path d="M-148-108 L164-108 L164 134 L-148 134Z" fill="none" stroke="#111" stroke-width="2"/>
+              <path d="M-116-75 L133-75 M-116-41 L133-41 M-116-7 L133-7 M-116 27 L133 27 M-116 61 L133 61 M-116 95 L133 95" stroke="#111" stroke-opacity=".62" stroke-width="2"/>
+              <path d="M-148-108 L-148 134 M-98-108 L-98 134 M-48-108 L-48 134" stroke="#eee" stroke-opacity=".24"/>
+              <path d="M-190-154 L-190 126 L-98 186 L212 186" fill="none" stroke="#e7e7e1" stroke-opacity=".38" stroke-width="2"/>
+            </g>
+            <g fill="none" stroke="#b8b9b3" stroke-opacity=".52">
+              <path d="M90 430 H810"/><path d="M146 455 H754"/>
+              <path d="M180 106 V430" stroke-opacity=".15"/><path d="M720 106 V430" stroke-opacity=".15"/>
+            </g>
+            <g fill="#d7d8d1"><circle cx="720" cy="128" r="3"/><circle cx="180" cy="410" r="2"/></g>
+          </svg>
+          <span class="art-corner">01 / MOTION WORKSPACE</span>
+          <span class="art-word">TRILYVA</span>
+          <span class="art-open" aria-hidden="true">↗</span>
+        </a>
+        <div class="feature-copy">
+          <div class="project-meta"><span>CREATIVE / BROWSER</span><span>WORKSPACE</span></div>
+          <h3>TRILYVA</h3>
+          <p>A frame-driven animation workspace for writing procedural motion, previewing it, and rendering the frames you asked for.</p>
+          <div class="project-bottom"><span>Procedural motion</span><a href="/projects/trilyva/">View project <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
+      <div class="project-grid">
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-art art-bnc" href="/projects/bncagrocare/" aria-label="Explore BNC AgroCare">
+            <svg class="art-svg" viewBox="0 0 640 420" aria-hidden="true">
+              <defs><linearGradient id="bncLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6d7cf"/><stop offset="1" stop-color="#51534c"/></linearGradient></defs>
+              <path d="M320 360 C310 265 300 176 325 60" fill="none" stroke="#a8aaa2" stroke-width="5"/>
+              <path d="M320 255 C235 240 185 178 190 110 C258 111 317 160 320 255Z" fill="url(#bncLeaf)" fill-opacity=".72" stroke="#d8d9d2" stroke-opacity=".75"/>
+              <path d="M321 201 C395 187 452 127 451 69 C378 71 323 120 321 201Z" fill="#898b82" fill-opacity=".58" stroke="#d8d9d2" stroke-opacity=".6"/>
+              <path d="M320 320 C255 302 215 265 207 220 C272 227 314 262 320 320Z" fill="#777970" fill-opacity=".55" stroke="#c7c8c0" stroke-opacity=".55"/>
+              <path d="M190 110 L320 255 M451 69 L321 201 M207 220 L320 320" stroke="#1b1c19" stroke-opacity=".65" stroke-width="2"/>
+              <path d="M88 365 H552" stroke="#999b93" stroke-opacity=".5"/>
+            </svg>
+            <span class="art-corner">02 / AGRICULTURE</span><span class="art-word">BNC</span><span class="art-open" aria-hidden="true">↗</span>
+          </a>
+          <div class="project-card-copy">
+            <div class="project-meta"><span>WEB / BUSINESS</span><span>WEBSITE + APP</span></div>
+            <h3>BNC AgroCare</h3>
+            <p>An agricultural brand experience with a living crop environment, product information, and an invoice workspace.</p>
+            <div class="project-bottom"><span>Web experience</span><a href="/projects/bncagrocare/">View project ↗</a></div>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-art art-trss" href="/projects/trss/" aria-label="Explore TrSS">
+            <svg class="art-svg" viewBox="0 0 640 420" aria-hidden="true">
+              <g fill="none" stroke="#bfc0ba">
+                <path d="M90 290 L230 140 L350 250 L505 95" stroke-width="2"/>
+                <path d="M90 330 L230 180 L350 290 L505 135" stroke-opacity=".3"/>
+                <path d="M120 110 H520 M120 150 H520 M120 190 H520" stroke-opacity=".18"/>
+                <path d="M230 80 V340 M350 80 V340 M470 80 V340" stroke-opacity=".16"/>
+              </g>
+              <g fill="#d9dad3"><circle cx="230" cy="140" r="7"/><circle cx="350" cy="250" r="7"/><circle cx="505" cy="95" r="7"/></g>
+              <path d="M116 320 L516 320" stroke="#d9dad3" stroke-opacity=".6"/>
+            </svg>
+            <span class="art-corner">03 / GRAPHICS RESEARCH</span><span class="art-word">TrSS</span><span class="art-open" aria-hidden="true">↗</span>
+          </a>
+          <div class="project-card-copy">
+            <div class="project-meta"><span>GRAPHICS / INTEL ARC</span><span>RESEARCH</span></div>
+            <h3>TrSS</h3>
+            <p>Independent GPU and frame-processing experiments focused on Intel Arc hardware.</p>
+            <div class="project-bottom"><span>Native / graphics</span><a href="/projects/trss/">View project ↗</a></div>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-art art-neo" href="/projects/neo/" aria-label="Explore NEO">
+            <svg class="art-svg" viewBox="0 0 640 420" aria-hidden="true">
+              <g fill="none" stroke="#c2c3bc">
+                <path d="M190 70 H450 V350 H190Z" stroke-width="2"/>
+                <path d="M230 110 H410 V310 H230Z" stroke-opacity=".65"/>
+                <path d="M270 150 H370 V270 H270Z" stroke-opacity=".42"/>
+                <path d="M190 70 L230 110 M450 70 L410 110 M450 350 L410 310 M190 350 L230 310" stroke-opacity=".35"/>
+              </g>
+              <path d="M320 155 L360 210 L320 265 L280 210Z" fill="#c5c6bf" fill-opacity=".75"/>
+              <circle cx="320" cy="210" r="13" fill="#0b0c0b"/>
+            </svg>
+            <span class="art-corner">04 / WINDOWS GAME</span><span class="art-word">NEO</span><span class="art-open" aria-hidden="true">↗</span>
+          </a>
+          <div class="project-card-copy">
+            <div class="project-meta"><span>NATIVE / WINDOWS</span><span>GAME</span></div>
+            <h3>NEO</h3>
+            <p>A first-person puzzle game built around deterministic floors and long-term progression.</p>
+            <div class="project-bottom"><span>Windows x64</span><a href="/projects/neo/">View project ↗</a></div>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-art art-kynestra" href="/projects/kynestra/" aria-label="Explore KYNESTRA">
+            <svg class="art-svg" viewBox="0 0 640 420" aria-hidden="true">
+              <path d="M140 86 H490 V334 H140Z" fill="#171816" stroke="#c4c5be" stroke-opacity=".65"/>
+              <path d="M170 118 H460 V300 H170Z" fill="#090a09" stroke="#777970"/>
+              <path d="M170 118 H250 V300 H170Z" fill="#20211e"/>
+              <path d="M270 144 H430 M270 176 H430 M270 208 H405 M270 240 H420" stroke="#a9aaa2" stroke-opacity=".45" stroke-width="5"/>
+              <path d="M192 144 V276" stroke="#e0e1da" stroke-opacity=".55" stroke-width="4"/>
+              <path d="M140 334 L490 334" stroke="#eee" stroke-opacity=".4"/>
+            </svg>
+            <span class="art-corner">05 / DESKTOP SOFTWARE</span><span class="art-word">KYNESTRA</span><span class="art-open" aria-hidden="true">↗</span>
+          </a>
+          <div class="project-card-copy">
+            <div class="project-meta"><span>NATIVE / RUST</span><span>DESKTOP ALPHA</span></div>
+            <h3>KYNESTRA</h3>
+            <p>A Windows desktop alpha built around a shared Rust core, project state, local metadata, and creative modules.</p>
+            <div class="project-bottom"><span>Rust / Tauri</span><a href="/projects/kynestra/">View project ↗</a></div>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-art art-tunrun" href="/projects/tunrun/" aria-label="Explore TUNRUN">
+            <svg class="art-svg" viewBox="0 0 640 420" aria-hidden="true">
+              <g fill="none" stroke="#bbbcb5">
+                <path d="M300 70 C180 115 170 300 300 350 C430 300 420 115 300 70Z" stroke-width="2"/>
+                <path d="M300 105 C220 140 215 275 300 315 C385 275 380 140 300 105Z" stroke-opacity=".62"/>
+                <path d="M300 145 C258 165 254 255 300 280 C346 255 342 165 300 145Z" stroke-opacity=".38"/>
+              </g>
+              <path d="M300 185 L329 225 L300 265 L271 225Z" fill="#c5c6bf" fill-opacity=".65"/>
+            </svg>
+            <span class="art-corner">06 / GAME DEVELOPMENT</span><span class="art-word">TUNRUN</span><span class="art-open" aria-hidden="true">↗</span>
+          </a>
+          <div class="project-card-copy">
+            <div class="project-meta"><span>NATIVE / C++20</span><span>IN DEVELOPMENT</span></div>
+            <h3>TUNRUN</h3>
+            <p>A tunnel-flight prototype: steer a spacecraft through a curved, seed-generated course and learn from every run.</p>
+            <div class="project-bottom"><span>Game development</span><a href="/projects/tunrun/">View project ↗</a></div>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-card-tilt>
+          <a class="project-art art-vector" href="/projects/code-to-svg/" aria-label="Explore CODE to SVG and EPS">
+            <svg class="art-svg" viewBox="0 0 640 420" aria-hidden="true">
+              <path d="M150 90 H490 V330 H150Z" fill="#121311" stroke="#c4c5be" stroke-opacity=".65"/>
+              <path d="M190 130 H450 V290 H190Z" fill="none" stroke="#777970"/>
+              <path d="M215 255 C255 140 330 275 390 165 C415 120 435 155 440 176" fill="none" stroke="#e0e1da" stroke-width="4"/>
+              <circle cx="215" cy="255" r="7" fill="#ddd"/><circle cx="390" cy="165" r="7" fill="#ddd"/>
+              <path d="M215 255 L390 165" stroke="#888" stroke-dasharray="5 7"/>
+            </svg>
+            <span class="art-corner">07 / VECTOR TOOLS</span><span class="art-word">SVG / EPS</span><span class="art-open" aria-hidden="true">↗</span>
+          </a>
+          <div class="project-card-copy">
+            <div class="project-meta"><span>CREATIVE / BROWSER</span><span>VECTOR TOOLS</span></div>
+            <h3>CODE → SVG / EPS</h3>
+            <p>Browser workspaces for building procedural vector artwork and exporting editable vector formats.</p>
+            <div class="project-bottom"><span>SVG · EPS</span><a href="/projects/code-to-svg/">View project ↗</a></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="work-note reveal">
+        <p>There is more in the project index, including smaller browser tools and experiments still in development.</p>
+        <a href="/projects/">Browse all projects <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="about-section section-shell" id="about" aria-labelledby="aboutTitle">
+      <div class="section-top"><p class="eyebrow">ABOUT</p><span class="section-note">ROBIUL RUMMAN RAZIM / TAMASRAZIM</span></div>
+      <div class="about-layout">
+        <h2 class="reveal" id="aboutTitle">Curiosity,<br>made <em>tangible.</em></h2>
+        <div class="about-copy reveal">
+          <p class="about-lead">I'm Robiul Rumman Razim. I use Tamasrazim online.</p>
+          <p>I build software across native Windows applications, games, browser tools, and creative work. Some projects are ready to use; others are unfinished. I'd rather show what's real than make unfinished work sound finished.</p>
+          <p>When existing tools do not meet my needs, I try building my own. It is a practical way to learn, solve a problem, and spend more time making things.</p>
+          <a class="text-link" href="/about/">More about me <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="focus-strip reveal" aria-label="Areas of focus">
+        <div><span>01</span><strong>Native software<br>and games</strong></div>
+        <div><span>02</span><strong>Browser tools<br>and workflows</strong></div>
+        <div><span>03</span><strong>Procedural motion<br>and visual systems</strong></div>
+        <div><span>04</span><strong>Local-first<br>where practical</strong></div>
+      </div>
+    </section>
+
+    <section class="approach-section section-shell" id="approach" aria-labelledby="approachTitle">
+      <div class="section-top"><p class="eyebrow">APPROACH</p><a class="text-link" href="/approach/">How I work <span aria-hidden="true">↗</span></a></div>
+      <div class="section-heading reveal">
+        <h2 id="approachTitle">Make it work.<br><em>Then make it better.</em></h2>
+        <p>Useful progress over big claims. Build something, test what exists, and keep improving the parts that matter.</p>
+      </div>
+      <div class="approach-grid">
+        <article class="approach-item reveal"><span>01 / BUILD</span><h3>Make something real.</h3><p>Native software and games shaped around input, persistence, performance, packaging, and runtime behavior.</p></article>
+        <article class="approach-item reveal"><span>02 / EXPERIMENT</span><h3>Try a different route.</h3><p>Creative and developer tools, file workflows, vector geometry, procedural motion, and small ideas worth exploring.</p></article>
+        <article class="approach-item reveal"><span>03 / TEST</span><h3>Check the actual result.</h3><p>Test real routes and features, keep unfinished work labelled, and fix the problems that show up.</p></article>
+      </div>
+    </section>
+
+    <section class="elsewhere-section section-shell" id="elsewhere" aria-labelledby="elsewhereTitle">
+      <div class="section-top"><p class="eyebrow">ELSEWHERE</p><span class="section-note">PUBLIC PROFILES</span></div>
+      <div class="elsewhere-heading reveal">
+        <h2 id="elsewhereTitle">Around the<br><em>internet.</em></h2>
+        <p>Places where I share projects, videos, visual work, stock assets, and updates.</p>
+      </div>
+      <div class="social-list">
+        <a class="social-link reveal" href="https://github.com/Tamasrazim" target="_blank" rel="noopener noreferrer"><span>GitHub</span><small>Code and projects</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.youtube.com/@Tamasrazim" target="_blank" rel="noopener noreferrer"><span>YouTube</span><small>Videos</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.instagram.com/Tamasrazim" target="_blank" rel="noopener noreferrer"><span>Instagram</span><small>Visual work</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.tiktok.com/@Tamasrazim" target="_blank" rel="noopener noreferrer"><span>TikTok</span><small>Short videos</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.shutterstock.com/g/Tamasrazim" target="_blank" rel="noopener noreferrer"><span>Shutterstock</span><small>Stock media</small><b aria-hidden="true">↗</b></a>
+        <a class="social-link reveal" href="https://www.facebook.com/people/Tamasrazim/61595660738949/" target="_blank" rel="noopener noreferrer"><span>Facebook</span><small>Social profile</small><b aria-hidden="true">↗</b></a>
+      </div>
+    </section>
+
+    <section class="contact-section section-shell" id="contact" aria-labelledby="contactTitle">
+      <div class="section-top"><p class="eyebrow">CONTACT</p><span class="section-note">DIRECT EMAIL</span></div>
+      <div class="contact-layout reveal">
+        <div>
+          <h2 id="contactTitle">Have something<br><em>to discuss?</em></h2>
+          <p>For project questions, useful feedback, or bug reports, email is the simplest route.</p>
+        </div>
+        <div class="contact-action">
+          <a class="contact-email" href="mailto:admin@tamasrazim.anonaddy.com">admin@tamasrazim.anonaddy.com</a>
+          <button class="copy-button" id="copyEmail" type="button">Copy email address <span aria-hidden="true">⧉</span></button>
+          <p class="copy-status" id="copyStatus" aria-live="polite">No contact form. Just email.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="#top">TAMASRAZIM<span>®</span></a>
+      <span>Robiul Rumman Razim</span>
+      <span>Independent work / Built with curiosity</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
