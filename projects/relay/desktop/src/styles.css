@@ -23,3 +23,8 @@
 .settings-layout{max-width:850px;display:grid;gap:15px;margin-top:31px}
 .settings-layout .setting-row{border-bottom:1px solid rgba(255,255,255,.045)}
 .settings-layout .setting-row:last-child{border-bottom:0}
+
+.platform-actions{display:flex;align-items:center;gap:8px}
+.platform-actions button:first-child{color:#9b9ba2}
+.platform-actions button:first-child:hover{color:#fff}
+.platform-actions button{white-space:nowrap}
