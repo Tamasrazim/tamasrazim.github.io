@@ -54,4 +54,4 @@ Before promoting the video, inspect the desktop and mobile posters, verify the l
 
 ## Current scene
 
-The first hero pass is an architectural T monolith: seventeen thin extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a single moving light pass. The mark is positioned to the right in the desktop composition and centered for the mobile composition. The animation is deliberately slow so the HTML text remains the primary message.
+The first hero pass is an architectural T monolith: twenty-three thin extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark is positioned to the right in the desktop composition and centered for the mobile composition. The animation is deliberately slow so the HTML text remains the primary message.
