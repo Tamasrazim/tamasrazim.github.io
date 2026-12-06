@@ -511,3 +511,10 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .project-card { transform: none !important; }
 }
+
+
+.art-vectyz { background: radial-gradient(ellipse at 50% 48%,#292a25,#080908 70%); }
+.art-vectyz .art-svg { inset: 4%; width: 92%; height: 92%; overflow: visible; }
+.art-vectyz::before {
+  background: radial-gradient(ellipse at 50% 50%,rgba(220,221,214,.1),transparent 63%);
+}
