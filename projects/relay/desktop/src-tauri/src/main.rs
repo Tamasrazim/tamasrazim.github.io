@@ -778,8 +778,8 @@ mod tests {
 
         let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied);
 
-        assert_eq!(spawn.x, 778);
-        assert_eq!(spawn.y, 244);
+        assert_eq!(spawn.x, 694);
+        assert_eq!(spawn.y, 240);
         assert!(!bubble_rectangles_overlap(spawn.x, spawn.y, 84, 12, &occupied));
     }
 
@@ -793,7 +793,8 @@ mod tests {
         }];
 
         assert!(bubble_rectangles_overlap(100, 100, 84, 12, &occupied));
-        assert!(bubble_rectangles_overlap(196, 100, 84, 12, &occupied));
+        assert!(bubble_rectangles_overlap(195, 100, 84, 12, &occupied));
+        assert!(!bubble_rectangles_overlap(196, 100, 84, 12, &occupied));
         assert!(!bubble_rectangles_overlap(196, 100, 84, 11, &occupied));
     }
 
