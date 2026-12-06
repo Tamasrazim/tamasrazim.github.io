@@ -2,7 +2,7 @@
 
 RELAY is a native, local-first desktop messaging workspace. Conversations from different services share one calm interface, while every service keeps its own adapter, authentication flow, permissions, and data boundary.
 
-**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, hover reveal, configurable edge tuck, live native-window inventory, and persisted bubble preferences are in place. The inbox and launched Telegram bubble still use preview/sample context; no messaging provider is connected yet.
+**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, hover reveal, configurable edge tuck, live native-window inventory, and persisted bubble preferences are in place. The inbox and all launched platform bubbles use preview/sample context; no messaging provider is connected yet.
 
 ## Project layout
 
@@ -17,6 +17,7 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/TELEGRAM-TDLIB-PLAN.md` — first provider integration and native packaging plan.
 - `docs/PREFERENCES.md` — persisted bubble settings and ranges.
 - `docs/BUBBLE-LAYOUT.md` — multi-window spawn layout, monitor isolation, and overlap rules.
+- `docs/BUBBLE-MANAGER.md` — native window inventory, dock/close controls, and preview-account separation.
 - `docs/LOCAL-STORAGE.md` — account, cache, and credential storage boundaries.
 - `docs/SECURITY.md` — native IPC and credential security rules.
 
