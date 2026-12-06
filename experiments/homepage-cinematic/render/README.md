@@ -40,7 +40,7 @@ Each layout produces a WebM/VP9 file, MP4/H.264 fallback, PNG poster, and JSON r
 ## Scene contract
 
 - The scene is created once in `scene.js`.
-- `window.renderFrame(frameIndex, totalFrames)` computes every animated property from the frame index.
+- `window.renderFrame(frameIndex, totalFrames)` computes every animated property from the frame index. The fixed FPS, duration, dimensions, and layout are supplied by the render job.
 - There is no wall-clock animation loop and no dependence on the previous frame.
 - The same frame index and render settings produce the same scene state. The frame sequence samples one full period without duplicating the first frame at the end.
 - Camera, object, and light animation use periodic functions for a continuous loop.
