@@ -59,6 +59,8 @@ const projectRoutes = [
 ];
 const featuredCount = html.split('<article class="project-card ').length - 1 + (html.includes('class="feature-project') ? 1 : 0);
 assert(featuredCount >= 14, "Expected the feature project plus the complete selected-work gallery; found " + featuredCount + ".");
+const artworkIndexes = [...html.matchAll(/<span class="art-corner">([0-9]{2})\\s*\\//g)].map(match => Number(match[1]));
+assert(artworkIndexes.length === 14 && artworkIndexes.every((value, index) => value === index + 1), "Project artwork indexes must run continuously from 01 through 14.");
 for (const name of ["TRILYVA", "BNC AgroCare", "TrSS", "NEO", "TUNRUN", "CODE → SVG / EPS", "Format Forge", "Stock Asset Vault", "KYNESTRA", "Repo Token Meter", "WEBEDYTS", "QALYVYRON", "PHASEBREAK", "Vectyz"]) {
   assert(html.includes(name), "Selected project is missing: " + name);
 }
