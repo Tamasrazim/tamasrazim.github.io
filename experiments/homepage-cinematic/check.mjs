@@ -43,9 +43,11 @@ assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.j
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
 assert(js.includes("userPaused") && js.includes("syncMotionControl"), "The decorative hero animation must have a working pause/resume control.");
+assert(js.includes("if (userPaused) {") && js.includes("video.pause();\n        return;"), "Pause must preserve the current video frame.");
 assert(!/<source\b/.test(html), "Hero source choice should be controlled by the responsive media controller.");
 assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
+assert(html.includes('rel="icon"'), "The prototype favicon is missing.");
 assert(html.includes('property="og:title"') && html.includes('name="twitter:card"'), "Social preview metadata is missing.");
 
 const projectRoutes = [
