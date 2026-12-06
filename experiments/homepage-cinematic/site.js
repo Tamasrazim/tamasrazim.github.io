@@ -116,9 +116,13 @@
 
     function syncPlayback() {
       const motionAllowed = !reducedMotion?.matches && !connection?.saveData;
-      if (!motionAllowed || userPaused) {
+      if (!motionAllowed) {
         video.pause();
         video.classList.remove("is-ready");
+        return;
+      }
+      if (userPaused) {
+        video.pause();
         return;
       }
       if (!inView || !pageVisible || !video.isConnected) {
