@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf};
 use tauri::{
-    webview::WebviewWindowBuilder, AppHandle, Emitter, Manager, LogicalSize, PhysicalPosition, Position, Size, WebviewUrl, WebviewWindow,
+    webview::WebviewWindowBuilder, AppHandle, Emitter, Manager, LogicalSize, Monitor, PhysicalPosition, Position, Size, WebviewUrl, WebviewWindow,
 };
 
 const BUBBLE_VERTICAL_MARGIN_LOGICAL: f64 = 12.0;
@@ -338,6 +338,142 @@ fn move_bubble_to_edge(
     Ok(target)
 }
 
+
+#[derive(Debug, Clone, Copy)]
+struct BubbleOccupancy {
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+}
+
+fn bubble_rectangles_overlap(
+    x: i32,
+    y: i32,
+    size: i32,
+    gap: i32,
+    occupied: &[BubbleOccupancy],
+) -> bool {
+    let candidate_right = x.saturating_add(size);
+    let candidate_bottom = y.saturating_add(size);
+    let clearance = gap.max(0);
+
+    occupied.iter().any(|rect| {
+        x < rect.x.saturating_add(rect.width).saturating_add(clearance)
+            && candidate_right.saturating_add(clearance) > rect.x
+            && y < rect.y.saturating_add(rect.height).saturating_add(clearance)
+            && candidate_bottom.saturating_add(clearance) > rect.y
+    })
+}
+
+fn find_free_bubble_y(
+    x: i32,
+    preferred_y: i32,
+    min_y: i32,
+    max_y: i32,
+    size: i32,
+    gap: i32,
+    occupied: &[BubbleOccupancy],
+) -> Option<i32> {
+    let step = size.saturating_add(gap.max(0)).max(1);
+    let mut y = preferred_y.clamp(min_y, max_y);
+
+    while y >= min_y {
+        if !bubble_rectangles_overlap(x, y, size, gap, occupied) {
+            return Some(y);
+        }
+        y = y.saturating_sub(step);
+    }
+
+    let mut y = preferred_y.saturating_add(step);
+    while y <= max_y {
+        if !bubble_rectangles_overlap(x, y, size, gap, occupied) {
+            return Some(y);
+        }
+        y = y.saturating_add(step);
+    }
+
+    None
+}
+
+fn collect_occupied_bubbles(
+    app: &AppHandle,
+    target_monitor: &Monitor,
+    excluded_label: &str,
+) -> Vec<BubbleOccupancy> {
+    let target_origin = target_monitor.position();
+    let mut occupied = Vec::new();
+
+    for (label, window) in app.webview_windows() {
+        if !label.starts_with("bubble-") || label == excluded_label {
+            continue;
+        }
+
+        let same_monitor = window
+            .current_monitor()
+            .ok()
+            .flatten()
+            .map(|monitor| monitor.position() == target_origin)
+            .unwrap_or(false);
+        if !same_monitor {
+            continue;
+        }
+
+        let (Ok(position), Ok(size)) = (window.outer_position(), window.outer_size()) else {
+            continue;
+        };
+
+        occupied.push(BubbleOccupancy {
+            x: position.x,
+            y: position.y,
+            width: size.width as i32,
+            height: size.height as i32,
+        });
+    }
+
+    occupied
+}
+
+fn choose_bubble_spawn_position(
+    screen_x: i32,
+    screen_y: i32,
+    screen_width: i32,
+    screen_height: i32,
+    bubble_size: i32,
+    scale_factor: f64,
+    occupied: &[BubbleOccupancy],
+) -> PhysicalPosition<i32> {
+    let scale = scale_factor.max(0.5);
+    let size = bubble_size.clamp(24, 256);
+    let gap = (12.0 * scale).round() as i32;
+    let side_margin = (22.0 * scale).round() as i32;
+    let vertical_margin = (12.0 * scale).round() as i32;
+    let min_y = screen_y.saturating_add(vertical_margin);
+    let max_y = screen_y
+        .saturating_add(screen_height.max(1))
+        .saturating_sub(size)
+        .saturating_sub(vertical_margin)
+        .max(min_y);
+    let preferred_y = screen_y
+        .saturating_add(screen_height.max(1))
+        .saturating_sub(size)
+        .saturating_sub((180.0 * scale).round() as i32)
+        .clamp(min_y, max_y);
+    let right_x = screen_x
+        .saturating_add(screen_width.max(1))
+        .saturating_sub(size)
+        .saturating_sub(side_margin);
+    let left_x = screen_x.saturating_add(side_margin);
+
+    for x in [right_x, left_x] {
+        if let Some(y) = find_free_bubble_y(x, preferred_y, min_y, max_y, size, gap, occupied) {
+            return PhysicalPosition::new(x, y);
+        }
+    }
+
+    PhysicalPosition::new(right_x, max_y)
+}
+
 #[tauri::command]
 async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<String, String> {
     if window.label() != "main" {
@@ -396,20 +532,19 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
         let work_area = monitor.work_area();
         let scale = monitor.scale_factor().max(0.5);
         let diameter = (bubble_size * scale).round() as i32;
-        let margin = (22.0 * scale).round() as i32;
-        let bottom_offset = (180.0 * scale).round() as i32;
-
-        let x = work_area.position.x
-            .saturating_add(work_area.size.width as i32)
-            .saturating_sub(diameter)
-            .saturating_sub(margin);
-        let y = work_area.position.y
-            .saturating_add(work_area.size.height as i32)
-            .saturating_sub(diameter)
-            .saturating_sub(bottom_offset);
+        let occupied = collect_occupied_bubbles(&app, &monitor, &label);
+        let spawn = choose_bubble_spawn_position(
+            work_area.position.x,
+            work_area.position.y,
+            work_area.size.width as i32,
+            work_area.size.height as i32,
+            diameter,
+            scale,
+            &occupied,
+        );
 
         bubble_window
-            .set_position(Position::Physical(PhysicalPosition::new(x, y)))
+            .set_position(Position::Physical(spawn))
             .map_err(|error| format!("Could not position bubble: {error}"))?;
     } else {
         bubble_window.center().map_err(|error| format!("Could not center bubble: {error}"))?;
@@ -630,6 +765,36 @@ mod tests {
         assert!(bubble_window_label("a".repeat(49).as_str()).is_err());
         assert!(bubble_window_label("telegram/primary").is_err());
         assert!(bubble_window_label("").is_err());
+    }
+
+    #[test]
+    fn new_bubbles_choose_an_unoccupied_slot_on_the_same_edge() {
+        let occupied = vec![BubbleOccupancy {
+            x: 698,
+            y: 340,
+            width: 84,
+            height: 84,
+        }];
+
+        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied);
+
+        assert_eq!(spawn.x, 778);
+        assert_eq!(spawn.y, 244);
+        assert!(!bubble_rectangles_overlap(spawn.x, spawn.y, 84, 12, &occupied));
+    }
+
+    #[test]
+    fn bubble_layout_checks_gap_and_actual_rectangle_dimensions() {
+        let occupied = vec![BubbleOccupancy {
+            x: 100,
+            y: 100,
+            width: 84,
+            height: 84,
+        }];
+
+        assert!(bubble_rectangles_overlap(100, 100, 84, 12, &occupied));
+        assert!(bubble_rectangles_overlap(196, 100, 84, 12, &occupied));
+        assert!(!bubble_rectangles_overlap(196, 100, 84, 11, &occupied));
     }
 
     #[test]
