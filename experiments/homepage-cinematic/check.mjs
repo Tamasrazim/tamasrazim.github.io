@@ -41,6 +41,8 @@ assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poste
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
+assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
+assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
 
 const projectRoutes = [
   "/projects/trilyva/", "/projects/bncagrocare/", "/projects/trss/",
