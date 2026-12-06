@@ -4,4 +4,5 @@
 //! credentials, encrypted per-account storage, and native authorization flow exist.
 
 pub mod authorization;
+pub mod runtime;
 pub mod tdjson;
