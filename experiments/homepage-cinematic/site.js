@@ -65,17 +65,38 @@
     });
   }
 
-  /* The poster and video crop stay paired. Video playback is strictly optional. */
+  /* Choose media by viewport and codec support; the poster is always the fallback. */
   if (video) {
     const mobileLayout = win.matchMedia ? win.matchMedia("(max-width: 720px)") : null;
     let inView = !("IntersectionObserver" in win);
     let pageVisible = doc.visibilityState !== "hidden";
     let loadRequested = false;
 
-    function syncPoster() {
-      video.poster = mobileLayout && mobileLayout.matches
-        ? "./assets/media/home-hero/hero-poster-mobile.png"
-        : "./assets/media/home-hero/hero-poster-desktop.png";
+    function mediaVariant() {
+      return mobileLayout && mobileLayout.matches ? "hero-mobile" : "hero-desktop";
+    }
+
+    function mp4Supported() {
+      return Boolean(video.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    }
+
+    function webmSupported() {
+      return Boolean(video.canPlayType('video/webm; codecs="vp9"'));
+    }
+
+    function syncLayout() {
+      const variant = mediaVariant();
+      const poster = "./assets/media/home-hero/hero-poster-" + (variant === "hero-mobile" ? "mobile" : "desktop") + ".png";
+      video.poster = poster;
+
+      const extension = webmSupported() ? "webm" : (mp4Supported() ? "mp4" : "webm");
+      const nextSource = "./assets/media/home-hero/" + variant + "." + extension;
+      if (video.getAttribute("src") !== nextSource) {
+        video.pause();
+        video.classList.remove("is-ready");
+        video.setAttribute("src", nextSource);
+        loadRequested = false;
+      }
     }
 
     function syncPlayback() {
@@ -103,15 +124,19 @@
       }
     }
 
-    syncPoster();
-    if (mobileLayout && typeof mobileLayout.addEventListener === "function") {
-      mobileLayout.addEventListener("change", syncPoster);
-    }
-
     video.addEventListener("playing", function () {
       video.classList.add("is-ready");
     });
     video.addEventListener("error", function () {
+      const source = video.getAttribute("src") || "";
+      if (source.endsWith(".webm") && mp4Supported()) {
+        video.pause();
+        video.classList.remove("is-ready");
+        video.setAttribute("src", source.replace(/\.webm$/, ".mp4"));
+        loadRequested = false;
+        syncPlayback();
+        return;
+      }
       video.classList.remove("is-ready");
       video.pause();
     });
@@ -138,6 +163,13 @@
       connection.addEventListener("change", syncPlayback);
     }
 
+    syncLayout();
+    if (mobileLayout && typeof mobileLayout.addEventListener === "function") {
+      mobileLayout.addEventListener("change", function () {
+        syncLayout();
+        syncPlayback();
+      });
+    }
     syncPlayback();
   }
 
