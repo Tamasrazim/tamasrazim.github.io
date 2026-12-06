@@ -23,7 +23,14 @@ const [html, css, js, scene, renderScript] = await Promise.all([
   readFile(path.join(here, "render", "render.mjs"), "utf8")
 ]);
 
-const structuredDataTag = html.match(/<script type="application\/ld\\+json">([\\s\\S]*?)<\/script>/);
+const structuredDataStart = html.indexOf('<script type="application/ld+json">');
+assert(structuredDataStart >= 0, "Person and website structured data is missing.");
+const structuredDataEnd = html.indexOf("</script>", structuredDataStart);
+assert(structuredDataEnd > structuredDataStart, "Structured data script is incomplete.");
+const structuredData = JSON.parse(html.slice(
+  structuredDataStart + '<script type="application/ld+json">'.length,
+  structuredDataEnd
+));
 assert(structuredDataTag, "Person and website structured data is missing.");
 const structuredData = JSON.parse(structuredDataTag[1]);
 assert(structuredData["@graph"]?.some(entity => entity["@type"] === "Person" && entity.name === "Robiul Rumman Razim"), "Person structured data is incomplete.");
