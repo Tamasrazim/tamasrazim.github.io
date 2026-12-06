@@ -24,7 +24,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 npm run tauri dev
 ```
 
-The first Tauri native build may download and compile a significant dependency tree. Required Windows prerequisites are a current Rust stable toolchain, Microsoft C++ Build Tools with the Desktop development with C++ workload, and WebView2 Runtime.
+The application icon is stored at `src-tauri/icons/icon.ico` and is required by the Windows resource build. The first Tauri native build may download and compile a significant dependency tree. Required Windows prerequisites are a current Rust stable toolchain, Microsoft C++ Build Tools with the Desktop development with C++ workload, and WebView2 Runtime.
 
 ## Native bubble smoke test
 

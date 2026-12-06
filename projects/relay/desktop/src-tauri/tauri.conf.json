@@ -30,9 +30,15 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "category": "SocialNetworking",
     "shortDescription": "A unified desktop messaging workspace",
-    "longDescription": "RELAY brings supported messaging services into one native desktop workspace with independent platform adapters and floating chat heads."
+    "longDescription": "RELAY brings supported messaging services into one native desktop workspace with independent platform adapters and floating chat heads.",
+    "icon": [
+      "icons/icon.ico"
+    ]
   }
 }
