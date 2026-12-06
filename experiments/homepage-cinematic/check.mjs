@@ -51,6 +51,7 @@ assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The he
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
 assert(html.includes('rel="icon"'), "The prototype favicon is missing.");
 assert(html.includes('property="og:title"') && html.includes('name="twitter:card"'), "Social preview metadata is missing.");
+assert(html.includes("linkedin.com/in/Tamasrazim"), "LinkedIn profile link is missing from Elsewhere.");
 
 const projectRoutes = [
   "/projects/trilyva/", "/projects/bncagrocare/", "/projects/trss/",
