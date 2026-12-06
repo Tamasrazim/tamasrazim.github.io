@@ -382,7 +382,11 @@ fn find_free_bubble_y(
         if !bubble_rectangles_overlap(x, y, size, gap, occupied) {
             return Some(y);
         }
-        y = y.saturating_sub(step);
+        let next_y = y.saturating_sub(step);
+        if next_y == y {
+            break;
+        }
+        y = next_y;
     }
 
     let mut y = preferred_y.saturating_add(step);
@@ -390,7 +394,11 @@ fn find_free_bubble_y(
         if !bubble_rectangles_overlap(x, y, size, gap, occupied) {
             return Some(y);
         }
-        y = y.saturating_add(step);
+        let next_y = y.saturating_add(step);
+        if next_y == y {
+            break;
+        }
+        y = next_y;
     }
 
     None
@@ -780,6 +788,24 @@ mod tests {
 
         assert_eq!(spawn.x, 694);
         assert_eq!(spawn.y, 240);
+        assert!(!bubble_rectangles_overlap(spawn.x, spawn.y, 84, 12, &occupied));
+    }
+
+    #[test]
+    fn layout_uses_left_column_when_right_column_is_full() {
+        let occupied = [336, 240, 144, 48, 432]
+            .into_iter()
+            .map(|y| BubbleOccupancy {
+                x: 694,
+                y,
+                width: 84,
+                height: 84,
+            })
+            .collect::<Vec<_>>();
+
+        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied);
+
+        assert_eq!(spawn.x, 22);
         assert!(!bubble_rectangles_overlap(spawn.x, spawn.y, 84, 12, &occupied));
     }
 
