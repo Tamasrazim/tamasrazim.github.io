@@ -106,7 +106,7 @@
         video.classList.remove("is-ready");
         return;
       }
-      if (!inView || !pageVisible || !video.isConnected || video.error) {
+      if (!inView || !pageVisible || !video.isConnected) {
         video.pause();
         return;
       }
@@ -114,6 +114,11 @@
       if (!loadRequested) {
         loadRequested = true;
         video.load();
+      }
+      if (video.error) {
+        video.pause();
+        video.classList.remove("is-ready");
+        return;
       }
 
       const playResult = video.play();
