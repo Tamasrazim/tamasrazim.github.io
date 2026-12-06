@@ -6,13 +6,12 @@ Status: research and implementation plan, checked 2026-12-06. No TDLib library i
 
 Telegram describes TDLib as its cross-platform library for building custom Telegram clients. It handles networking, local storage, encryption, data consistency, and ordered updates. The JSON interface exposes a C ABI and can be called from Rust through a small, isolated FFI layer.
 
-The first implementation should use the modern `td_json_client_*` interface:
-- `td_json_client_create`
-- `td_json_client_send`
-- `td_json_client_receive`
-- `td_json_client_destroy`
+The implementation uses TDLib's newer client-ID JSON interface:
+- `td_create_client_id` creates an opaque client ID for each account.
+- `td_send` sends a JSON request for a specific client ID.
+- `td_receive` receives updates and responses for all clients in the process.
 
-TDLib's JSON interface is asynchronous. Use the request's `@extra` value to correlate responses. The receive loop must be owned by one dedicated thread and process updates in the order received. Copy the returned JSON bytes into owned memory before the next receive call.
+Do not build on the older `td_json_client_create/send/receive/destroy` family: the current TDLib interface documentation identifies it as the old JSON interface slated for removal in TDLib 2.0.0. The modern interface uses one process-wide receive loop; received objects identify their originating client through `@client_id`. Use `@extra` to correlate requests and responses. Only one thread may call `td_receive` at a time, and each returned C string must be copied before the next receive call. The runtime wrapper enforces a single mutable receiver and returns owned JSON values.
 
 References:
 - https://core.telegram.org/tdlib/
@@ -45,14 +44,11 @@ Keep TDLib and its FFI outside the shared Tauri command module:
 ```text
 src-tauri/src/
 ├── telegram/
-│   ├── mod.rs                 # public adapter surface
-│   ├── client.rs              # one actor per connected account
-│   ├── authorization.rs       # TDLib authorization state mapping
-│   ├── updates.rs             # ordered update processing
-│   ├── mapping.rs             # TDLib -> RELAY domain conversion
+│   ├── mod.rs                 # adapter module boundary
+│   ├── authorization.rs       # typed authorization-state mapping
 │   └── tdjson/
-│       ├── mod.rs             # safe wrapper
-│       └── ffi.rs             # the only module containing unsafe extern calls
+│       ├── mod.rs             # safe JSON client wrapper
+│       └── ffi.rs             # the only module containing unsafe C ABI calls
 ├── commands/
 │   └── telegram.rs            # validated Tauri command boundary
 └── main.rs
@@ -64,7 +60,7 @@ The shared application core should depend on a safe Rust trait, not on TDLib JSO
 
 Each RELAY Telegram account gets:
 - a RELAY-generated account ID;
-- its own TDLib client instance;
+- its own TDLib client ID within the shared process runtime;
 - a separate local database directory;
 - a separate TDLib database encryption key;
 - independent authorization, update sequence, retry, and shutdown state.
@@ -117,10 +113,10 @@ References:
 - Assign an opaque `@extra` correlation ID to requests that need a response.
 - Serialize each TDLib client instance's update processing through one receive loop.
 - Preserve the exact arrival order of updates before updating local caches or emitting RELAY events.
-- Use a bounded channel between Tauri commands and the TDLib actor to apply backpressure.
+- Use one process-wide bounded actor queue between Tauri commands and the TDLib receiver thread to apply backpressure. The actor owns all client IDs and serializes the single `td_receive` loop.
 - Keep C pointer ownership, buffer copying, and client destruction entirely inside the FFI wrapper.
 - Treat transient connectivity, flood limits, expired authorization, missing permissions, and invalid requests as distinct typed errors.
-- On shutdown, stop accepting new requests, drain or cancel queued work safely, close the TDLib session, join the receiver thread, and only then destroy the client handle.
+- On shutdown, stop accepting new requests, drain or cancel queued work safely, send `close` to each active client ID, continue receiving until each emits `authorizationStateClosed`, then stop and join the single receiver thread before unloading the TDLib library.
 
 ## RELAY model mapping
 
