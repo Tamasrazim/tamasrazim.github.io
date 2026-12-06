@@ -31,15 +31,15 @@
   "files": {
     "webm": {
       "path": "hero-desktop.webm",
-      "bytes": 1293185
+      "bytes": 3452846
     },
     "mp4": {
       "path": "hero-desktop.mp4",
-      "bytes": 1423465
+      "bytes": 2443764
     },
     "poster": {
       "path": "hero-poster-desktop.png",
-      "bytes": 135331
+      "bytes": 174933
     }
   }
 }

@@ -1,22 +1,27 @@
 {
   "layout": "mobile",
   "width": 900,
-  "height": 1200,
+  "height": 1600,
   "fps": 30,
   "durationSeconds": 10,
   "frameCount": 300,
   "source": "Derived from the desktop master frames; no second 3D render.",
   "crop": {
-    "x": 650,
+    "x": 672,
     "y": 0,
     "width": 810,
     "height": 1080
+  },
+  "content": {
+    "width": 750,
+    "height": 1000,
+    "padColor": "black"
   },
   "verification": {
     "webm": {
       "codec": "vp9",
       "width": 900,
-      "height": 1200,
+      "height": 1600,
       "fps": 30,
       "frameCount": 300,
       "durationSeconds": 10
@@ -24,28 +29,28 @@
     "mp4": {
       "codec": "h264",
       "width": 900,
-      "height": 1200,
+      "height": 1600,
       "fps": 30,
       "frameCount": 300,
       "durationSeconds": 10
     },
     "poster": {
       "width": 900,
-      "height": 1200
+      "height": 1600
     }
   },
   "files": {
     "webm": {
       "path": "hero-mobile.webm",
-      "bytes": 1189475
+      "bytes": 2619075
     },
     "mp4": {
       "path": "hero-mobile.mp4",
-      "bytes": 1118587
+      "bytes": 1540489
     },
     "poster": {
       "path": "hero-poster-mobile.png",
-      "bytes": 169801
+      "bytes": 196311
     }
   }
 }
