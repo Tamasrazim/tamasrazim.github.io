@@ -51,6 +51,8 @@ export default function App() {
   const [nativeBubbles, setNativeBubbles] = useState<BubbleWindowInfo[]>([]);
   const [bubblesLoading, setBubblesLoading] = useState(false);
   const [bubbleAction, setBubbleAction] = useState("");
+  const [telegramRuntime, setTelegramRuntime] = useState<TelegramRuntimeStatus | null>(null);
+  const [telegramRuntimeBusy, setTelegramRuntimeBusy] = useState(false);
 
   const isDesktop = Boolean(window.__TAURI_INTERNALS__);
   const preferencesDirty = JSON.stringify(bubblePreferences) !== JSON.stringify(savedBubblePreferences);
@@ -60,6 +62,11 @@ export default function App() {
     void refreshNativeBubbles();
     const timer = window.setInterval(() => void refreshNativeBubbles(), 2000);
     return () => window.clearInterval(timer);
+  }, [view, isDesktop]);
+
+  useEffect(() => {
+    if (view !== "platforms" || !isDesktop) return;
+    void refreshTelegramRuntime();
   }, [view, isDesktop]);
 
   useEffect(() => {
@@ -97,6 +104,41 @@ export default function App() {
     setQueued((previous) => previous.includes(id) ? previous : [...previous, id]);
     setDialog(false);
     notify("Added to the integration queue. No account was connected.");
+  }
+
+  async function refreshTelegramRuntime() {
+    if (!isDesktop) {
+      setTelegramRuntime(null);
+      return;
+    }
+    try {
+      const status = await invoke<TelegramRuntimeStatus>("telegram_runtime_status");
+      setTelegramRuntime(status);
+    } catch (error) {
+      notify(`Could not inspect Telegram runtime: ${String(error)}`);
+    }
+  }
+
+  async function toggleTelegramRuntime() {
+    if (!isDesktop) {
+      notify("The Telegram runtime is available only in the native desktop app.");
+      return;
+    }
+
+    setTelegramRuntimeBusy(true);
+    try {
+      const command = telegramRuntime?.runtimeLoaded ? "telegram_runtime_stop" : "telegram_runtime_start";
+      const status = await invoke<TelegramRuntimeStatus>(command);
+      setTelegramRuntime(status);
+      notify(status.runtimeLoaded
+        ? "TDLib runtime loaded. No Telegram account has been connected."
+        : "TDLib runtime stopped.");
+    } catch (error) {
+      notify(String(error));
+      await refreshTelegramRuntime();
+    } finally {
+      setTelegramRuntimeBusy(false);
+    }
   }
 
   async function refreshNativeBubbles() {
@@ -242,7 +284,7 @@ export default function App() {
         </div>
       </section>}
 
-      {view === "platforms" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SERVICE ADAPTERS</div><h1>Platforms<span>.</span></h1><p>Each service gets its own adapter, permissions and session boundary.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div><div className="platform-grid">{platformCatalog.map((platform) => <article key={platform.id} className={selectedPlatform === platform.id ? "platform-card selected" : "platform-card"}><div className="platform-top"><Mark platform={platform} large /><em className={`readiness ${platform.readiness}`}>{readinessLabel(platform.readiness)}</em></div><h3>{platform.name}</h3><p>{platform.description}</p><div className="route"><small>INTEGRATION ROUTE</small><b>{platform.route}</b></div><div className="platform-bottom"><span><i /> Not connected</span><div className="platform-actions"><button onClick={() => launchTestBubble(platform.id)}>Preview bubble</button><button onClick={() => { setSelectedPlatform(platform.id); setDialog(true); }}>Review <ArrowUpRight size={14} /></button></div></div></article>)}</div><div className="policy-note"><ShieldCheck size={16} /> A platform appearing here does not mean an integration is already available. RELAY will only enable account flows supported by each provider.</div></section>}
+      {view === "platforms" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SERVICE ADAPTERS</div><h1>Platforms<span>.</span></h1><p>Each service gets its own adapter, permissions and session boundary.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div><div className="platform-grid">{platformCatalog.map((platform) => <article key={platform.id} className={selectedPlatform === platform.id ? "platform-card selected" : "platform-card"}><div className="platform-top"><Mark platform={platform} large /><em className={`readiness ${platform.readiness}`}>{readinessLabel(platform.readiness)}</em></div><h3>{platform.name}</h3><p>{platform.description}</p><div className="route"><small>INTEGRATION ROUTE</small><b>{platform.route}</b></div><div className="platform-bottom"><span><i /> Not connected</span><div className="platform-actions"><button onClick={() => launchTestBubble(platform.id)}>Preview bubble</button><button onClick={() => { setSelectedPlatform(platform.id); setDialog(true); }}>Review <ArrowUpRight size={14} /></button></div></div></article>)}</div><section className="runtime-card"><div className="runtime-card-copy"><div className="eyebrow"><i /> TELEGRAM NATIVE ENGINE</div><h2>TDLib runtime</h2><p>Load the locally packaged Telegram client engine. This does not sign in, connect an account, or send messages.</p><small>{telegramRuntime ? (telegramRuntime.runtimeLoaded ? "RUNTIME LOADED" : telegramRuntime.runtimeAvailable ? "BINARY AVAILABLE" : `MISSING · ${telegramRuntime.expectedFilename}`) : "STATUS NOT CHECKED"}</small></div><div className="runtime-card-actions"><button className="text-btn" onClick={() => void refreshTelegramRuntime()} disabled={!isDesktop || telegramRuntimeBusy}>Check runtime</button><button className="primary-btn" onClick={() => void toggleTelegramRuntime()} disabled={!isDesktop || telegramRuntimeBusy || (!telegramRuntime?.runtimeAvailable && !telegramRuntime?.runtimeLoaded)}>{telegramRuntimeBusy ? "Working…" : telegramRuntime?.runtimeLoaded ? "Stop runtime" : "Load runtime"}</button></div></section><div className="policy-note"><ShieldCheck size={16} /> A platform appearing here does not mean an integration is already available. RELAY will only enable account flows supported by each provider.</div></section>
 
       {view === "accounts" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SESSION MANAGEMENT</div><h1>Accounts<span>.</span></h1><p>Manage native floating windows independently from provider login sessions.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Connect account</button></div><section className="settings-card bubble-manager"><div className="settings-card-heading"><div><div className="settings-title">NATIVE WINDOWS <small>01</small></div><h2>Floating bubbles</h2><p>These are local preview windows. No messaging service is authenticated yet.</p></div><div className="bubble-manager-actions"><span className="save-state">{nativeBubbles.length} OPEN</span><button className="icon-btn muted" onClick={refreshNativeBubbles} disabled={!isDesktop || bubblesLoading} aria-label="Refresh bubbles"><Activity size={15} /></button></div></div>{!isDesktop && <div className="preview-settings-note"><ShieldCheck size={15} /> Open RELAY as a Tauri desktop app to inspect and control real native bubble windows.</div>}{isDesktop && nativeBubbles.length === 0 && <div className="bubble-empty"><div className="orbit"><i /><i /><i /></div><strong>{bubblesLoading ? "Checking native windows…" : "No floating bubbles are open."}</strong><span>Launch a platform preview to test the native window manager.</span><button className="secondary-btn" onClick={() => launchTestBubble("telegram")} disabled={bubblesLoading}><Plus size={15} /> Launch Telegram preview</button></div>}{nativeBubbles.length > 0 && <div className="bubble-window-list">{nativeBubbles.map((bubble) => { const platform = platformCatalog.find((item) => item.id === bubble.platformId); const busy = bubbleAction === bubble.accountId; return <article className="bubble-window-row" key={bubble.accountId}><span className="bubble-window-mark">{platform?.mark ?? "?"}</span><div className="bubble-window-copy"><strong>{platform?.name ?? bubble.platformId} <span>{bubble.accountId.endsWith("-preview") ? "PREVIEW" : "ACCOUNT"}</span></strong><small>{bubble.accountId} · {bubble.width} × {bubble.height} px · {bubble.x}, {bubble.y}</small></div><span className={bubble.tucked ? "bubble-window-state tucked" : bubble.visible ? "bubble-window-state" : "bubble-window-state hidden"}>{bubble.tucked ? "TUCKED" : bubble.visible ? "VISIBLE" : "HIDDEN"}</span><div className="bubble-window-actions"><button onClick={() => dockManagedBubble(bubble.accountId)} disabled={busy} title="Dock to nearest screen edge">Dock</button><button onClick={() => closeManagedBubble(bubble.accountId)} disabled={busy} title="Close floating window"><X size={14} /></button></div></article>; })}</div>}</section><section className="settings-card platform-launcher"><div className="settings-card-heading"><div><div className="settings-title">PREVIEW DIRECTORY <small>02</small></div><h2>Launch a platform bubble</h2><p>Creates a separate native window with a platform marker. It is not a provider login.</p></div></div><div className="platform-launch-grid">{platformCatalog.map((platform) => <button key={platform.id} onClick={() => launchTestBubble(platform.id)} disabled={!isDesktop}><span className={`platform-launch-mark platform-${platform.id}`}>{platform.mark}</span><span>{platform.name}</span><Plus size={14} /></button>)}</div></section></section>}
 
@@ -258,6 +300,12 @@ export default function App() {
 
 function Setting({ icon, title, description, checked, onChange }: { icon: ReactNode; title: string; description: string; checked: boolean; onChange: (value: boolean) => void }) {
   return <div className="setting-row"><span>{icon}</span><div><b>{title}</b><small>{description}</small></div><button className={checked ? "toggle on" : "toggle"} role="switch" aria-checked={checked} onClick={() => onChange(!checked)}><i /></button></div>;
+}
+
+interface TelegramRuntimeStatus {
+  runtimeAvailable: boolean;
+  runtimeLoaded: boolean;
+  expectedFilename: string;
 }
 
 interface BubbleWindowInfo {

@@ -4,9 +4,9 @@
 mod telegram;
 
 use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf};
+use std::{fs, path::PathBuf, sync::Mutex};
 use tauri::{
-    webview::WebviewWindowBuilder, AppHandle, Emitter, Manager, LogicalSize, Monitor, PhysicalPosition, Position, Size, WebviewUrl, WebviewWindow,
+    webview::WebviewWindowBuilder, AppHandle, Emitter, Manager, LogicalSize, Monitor, PhysicalPosition, Position, Size, State, WebviewUrl, WebviewWindow,
 };
 
 const BUBBLE_VERTICAL_MARGIN_LOGICAL: f64 = 12.0;
@@ -905,8 +905,107 @@ fn focus_dashboard(app: AppHandle, caller: WebviewWindow) -> Result<(), String> 
     Ok(())
 }
 
+
+#[derive(Default)]
+struct TelegramRuntimeState {
+    runtime: Mutex<Option<telegram::runtime::TelegramRuntime>>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TelegramRuntimeStatus {
+    runtime_available: bool,
+    runtime_loaded: bool,
+    expected_filename: String,
+}
+
+fn require_dashboard(window: &WebviewWindow) -> Result<(), String> {
+    if window.label() == "main" {
+        Ok(())
+    } else {
+        Err("Only the RELAY dashboard can manage provider runtimes.".into())
+    }
+}
+
+fn telegram_runtime_status_for(
+    app: &AppHandle,
+    state: &State<'_, TelegramRuntimeState>,
+) -> Result<TelegramRuntimeStatus, String> {
+    let resource_dir = app.path().resource_dir()
+        .map_err(|error| format!("Could not resolve RELAY resource directory: {error}"))?;
+    let path = telegram::tdjson::runtime_library_path(&resource_dir);
+    let runtime_loaded = state.runtime.lock()
+        .map_err(|_| "Telegram runtime state is unavailable.".to_string())?
+        .is_some();
+
+    Ok(TelegramRuntimeStatus {
+        runtime_available: path.is_file(),
+        runtime_loaded,
+        expected_filename: path.file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("TDLib runtime")
+            .to_string(),
+    })
+}
+
+#[tauri::command]
+fn telegram_runtime_status(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, TelegramRuntimeState>,
+) -> Result<TelegramRuntimeStatus, String> {
+    require_dashboard(&window)?;
+    telegram_runtime_status_for(&app, &state)
+}
+
+#[tauri::command]
+fn telegram_runtime_start(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, TelegramRuntimeState>,
+) -> Result<TelegramRuntimeStatus, String> {
+    require_dashboard(&window)?;
+    let resource_dir = app.path().resource_dir()
+        .map_err(|error| format!("Could not resolve RELAY resource directory: {error}"))?;
+    let path = telegram::tdjson::runtime_library_path(&resource_dir);
+    let mut runtime_slot = state.runtime.lock()
+        .map_err(|_| "Telegram runtime state is unavailable.".to_string())?;
+
+    if runtime_slot.is_none() {
+        if !path.is_file() {
+            return Err(format!(
+                "TDLib is not installed in this RELAY build. Expected {} in the application resources.",
+                path.file_name().and_then(|name| name.to_str()).unwrap_or("the Telegram runtime")
+            ));
+        }
+        *runtime_slot = Some(telegram::runtime::TelegramRuntime::start_with_library_path(path.clone())?);
+    }
+
+    drop(runtime_slot);
+    telegram_runtime_status_for(&app, &state)
+}
+
+#[tauri::command]
+fn telegram_runtime_stop(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, TelegramRuntimeState>,
+) -> Result<TelegramRuntimeStatus, String> {
+    require_dashboard(&window)?;
+    let runtime = state.runtime.lock()
+        .map_err(|_| "Telegram runtime state is unavailable.".to_string())?
+        .take();
+
+    if let Some(runtime) = runtime {
+        runtime.shutdown()?;
+    }
+    telegram_runtime_status_for(&app, &state)
+}
+
+
 fn main() {
     tauri::Builder::default()
+        .manage(TelegramRuntimeState::default())
         .invoke_handler(tauri::generate_handler![
             runtime_info,
             create_bubble,
@@ -918,7 +1017,10 @@ fn main() {
             save_bubble_preferences,
             close_bubble,
             list_bubbles,
-            focus_dashboard
+            focus_dashboard,
+            telegram_runtime_status,
+            telegram_runtime_start,
+            telegram_runtime_stop
         ])
         .run(tauri::generate_context!())
         .expect("failed to run RELAY");
