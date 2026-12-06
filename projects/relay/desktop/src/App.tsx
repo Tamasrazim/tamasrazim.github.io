@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity, Bell, Check, ChevronDown, CircleHelp, Command, MessageCircle,
   MoreHorizontal, Plus, Search, Send, Settings2, ShieldCheck, SlidersHorizontal,
@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { platformCatalog, type PlatformDescriptor, type PlatformId } from "./platforms";
+import { DEFAULT_BUBBLE_PREFERENCES, normalizeBubblePreferences, type BubblePreferences } from "./preferences";
 
 type View = "inbox" | "platforms" | "accounts" | "settings";
 
@@ -43,6 +44,33 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [quiet, setQuiet] = useState(false);
   const [startup, setStartup] = useState(false);
+  const [bubblePreferences, setBubblePreferences] = useState<BubblePreferences>({ ...DEFAULT_BUBBLE_PREFERENCES });
+  const [savedBubblePreferences, setSavedBubblePreferences] = useState<BubblePreferences>({ ...DEFAULT_BUBBLE_PREFERENCES });
+  const [preferencesLoading, setPreferencesLoading] = useState(false);
+  const [preferencesSaving, setPreferencesSaving] = useState(false);
+
+  const isDesktop = Boolean(window.__TAURI_INTERNALS__);
+  const preferencesDirty = JSON.stringify(bubblePreferences) !== JSON.stringify(savedBubblePreferences);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    let mounted = true;
+    setPreferencesLoading(true);
+    invoke<BubblePreferences>("get_bubble_preferences")
+      .then((value) => {
+        if (!mounted) return;
+        const normalized = normalizeBubblePreferences(value);
+        setBubblePreferences(normalized);
+        setSavedBubblePreferences(normalized);
+      })
+      .catch((error) => {
+        if (mounted) notify(`Could not load bubble preferences: ${String(error)}`);
+      })
+      .finally(() => {
+        if (mounted) setPreferencesLoading(false);
+      });
+    return () => { mounted = false; };
+  }, [isDesktop]);
 
   const active = samples.find((thread) => thread.id === activeId) ?? samples[0];
   const descriptor = platformCatalog.find((item) => item.id === active.platformId)!;
@@ -73,6 +101,34 @@ export default function App() {
     } catch (error) {
       notify(`Could not create bubble: ${String(error)}`);
     }
+  }
+
+  function updateBubblePreference<K extends keyof BubblePreferences>(key: K, value: BubblePreferences[K]) {
+    setBubblePreferences((current) => normalizeBubblePreferences({ ...current, [key]: value }));
+  }
+
+  async function saveBubblePreferences() {
+    if (!isDesktop) {
+      notify("Bubble preferences can be saved in the native desktop app.");
+      return;
+    }
+    setPreferencesSaving(true);
+    try {
+      const saved = normalizeBubblePreferences(await invoke<BubblePreferences>("save_bubble_preferences", {
+        preferences: bubblePreferences
+      }));
+      setBubblePreferences(saved);
+      setSavedBubblePreferences(saved);
+      notify("Bubble preferences saved on this device.");
+    } catch (error) {
+      notify(`Could not save bubble preferences: ${String(error)}`);
+    } finally {
+      setPreferencesSaving(false);
+    }
+  }
+
+  function resetBubblePreferences() {
+    setBubblePreferences({ ...DEFAULT_BUBBLE_PREFERENCES });
   }
 
   function addPreviewMessage() {
@@ -139,7 +195,7 @@ export default function App() {
 
       {view === "accounts" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SESSION MANAGEMENT</div><h1>Accounts<span>.</span></h1><p>Keep every account isolated, identifiable and under your control.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Connect account</button></div><div className="empty-state"><div className="orbit"><i /><i /><i /></div><div className="eyebrow">NO ACTIVE SESSIONS</div><h2>Your accounts will live here.</h2><p>Connect a supported platform to create its first isolated account profile. Credentials will be handled by the native layer, not stored in the web interface.</p><button className="secondary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Explore platforms</button></div></section>}
 
-      {view === "settings" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> APPLICATION CONTROL</div><h1>Preferences<span>.</span></h1><p>These are local interface preferences while the native shell is being built.</p></div></div><div className="settings-list"><div className="settings-title">GENERAL <small>01</small></div><Setting icon={<Bell size={17} />} title="Quiet mode" description="Pause all RELAY notification surfaces." checked={quiet} onChange={setQuiet} /><Setting icon={<Activity size={17} />} title="Launch at startup" description="Start RELAY when you sign in to your desktop." checked={startup} onChange={setStartup} /><div className="settings-title">PRIVACY & STORAGE <small>02</small></div><div className="setting-info"><ShieldCheck size={17} /><span><b>Local-first by design</b><small>No RELAY cloud service is configured. OS credential-vault integration is part of the native milestone.</small></span><em>PLANNED</em></div><div className="setting-info"><Settings2 size={17} /><span><b>Per-platform permissions</b><small>Each adapter will declare its own capabilities and requested scopes.</small></span><em>PLANNED</em></div></div></section>}
+      {view === "settings" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> APPLICATION CONTROL</div><h1>Preferences<span>.</span></h1><p>Bubble behavior is stored locally by the native application.</p></div></div><div className="settings-layout"><section className="settings-card"><div className="settings-card-heading"><div><div className="settings-title">FLOATING BUBBLES <small>01</small></div><h2>Movement and size</h2><p>Changes apply to open bubbles and are saved in your local RELAY config.</p></div><span className={preferencesLoading ? "save-state pending" : preferencesDirty ? "save-state unsaved" : "save-state"}>{preferencesLoading ? "LOADING" : preferencesDirty ? "UNSAVED CHANGES" : "SAVED"}</span></div><div className="range-setting"><div><b>Bubble diameter</b><small>Native window size in logical pixels.</small></div><output>{bubblePreferences.bubbleSizeLogicalPx}px</output><input type="range" min="64" max="112" step="4" value={bubblePreferences.bubbleSizeLogicalPx} onChange={(event) => updateBubblePreference("bubbleSizeLogicalPx", Number(event.target.value))} disabled={!isDesktop || preferencesLoading} /></div><div className="range-setting"><div><b>Edge tuck amount</b><small>How much of the bubble moves beyond the screen edge.</small></div><output>{Math.round(bubblePreferences.tuckRatio * 100)}%</output><input type="range" min="0.5" max="0.9" step="0.05" value={bubblePreferences.tuckRatio} onChange={(event) => updateBubblePreference("tuckRatio", Number(event.target.value))} disabled={!isDesktop || preferencesLoading} /></div><Setting icon={<Activity size={17} />} title="Automatic edge tuck" description="Tuck a bubble after the pointer leaves it, but only when it is near a screen edge." checked={bubblePreferences.autoTuckEnabled} onChange={(value) => updateBubblePreference("autoTuckEnabled", value)} /><div className="range-setting"><div><b>Auto-tuck delay</b><small>Wait before moving a near-edge bubble out of the way.</small></div><output>{(bubblePreferences.autoTuckDelayMs / 1000).toFixed(2)}s</output><input type="range" min="300" max="3000" step="50" value={bubblePreferences.autoTuckDelayMs} onChange={(event) => updateBubblePreference("autoTuckDelayMs", Number(event.target.value))} disabled={!isDesktop || preferencesLoading || !bubblePreferences.autoTuckEnabled} /></div><div className="settings-actions"><button className="text-btn" onClick={resetBubblePreferences} disabled={!isDesktop || preferencesLoading || preferencesSaving}>Reset defaults</button><button className="primary-btn" onClick={saveBubblePreferences} disabled={!isDesktop || preferencesLoading || preferencesSaving || !preferencesDirty}>{preferencesSaving ? "Saving…" : "Save preferences"}</button></div>{!isDesktop && <div className="preview-settings-note"><ShieldCheck size={15} /> Open RELAY as a Tauri desktop app to load and persist bubble settings. Browser preview cannot change native window behavior.</div>}</section><section className="settings-card"><div className="settings-card-heading"><div><div className="settings-title">GENERAL <small>02</small></div><h2>Application behavior</h2><p>Additional desktop controls will be connected as their native services are implemented.</p></div></div><Setting icon={<Bell size={17} />} title="Quiet mode" description="Pause all RELAY notification surfaces." checked={quiet} onChange={setQuiet} /><Setting icon={<Activity size={17} />} title="Launch at startup" description="Start RELAY when you sign in to your desktop." checked={startup} onChange={setStartup} /></section><section className="settings-card"><div className="settings-card-heading"><div><div className="settings-title">PRIVACY & STORAGE <small>03</small></div><h2>Local-first by design</h2><p>No RELAY cloud service is configured.</p></div></div><div className="setting-info"><ShieldCheck size={17} /><span><b>Preferences</b><small>Non-secret bubble preferences are stored in the operating system's application config directory.</small></span><em>LOCAL</em></div><div className="setting-info"><Settings2 size={17} /><span><b>Credentials</b><small>Provider tokens and account keys will use an OS-backed credential vault. That integration is not implemented yet.</small></span><em>PLANNED</em></div></section></div></section>}
 
       <footer className="statusbar"><span><i /> SYSTEM READY</span><span>RELAY FOUNDATION BUILD <i /> LOCAL-ONLY PREVIEW</span><small>v0.1.0</small></footer>
     </main>

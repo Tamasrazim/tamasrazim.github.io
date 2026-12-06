@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { normalizeBubblePreferences, type BubblePreferences } from "./preferences";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ArrowDownToLine, X } from "lucide-react";
 import "./bubble.css";
@@ -21,6 +23,34 @@ const platformMark = platformMarks[platformKey] ?? platformKey.slice(0, 2).toUpp
 
 function Bubble() {
   const tuckTimer = useRef<number | null>(null);
+  const pointerSequence = useRef(0);
+
+  useEffect(() => {
+    let mounted = true;
+    let unlisten: (() => void) | undefined;
+
+    const applySize = (size: number) => {
+      document.documentElement.style.setProperty("--bubble-window-size", `${size}px`);
+    };
+
+    invoke<BubblePreferences>("get_bubble_preferences")
+      .then((value) => {
+        if (mounted) applySize(normalizeBubblePreferences(value).bubbleSizeLogicalPx);
+      })
+      .catch((error) => console.error("RELAY could not load bubble size", error));
+
+    listen<BubblePreferences>("relay://preferences/bubble-updated", (event) => {
+      applySize(normalizeBubblePreferences(event.payload).bubbleSizeLogicalPx);
+    }).then((dispose) => {
+      if (mounted) unlisten = dispose;
+      else dispose();
+    }).catch((error) => console.error("RELAY preference listener failed", error));
+
+    return () => {
+      mounted = false;
+      unlisten?.();
+    };
+  }, []);
 
   function clearTuckTimer() {
     if (tuckTimer.current !== null) {
@@ -32,6 +62,7 @@ function Bubble() {
   useEffect(() => clearTuckTimer, []);
 
   async function reveal() {
+    pointerSequence.current += 1;
     clearTuckTimer();
     try {
       await invoke("reveal_bubble", { accountId });
@@ -40,13 +71,25 @@ function Bubble() {
     }
   }
 
-  function scheduleTuck() {
+  async function scheduleTuck() {
     clearTuckTimer();
-    tuckTimer.current = window.setTimeout(() => {
-      void invoke("auto_tuck_bubble", { accountId }).catch((error) => {
-        console.error("RELAY automatic tuck failed", error);
-      });
-    }, 850);
+    const sequence = ++pointerSequence.current;
+
+    try {
+      const preferences = normalizeBubblePreferences(
+        await invoke<BubblePreferences>("get_bubble_preferences")
+      );
+      if (!preferences.autoTuckEnabled || sequence !== pointerSequence.current) return;
+
+      tuckTimer.current = window.setTimeout(() => {
+        if (sequence !== pointerSequence.current) return;
+        void invoke("auto_tuck_bubble", { accountId }).catch((error) => {
+          console.error("RELAY automatic tuck failed", error);
+        });
+      }, preferences.autoTuckDelayMs);
+    } catch (error) {
+      console.error("RELAY could not read auto-tuck preferences", error);
+    }
   }
 
   async function startDrag() {
