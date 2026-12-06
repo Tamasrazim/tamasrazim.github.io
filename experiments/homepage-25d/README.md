@@ -1,56 +1,53 @@
-# Homepage — 2.5D concept
+# Homepage — Cinematic 2.5D Redesign
 
-An isolated redesign study for the main Tamasrazim homepage.
+An isolated redesign study for the main Tamasrazim homepage. The production homepage is not changed by this experiment.
 
-This is the homepage direction first. It is not the Collastation artwork and it does not use Tamanna's photo or any personal portrait.
+## Current direction
 
-## Direction
+The site stays monochrome, typographic, spacious, and animation-first. The hero direction is now a layered architectural/typographic environment built in Three.js and rendered to optimized video.
 
-- Keep the identity monochrome, typographic, and animation-first.
-- Make the person and the actual work clear before introducing visual effects.
-- Use a restrained 2.5D hero object: flat typographic slices, separate depth planes, parallax, and soft light.
-- Keep the visual system sharp and spacious rather than turning the page into a dashboard.
-- Let project work carry the visual weight below the hero.
-- Preserve honest project states and existing public project routes.
+**Three.js creates the environment. The website plays the environment.** Visitors receive WebM/MP4 media and a still poster; the public page does not run a Three.js or WebGL scene.
 
-## What 2.5D means here
+Read the two source-of-truth design documents before changing the prototype:
 
-The hero sculpture is built from flat HTML/CSS layers. Each layer has a small, controlled offset and independent movement. Perspective and parallax provide depth cues, but the scene has no 3D model, WebGL renderer, Three.js dependency, or canvas renderer.
+- [Design direction](./DESIGN-DIRECTION.md) — visual identity, page composition, content, interaction, responsive rules, and review gates.
+- [Motion pipeline](./MOTION-PIPELINE.md) — scene concept, loop storyboard, deterministic render contract, encoding, media assets, and playback behavior.
 
-The scene is decorative. The page remains readable and complete without it.
+## Prototype files
+
+- `index.html` — standalone homepage concept.
+- `scene.css` — layout, typography, responsive rules, and existing CSS-based spatial study.
+- `scene.js` — navigation, restrained interaction, reveal behavior, and email copy.
+
+The current CSS-layered T mark is an early layout study, not the final hero scene. It can remain as a fallback while the rendered video is developed.
 
 ## Page structure
 
-1. **Hero** — name, public role, short introduction, two clear entry points, and the layered T mark.
-2. **Work** — selected projects with their real status and direct project-page links.
-3. **About** — a concise introduction and the actual areas of focus.
+1. **Hero** — full name, Tamasrazim identity, public role, concise introduction, and two clear entry points.
+2. **Work** — selected projects with meaningful previews, accurate status, and working project routes.
+3. **About** — concise introduction and actual areas of focus.
 4. **Approach** — build, experiment, and test.
 5. **Elsewhere** — existing public profile links.
 6. **Contact** — direct email with a working copy action.
 
-## Files
-
-- `index.html` — standalone homepage concept.
-- `scene.css` — complete layout, responsive rules, and 2.5D composition.
-- `scene.js` — pointer/scroll parallax, navigation, reveal behavior, and email copy.
-
 ## Constraints
 
-- No personal photo or generated portrait.
-- No Collastation artwork, face reconstruction, or Tamanna-specific material.
-- No neon colors, cartoon graphics, decorative emojis, fake status readouts, or filler labels such as `FIELD / 001`.
-- No WebGL, Three.js, external runtime libraries, backend, or build step.
-- Keep the existing homepage and its identity-card/hidden-origin implementation unchanged until this concept is reviewed.
-- Keep keyboard navigation, visible focus, responsive layouts, and reduced-motion support.
+- No personal photo, generated portrait, Collastation artwork, or Tamanna-specific material in this homepage redesign pass.
+- No neon, cartoon graphics, decorative emojis, fake status readouts, random geometric clutter, or filler labels such as `FIELD / 001`.
+- No Three.js, WebGL renderer, or heavy animation framework shipped to the public homepage.
+- Keep the existing homepage and its identity-card/hidden-origin implementation unchanged until the redesign is reviewed.
+- Preserve current project routes, accurate project states, keyboard navigation, visible focus, responsive layouts, and reduced-motion support.
+- Keep the page readable and complete when video or JavaScript is unavailable.
 
 ## Review checklist
 
-- [ ] The hero reads as a layered 2.5D composition, not a 3D model.
+- [ ] The hero reads as a deliberate spatial environment, not a generic 3D animation.
 - [ ] The name and public role are immediately clear.
 - [ ] The work cards use accurate copy and existing routes.
+- [ ] Video playback is optional and has a poster fallback.
 - [ ] Mobile navigation works with keyboard and touch.
 - [ ] Pointer movement is subtle and never required.
-- [ ] Scroll effects pause when the scene is offscreen or the tab is hidden.
+- [ ] Playback pauses when the scene is offscreen or the tab is hidden.
 - [ ] Reduced-motion mode presents a stable composition.
 - [ ] No horizontal overflow at 320 px.
 - [ ] The original live homepage remains untouched until approval.
