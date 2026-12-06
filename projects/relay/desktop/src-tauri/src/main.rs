@@ -924,6 +924,23 @@ mod tests {
     }
 
     #[test]
+    fn old_schema_one_preferences_default_missing_spawn_edge_to_right() {
+        let json = r#"{
+            "schemaVersion": 1,
+            "bubble": {
+                "bubbleSizeLogicalPx": 84,
+                "tuckRatio": 0.75,
+                "autoTuckEnabled": true,
+                "autoTuckDelayMs": 850
+            }
+        }"#;
+
+        let stored: PreferencesFile = serde_json::from_str(json).unwrap();
+        assert_eq!(stored.schema_version, 1);
+        assert_eq!(stored.bubble.preferred_edge, ScreenEdge::Right);
+    }
+
+    #[test]
     fn normalizes_bubble_preferences_to_supported_ranges() {
         let preferences = BubblePreferences {
             bubble_size_logical_px: 200,
