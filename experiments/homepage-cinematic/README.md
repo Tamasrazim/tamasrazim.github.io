@@ -11,7 +11,7 @@ The live root homepage is not changed by this experiment.
 
 A monochrome architectural environment gives the homepage a distinct visual identity. It is built in Three.js, rendered offline to WebM/MP4, and played as ordinary video by the website. Visitors do not initialize a Three.js scene or WebGL renderer.
 
-The page keeps the name, role, selected work, about, approach, public profiles, and contact information visible and usable even when video playback is unavailable.
+The page keeps the name, role, all twelve projects selected on the current homepage plus TrSS, about, approach, public profiles, and contact information visible and usable even when video playback is unavailable.
 
 Read [the design direction](../homepage-25d/DESIGN-DIRECTION.md) and [the motion pipeline](../homepage-25d/MOTION-PIPELINE.md) for the full creative and technical constraints.
 
