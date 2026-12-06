@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   Activity, Bell, Check, ChevronDown, CircleHelp, Command, MessageCircle,
   MoreHorizontal, Plus, Search, Send, Settings2, ShieldCheck, SlidersHorizontal,
@@ -134,7 +134,7 @@ export default function App() {
   </div>;
 }
 
-function Setting({ icon, title, description, checked, onChange }: { icon: React.ReactNode; title: string; description: string; checked: boolean; onChange: (value: boolean) => void }) {
+function Setting({ icon, title, description, checked, onChange }: { icon: ReactNode; title: string; description: string; checked: boolean; onChange: (value: boolean) => void }) {
   return <div className="setting-row"><span>{icon}</span><div><b>{title}</b><small>{description}</small></div><button className={checked ? "toggle on" : "toggle"} role="switch" aria-checked={checked} onClick={() => onChange(!checked)}><i /></button></div>;
 }
 
