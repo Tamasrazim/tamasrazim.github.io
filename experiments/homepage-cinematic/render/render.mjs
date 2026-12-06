@@ -105,7 +105,7 @@ try {
 
   browser = await chromium.launch({
     headless: true,
-    args: ["--enable-webgl", "--ignore-gpu-blocklist", "--use-angle=swiftshader"]
+    args: ["--enable-webgl", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--use-angle=swiftshader", "--disable-dev-shm-usage"]
   });
   const page = await browser.newPage({
     viewport: { width, height },
