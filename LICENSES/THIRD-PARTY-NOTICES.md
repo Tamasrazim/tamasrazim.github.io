@@ -11,3 +11,15 @@ review the license or terms that apply to that material.
 
 Original Tamasrazim code and original creative assets remain proprietary unless an
 explicit file-level license says otherwise.
+
+
+## Cinematic homepage render tool
+
+The isolated render tool under `experiments/homepage-cinematic/render/` uses these direct npm dependencies:
+
+- `three@0.187.0` — MIT License; copyright © 2010–2026 three.js authors. The Three.js library is used only by the local renderer and is not loaded by the public homepage.
+- `playwright@1.65.2` — Apache License 2.0; copyright © Microsoft Corporation and contributors. Playwright is used only for local/headless frame capture.
+
+The render workflow also requires a separately installed FFmpeg build with `libvpx-vp9` and `libx264` encoders. FFmpeg is not bundled in this repository; obtain and use it under the terms of the specific FFmpeg build and codec configuration you install.
+
+These third-party terms apply to their respective components and are not replaced by the repository's proprietary licence.
