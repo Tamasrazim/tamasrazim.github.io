@@ -94,7 +94,8 @@ async function writeWithBackpressure(stream, buffer) {
 }
 
 let browser;
-let encoder;
+let webmEncoder;
+let mp4Encoder;
 try {
   await mkdir(OUTPUT_DIR, { recursive: true });
   await new Promise((resolve, reject) => {
@@ -127,14 +128,24 @@ try {
   const posterPath = path.join(OUTPUT_DIR, "hero-poster-" + layout + ".png");
   const manifestPath = path.join(OUTPUT_DIR, "render-" + layout + ".json");
 
-  encoder = spawn("ffmpeg", [
+  webmEncoder = spawn("ffmpeg", [
     "-hide_banner", "-loglevel", "error", "-y",
     "-f", "image2pipe", "-vcodec", "png", "-framerate", String(fps), "-i", "pipe:0",
     "-an", "-c:v", "libvpx-vp9", "-crf", "22", "-b:v", "0",
     "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good",
-    "-g", String(fps * seconds), webmPath
+    "-g", String(fps * 2), webmPath
   ], { stdio: ["pipe", "ignore", "inherit"] });
-  const encoderDone = closeProcess(encoder);
+
+  mp4Encoder = spawn("ffmpeg", [
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-f", "image2pipe", "-vcodec", "png", "-framerate", String(fps), "-i", "pipe:0",
+    "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "20",
+    "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", String(fps * 2),
+    "-keyint_min", String(fps * 2), "-sc_threshold", "0", mp4Path
+  ], { stdio: ["pipe", "ignore", "inherit"] });
+
+  const webmDone = closeProcess(webmEncoder);
+  const mp4Done = closeProcess(mp4Encoder);
 
   for (let frame = 0; frame < frames; frame += 1) {
     await page.evaluate(({ frameIndex, frameCount }) => window.renderFrame(frameIndex, frameCount), {
@@ -143,22 +154,20 @@ try {
     });
     const image = await page.locator("#renderCanvas").screenshot({ type: "png" });
     if (frame === 0) await writeFile(posterPath, image);
-    await writeWithBackpressure(encoder.stdin, image);
+    await Promise.all([
+      writeWithBackpressure(webmEncoder.stdin, image),
+      writeWithBackpressure(mp4Encoder.stdin, image)
+    ]);
     if (frame % fps === 0) {
-      process.stdout.write("Rendered " + (frame + 1) + "/" + frames + " frames\n");
+      process.stdout.write("Rendered " + (frame + 1) + "/" + frames + " frames\\n");
     }
   }
 
-  encoder.stdin.end();
-  await encoderDone;
-  encoder = null;
-
-  const mp4 = spawnSync("ffmpeg", [
-    "-hide_banner", "-loglevel", "error", "-y",
-    "-i", webmPath, "-an", "-c:v", "libx264", "-preset", "slow",
-    "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4Path
-  ], { stdio: "inherit" });
-  if (mp4.error || mp4.status !== 0) throw new Error("MP4 fallback encoding failed.");
+  webmEncoder.stdin.end();
+  mp4Encoder.stdin.end();
+  await Promise.all([webmDone, mp4Done]);
+  webmEncoder = null;
+  mp4Encoder = null;
 
   const [webmInfo, mp4Info, posterInfo] = await Promise.all([stat(webmPath), stat(mp4Path), stat(posterPath)]);
   const manifest = {
@@ -179,7 +188,8 @@ try {
   process.stdout.write("\nCompleted " + layout + " render.\n");
   process.stdout.write(JSON.stringify(manifest, null, 2) + "\n");
 } catch (error) {
-  if (encoder && encoder.stdin && !encoder.stdin.destroyed) encoder.stdin.destroy();
+  if (webmEncoder && webmEncoder.stdin && !webmEncoder.stdin.destroyed) webmEncoder.stdin.destroy();
+  if (mp4Encoder && mp4Encoder.stdin && !mp4Encoder.stdin.destroyed) mp4Encoder.stdin.destroy();
   throw error;
 } finally {
   if (browser) await browser.close();
