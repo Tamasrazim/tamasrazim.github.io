@@ -86,3 +86,16 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 6. Use Close in the inventory and verify only that bubble disappears.
 7. Leave Accounts and return to it. Verify the list refreshes and still reflects the current native windows.
 8. Confirm the cards identify these windows as PREVIEW, not connected accounts.
+
+
+## Expanded conversation preview
+
+1. Launch a platform preview bubble from Accounts.
+2. Click its circular platform marker. Verify the native window expands into a compact conversation surface.
+3. Verify the card stays within the current monitor work area, whether the bubble was docked on the left or right edge.
+4. Drag the expanded card by its header without triggering the collapse or close controls.
+5. Type a message and submit it. Verify the message appears in the local preview thread.
+6. Verify the preview notice says messages are not sent and no provider connection is required.
+7. Click the minus control. Verify the panel collapses to the saved bubble diameter and returns to its docked edge.
+8. Reopen it and verify local preview messages remain for the lifetime of that bubble window.
+9. Close the bubble and reopen it. Verify it starts as a compact bubble again; persistence of preview history is not implemented.

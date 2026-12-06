@@ -492,6 +492,48 @@ fn choose_bubble_spawn_position(
     None
 }
 
+
+fn calculate_expanded_bubble_position(
+    screen_x: i32,
+    screen_y: i32,
+    screen_width: i32,
+    screen_height: i32,
+    current_x: i32,
+    current_y: i32,
+    current_bubble_size: i32,
+    expanded_width: i32,
+    expanded_height: i32,
+    margin: i32,
+) -> (ScreenEdge, PhysicalPosition<i32>) {
+    let width = screen_width.max(1);
+    let height = screen_height.max(1);
+    let midpoint = screen_x.saturating_add(width / 2);
+    let edge = if current_x.saturating_add(current_bubble_size / 2) < midpoint {
+        ScreenEdge::Left
+    } else {
+        ScreenEdge::Right
+    };
+
+    let horizontal_margin = margin.max(0);
+    let x = match edge {
+        ScreenEdge::Left => screen_x.saturating_add(horizontal_margin),
+        ScreenEdge::Right => screen_x
+            .saturating_add(width)
+            .saturating_sub(expanded_width.max(1))
+            .saturating_sub(horizontal_margin),
+    };
+
+    let min_y = screen_y.saturating_add(horizontal_margin);
+    let max_y = screen_y
+        .saturating_add(height)
+        .saturating_sub(expanded_height.max(1))
+        .saturating_sub(horizontal_margin)
+        .max(min_y);
+    let y = current_y.clamp(min_y, max_y);
+
+    (edge, PhysicalPosition::new(x, y))
+}
+
 #[tauri::command]
 async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<String, String> {
     if window.label() != "main" {
@@ -659,6 +701,86 @@ fn reveal_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> R
     move_bubble_to_edge(&app, &label, 0.0)
 }
 
+
+#[tauri::command]
+fn set_bubble_expanded(
+    app: AppHandle,
+    window: WebviewWindow,
+    account_id: String,
+    expanded: bool,
+) -> Result<(), String> {
+    let label = bubble_window_label(&account_id)?;
+    if !can_control_bubble(window.label(), &label) {
+        return Err("A bubble can only resize itself; the dashboard can manage all bubbles.".into());
+    }
+
+    let (bubble_window, geometry) = read_bubble_geometry(&app, &label)?;
+    let primary_monitor = bubble_window
+        .primary_monitor()
+        .map_err(|error| format!("Could not read primary monitor: {error}"))?;
+    let monitor = bubble_window
+        .current_monitor()
+        .map_err(|error| format!("Could not read bubble monitor: {error}"))?
+        .or(primary_monitor)
+        .ok_or_else(|| "No monitor is available for the conversation window.".to_string())?;
+    let work_area = monitor.work_area();
+    let scale = monitor.scale_factor().max(0.5);
+    let margin = (12.0 * scale).round() as i32;
+
+    if expanded {
+        let max_width_logical = (work_area.size.width as f64 / scale - 24.0).max(220.0);
+        let max_height_logical = (work_area.size.height as f64 / scale - 24.0).max(260.0);
+        let width_logical = 380.0_f64.min(max_width_logical);
+        let height_logical = 540.0_f64.min(max_height_logical);
+        let width_physical = (width_logical * scale).round() as i32;
+        let height_physical = (height_logical * scale).round() as i32;
+
+        let (_, position) = calculate_expanded_bubble_position(
+            work_area.position.x,
+            work_area.position.y,
+            work_area.size.width as i32,
+            work_area.size.height as i32,
+            geometry.x,
+            geometry.y,
+            geometry.bubble_size,
+            width_physical,
+            height_physical,
+            margin,
+        );
+
+        bubble_window
+            .set_size(Size::Logical(LogicalSize::new(width_logical, height_logical)))
+            .map_err(|error| format!("Could not expand conversation window: {error}"))?;
+        bubble_window
+            .set_position(Position::Physical(position))
+            .map_err(|error| format!("Could not position conversation window: {error}"))?;
+    } else {
+        let preferences = load_bubble_preferences(&app)?;
+        let size_logical = preferences.bubble_size_logical_px as f64;
+        let size_physical = (size_logical * scale).round() as i32;
+        let target = calculate_bubble_snap(
+            geometry.x,
+            geometry.y,
+            work_area.position.x,
+            work_area.position.y,
+            work_area.size.width as i32,
+            work_area.size.height as i32,
+            size_physical,
+            preferences.tuck_ratio,
+            margin,
+        );
+
+        bubble_window
+            .set_size(Size::Logical(LogicalSize::new(size_logical, size_logical)))
+            .map_err(|error| format!("Could not collapse conversation window: {error}"))?;
+        bubble_window
+            .set_position(Position::Physical(PhysicalPosition::new(target.x, target.y)))
+            .map_err(|error| format!("Could not dock collapsed bubble: {error}"))?;
+    }
+
+    Ok(())
+}
+
 #[tauri::command]
 fn get_bubble_preferences(app: AppHandle, window: WebviewWindow) -> Result<BubblePreferences, String> {
     if window.label() != "main" && !window.label().starts_with("bubble-") {
@@ -788,6 +910,7 @@ fn main() {
             dock_bubble,
             auto_tuck_bubble,
             reveal_bubble,
+            set_bubble_expanded,
             get_bubble_preferences,
             save_bubble_preferences,
             close_bubble,
@@ -941,6 +1064,28 @@ mod tests {
         assert!(bubble_rectangles_overlap(195, 100, 84, 12, &occupied));
         assert!(!bubble_rectangles_overlap(196, 100, 84, 12, &occupied));
         assert!(!bubble_rectangles_overlap(196, 100, 84, 11, &occupied));
+    }
+
+    #[test]
+    fn expanded_conversation_stays_inside_the_work_area_on_the_left() {
+        let (edge, position) = calculate_expanded_bubble_position(
+            0, 0, 1920, 1080, -60, 400, 84, 380, 540, 12
+        );
+
+        assert_eq!(edge, ScreenEdge::Left);
+        assert_eq!(position.x, 12);
+        assert_eq!(position.y, 400);
+    }
+
+    #[test]
+    fn expanded_conversation_stays_inside_the_work_area_on_the_right() {
+        let (edge, position) = calculate_expanded_bubble_position(
+            0, 0, 1920, 1080, 1880, 800, 84, 380, 540, 12
+        );
+
+        assert_eq!(edge, ScreenEdge::Right);
+        assert_eq!(position.x, 1528);
+        assert_eq!(position.y, 528);
     }
 
     #[test]

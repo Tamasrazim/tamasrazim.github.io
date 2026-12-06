@@ -22,7 +22,8 @@ This roadmap separates code that exists from features that still need implementa
 - [x] Bubble can focus the dashboard and close independently
 - [x] Duplicate account requests reuse the existing native window
 - [x] Dashboard inventory can inspect, dock, and close open native bubble windows
-- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, auto-tuck, taskbar, focus (not yet verified)
+- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, expand/collapse, auto-tuck, taskbar, focus (not yet verified)
+- [x] Bubble click expands its own local conversation preview; collapse returns to the native head size
 
 ## M2 — Bubble engine
 

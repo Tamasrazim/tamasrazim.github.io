@@ -46,7 +46,7 @@ npm install
 npm run tauri dev
 ```
 
-The Inbox view can launch a preview bubble for the selected platform, each platform card can launch its own independent preview bubble, and the Accounts view can inspect, dock, and close live native windows. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
+The Inbox view can launch a preview bubble for the selected platform, each platform card can launch its own independent preview bubble, and the Accounts view can inspect, dock, and close live native windows. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. Click a platform bubble to expand its own compact local conversation preview; messages typed there remain in that window and are never sent to a provider. No provider is connected or contacted.
 
 Browser preview is UI-only. The native bubble command is not available there.
 
