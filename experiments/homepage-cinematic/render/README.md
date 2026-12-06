@@ -51,3 +51,7 @@ Each layout produces a WebM/VP9 file, MP4/H.264 fallback, PNG poster, and JSON r
 The script streams PNG frames directly into FFmpeg instead of writing thousands of temporary images to disk. It also writes the opening frame as a poster. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
 
 Before promoting the video, inspect the desktop and mobile posters, verify the loop in a player, and check the JSON manifests and encoded durations. Rendering performance depends on the local CPU, browser, and FFmpeg build.
+
+## Current scene
+
+The first hero pass is an architectural T monolith: seventeen thin extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a single moving light pass. The mark is positioned to the right in the desktop composition and centered for the mobile composition. The animation is deliberately slow so the HTML text remains the primary message.
