@@ -136,6 +136,28 @@
     syncPlayback();
   }
 
+  /* A restrained pointer light adds depth without starting a client-side 3D scene. */
+  const hero = doc.getElementById("top");
+  if (hero && finePointer?.matches && !reducedMotion?.matches) {
+    let pointerFrame = 0;
+    hero.addEventListener("pointermove", function (event) {
+      if (pointerFrame) return;
+      pointerFrame = win.requestAnimationFrame(function () {
+        pointerFrame = 0;
+        const rect = hero.getBoundingClientRect();
+        const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+        const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100));
+        hero.style.setProperty("--pointer-x", x.toFixed(2) + "%");
+        hero.style.setProperty("--pointer-y", y.toFixed(2) + "%");
+      });
+    }, { passive: true });
+
+    hero.addEventListener("pointerleave", function () {
+      hero.style.setProperty("--pointer-x", "75%");
+      hero.style.setProperty("--pointer-y", "45%");
+    }, { passive: true });
+  }
+
   /* A very small tilt is a desktop-only detail; touch cards remain stable. */
   if (finePointer?.matches && !reducedMotion?.matches) {
     doc.querySelectorAll("[data-card-tilt]").forEach(function (card) {
