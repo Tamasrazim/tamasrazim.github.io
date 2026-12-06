@@ -41,7 +41,7 @@ npm install
 npm run tauri dev
 ```
 
-The Inbox view has a **Launch bubble** action. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for an automatic 850 ms tuck. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
+The Inbox view has a **Launch bubble** action. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for an automatic 850 ms tuck when it is near an edge. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
 
 Browser preview is UI-only. The native bubble command is not available there.
 

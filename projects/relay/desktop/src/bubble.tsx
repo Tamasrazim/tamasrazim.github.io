@@ -43,7 +43,9 @@ function Bubble() {
   function scheduleTuck() {
     clearTuckTimer();
     tuckTimer.current = window.setTimeout(() => {
-      void dock();
+      void invoke("auto_tuck_bubble", { accountId }).catch((error) => {
+        console.error("RELAY automatic tuck failed", error);
+      });
     }, 850);
   }
 

@@ -34,12 +34,13 @@ The application icon is stored at `src-tauri/icons/icon.ico` and is required by 
 4. Verify it is absent from the taskbar.
 5. Drag it across the desktop and between monitors if available.
 6. Move the pointer over a tucked bubble. Verify it reveals fully on the same edge.
-7. Move the pointer away and wait about 850 ms. Verify it automatically tucks to the nearest edge and remains partly visible.
-8. Hover and click the edge-dock control to force an immediate tuck.
-9. Hover and click close. Verify only the bubble window closes; RELAY remains open.
-10. Launch the same bubble again. Verify it creates one window, not duplicates.
-11. Click the bubble face. Verify the dashboard receives focus.
-12. Test with different display scaling, a secondary monitor to the left of the primary, and the taskbar on a non-default edge.
+7. Move the pointer away and wait about 850 ms. Verify a near-edge bubble tucks and remains partly visible.
+8. Drag the bubble to the middle of the screen, move the pointer away, and verify auto-tuck leaves it in the middle.
+9. Hover and click the edge-dock control to force an immediate tuck.
+10. Hover and click close. Verify only the bubble window closes; RELAY remains open.
+11. Launch the same bubble again. Verify it creates one window, not duplicates.
+12. Click the bubble face. Verify the dashboard receives focus.
+13. Test with different display scaling, a secondary monitor to the left of the primary, and the taskbar on a non-default edge.
 
 Record the Windows build, screen resolutions, scale factors, and observed results before setting `native_bubbles_ready` to true.
 
@@ -47,6 +48,6 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 
 - The bubble is a visual native-window proof, not a connected chat head.
 - Clicking the bubble returns to the dashboard preview rather than opening a platform conversation.
-- Pointer-leave tuck/reveal is implemented with an 850 ms UI timer. A native background idle timer and spring animation are not implemented.
+- Pointer-leave tuck/reveal is implemented with an 850 ms UI timer, and auto-tuck only applies near an edge. A native background idle timer and spring animation are not implemented.
 - Native drag and transparent composition still require manual Windows testing.
 - macOS and Linux behavior is not yet validated.

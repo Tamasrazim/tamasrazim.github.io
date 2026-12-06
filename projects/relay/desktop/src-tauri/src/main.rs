@@ -44,6 +44,19 @@ struct BubbleSnapTarget {
     tucked: bool,
 }
 
+#[derive(Debug, Clone, Copy)]
+struct BubbleGeometry {
+    x: i32,
+    y: i32,
+    screen_x: i32,
+    screen_y: i32,
+    screen_width: i32,
+    screen_height: i32,
+    bubble_size: i32,
+    bottom_margin: i32,
+    scale_factor: f64,
+}
+
 fn calculate_bubble_snap(
     x: i32,
     y: i32,
@@ -90,6 +103,29 @@ fn calculate_bubble_snap(
     }
 }
 
+fn is_tucked_position(x: i32, screen_x: i32, screen_width: i32, bubble_size: i32) -> bool {
+    let fully_visible_right = screen_x
+        .saturating_add(screen_width.max(1))
+        .saturating_sub(bubble_size.max(1));
+    x < screen_x || x > fully_visible_right
+}
+
+fn is_near_screen_edge(
+    x: i32,
+    screen_x: i32,
+    screen_width: i32,
+    bubble_size: i32,
+    threshold: i32,
+) -> bool {
+    let left_limit = screen_x.saturating_add(threshold.max(0));
+    let right_visible_limit = screen_x
+        .saturating_add(screen_width.max(1))
+        .saturating_sub(bubble_size.max(1))
+        .saturating_sub(threshold.max(0));
+
+    x <= left_limit || x >= right_visible_limit
+}
+
 fn can_control_bubble(caller_label: &str, target_label: &str) -> bool {
     caller_label == "main" || caller_label == target_label
 }
@@ -107,11 +143,7 @@ fn bubble_window_label(account_id: &str) -> Result<String, String> {
     Ok(format!("bubble-{account_id}"))
 }
 
-fn move_bubble_to_edge(
-    app: &AppHandle,
-    label: &str,
-    tuck_ratio: f64,
-) -> Result<BubbleSnapTarget, String> {
+fn read_bubble_geometry(app: &AppHandle, label: &str) -> Result<(WebviewWindow, BubbleGeometry), String> {
     let bubble_window = app
         .get_webview_window(label)
         .ok_or_else(|| "Bubble window is not open.".to_string())?;
@@ -132,18 +164,40 @@ fn move_bubble_to_edge(
         .outer_size()
         .map_err(|error| format!("Could not read bubble size: {error}"))?;
     let work_area = monitor.work_area();
-    let bottom_margin = (BUBBLE_VERTICAL_MARGIN_LOGICAL * monitor.scale_factor()).round() as i32;
+    let scale_factor = monitor.scale_factor().max(0.5);
 
+    Ok((
+        bubble_window,
+        BubbleGeometry {
+            x: position.x,
+            y: position.y,
+            screen_x: work_area.position.x,
+            screen_y: work_area.position.y,
+            screen_width: work_area.size.width as i32,
+            screen_height: work_area.size.height as i32,
+            bubble_size: size.width.max(size.height) as i32,
+            bottom_margin: (BUBBLE_VERTICAL_MARGIN_LOGICAL * scale_factor).round() as i32,
+            scale_factor,
+        },
+    ))
+}
+
+fn move_bubble_to_edge(
+    app: &AppHandle,
+    label: &str,
+    tuck_ratio: f64,
+) -> Result<BubbleSnapTarget, String> {
+    let (bubble_window, geometry) = read_bubble_geometry(app, label)?;
     let target = calculate_bubble_snap(
-        position.x,
-        position.y,
-        work_area.position.x,
-        work_area.position.y,
-        work_area.size.width as i32,
-        work_area.size.height as i32,
-        size.width.max(size.height) as i32,
+        geometry.x,
+        geometry.y,
+        geometry.screen_x,
+        geometry.screen_y,
+        geometry.screen_width,
+        geometry.screen_height,
+        geometry.bubble_size,
         tuck_ratio,
-        bottom_margin,
+        geometry.bottom_margin,
     );
 
     bubble_window
@@ -242,10 +296,56 @@ fn dock_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Res
 }
 
 #[tauri::command]
+fn auto_tuck_bubble(
+    app: AppHandle,
+    window: WebviewWindow,
+    account_id: String,
+) -> Result<Option<BubbleSnapTarget>, String> {
+    let label = bubble_window_label(&account_id)?;
+    if !can_control_bubble(window.label(), &label) {
+        return Err("A bubble can only tuck itself; the dashboard can manage all bubbles.".into());
+    }
+
+    let (_, geometry) = read_bubble_geometry(&app, &label)?;
+    let threshold = (BUBBLE_DIAMETER_LOGICAL * geometry.scale_factor).round() as i32;
+    if !is_near_screen_edge(
+        geometry.x,
+        geometry.screen_x,
+        geometry.screen_width,
+        geometry.bubble_size,
+        threshold,
+    ) {
+        return Ok(None);
+    }
+
+    move_bubble_to_edge(&app, &label, BUBBLE_TUCK_RATIO).map(Some)
+}
+
+#[tauri::command]
 fn reveal_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<BubbleSnapTarget, String> {
     let label = bubble_window_label(&account_id)?;
     if !can_control_bubble(window.label(), &label) {
         return Err("A bubble can only reveal itself; the dashboard can manage all bubbles.".into());
+    }
+
+    let (_, geometry) = read_bubble_geometry(&app, &label)?;
+    if !is_tucked_position(
+        geometry.x,
+        geometry.screen_x,
+        geometry.screen_width,
+        geometry.bubble_size,
+    ) {
+        let midpoint = geometry.screen_x.saturating_add(geometry.screen_width / 2);
+        return Ok(BubbleSnapTarget {
+            x: geometry.x,
+            y: geometry.y,
+            edge: if geometry.x.saturating_add(geometry.bubble_size / 2) < midpoint {
+                ScreenEdge::Left
+            } else {
+                ScreenEdge::Right
+            },
+            tucked: false,
+        });
     }
 
     move_bubble_to_edge(&app, &label, 0.0)
@@ -283,6 +383,7 @@ fn main() {
             runtime_info,
             create_bubble,
             dock_bubble,
+            auto_tuck_bubble,
             reveal_bubble,
             close_bubble,
             focus_dashboard
@@ -323,6 +424,23 @@ mod tests {
         assert_eq!(right.edge, ScreenEdge::Right);
         assert_eq!(right.x, 1864);
         assert!(!right.tucked);
+    }
+
+    #[test]
+    fn does_not_tuck_a_free_floating_bubble() {
+        assert!(!is_near_screen_edge(900, 0, 1920, 84, 84));
+        assert!(is_near_screen_edge(22, 0, 1920, 84, 84));
+        assert!(is_near_screen_edge(1814, 0, 1920, 84, 84));
+        assert!(is_near_screen_edge(-63, 0, 1920, 84, 84));
+        assert!(is_near_screen_edge(1899, 0, 1920, 84, 84));
+    }
+
+    #[test]
+    fn only_reveals_windows_that_are_actually_tucked() {
+        assert!(!is_tucked_position(22, 0, 1920, 84));
+        assert!(!is_tucked_position(1836, 0, 1920, 84));
+        assert!(is_tucked_position(-63, 0, 1920, 84));
+        assert!(is_tucked_position(1899, 0, 1920, 84));
     }
 
     #[test]

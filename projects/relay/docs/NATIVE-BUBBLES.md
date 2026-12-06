@@ -36,7 +36,10 @@ A bubble is a real native desktop window, not an HTML element positioned over th
 5. Load a dedicated, local `bubble.html` entrypoint.
 6. On a drag, let the OS move the native window.
 7. On an explicit Dock action, calculate the nearest edge and clamp the vertical position.
-8. On close, destroy only the bubble window; do not disconnect the platform account.
+8. Pointer entry reveals a bubble only when it is actually tucked; hovering a free-floating bubble does not snap it to an edge.
+9. After pointer exit, wait 850 ms. Auto-tuck only runs when the bubble is within one bubble diameter of a work-area edge; a bubble dragged to the middle stays where the user left it.
+10. The Dock control always forces a nearest-edge tuck.
+11. On close, destroy only the bubble window; do not disconnect the platform account.
 
 ## Coordinate rules
 
@@ -61,7 +64,7 @@ References:
 - macOS: skip-taskbar is not supported by the Tauri API. Use native behavior appropriate to macOS rather than assuming Windows parity.
 - Linux: window managers and compositors vary; transparency and always-on-top must be tested on supported X11 and Wayland sessions. Tauri documents shadow as unsupported on Linux.
 
-The current auto-tuck delay is a front-end pointer-leave timer that invokes native positioning. A native background idle timer and a user-configurable delay are not implemented.
+The current 850 ms delay is a front-end pointer-leave timer that invokes native positioning. The native command checks proximity to the work-area edge before moving the bubble; a free-floating bubble in the middle is left alone. A native background idle timer and a user-configurable delay are not implemented.
 
 ## What is not done by this milestone
 
