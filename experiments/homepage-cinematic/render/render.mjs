@@ -24,22 +24,33 @@ function requireCommand(command, args = ["-version"]) {
   }
 }
 
-const layout = argument("--layout", "desktop");
-if (!["desktop", "mobile"].includes(layout)) {
-  throw new Error("Use --layout desktop or --layout mobile.");
+const requestedLayout = argument("--layout", "desktop");
+if (requestedLayout !== "desktop") {
+  throw new Error("Render the desktop master once; the mobile video is derived from the same frames.");
 }
-const width = Number(argument("--width", layout === "mobile" ? "900" : "1920"));
-const height = Number(argument("--height", layout === "mobile" ? "1200" : "1080"));
+const layout = "desktop";
+const width = Number(argument("--width", "1920"));
+const height = Number(argument("--height", "1080"));
+const mobileWidth = Number(argument("--mobile-width", "900"));
+const mobileHeight = Number(argument("--mobile-height", "1200"));
 const fps = Number(argument("--fps", "30"));
 const seconds = Number(argument("--seconds", "10"));
 const frames = Math.round(fps * seconds);
 const port = Number(argument("--port", "4178"));
+const mobileCropWidth = Math.floor((height * mobileWidth / mobileHeight) / 2) * 2;
+const mobileCropX = Math.max(0, Math.min(
+  width - mobileCropWidth,
+  Math.floor((width * 0.55 - mobileCropWidth / 2) / 2) * 2
+));
 
 if (!Number.isInteger(width) || width < 320 || width > 3840 ||
     !Number.isInteger(height) || height < 320 || height > 3840 ||
+    !Number.isInteger(mobileWidth) || mobileWidth < 320 || mobileWidth > 2160 ||
+    !Number.isInteger(mobileHeight) || mobileHeight < 320 || mobileHeight > 3840 ||
+    mobileCropWidth < 2 || mobileCropWidth > width ||
     !Number.isInteger(fps) || fps < 12 || fps > 60 ||
     !Number.isInteger(seconds) || seconds < 4 || seconds > 20) {
-  throw new Error("Invalid render settings. Check width, height, fps, and duration.");
+  throw new Error("Invalid render settings. Check desktop/mobile dimensions, fps, and duration.");
 }
 
 requireCommand("ffmpeg");
@@ -93,7 +104,7 @@ function closeProcess(child) {
 async function writeWithBackpressure(stream, buffer) {
   if (!stream.write(buffer)) await once(stream, "drain");
 }
-function inspectVideo(filePath) {
+function inspectVideo(filePath, expectedWidth = width, expectedHeight = height) {
   const result = spawnSync("ffprobe", [
     "-v", "error", "-select_streams", "v:0", "-count_frames",
     "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_read_frames:format=duration",
@@ -112,7 +123,7 @@ function inspectVideo(filePath) {
   if (!Number.isFinite(frameCount) || !Number.isFinite(duration)) {
     throw new Error("Video duration or decoded frame count is missing: " + filePath);
   }
-  if (stream.width !== width || stream.height !== height) {
+  if (stream.width !== expectedWidth || stream.height !== expectedHeight) {
     throw new Error("Unexpected video dimensions in " + filePath + ": " + stream.width + "x" + stream.height);
   }
   if (Math.abs(frameRate - fps) > 0.001 || frameCount !== frames) {
@@ -200,22 +211,79 @@ try {
   webmEncoder = null;
   mp4Encoder = null;
 
-  const [webmInfo, mp4Info, posterInfo] = await Promise.all([stat(webmPath), stat(mp4Path), stat(posterPath)]);
-  const webmVerification = inspectVideo(webmPath);
-  const mp4Verification = inspectVideo(mp4Path);
-  if (webmVerification.codec !== "vp9") throw new Error("WebM output is not VP9 encoded.");
-  if (mp4Verification.codec !== "h264") throw new Error("MP4 output is not H.264 encoded.");
   const posterBytes = await readFile(posterPath);
   const posterDimensions = {
     width: posterBytes.readUInt32BE(16),
     height: posterBytes.readUInt32BE(20)
   };
   if (posterDimensions.width !== width || posterDimensions.height !== height) {
-    throw new Error("Poster dimensions do not match the selected render size.");
+    throw new Error("Desktop poster dimensions do not match the master render size.");
   }
 
-  const manifest = {
-    layout,
+  /* Derive the vertical mobile framing from the same master video.
+     This keeps the camera motion and frame timing identical without a second 3D render. */
+  const mobileWebmPath = path.join(OUTPUT_DIR, "hero-mobile.webm");
+  const mobileMp4Path = path.join(OUTPUT_DIR, "hero-mobile.mp4");
+  const mobilePosterPath = path.join(OUTPUT_DIR, "hero-poster-mobile.png");
+  const mobileManifestPath = path.join(OUTPUT_DIR, "render-mobile.json");
+  const mobileFilter = "crop=" + mobileCropWidth + ":" + height + ":" + mobileCropX + ":0" +
+    ",scale=" + mobileWidth + ":" + mobileHeight + ":flags=lanczos,setsar=1";
+
+  function runFfmpeg(args, label) {
+    const result = spawnSync("ffmpeg", args, { stdio: "inherit" });
+    if (result.error || result.status !== 0) {
+      throw new Error(label + " generation failed.");
+    }
+  }
+
+  runFfmpeg([
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-i", webmPath, "-vf", mobileFilter,
+    "-an", "-c:v", "libvpx-vp9", "-crf", "22", "-b:v", "0",
+    "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "4",
+    "-g", String(fps * 2), mobileWebmPath
+  ], "Mobile WebM");
+
+  runFfmpeg([
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-i", webmPath, "-vf", mobileFilter,
+    "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+    "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", String(fps * 2),
+    "-keyint_min", String(fps * 2), "-sc_threshold", "0", mobileMp4Path
+  ], "Mobile MP4");
+
+  runFfmpeg([
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-i", posterPath, "-vf", mobileFilter, "-frames:v", "1", mobilePosterPath
+  ], "Mobile poster");
+
+  const [webmInfo, mp4Info, posterInfo, mobileWebmInfo, mobileMp4Info, mobilePosterInfo] =
+    await Promise.all([
+      stat(webmPath), stat(mp4Path), stat(posterPath),
+      stat(mobileWebmPath), stat(mobileMp4Path), stat(mobilePosterPath)
+    ]);
+
+  const webmVerification = inspectVideo(webmPath, width, height);
+  const mp4Verification = inspectVideo(mp4Path, width, height);
+  const mobileWebmVerification = inspectVideo(mobileWebmPath, mobileWidth, mobileHeight);
+  const mobileMp4Verification = inspectVideo(mobileMp4Path, mobileWidth, mobileHeight);
+
+  if (webmVerification.codec !== "vp9") throw new Error("Desktop WebM output is not VP9 encoded.");
+  if (mp4Verification.codec !== "h264") throw new Error("Desktop MP4 output is not H.264 encoded.");
+  if (mobileWebmVerification.codec !== "vp9") throw new Error("Mobile WebM output is not VP9 encoded.");
+  if (mobileMp4Verification.codec !== "h264") throw new Error("Mobile MP4 output is not H.264 encoded.");
+
+  const mobilePosterBytes = await readFile(mobilePosterPath);
+  const mobilePosterDimensions = {
+    width: mobilePosterBytes.readUInt32BE(16),
+    height: mobilePosterBytes.readUInt32BE(20)
+  };
+  if (mobilePosterDimensions.width !== mobileWidth || mobilePosterDimensions.height !== mobileHeight) {
+    throw new Error("Mobile poster dimensions do not match the mobile render size.");
+  }
+
+  const desktopManifest = {
+    layout: "desktop",
     width,
     height,
     fps,
@@ -233,9 +301,33 @@ try {
       poster: { path: path.basename(posterPath), bytes: posterInfo.size }
     }
   };
-  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
-  process.stdout.write("\nCompleted " + layout + " render.\n");
-  process.stdout.write(JSON.stringify(manifest, null, 2) + "\n");
+  const mobileManifest = {
+    layout: "mobile",
+    width: mobileWidth,
+    height: mobileHeight,
+    fps,
+    durationSeconds: frames / fps,
+    frameCount: frames,
+    source: "Derived from the desktop master frames; no second 3D render.",
+    crop: { x: mobileCropX, y: 0, width: mobileCropWidth, height },
+    verification: {
+      webm: mobileWebmVerification,
+      mp4: mobileMp4Verification,
+      poster: mobilePosterDimensions
+    },
+    files: {
+      webm: { path: path.basename(mobileWebmPath), bytes: mobileWebmInfo.size },
+      mp4: { path: path.basename(mobileMp4Path), bytes: mobileMp4Info.size },
+      poster: { path: path.basename(mobilePosterPath), bytes: mobilePosterInfo.size }
+    }
+  };
+  await Promise.all([
+    writeFile(manifestPath, JSON.stringify(desktopManifest, null, 2) + "\n", "utf8"),
+    writeFile(mobileManifestPath, JSON.stringify(mobileManifest, null, 2) + "\n", "utf8")
+  ]);
+
+  process.stdout.write("\nCompleted one master render and derived the mobile crop.\n");
+  process.stdout.write(JSON.stringify({ desktop: desktopManifest, mobile: mobileManifest }, null, 2) + "\n");
 } catch (error) {
   if (webmEncoder && webmEncoder.stdin && !webmEncoder.stdin.destroyed) webmEncoder.stdin.destroy();
   if (mp4Encoder && mp4Encoder.stdin && !mp4Encoder.stdin.destroyed) mp4Encoder.stdin.destroy();
