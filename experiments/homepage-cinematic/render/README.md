@@ -4,6 +4,9 @@ This tool builds the homepage hero environment in Three.js, renders deterministi
 
 ## Requirements
 
+Direct dependency licenses are documented in [`LICENSES/THIRD-PARTY-NOTICES.md`](../../../LICENSES/THIRD-PARTY-NOTICES.md). The public page does not load either npm dependency.
+
+
 - Node.js 22 or newer.
 - FFmpeg with the `libvpx-vp9` and `libx264` encoders.
 - The Playwright Chromium browser.
