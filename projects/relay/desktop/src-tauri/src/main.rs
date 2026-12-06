@@ -1,13 +1,144 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use std::{fs, path::PathBuf};
 use tauri::{
-    webview::WebviewWindowBuilder, AppHandle, Manager, PhysicalPosition, Position, WebviewUrl, WebviewWindow,
+    webview::WebviewWindowBuilder, AppHandle, Emitter, Manager, LogicalSize, PhysicalPosition, Position, Size, WebviewUrl, WebviewWindow,
 };
 
-const BUBBLE_DIAMETER_LOGICAL: f64 = 84.0;
-const BUBBLE_TUCK_RATIO: f64 = 0.75;
 const BUBBLE_VERTICAL_MARGIN_LOGICAL: f64 = 12.0;
+const PREFERENCES_SCHEMA_VERSION: u32 = 1;
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct BubblePreferences {
+    bubble_size_logical_px: u16,
+    tuck_ratio: f64,
+    auto_tuck_enabled: bool,
+    auto_tuck_delay_ms: u16,
+}
+
+impl Default for BubblePreferences {
+    fn default() -> Self {
+        Self {
+            bubble_size_logical_px: 84,
+            tuck_ratio: 0.75,
+            auto_tuck_enabled: true,
+            auto_tuck_delay_ms: 850,
+        }
+    }
+}
+
+impl BubblePreferences {
+    fn normalized(self) -> Self {
+        let defaults = Self::default();
+        Self {
+            bubble_size_logical_px: self.bubble_size_logical_px.clamp(64, 112),
+            tuck_ratio: if self.tuck_ratio.is_finite() {
+                self.tuck_ratio.clamp(0.5, 0.9)
+            } else {
+                defaults.tuck_ratio
+            },
+            auto_tuck_enabled: self.auto_tuck_enabled,
+            auto_tuck_delay_ms: self.auto_tuck_delay_ms.clamp(300, 3000),
+        }
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PreferencesFile {
+    schema_version: u32,
+    bubble: BubblePreferences,
+}
+
+impl Default for PreferencesFile {
+    fn default() -> Self {
+        Self {
+            schema_version: PREFERENCES_SCHEMA_VERSION,
+            bubble: BubblePreferences::default(),
+        }
+    }
+}
+
+fn preferences_file_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let directory = app
+        .path()
+        .app_config_dir()
+        .map_err(|error| format!("Could not resolve RELAY config directory: {error}"))?;
+    Ok(directory.join("preferences.json"))
+}
+
+fn load_bubble_preferences(app: &AppHandle) -> Result<BubblePreferences, String> {
+    let path = preferences_file_path(app)?;
+    let contents = match fs::read_to_string(&path) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(BubblePreferences::default());
+        }
+        Err(error) => return Err(format!("Could not read RELAY preferences: {error}")),
+    };
+
+    let stored: PreferencesFile = serde_json::from_str(&contents)
+        .map_err(|error| format!("RELAY preferences are invalid JSON: {error}"))?;
+    if stored.schema_version > PREFERENCES_SCHEMA_VERSION {
+        return Err("RELAY preferences were written by a newer application version.".into());
+    }
+
+    Ok(stored.bubble.normalized())
+}
+
+fn persist_bubble_preferences(app: &AppHandle, preferences: BubblePreferences) -> Result<(), String> {
+    let path = preferences_file_path(app)?;
+    let directory = path
+        .parent()
+        .ok_or_else(|| "Could not resolve RELAY preferences directory.".to_string())?;
+    fs::create_dir_all(directory)
+        .map_err(|error| format!("Could not create RELAY config directory: {error}"))?;
+
+    let stored = PreferencesFile {
+        schema_version: PREFERENCES_SCHEMA_VERSION,
+        bubble: preferences.normalized(),
+    };
+    let contents = serde_json::to_vec_pretty(&stored)
+        .map_err(|error| format!("Could not encode RELAY preferences: {error}"))?;
+    let temporary_path = directory.join("preferences.json.tmp");
+    let backup_path = directory.join("preferences.json.bak");
+
+    fs::write(&temporary_path, contents)
+        .map_err(|error| format!("Could not write RELAY preferences: {error}"))?;
+
+    if path.exists() {
+        if backup_path.exists() {
+            fs::remove_file(&backup_path)
+                .map_err(|error| format!("Could not clear old preferences backup: {error}"))?;
+        }
+        fs::rename(&path, &backup_path)
+            .map_err(|error| format!("Could not stage existing preferences: {error}"))?;
+        if let Err(error) = fs::rename(&temporary_path, &path) {
+            let _ = fs::rename(&backup_path, &path);
+            let _ = fs::remove_file(&temporary_path);
+            return Err(format!("Could not replace RELAY preferences: {error}"));
+        }
+        let _ = fs::remove_file(&backup_path);
+    } else {
+        fs::rename(&temporary_path, &path)
+            .map_err(|error| format!("Could not finalize RELAY preferences: {error}"))?;
+    }
+
+    Ok(())
+}
+
+fn apply_bubble_size_to_open_windows(app: &AppHandle, size: u16) -> Result<(), String> {
+    for (label, window) in app.webview_windows() {
+        if label.starts_with("bubble-") {
+            window
+                .set_size(Size::Logical(LogicalSize::new(size as f64, size as f64)))
+                .map_err(|error| format!("Could not resize {label}: {error}"))?;
+        }
+    }
+    Ok(())
+}
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -231,13 +362,16 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
             .next(),
     };
 
+    let preferences = load_bubble_preferences(&app)?;
+    let bubble_size = preferences.bubble_size_logical_px as f64;
+
     let builder = WebviewWindowBuilder::new(
         &app,
         &label,
         WebviewUrl::App("bubble.html".into()),
     )
     .title("RELAY Chat Head")
-    .inner_size(BUBBLE_DIAMETER_LOGICAL, BUBBLE_DIAMETER_LOGICAL)
+    .inner_size(bubble_size, bubble_size)
     .resizable(false)
     .decorations(false)
     .transparent(true)
@@ -261,7 +395,7 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
     if let Some(monitor) = monitor {
         let work_area = monitor.work_area();
         let scale = monitor.scale_factor().max(0.5);
-        let diameter = (BUBBLE_DIAMETER_LOGICAL * scale).round() as i32;
+        let diameter = (bubble_size * scale).round() as i32;
         let margin = (22.0 * scale).round() as i32;
         let bottom_offset = (180.0 * scale).round() as i32;
 
@@ -292,7 +426,8 @@ fn dock_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Res
         return Err("A bubble can only dock itself; the dashboard can manage all bubbles.".into());
     }
 
-    move_bubble_to_edge(&app, &label, BUBBLE_TUCK_RATIO)
+    let preferences = load_bubble_preferences(&app)?;
+    move_bubble_to_edge(&app, &label, preferences.tuck_ratio)
 }
 
 #[tauri::command]
@@ -306,8 +441,13 @@ fn auto_tuck_bubble(
         return Err("A bubble can only tuck itself; the dashboard can manage all bubbles.".into());
     }
 
+    let preferences = load_bubble_preferences(&app)?;
+    if !preferences.auto_tuck_enabled {
+        return Ok(None);
+    }
+
     let (_, geometry) = read_bubble_geometry(&app, &label)?;
-    let threshold = (BUBBLE_DIAMETER_LOGICAL * geometry.scale_factor).round() as i32;
+    let threshold = (preferences.bubble_size_logical_px as f64 * geometry.scale_factor).round() as i32;
     if !is_near_screen_edge(
         geometry.x,
         geometry.screen_x,
@@ -318,7 +458,7 @@ fn auto_tuck_bubble(
         return Ok(None);
     }
 
-    move_bubble_to_edge(&app, &label, BUBBLE_TUCK_RATIO).map(Some)
+    move_bubble_to_edge(&app, &label, preferences.tuck_ratio).map(Some)
 }
 
 #[tauri::command]
@@ -349,6 +489,34 @@ fn reveal_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> R
     }
 
     move_bubble_to_edge(&app, &label, 0.0)
+}
+
+#[tauri::command]
+fn get_bubble_preferences(app: AppHandle, window: WebviewWindow) -> Result<BubblePreferences, String> {
+    if window.label() != "main" && !window.label().starts_with("bubble-") {
+        return Err("Only RELAY windows can read bubble preferences.".into());
+    }
+
+    load_bubble_preferences(&app)
+}
+
+#[tauri::command]
+fn save_bubble_preferences(
+    app: AppHandle,
+    window: WebviewWindow,
+    preferences: BubblePreferences,
+) -> Result<BubblePreferences, String> {
+    if window.label() != "main" {
+        return Err("Only the RELAY dashboard can change application preferences.".into());
+    }
+
+    let normalized = preferences.normalized();
+    persist_bubble_preferences(&app, normalized)?;
+    apply_bubble_size_to_open_windows(&app, normalized.bubble_size_logical_px)?;
+    app.emit("relay://preferences/bubble-updated", normalized)
+        .map_err(|error| format!("Could not notify open bubbles about preference changes: {error}"))?;
+
+    Ok(normalized)
 }
 
 #[tauri::command]
@@ -385,6 +553,8 @@ fn main() {
             dock_bubble,
             auto_tuck_bubble,
             reveal_bubble,
+            get_bubble_preferences,
+            save_bubble_preferences,
             close_bubble,
             focus_dashboard
         ])
