@@ -64,7 +64,7 @@ button { font: inherit; }
 
 /* Hero */
 .hero {
-  position: relative; display: flex; min-height: min(940px, 100svh); min-height: max(740px, 100svh);
+  position: relative; display: flex; min-height: max(740px, 100svh);
   align-items: stretch; overflow: clip; isolation: isolate; background: #050505;
 }
 .hero-media { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: #050505 url("./assets/media/home-hero/hero-poster.svg") center center / cover no-repeat; }
@@ -96,7 +96,7 @@ button { font: inherit; }
 .hero h1 span { color: #a4a59f; }
 .hero h1 i { color: #f0f0eb; font-style: normal; }
 .hero-role { margin: 29px 0 0; color: #e4e4de; font: 400 clamp(17px, 1.7vw, 23px)/1.55 var(--display); letter-spacing: -.045em; }
-.hero-description { max-width: 54ch; margin: 17px 0 0; color: #aaa ba3; color: #aaa ba3; font: 12px/1.95 Arial, sans-serif; }
+.hero-description { max-width: 54ch; margin: 17px 0 0; color: #aaaba3; font: 12px/1.95 Arial, sans-serif; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .button {
   display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 24px;
