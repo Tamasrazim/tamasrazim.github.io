@@ -83,6 +83,7 @@ assert(renderScript.includes("libvpx-vp9") && renderScript.includes("libx264"), 
 assert(renderScript.includes("ffprobe") && renderScript.includes("nb_read_frames"), "Encoded outputs must be checked for actual frame counts and dimensions.");
 assert(renderScript.includes("window.renderFrame"), "Render script must drive the scene by frame index.");
 assert(renderScript.includes("mobileFilter") && renderScript.includes("crop=") && renderScript.includes("scale="), "Mobile media must be derived from the master render.");
+assert(renderScript.includes("height * mobileContentWidth / mobileContentHeight"), "The mobile source crop must preserve the inner image aspect ratio before portrait padding.");
 assert(!/\brequestAnimationFrame\s*\(/.test(scene), "Offline scene must not animate from wall-clock requestAnimationFrame.");
 
 const siteCheck = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });

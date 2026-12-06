@@ -23,7 +23,7 @@ npx playwright install chromium
 npm run render:all
 ```
 
-The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 700×934 image centered inside a black portrait canvas. This leaves enough side margin for tall phone viewports, which crop slightly when using CSS cover. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
+The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 600×800 image centered inside a black portrait canvas. This leaves enough side margin for tall phone viewports, which crop slightly when using CSS cover. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
 
 You can override the master size and timing:
 

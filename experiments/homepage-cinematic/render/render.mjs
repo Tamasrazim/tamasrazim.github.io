@@ -33,13 +33,13 @@ const width = Number(argument("--width", "1920"));
 const height = Number(argument("--height", "1080"));
 const mobileWidth = Number(argument("--mobile-width", "900"));
 const mobileHeight = Number(argument("--mobile-height", "1600"));
-const mobileContentWidth = Number(argument("--mobile-content-width", "700"));
-const mobileContentHeight = Number(argument("--mobile-content-height", "934"));
+const mobileContentWidth = Number(argument("--mobile-content-width", "600"));
+const mobileContentHeight = Number(argument("--mobile-content-height", "800"));
 const fps = Number(argument("--fps", "30"));
 const seconds = Number(argument("--seconds", "10"));
 const frames = Math.round(fps * seconds);
 const port = Number(argument("--port", "4178"));
-const mobileCropWidth = Math.floor((height * mobileWidth / mobileHeight) / 2) * 2;
+const mobileCropWidth = Math.floor((height * mobileContentWidth / mobileContentHeight) / 2) * 2;
 const mobileCropX = Math.max(0, Math.min(
   width - mobileCropWidth,
   Math.floor((width * 0.561 - mobileCropWidth / 2) / 2) * 2
