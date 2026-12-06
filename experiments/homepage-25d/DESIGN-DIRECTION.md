@@ -10,7 +10,7 @@ Build a monochrome digital environment that feels like entering a carefully cons
 
 The visual identity stays black, white, graphite, and soft silver. The page should feel spatial and cinematic, but typography and actual project work remain the primary information. The environment supports the identity; it must never make the site difficult to read.
 
-The working visual idea is a **layered typographic structure in a black architectural void**. A large T/R form is assembled from offset, thin planes with real depth, precise edges, and controlled white light. It should feel like a physical object photographed in a dark studio, not a collection of generic floating 3D shapes.
+The working visual idea is a **layered typographic structure in a black architectural void**. A large T mark is assembled from offset, thin planes with real depth, precise edges, and controlled white light. It should feel like a physical object photographed in a dark studio, not a collection of generic floating 3D shapes.
 
 ## Non-negotiable design rules
 
