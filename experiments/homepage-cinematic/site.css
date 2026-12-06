@@ -318,8 +318,11 @@ button { font: inherit; }
   .site-nav.is-open { display: flex; }
   .site-nav a { padding: 14px 0; border-bottom: 1px solid var(--line-soft); font-size: 9px; }
   .hero { min-height: max(760px, 100svh); }
-  .hero-media { background-position: 59% center; }
-  .hero-video { object-position: 59% center; }
+  .hero-media {
+    background-image: url("./assets/media/home-hero/hero-poster-mobile.svg");
+    background-position: center;
+  }
+  .hero-video { object-position: center; }
   .hero-shade { background: linear-gradient(90deg,rgba(5,5,5,.97) 0%,rgba(5,5,5,.84) 50%,rgba(5,5,5,.45) 100%), linear-gradient(0deg,#050505 0%,transparent 53%); }
   .hero-edge-light { right: 5%; opacity: .3; }
   .hero-content { padding-top: 124px; padding-bottom: 80px; }
