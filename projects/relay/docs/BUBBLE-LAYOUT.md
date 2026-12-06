@@ -29,7 +29,7 @@ On creation:
 4. Try the right-edge column at the default vertical spawn position.
 5. Search vertically for the nearest available slot, respecting the configured bubble size and a 12 logical-pixel gap.
 6. If the right column has no available position, try the left-edge column.
-7. If both columns are full, use a deterministic fallback at the right side near the bottom of the work area.
+7. If both columns are full, reject the new bubble request with a clear error instead of overlapping an existing window.
 
 Existing bubbles on other monitors do not affect the current monitor's slot search. This is important for negative desktop origins and mixed-DPI monitor layouts.
 
@@ -47,7 +47,7 @@ The candidate rectangle overlaps an occupied rectangle when their horizontal and
 - Dragging is native and free-floating; a bubble dragged into the middle of the screen is not automatically snapped back.
 - No live collision avoidance runs while a user drags a bubble over another bubble.
 - Removing a bubble does not currently reflow other bubbles.
-- If both columns are full, the fallback can overlap. A configurable maximum bubble count and continuous reflow are future work.
+- If both columns are full, RELAY refuses to create the new window rather than overlap an existing bubble. The current UI displays the native error; monitor choice and continuous reflow remain future work.
 
 ## Test gates
 

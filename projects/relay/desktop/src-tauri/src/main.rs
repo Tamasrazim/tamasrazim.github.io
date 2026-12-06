@@ -450,7 +450,7 @@ fn choose_bubble_spawn_position(
     bubble_size: i32,
     scale_factor: f64,
     occupied: &[BubbleOccupancy],
-) -> PhysicalPosition<i32> {
+) -> Option<PhysicalPosition<i32>> {
     let scale = scale_factor.max(0.5);
     let size = bubble_size.clamp(24, 256);
     let gap = (12.0 * scale).round() as i32;
@@ -475,11 +475,11 @@ fn choose_bubble_spawn_position(
 
     for x in [right_x, left_x] {
         if let Some(y) = find_free_bubble_y(x, preferred_y, min_y, max_y, size, gap, occupied) {
-            return PhysicalPosition::new(x, y);
+            return Some(PhysicalPosition::new(x, y));
         }
     }
 
-    PhysicalPosition::new(right_x, max_y)
+    None
 }
 
 #[tauri::command]
@@ -549,7 +549,8 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
             diameter,
             scale,
             &occupied,
-        );
+        )
+        .ok_or_else(|| "No free bubble slot is available on this monitor. Move or close an existing bubble, or use another display.".to_string())?;
 
         bubble_window
             .set_position(Position::Physical(spawn))
@@ -852,7 +853,7 @@ mod tests {
             height: 84,
         }];
 
-        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied);
+        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied).unwrap();
 
         assert_eq!(spawn.x, 694);
         assert_eq!(spawn.y, 240);
@@ -871,10 +872,27 @@ mod tests {
             })
             .collect::<Vec<_>>();
 
-        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied);
+        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied).unwrap();
 
         assert_eq!(spawn.x, 22);
         assert!(!bubble_rectangles_overlap(spawn.x, spawn.y, 84, 12, &occupied));
+    }
+
+    #[test]
+    fn layout_refuses_to_overlap_when_both_edge_columns_are_full() {
+        let occupied = [694, 22]
+            .into_iter()
+            .flat_map(|x| {
+                [336, 240, 144, 48, 432].into_iter().map(move |y| BubbleOccupancy {
+                    x,
+                    y,
+                    width: 84,
+                    height: 84,
+                })
+            })
+            .collect::<Vec<_>>();
+
+        assert!(choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied).is_none());
     }
 
     #[test]
