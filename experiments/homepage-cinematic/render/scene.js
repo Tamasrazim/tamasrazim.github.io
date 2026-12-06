@@ -19,7 +19,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050605);
@@ -29,10 +29,10 @@ const camera = new THREE.PerspectiveCamera(mobile ? 37 : 34, width / height, 0.1
 camera.position.set(mobile ? 0 : 0.35, mobile ? 0.28 : 0.22, mobile ? 10.8 : 10.2);
 camera.lookAt(mobile ? 0 : 0.72, 0, 0);
 
-const ambient = new THREE.HemisphereLight(0xd9dbd3, 0x171815, 1.05);
+const ambient = new THREE.HemisphereLight(0xd9dbd3, 0x11120f, 0.82);
 scene.add(ambient);
 
-const keyLight = new THREE.DirectionalLight(0xe7e9e1, 3.1);
+const keyLight = new THREE.DirectionalLight(0xe7e9e1, 2.05);
 keyLight.position.set(-4.5, 5.5, 6.5);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
@@ -46,11 +46,11 @@ keyLight.shadow.bias = -0.00008;
 keyLight.shadow.normalBias = 0.02;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0xb9bcb3, 2.0);
+const rimLight = new THREE.DirectionalLight(0xb9bcb3, 1.45);
 rimLight.position.set(5.2, 2.6, -4.5);
 scene.add(rimLight);
 
-const sweepLight = new THREE.PointLight(0xffffff, 95, 17, 2);
+const sweepLight = new THREE.PointLight(0xffffff, 72, 18, 2);
 sweepLight.position.set(-3.5, 1.5, 5);
 scene.add(sweepLight);
 
@@ -82,38 +82,41 @@ plateGeometry.computeVertexNormals();
 
 const plates = new THREE.Group();
 rig.add(plates);
+const layerRecords = [];
 const layerCount = 23;
 
 for (let index = 0; index < layerCount; index += 1) {
   const progress = index / (layerCount - 1);
-  const lightness = 0.105 + progress * 0.5;
+  const lightness = 0.095 + progress * 0.36;
   const material = new THREE.MeshStandardMaterial({
     color: new THREE.Color().setHSL(0.16, 0.018, lightness),
     metalness: 0.38 + progress * 0.12,
     roughness: 0.48 - progress * 0.1,
     side: THREE.DoubleSide
   });
+  const layerGroup = new THREE.Group();
   const plate = new THREE.Mesh(plateGeometry, material);
-  plate.position.set(
-    (progress - 0.5) * 0.25,
-    (progress - 0.5) * 0.07,
-    (index - (layerCount - 1) / 2) * 0.078
-  );
   plate.castShadow = true;
   plate.receiveShadow = true;
-  plates.add(plate);
+  layerGroup.add(plate);
 
-  if (index % 3 === 0) {
+  if (index % 2 === 0) {
     const edgeGeometry = new THREE.EdgesGeometry(plateGeometry, 28);
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: 0xc4c6bd,
+      color: 0xd1d2ca,
       transparent: true,
-      opacity: 0.14 + progress * 0.12
+      opacity: 0.19 + progress * 0.17
     });
     const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
-    edges.position.copy(plate.position);
-    plates.add(edges);
+    layerGroup.add(edges);
   }
+
+  const baseX = (progress - 0.5) * 0.25;
+  const baseY = (progress - 0.5) * 0.07;
+  const baseZ = (index - (layerCount - 1) / 2) * 0.078;
+  layerGroup.position.set(baseX, baseY, baseZ);
+  plates.add(layerGroup);
+  layerRecords.push({ group: layerGroup, progress, baseX, baseY, baseZ });
 }
 
 /* A quiet architectural frame gives the mark scale without adding visual clutter. */
@@ -186,22 +189,32 @@ function renderFrame(frameIndex, totalFrames) {
   const phase = (frame / count) * Math.PI * 2;
   const slow = Math.sin(phase);
   const drift = Math.cos(phase);
+  const assembly = 0.5 - 0.5 * Math.cos(phase);
 
-  rig.rotation.y = 0.16 + slow * 0.055;
-  rig.rotation.x = -0.035 + drift * 0.018;
-  rig.rotation.z = drift * 0.012;
-  rig.position.y = 0.12 + slow * 0.035;
+  /* The layers open into a shallow spatial stack, then return to the exact opening pose. */
+  for (const layer of layerRecords) {
+    const offset = layer.progress - 0.5;
+    const wave = Math.sin(phase + layer.progress * Math.PI * 2);
+    layer.group.position.x = layer.baseX + offset * 0.24 * assembly;
+    layer.group.position.y = layer.baseY + wave * 0.035 * assembly;
+    layer.group.position.z = layer.baseZ + offset * 0.34 * assembly;
+  }
 
-  camera.position.x = (mobile ? 0 : 0.35) + Math.sin(phase) * (mobile ? 0.08 : 0.16);
-  camera.position.y = (mobile ? 0.28 : 0.22) + Math.cos(phase) * 0.045;
-  camera.lookAt(mobile ? 0 : 0.72, 0, 0);
+  rig.rotation.y = 0.12 + slow * 0.12;
+  rig.rotation.x = -0.035 + drift * 0.045;
+  rig.rotation.z = drift * 0.022;
+  rig.position.y = 0.12 + slow * 0.065;
 
-  sweepLight.position.set(0.5 + slow * 4.0, 1.5 + drift * 0.55, 5.2);
-  sweepLight.intensity = 66 + (0.5 + 0.5 * drift) * 16;
-  keyLight.position.x = -4.5 + slow * 1.1;
+  camera.position.x = (mobile ? 0 : 0.35) + Math.sin(phase) * (mobile ? 0.12 : 0.3);
+  camera.position.y = (mobile ? 0.28 : 0.22) + Math.cos(phase) * 0.075;
+  camera.lookAt(mobile ? 0 : 0.72 + Math.sin(phase) * 0.1, 0, 0);
+
+  sweepLight.position.set(Math.sin(phase) * 4.5, 1.25 + drift * 0.8, 5.2);
+  sweepLight.intensity = 28 + (0.5 + 0.5 * Math.cos(phase * 2)) * 48;
+  keyLight.position.x = -4.5 + Math.sin(phase) * 1.1;
 
   renderer.render(scene, camera);
-  return { frame, phase, width, height, mobile };
+  return { frame, phase, assembly, width, height, mobile };
 }
 
 window.renderFrame = renderFrame;

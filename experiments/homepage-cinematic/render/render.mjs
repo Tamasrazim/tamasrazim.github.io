@@ -32,7 +32,9 @@ const layout = "desktop";
 const width = Number(argument("--width", "1920"));
 const height = Number(argument("--height", "1080"));
 const mobileWidth = Number(argument("--mobile-width", "900"));
-const mobileHeight = Number(argument("--mobile-height", "1200"));
+const mobileHeight = Number(argument("--mobile-height", "1600"));
+const mobileContentWidth = Number(argument("--mobile-content-width", "700"));
+const mobileContentHeight = Number(argument("--mobile-content-height", "934"));
 const fps = Number(argument("--fps", "30"));
 const seconds = Number(argument("--seconds", "10"));
 const frames = Math.round(fps * seconds);
@@ -40,13 +42,15 @@ const port = Number(argument("--port", "4178"));
 const mobileCropWidth = Math.floor((height * mobileWidth / mobileHeight) / 2) * 2;
 const mobileCropX = Math.max(0, Math.min(
   width - mobileCropWidth,
-  Math.floor((width * 0.55 - mobileCropWidth / 2) / 2) * 2
+  Math.floor((width * 0.561 - mobileCropWidth / 2) / 2) * 2
 ));
 
 if (!Number.isInteger(width) || width < 320 || width > 3840 ||
     !Number.isInteger(height) || height < 320 || height > 3840 ||
     !Number.isInteger(mobileWidth) || mobileWidth < 320 || mobileWidth > 2160 ||
     !Number.isInteger(mobileHeight) || mobileHeight < 320 || mobileHeight > 3840 ||
+    !Number.isInteger(mobileContentWidth) || mobileContentWidth < 320 || mobileContentWidth > mobileWidth ||
+    !Number.isInteger(mobileContentHeight) || mobileContentHeight < 320 || mobileContentHeight > mobileHeight ||
     mobileCropWidth < 2 || mobileCropWidth > width ||
     !Number.isInteger(fps) || fps < 12 || fps > 60 ||
     !Number.isInteger(seconds) || seconds < 4 || seconds > 20) {
@@ -227,7 +231,8 @@ try {
   const mobilePosterPath = path.join(OUTPUT_DIR, "hero-poster-mobile.png");
   const mobileManifestPath = path.join(OUTPUT_DIR, "render-mobile.json");
   const mobileFilter = "crop=" + mobileCropWidth + ":" + height + ":" + mobileCropX + ":0" +
-    ",scale=" + mobileWidth + ":" + mobileHeight + ":flags=lanczos,setsar=1";
+    ",scale=" + mobileContentWidth + ":" + mobileContentHeight + ":flags=lanczos" +
+    ",pad=" + mobileWidth + ":" + mobileHeight + ":(ow-iw)/2:(oh-ih)/2:black,setsar=1";
 
   function runFfmpeg(args, label) {
     const result = spawnSync("ffmpeg", args, { stdio: "inherit" });
@@ -310,6 +315,7 @@ try {
     frameCount: frames,
     source: "Derived from the desktop master frames; no second 3D render.",
     crop: { x: mobileCropX, y: 0, width: mobileCropWidth, height },
+    content: { width: mobileContentWidth, height: mobileContentHeight, padColor: "black" },
     verification: {
       webm: mobileWebmVerification,
       mp4: mobileMp4Verification,
