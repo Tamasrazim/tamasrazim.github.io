@@ -31,8 +31,6 @@ const structuredData = JSON.parse(html.slice(
   structuredDataStart + '<script type="application/ld+json">'.length,
   structuredDataEnd
 ));
-assert(structuredDataTag, "Person and website structured data is missing.");
-const structuredData = JSON.parse(structuredDataTag[1]);
 assert(structuredData["@graph"]?.some(entity => entity["@type"] === "Person" && entity.name === "Robiul Rumman Razim"), "Person structured data is incomplete.");
 assert(structuredData["@graph"]?.some(entity => entity["@type"] === "WebSite" && entity.name === "Tamasrazim"), "Website structured data is incomplete.");
 
