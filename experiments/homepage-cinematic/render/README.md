@@ -17,25 +17,25 @@ npm install
 npx playwright install chromium
 ```
 
-## Render both compositions
+## Render responsive media
 
 ```sh
-npm run render:desktop
-npm run render:mobile
+npm run render:all
 ```
 
-Desktop defaults to 1920×1080. Mobile defaults to 900×1200. Both render 10 seconds at 30 fps. You can override values:
+The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1200 mobile crop from the same master video and poster. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
+
+You can override the master size and timing:
 
 ```sh
-node render.mjs --layout desktop --width 1920 --height 1080 --fps 30 --seconds 10
-node render.mjs --layout mobile --width 900 --height 1200 --fps 30 --seconds 10
+node render.mjs --layout desktop --width 1920 --height 1080 --mobile-width 900 --mobile-height 1200 --fps 30 --seconds 10
 ```
 
 Outputs are written to:
 
 `../assets/media/home-hero/`
 
-Each layout produces a WebM/VP9 file, MP4/H.264 fallback, PNG poster, and JSON render manifest.
+The pipeline produces desktop and mobile WebM/VP9 files, MP4/H.264 fallbacks, matching PNG posters, and one JSON verification manifest per layout.
 
 ## Scene contract
 
@@ -48,7 +48,7 @@ Each layout produces a WebM/VP9 file, MP4/H.264 fallback, PNG poster, and JSON r
 
 ## Notes
 
-The script streams each PNG frame directly to both WebM/VP9 and MP4/H.264 encoders, using the same captured frame sequence instead of transcoding one lossy output into the other or writing thousands of temporary images to disk. It also writes the opening frame as a poster for the matching desktop or mobile composition. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
+The script streams each PNG frame directly to desktop WebM/VP9 and MP4/H.264 encoders. It then derives the mobile WebM/MP4 variants and poster from the desktop master, avoiding a second software-3D pass and keeping the same motion timing. It also writes the opening frame as a poster for the matching desktop or mobile composition. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
 
 Before promoting the video, inspect the desktop and mobile posters, verify the loop in a player, and check the JSON manifests and encoded durations. Rendering performance depends on the local CPU, browser, and FFmpeg build.
 
