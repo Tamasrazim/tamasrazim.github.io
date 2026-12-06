@@ -14,6 +14,7 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/BUILD-TESTING.md` — build and manual test procedure.
 - `docs/ADAPTER-CONTRACT.md` — provider adapter and account contract.
 - `docs/PLATFORM-DATA-MODEL.md` — normalized account, conversation, and message contracts.
+- `docs/TELEGRAM-TDLIB-PLAN.md` — first provider integration and native packaging plan.
 - `docs/SECURITY.md` — native IPC and credential security rules.
 
 ## Platform map

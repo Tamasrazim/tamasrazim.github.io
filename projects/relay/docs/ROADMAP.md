@@ -42,9 +42,9 @@ This roadmap separates code that exists from features that still need implementa
 
 ## M4 — First real adapter: Telegram
 
-- [ ] TDLib packaging spike on Windows
-- [ ] API ID/hash setup guidance and build provenance
-- [ ] Authorization state machine with 2FA
+- [ ] TDLib packaging spike on Windows (plan: [TELEGRAM-TDLIB-PLAN.md](TELEGRAM-TDLIB-PLAN.md))
+- [ ] API ID/hash setup guidance, Telegram client terms review, and build provenance
+- [ ] TDLib-driven authorization state machine with code / email / 2FA states
 - [ ] Encrypted local database key protection
 - [ ] Chats, messages, read state, attachments, send, retry, and reconnect
 - [ ] Two-account test and independent logout test
