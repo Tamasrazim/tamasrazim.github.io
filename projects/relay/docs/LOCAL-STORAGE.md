@@ -1,6 +1,6 @@
 # RELAY Local Storage Plan
 
-Status: non-secret bubble preferences are implemented in the app config directory. Account, conversation, message, cache, and credential persistence remain future milestones.
+Status: non-secret bubble preferences are implemented in the app config directory. A native OS credential-vault abstraction is implemented for Telegram secrets; account, conversation, message, cache, and TDLib database persistence remain future milestones.
 
 ## Storage categories
 
@@ -10,6 +10,8 @@ Status: non-secret bubble preferences are implemented in the app config director
 | Account index and provider metadata | Local SQLite | No, but private | No provider tokens or full message bodies in the index |
 | Conversation and message cache | SQLite + attachment files | Private user data | Account-scoped IDs and cursor state |
 | Provider access / refresh tokens | OS credential vault | Yes | Never store in SQLite as plain text |
+| Telegram API hash | OS credential vault | Yes | Application-scoped; API ID is non-secret configuration |
+| Telegram 2FA password | OS credential vault | Yes | Account-scoped; only loaded by the native adapter when required |
 | TDLib database key | OS credential vault | Yes | Separate key per RELAY Telegram account |
 | TDLib local database | Account-specific app data directory | Encrypted by TDLib | Keep directories and keys isolated |
 | Attachment downloads | App data directory | May be sensitive | Validate file names, MIME types, and file size |
@@ -48,9 +50,9 @@ SQLite is not a credential vault. Encrypting a SQLite database does not replace 
 
 1. Provider authorization completes in the native layer.
 2. Native layer validates the transaction and authenticated provider identity.
-3. Secret is stored through the OS credential vault API.
+3. Secret is stored through the OS credential vault API. The Telegram implementation uses the Windows Credential Manager, macOS Keychain, or Linux Secret Service through the `keyring` crate.
 4. RELAY stores only a vault reference/key identifier in the local account record.
-5. Provider adapter retrieves the secret only when needed.
+5. Provider adapter retrieves the secret only when needed into zeroizing native memory.
 6. Disconnect revokes access where the provider supports revocation and removes local secrets after confirmation.
 
 Never log credentials, authorization codes, HTTP authorization headers, TDLib keys, or raw webhook secrets.

@@ -17,6 +17,7 @@ The older `td_json_client_create/send/receive/destroy` interface is not the sele
 src-tauri/src/telegram/
 ├── mod.rs
 ├── authorization.rs
+├── credentials.rs
 ├── runtime.rs
 └── tdjson/
     ├── mod.rs
@@ -65,9 +66,9 @@ It does not search the process PATH, current working directory, or arbitrary use
 
 - TDLib source pin and reproducible Windows x64 build.
 - Runtime DLL and OpenSSL/zlib dependency packaging.
-- Account/session ownership, OS credential vault, and typed authorization commands.
+- Account/session ownership and typed authorization commands.
 - App-owned `api_id` / `api_hash` build configuration.
-- Per-account database directories and OS-protected encryption keys.
+- Per-account database directories and TDLib database-key provisioning; the OS credential vault abstraction is implemented.
 - Authorization UI and account persistence.
 - Chat/message synchronization, message sending, attachments, and read state.
 

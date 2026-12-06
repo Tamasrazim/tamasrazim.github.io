@@ -1,6 +1,6 @@
 # RELAY TDLib Actor
 
-Status: Rust process-wide actor and dashboard-only runtime status/load/stop commands are implemented and passing Windows CI. The actual TDLib runtime binary is not bundled yet.
+Status: Rust process-wide actor, dashboard-only runtime controls, and the Telegram credential vault abstraction are implemented. The actual TDLib runtime binary is not bundled yet.
 
 ## Why one process-wide actor
 

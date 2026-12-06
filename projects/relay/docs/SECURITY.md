@@ -8,7 +8,7 @@ Status: initial security contract for the native prototype. Update this document
 2. **Bubble webviews** — small, separately permissioned surfaces. A bubble may control itself and return focus to the dashboard, but must not control another account's bubble.
 3. **Rust native core** — validates all identifiers and performs OS operations. The frontend is never an authorization boundary.
 4. **Provider adapters** — exchange data only with their provider's documented endpoints and only using approved scopes.
-5. **OS credential vault** — future storage boundary for access tokens, refresh tokens, TDLib keys, and other secrets.
+5. **OS credential vault** — native secret store for Telegram app/account secrets. The implementation uses the platform credential store and does not write secrets into RELAY preferences or SQLite.
 
 ## Window and IPC permissions
 
@@ -25,6 +25,9 @@ Current command invariants:
 | `close_bubble` | `main` or the matching bubble | A bubble may only close itself |
 | `focus_dashboard` | `main` or any `bubble-*` window | Reject unrelated window labels |
 | `runtime_info` | Any local app window | Read-only metadata |
+| `telegram_runtime_status` | `main` only | Check resource file and native runtime state |
+| `telegram_runtime_start` | `main` only | Load only the app-bundled TDLib library |
+| `telegram_runtime_stop` | `main` only | Stop the managed TDLib actor cleanly |
 
 Window labels are not user display names. Account IDs used in labels must be 1–48 ASCII letters, digits, hyphens, or underscores. Never accept a raw provider ID, URL, or path as a Tauri window label without validation.
 
@@ -32,7 +35,7 @@ Window labels are not user display names. Account IDs used in labels must be 1�
 
 - Never collect session cookies, browser profiles, passwords, or provider tokens in React forms.
 - Never place secrets in URLs, logs, notifications, localStorage, Zustand state, screenshots, or crash reports.
-- Use an OS-backed credential store for tokens and encryption keys. If a provider needs its own encrypted database, keep the wrapping key in the OS vault.
+- Use an OS-backed credential store for tokens and encryption keys. RELAY now has a native Telegram vault abstraction backed by Windows Credential Manager, macOS Keychain, or Linux Secret Service. If a provider needs its own encrypted database, keep the wrapping key in the OS vault.
 - Store non-secret indexes, account metadata, and preferences in local application data.
 - A disconnect flow must revoke authorization where the provider supports revocation and delete local secrets after confirmation.
 - Redact authorization codes, bearer tokens, webhook secrets, message bodies, and phone numbers from native error logs.
@@ -77,3 +80,5 @@ Window labels are not user display names. Account IDs used in labels must be 1�
 Bubble preferences are written to the Tauri-resolved app config directory in a schema-versioned `preferences.json` file. It contains only window size, edge tuck ratio, auto-tuck enabled state, and delay. The native layer bounds each value before persisting it or applying it to a window.
 
 Only the main dashboard may write preferences. Bubble windows may read them to calculate their own UI timing and size. The frontend does not supply a filesystem path, and preferences never contain provider secrets.
+
+Telegram credentials are stored only through `telegram::credentials`. No Tauri command returns a secret to a webview or accepts an arbitrary key name. The vault uses fixed secret-purpose identifiers, validates account IDs, rejects empty/oversized values, and zeroizes retrieved secret buffers when they are dropped.

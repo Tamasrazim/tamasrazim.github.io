@@ -39,7 +39,7 @@ This roadmap separates code that exists from features that still need implementa
 ## M3 — Local account/session foundation
 
 - [ ] Account persistence and migrations
-- [ ] OS-backed credential vault abstraction
+- [x] OS-backed credential vault abstraction for Telegram secrets (native module; no webview secret access)
 - [ ] Per-account encrypted data directories
 - [ ] Disconnect/revoke and cache-clear flows
 - [ ] Typed IPC error contract and structured native logging
@@ -52,7 +52,8 @@ This roadmap separates code that exists from features that still need implementa
 - [ ] TDLib source build and runtime packaging spike on Windows (plan: [TELEGRAM-TDLIB-PLAN.md](TELEGRAM-TDLIB-PLAN.md))
 - [ ] API ID/hash setup guidance, Telegram client terms review, and build provenance
 - [ ] TDLib-driven authorization state machine with code / email / 2FA states (state mapping exists; UI and parameter flow remain)
-- [ ] Encrypted local database key protection
+- [x] Store/retrieve/delete account-scoped Telegram database keys through the OS credential vault
+- [ ] Encrypted local database key protection and database directory provisioning
 - [ ] Chats, messages, read state, attachments, send, retry, and reconnect
 - [ ] Two-account test and independent logout test
 
