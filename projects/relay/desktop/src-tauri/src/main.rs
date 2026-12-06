@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 use tauri::{
-    webview::WebviewWindowBuilder, AppHandle, Manager, PhysicalPosition, Position, WebviewUrl,
+    webview::WebviewWindowBuilder, AppHandle, Manager, PhysicalPosition, Position, WebviewUrl, WebviewWindow,
 };
 
 const BUBBLE_DIAMETER_LOGICAL: f64 = 84.0;
@@ -90,6 +90,10 @@ fn calculate_bubble_snap(
     }
 }
 
+fn can_control_bubble(caller_label: &str, target_label: &str) -> bool {
+    caller_label == "main" || caller_label == target_label
+}
+
 fn bubble_window_label(account_id: &str) -> Result<String, String> {
     if account_id.is_empty()
         || account_id.len() > 48
@@ -104,7 +108,10 @@ fn bubble_window_label(account_id: &str) -> Result<String, String> {
 }
 
 #[tauri::command]
-async fn create_bubble(app: AppHandle, account_id: String) -> Result<String, String> {
+async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<String, String> {
+    if window.label() != "main" {
+        return Err("Only the RELAY dashboard can create bubble windows.".into());
+    }
     let label = bubble_window_label(&account_id)?;
 
     if let Some(existing) = app.get_webview_window(&label) {
@@ -147,7 +154,7 @@ async fn create_bubble(app: AppHandle, account_id: String) -> Result<String, Str
         builder
     };
 
-    let window = builder
+    let bubble_window = builder
         .build()
         .map_err(|error| format!("Could not create bubble window: {error}"))?;
 
@@ -167,20 +174,23 @@ async fn create_bubble(app: AppHandle, account_id: String) -> Result<String, Str
             .saturating_sub(diameter)
             .saturating_sub(bottom_offset);
 
-        window
+        bubble_window
             .set_position(Position::Physical(PhysicalPosition::new(x, y)))
             .map_err(|error| format!("Could not position bubble: {error}"))?;
     } else {
-        window.center().map_err(|error| format!("Could not center bubble: {error}"))?;
+        bubble_window.center().map_err(|error| format!("Could not center bubble: {error}"))?;
     }
 
-    window.show().map_err(|error| format!("Could not show bubble: {error}"))?;
+    bubble_window.show().map_err(|error| format!("Could not show bubble: {error}"))?;
     Ok(label)
 }
 
 #[tauri::command]
-fn dock_bubble(app: AppHandle, account_id: String) -> Result<BubbleSnapTarget, String> {
+fn dock_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<BubbleSnapTarget, String> {
     let label = bubble_window_label(&account_id)?;
+    if !can_control_bubble(window.label(), &label) {
+        return Err("A bubble can only dock itself; the dashboard can manage all bubbles.".into());
+    }
     let window = app
         .get_webview_window(&label)
         .ok_or_else(|| "Bubble window is not open.".to_string())?;
@@ -223,8 +233,11 @@ fn dock_bubble(app: AppHandle, account_id: String) -> Result<BubbleSnapTarget, S
 }
 
 #[tauri::command]
-fn close_bubble(app: AppHandle, account_id: String) -> Result<(), String> {
+fn close_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<(), String> {
     let label = bubble_window_label(&account_id)?;
+    if !can_control_bubble(window.label(), &label) {
+        return Err("A bubble can only close itself; the dashboard can manage all bubbles.".into());
+    }
     if let Some(window) = app.get_webview_window(&label) {
         window.close().map_err(|error| format!("Could not close bubble: {error}"))?;
     }
@@ -232,7 +245,10 @@ fn close_bubble(app: AppHandle, account_id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn focus_dashboard(app: AppHandle) -> Result<(), String> {
+fn focus_dashboard(app: AppHandle, caller: WebviewWindow) -> Result<(), String> {
+    if caller.label() != "main" && !caller.label().starts_with("bubble-") {
+        return Err("Only RELAY windows can focus the dashboard.".into());
+    }
     let window = app
         .get_webview_window("main")
         .ok_or_else(|| "The RELAY dashboard window is not available.".to_string())?;
@@ -284,6 +300,14 @@ mod tests {
     fn clamps_tuck_ratio() {
         let target = calculate_bubble_snap(40, 100, 0, 0, 1920, 1080, 56, 2.0, 40);
         assert_eq!(target.x, -53);
+    }
+
+    #[test]
+    fn bubble_controls_are_scoped_to_the_calling_window() {
+        assert!(can_control_bubble("main", "bubble-telegram-primary"));
+        assert!(can_control_bubble("bubble-telegram-primary", "bubble-telegram-primary"));
+        assert!(!can_control_bubble("bubble-whatsapp-primary", "bubble-telegram-primary"));
+        assert!(!can_control_bubble("unknown-window", "bubble-telegram-primary"));
     }
 
     #[test]
