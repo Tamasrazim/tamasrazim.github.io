@@ -69,19 +69,25 @@ button { font: inherit; }
 }
 .hero-media { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: #050505 url("./assets/media/home-hero/hero-poster.svg") center center / cover no-repeat; }
 .hero-video {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+  position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
   opacity: 0; transition: opacity 1.2s ease;
 }
 .hero-video.is-ready { opacity: 1; }
 .hero-shade {
+  position: absolute; inset: 0; z-index: 1;
   position: absolute; inset: 0;
   background:
     linear-gradient(90deg, #050505 0%, rgba(5,5,5,.97) 22%, rgba(5,5,5,.84) 39%, rgba(5,5,5,.32) 68%, rgba(5,5,5,.08) 100%),
     linear-gradient(0deg, #050505 0%, rgba(5,5,5,.5) 13%, transparent 42%),
     linear-gradient(180deg, rgba(5,5,5,.24), transparent 24%);
 }
+.hero-media::after {
+  position: absolute; z-index: 2; inset: 0; content: ""; pointer-events: none;
+  background: radial-gradient(360px circle at var(--pointer-x, 75%) var(--pointer-y, 45%), rgba(237,238,230,.115), transparent 72%);
+  opacity: .62;
+}
 .hero-edge-light {
-  position: absolute; top: 18%; right: 7%; width: 1px; height: 55%;
+  z-index: 3; position: absolute; top: 18%; right: 7%; width: 1px; height: 55%;
   background: linear-gradient(transparent, rgba(255,255,255,.18), transparent);
   opacity: .5;
 }
