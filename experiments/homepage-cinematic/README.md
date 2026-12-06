@@ -49,6 +49,10 @@ The hero poster works before the video assets exist. After rendering, the page a
 
 The automated GitHub Actions job **Render Cinematic Homepage Hero** builds the desktop and mobile media. Locally, see [render/README.md](./render/README.md) for the exact commands and requirements. The renderer is a separate local tool; Three.js and Playwright are not loaded by the public page.
 
+## Identity-card and hidden-origin work
+
+The existing production identity card and hidden-origin experience are left untouched. This prototype keeps the About section text-led; the constellation/ASCII portrait and any secret-footer treatment are postponed for a separate review, not discarded or silently republished.
+
 ## Content and compatibility
 
 All project cards point to existing project pages. Work states are stated conservatively. The page uses the established Unbounded and JetBrains Mono typography direction, preserves the monochrome identity, and keeps navigation, reduced motion, and mobile layouts functional. Video source selection is performed by a small script so desktop/mobile crops and WebM/MP4 codec fallbacks remain reliable.
