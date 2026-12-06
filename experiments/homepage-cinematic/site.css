@@ -125,6 +125,18 @@ button { font: inherit; }
 }
 .hero-disciplines { display: flex; align-items: center; gap: 28px; color: #c6c7c0; font: 9px var(--mono); }
 .hero-disciplines span + span::before { content: "/"; margin-right: 28px; color: #6f706a; }
+.hero-utilities { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 32px); }
+.motion-toggle {
+  display: inline-flex; min-height: 30px; align-items: center; gap: 9px;
+  padding: 0; border: 0; background: transparent; color: #8c8d86;
+  cursor: pointer; font: 8px var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  transition: color .2s ease;
+}
+.motion-toggle:hover { color: #f0f0eb; }
+.motion-toggle:disabled { cursor: default; opacity: .55; }
+.motion-indicator { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
+.motion-toggle[aria-pressed="false"] .motion-indicator { background: currentColor; box-shadow: 0 0 10px rgba(255,255,255,.42); }
+.no-js .motion-toggle { display: none; }
 .scroll-cue { display: inline-flex; align-items: center; gap: 13px; color: #a4a59e; font: 8px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .scroll-line { display: inline-block; width: 36px; height: 1px; background: #aaa; transition: width .25s ease; }
 .scroll-cue:hover .scroll-line { width: 54px; }
@@ -316,6 +328,8 @@ button { font: inherit; }
   .hero-bottom { min-height: 62px; align-items: center; }
   .hero-disciplines { flex-wrap: wrap; gap: 10px 14px; font-size: 7px; }
   .hero-disciplines span + span::before { margin-right: 14px; }
+  .hero-utilities { gap: 12px; }
+  .motion-toggle { min-height: 30px; font-size: 6px; gap: 6px; }
   .scroll-cue { gap: 8px; font-size: 7px; }
   .scroll-line { width: 20px; }
   .section-shell, .page-shell { width: var(--shell); }
@@ -360,6 +374,7 @@ button { font: inherit; }
   .hero-disciplines { gap: 8px 10px; }
   .hero-disciplines span + span::before { margin-right: 10px; }
   .scroll-cue { display: none; }
+  .hero-utilities { margin-left: auto; }
   .social-link { grid-template-columns: 1fr 20px; }
   .social-link small { display: none; }
 }
