@@ -65,8 +65,18 @@
     });
   }
 
-  /* The background movie is optional. The poster remains the complete fallback. */
+  /* Use the poster rendered from the same Three.js scene as the selected video crop. */
   if (video) {
+    const mobileLayout = win.matchMedia ? win.matchMedia("(max-width: 720px)") : null;
+    function syncPoster() {
+      video.poster = mobileLayout && mobileLayout.matches
+        ? "./assets/media/home-hero/hero-poster-mobile.png"
+        : "./assets/media/home-hero/hero-poster-desktop.png";
+    }
+    syncPoster();
+    if (mobileLayout && typeof mobileLayout.addEventListener === "function") {
+      mobileLayout.addEventListener("change", syncPoster);
+    }
     const motionAllowed = !reducedMotion?.matches && !saveData;
     let inView = true;
     let pageVisible = doc.visibilityState !== "hidden";
