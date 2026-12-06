@@ -6,9 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "render:desktop": "node render.mjs --layout desktop",
-    "render:mobile": "node render.mjs --layout mobile",
-    "render:all": "npm run render:desktop && npm run render:mobile"
+    "render:all": "node render.mjs --layout desktop"
   },
   "dependencies": {
     "playwright": "1.65.2",
