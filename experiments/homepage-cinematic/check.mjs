@@ -15,14 +15,6 @@ function assert(condition, message) {
 async function exists(filePath) {
   try { await access(filePath); return true; } catch { return false; }
 }
-function checkNode(filePath, module = false) {
-  const args = module ? ["--input-type=module", "--check"] : ["--check", filePath];
-  const result = module
-    ? spawnSync(process.execPath, args, { input: requireContent, encoding: "utf8" })
-    : spawnSync(process.execPath, args, { encoding: "utf8" });
-  assert(result.status === 0, "JavaScript syntax check failed for " + path.relative(root, filePath) + ": " + (result.stderr || result.stdout));
-}
-
 const [html, css, js, scene, renderScript] = await Promise.all([
   readFile(htmlPath, "utf8"),
   readFile(cssPath, "utf8"),
@@ -44,7 +36,8 @@ for (const required of ["heroTitle", "heroVideo", "menuToggle", "siteNav", "work
   assert(idSet.has(required), "Required DOM id is missing: " + required);
 }
 assert(/<video\b[^>]*id="heroVideo"/s.test(html), "Hero video element is missing.");
-assert(html.includes("hero-poster.svg"), "Hero must have a static poster fallback.");
+assert(html.includes("hero-poster-desktop.png") && js.includes("hero-poster-mobile.png"), "Hero must select the matching rendered poster.");
+assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poster.svg"))), "Vector poster fallback is missing.");
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
