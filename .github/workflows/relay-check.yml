@@ -1,0 +1,44 @@
+name: RELAY checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/relay/**"
+      - ".github/workflows/relay-check.yml"
+  pull_request:
+    paths:
+      - "projects/relay/**"
+      - ".github/workflows/relay-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build-and-test:
+    name: Windows build and Rust tests
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: projects/relay/desktop
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check and build dashboard + bubble entrypoints
+        run: npm run build
+
+      - name: Run Rust geometry and label tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml

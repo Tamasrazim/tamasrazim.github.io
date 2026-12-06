@@ -14,13 +14,13 @@ This roadmap separates code that exists from features that still need implementa
 
 ## M1 — Native bubble proof (in progress)
 
-- [ ] Dedicated bubble HTML/React entrypoint
-- [ ] Rust command creates one transparent native bubble window
-- [ ] Bubble is draggable through the native OS window API
-- [ ] Explicit Dock action snaps to the nearest monitor edge
-- [ ] Bubble can focus the dashboard and close independently
-- [ ] Duplicate account requests reuse the existing native window
-- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, taskbar, focus
+- [x] Dedicated bubble HTML/React entrypoint
+- [x] Rust command creates one transparent native bubble window
+- [x] Bubble is draggable through the native OS window API
+- [x] Explicit Dock action snaps to the nearest monitor edge
+- [x] Bubble can focus the dashboard and close independently
+- [x] Duplicate account requests reuse the existing native window
+- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, taskbar, focus (not yet verified)
 
 ## M2 — Bubble engine
 

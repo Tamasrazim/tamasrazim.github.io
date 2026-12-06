@@ -1,6 +1,6 @@
 # Native Bubble Windows
 
-Status: first native-window milestone specification.
+Status: first native-window prototype implemented; Windows 11 smoke test still pending.
 
 ## Interaction goals
 
