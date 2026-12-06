@@ -99,6 +99,17 @@ button { font: inherit; }
 }
 .hero-content { position: relative; display: flex; min-height: inherit; flex-direction: column; justify-content: center; padding-top: 132px; padding-bottom: 92px; }
 .hero-copy { position: relative; z-index: 2; width: min(720px, 61%); }
+@keyframes hero-entry {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy .eyebrow { animation: hero-entry .75s var(--ease) .08s both; }
+  .hero-copy h1 { animation: hero-entry .9s var(--ease) .18s both; }
+  .hero-copy .hero-role { animation: hero-entry .8s var(--ease) .3s both; }
+  .hero-copy .hero-description { animation: hero-entry .8s var(--ease) .4s both; }
+  .hero-copy .hero-actions { animation: hero-entry .8s var(--ease) .52s both; }
+}
 .eyebrow { display: flex; align-items: center; gap: 13px; margin: 0; color: #b6b7b0; font: 9px var(--mono); letter-spacing: .16em; }
 .eyebrow-line { display: inline-block; width: 30px; height: 1px; background: #d9dad3; opacity: .8; }
 .hero h1 {
