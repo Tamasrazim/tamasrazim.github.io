@@ -23,6 +23,12 @@ const [html, css, js, scene, renderScript] = await Promise.all([
   readFile(path.join(here, "render", "render.mjs"), "utf8")
 ]);
 
+const structuredDataTag = html.match(/<script type="application\/ld\\+json">([\\s\\S]*?)<\/script>/);
+assert(structuredDataTag, "Person and website structured data is missing.");
+const structuredData = JSON.parse(structuredDataTag[1]);
+assert(structuredData["@graph"]?.some(entity => entity["@type"] === "Person" && entity.name === "Robiul Rumman Razim"), "Person structured data is incomplete.");
+assert(structuredData["@graph"]?.some(entity => entity["@type"] === "WebSite" && entity.name === "Tamasrazim"), "Website structured data is incomplete.");
+
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert(duplicateIds.length === 0, "Duplicate HTML id(s): " + [...new Set(duplicateIds)].join(", "));
