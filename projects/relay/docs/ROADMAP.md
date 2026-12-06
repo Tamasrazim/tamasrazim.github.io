@@ -27,7 +27,8 @@ This roadmap separates code that exists from features that still need implementa
 
 - [ ] Native background idle timer with user-configurable delay (current pointer-leave delay is configured and persisted)
 - [ ] Spring animation and velocity constraints
-- [ ] Multiple bubble collision and column layout
+- [x] Initial multi-bubble spawn layout avoids occupied slots in right and left edge columns
+- [ ] Continuous collision resolution while dragging and column reflow after monitor changes
 - [ ] Monitor selection and hot-plug recovery
 - [x] Global bubble size, tuck amount, auto-tuck toggle, and delay persisted in the application config directory
 - [ ] Per-platform and per-account bubble overrides

@@ -64,3 +64,13 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 7. Change auto-tuck delay and verify the next pointer-leave cycle uses the new delay.
 8. Disable auto-tuck and verify pointer leave no longer schedules an automatic tuck; the manual Dock control should still work.
 9. Inspect the generated `preferences.json`: it must contain only the versioned, non-secret bubble settings. No account credentials or message data should be present.
+
+
+## Multi-platform bubble layout
+
+1. From Inbox, launch a preview bubble for Telegram.
+2. Open Platforms and launch preview bubbles for Slack, Messenger, and WhatsApp.
+3. Verify each platform opens a distinct native window with its own platform marker.
+4. Verify new bubbles use open vertical slots and do not overlap existing bubble rectangles when enough screen space is available.
+5. Drag a bubble to another monitor and launch another preview. Verify layout checks only bubbles on the selected monitor.
+6. Change the bubble diameter in Preferences, save, and verify all open bubbles resize.
