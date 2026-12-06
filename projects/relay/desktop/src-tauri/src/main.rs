@@ -633,6 +633,33 @@ mod tests {
     }
 
     #[test]
+    fn normalizes_bubble_preferences_to_supported_ranges() {
+        let preferences = BubblePreferences {
+            bubble_size_logical_px: 200,
+            tuck_ratio: 1.4,
+            auto_tuck_enabled: false,
+            auto_tuck_delay_ms: 9000,
+        }
+        .normalized();
+
+        assert_eq!(preferences.bubble_size_logical_px, 112);
+        assert_eq!(preferences.tuck_ratio, 0.9);
+        assert!(!preferences.auto_tuck_enabled);
+        assert_eq!(preferences.auto_tuck_delay_ms, 3000);
+    }
+
+    #[test]
+    fn restores_default_ratio_when_preference_is_not_finite() {
+        let preferences = BubblePreferences {
+            tuck_ratio: f64::NAN,
+            ..BubblePreferences::default()
+        }
+        .normalized();
+
+        assert_eq!(preferences.tuck_ratio, BubblePreferences::default().tuck_ratio);
+    }
+
+    #[test]
     fn bubble_controls_are_scoped_to_the_calling_window() {
         assert!(can_control_bubble("main", "bubble-telegram-primary"));
         assert!(can_control_bubble("bubble-telegram-primary", "bubble-telegram-primary"));
