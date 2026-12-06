@@ -28,6 +28,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+
       - name: Install render dependencies
         working-directory: experiments/homepage-cinematic/render
         run: npm install --no-audit --no-fund
