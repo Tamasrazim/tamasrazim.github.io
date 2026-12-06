@@ -45,8 +45,15 @@ assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be vi
 const projectRoutes = [
   "/projects/trilyva/", "/projects/bncagrocare/", "/projects/trss/",
   "/projects/neo/", "/projects/kynestra/", "/projects/tunrun/",
-  "/projects/code-to-svg/", "/projects/", "/about/", "/approach/", "/licences/"
+  "/projects/code-to-svg/", "/projects/format-forge/", "/projects/asset-vault/",
+  "/projects/repo-token-meter/", "/projects/webedyts/", "/projects/qalyvyron/",
+  "/projects/phasebreak/", "/projects/", "/about/", "/approach/", "/licences/"
 ];
+const featuredCount = (html.match(/class="project-card(?:\\s|")/g) || []).length + (html.includes('class="feature-project') ? 1 : 0);
+assert(featuredCount >= 13, "Expected the feature project plus all selected projects and TrSS; found " + featuredCount + ".");
+for (const name of ["TRILYVA", "BNC AgroCare", "TrSS", "NEO", "TUNRUN", "CODE → SVG / EPS", "Format Forge", "Stock Asset Vault", "KYNESTRA", "Repo Token Meter", "WEBEDYTS", "QALYVYRON", "PHASEBREAK"]) {
+  assert(html.includes(name), "Selected project is missing: " + name);
+}
 for (const route of projectRoutes) {
   const target = path.join(root, route.replace(/^\//, ""));
   const directory = await exists(target) && (await stat(target)).isDirectory();
