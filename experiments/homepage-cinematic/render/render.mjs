@@ -43,6 +43,7 @@ if (!Number.isInteger(width) || width < 320 || width > 3840 ||
 }
 
 requireCommand("ffmpeg");
+requireCommand("ffprobe");
 const encoders = spawnSync("ffmpeg", ["-hide_banner", "-encoders"], { encoding: "utf8" });
 if (!encoders.stdout.includes("libvpx-vp9") || !encoders.stdout.includes("libx264")) {
   throw new Error("FFmpeg must include both libvpx-vp9 and libx264 encoders.");
@@ -91,6 +92,36 @@ function closeProcess(child) {
 }
 async function writeWithBackpressure(stream, buffer) {
   if (!stream.write(buffer)) await once(stream, "drain");
+}
+function inspectVideo(filePath) {
+  const result = spawnSync("ffprobe", [
+    "-v", "error", "-select_streams", "v:0", "-count_frames",
+    "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_read_frames:format=duration",
+    "-of", "json", filePath
+  ], { encoding: "utf8" });
+  if (result.error || result.status !== 0) {
+    throw new Error("Could not inspect rendered video: " + filePath + "\\n" + (result.stderr || ""));
+  }
+  const document = JSON.parse(result.stdout);
+  const stream = document.streams && document.streams[0];
+  if (!stream) throw new Error("No video stream found in " + filePath);
+  const [rateNumerator, rateDenominator] = String(stream.r_frame_rate || "0/1").split("/").map(Number);
+  const frameRate = rateNumerator / Math.max(1, rateDenominator);
+  const frameCount = Number(stream.nb_read_frames);
+  const duration = Number(document.format && document.format.duration);
+  if (!Number.isFinite(frameCount) || !Number.isFinite(duration)) {
+    throw new Error("Video duration or decoded frame count is missing: " + filePath);
+  }
+  if (stream.width !== width || stream.height !== height) {
+    throw new Error("Unexpected video dimensions in " + filePath + ": " + stream.width + "x" + stream.height);
+  }
+  if (Math.abs(frameRate - fps) > 0.001 || frameCount !== frames) {
+    throw new Error("Unexpected frame timing in " + filePath + ": " + frameRate + " fps / " + frameCount + " frames");
+  }
+  if (Math.abs(duration - seconds) > (1 / fps)) {
+    throw new Error("Unexpected duration in " + filePath + ": " + duration + " seconds");
+  }
+  return { codec: stream.codec_name, width: stream.width, height: stream.height, fps: frameRate, frameCount, durationSeconds: duration };
 }
 
 let browser;
@@ -170,6 +201,19 @@ try {
   mp4Encoder = null;
 
   const [webmInfo, mp4Info, posterInfo] = await Promise.all([stat(webmPath), stat(mp4Path), stat(posterPath)]);
+  const webmVerification = inspectVideo(webmPath);
+  const mp4Verification = inspectVideo(mp4Path);
+  if (webmVerification.codec !== "vp9") throw new Error("WebM output is not VP9 encoded.");
+  if (mp4Verification.codec !== "h264") throw new Error("MP4 output is not H.264 encoded.");
+  const posterBytes = await readFile(posterPath);
+  const posterDimensions = {
+    width: posterBytes.readUInt32BE(16),
+    height: posterBytes.readUInt32BE(20)
+  };
+  if (posterDimensions.width !== width || posterDimensions.height !== height) {
+    throw new Error("Poster dimensions do not match the selected render size.");
+  }
+
   const manifest = {
     layout,
     width,
@@ -177,7 +221,12 @@ try {
     fps,
     durationSeconds: frames / fps,
     frameCount: frames,
-    loop: "Periodic camera, rig, and light motion; deterministic frame-index sampling.",
+    loop: "Periodic camera, rig, and light motion; one full period sampled without a duplicated endpoint.",
+    verification: {
+      webm: webmVerification,
+      mp4: mp4Verification,
+      poster: posterDimensions
+    },
     files: {
       webm: { path: path.basename(webmPath), bytes: webmInfo.size },
       mp4: { path: path.basename(mp4Path), bytes: mp4Info.size },
