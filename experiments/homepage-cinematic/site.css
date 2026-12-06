@@ -189,6 +189,22 @@ button { font: inherit; }
 }
 .art-open { position: absolute; top: 17px; right: 19px; color: #d7d8d1; font: 17px var(--mono); transition: transform .25s ease; }
 .feature-art:hover .art-open, .project-art:hover .art-open { transform: translate(3px,-3px); }
+.feature-art .art-svg, .project-art .art-svg {
+  transform: scale(1);
+  transform-origin: 50% 50%;
+  transition: transform .75s var(--ease), filter .75s ease;
+}
+.feature-art:hover .art-svg, .project-art:hover .art-svg {
+  transform: scale(1.035);
+  filter: brightness(1.08);
+}
+.project-art .art-word {
+  transition: transform .55s var(--ease), color .55s ease;
+}
+.project-art:hover .art-word {
+  transform: translate(-6px,-4px);
+  color: rgba(241,242,235,.24);
+}
 .feature-copy { display: flex; flex-direction: column; justify-content: center; padding-block: 30px; }
 .project-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--dim); font: 8px var(--mono); letter-spacing: .09em; }
 .feature-copy h3 { margin: 24px 0 0; font: 500 clamp(25px, 3.1vw, 42px) var(--display); letter-spacing: -.07em; }
