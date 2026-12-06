@@ -42,6 +42,7 @@ assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poste
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
+assert(js.includes('siteHeader.classList.toggle("is-scrolled"'), "The navigation should remain usable after the hero scrolls away.");
 assert(js.includes("userPaused") && js.includes("syncMotionControl"), "The decorative hero animation must have a working pause/resume control.");
 assert(js.includes("if (userPaused) {") && js.includes("video.pause();\n        return;"), "Pause must preserve the current video frame.");
 assert(!/<source\b/.test(html), "Hero source choice should be controlled by the responsive media controller.");
