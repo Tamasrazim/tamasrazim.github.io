@@ -1,0 +1,68 @@
+# RELAY Roadmap
+
+This roadmap separates code that exists from features that still need implementation and testing.
+
+## M0 — Foundation (created)
+
+- [x] Project folder under `projects/relay`
+- [x] Tauri 2 + React + TypeScript desktop scaffold
+- [x] Local-only dashboard with explicit sample data
+- [x] Typed platform catalogue for seven candidate services
+- [x] Platform adapter interface and registry
+- [x] Rust bubble snap geometry function and unit tests
+- [x] Architecture, compatibility, native-window, and roadmap documentation
+
+## M1 — Native bubble proof (in progress)
+
+- [ ] Dedicated bubble HTML/React entrypoint
+- [ ] Rust command creates one transparent native bubble window
+- [ ] Bubble is draggable through the native OS window API
+- [ ] Explicit Dock action snaps to the nearest monitor edge
+- [ ] Bubble can focus the dashboard and close independently
+- [ ] Duplicate account requests reuse the existing native window
+- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, taskbar, focus
+
+## M2 — Bubble engine
+
+- [ ] Native auto-tuck timer with user-configurable delay
+- [ ] Spring animation and velocity constraints
+- [ ] Multiple bubble collision and column layout
+- [ ] Monitor selection and hot-plug recovery
+- [ ] Per-platform bubble size and visibility settings
+- [ ] Fullscreen app behavior and focus restoration
+
+## M3 — Local account/session foundation
+
+- [ ] Account persistence and migrations
+- [ ] OS-backed credential vault abstraction
+- [ ] Per-account encrypted data directories
+- [ ] Disconnect/revoke and cache-clear flows
+- [ ] Typed IPC error contract and structured native logging
+
+## M4 — First real adapter: Telegram
+
+- [ ] TDLib packaging spike on Windows
+- [ ] API ID/hash setup guidance and build provenance
+- [ ] Authorization state machine with 2FA
+- [ ] Encrypted local database key protection
+- [ ] Chats, messages, read state, attachments, send, retry, and reconnect
+- [ ] Two-account test and independent logout test
+
+## M5 — API-based integrations
+
+- [ ] Meta Messenger Page messaging
+- [ ] WhatsApp Business Cloud API
+- [ ] Instagram API with Instagram Login
+- [ ] Slack OAuth v2
+- [ ] Discord bot/application scope only
+- [ ] Keep Signal as research until the integration route is supportable
+
+## M6 — Product hardening
+
+- [ ] Notification controls and quiet hours
+- [ ] Provider rate-limit and backoff behavior
+- [ ] Keyboard accessibility
+- [ ] Import/export of non-secret preferences
+- [ ] Crash recovery and diagnostics with secret redaction
+- [ ] Threat model review and dependency/license audit
+- [ ] Signed release pipeline and clean Windows installer
