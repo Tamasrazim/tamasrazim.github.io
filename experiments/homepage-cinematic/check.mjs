@@ -49,7 +49,7 @@ const projectRoutes = [
   "/projects/repo-token-meter/", "/projects/webedyts/", "/projects/qalyvyron/",
   "/projects/phasebreak/", "/projects/", "/about/", "/approach/", "/licences/"
 ];
-const featuredCount = (html.match(/class="project-card(?:\\s|")/g) || []).length + (html.includes('class="feature-project') ? 1 : 0);
+const featuredCount = html.split('class="project-card').length - 1 + (html.includes('class="feature-project') ? 1 : 0);
 assert(featuredCount >= 13, "Expected the feature project plus all selected projects and TrSS; found " + featuredCount + ".");
 for (const name of ["TRILYVA", "BNC AgroCare", "TrSS", "NEO", "TUNRUN", "CODE → SVG / EPS", "Format Forge", "Stock Asset Vault", "KYNESTRA", "Repo Token Meter", "WEBEDYTS", "QALYVYRON", "PHASEBREAK"]) {
   assert(html.includes(name), "Selected project is missing: " + name);
