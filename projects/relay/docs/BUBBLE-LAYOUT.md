@@ -26,9 +26,9 @@ On creation:
 1. Choose the primary monitor (or first available monitor).
 2. Read that monitor's work area and scale factor.
 3. Collect the rectangles of other RELAY bubble windows that are already on that monitor.
-4. Try the right-edge column at the default vertical spawn position.
+4. Try the configured preferred edge column at the default vertical spawn position.
 5. Search vertically for the nearest available slot, respecting the configured bubble size and a 12 logical-pixel gap.
-6. If the right column has no available position, try the left-edge column.
+6. If the preferred column has no available position, try the opposite edge column.
 7. If both columns are full, reject the new bubble request with a clear error instead of overlapping an existing window.
 
 Existing bubbles on other monitors do not affect the current monitor's slot search. This is important for negative desktop origins and mixed-DPI monitor layouts.
@@ -42,7 +42,7 @@ The candidate rectangle overlaps an occupied rectangle when their horizontal and
 ## Current behavior and limits
 
 - Initial placement avoids occupied bubble rectangles when an available slot exists.
-- New bubbles prefer the right side; the left side is the overflow column.
+- New bubbles use the configured left or right edge as their preferred column; the opposite side is the fallback.
 - Manual docking and auto-tuck still use nearest-edge snap calculations.
 - Dragging is native and free-floating; a bubble dragged into the middle of the screen is not automatically snapped back.
 - No live collision avoidance runs while a user drags a bubble over another bubble.

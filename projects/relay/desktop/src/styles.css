@@ -57,3 +57,10 @@
 .platform-launch-grid button:disabled{opacity:.35;cursor:not-allowed}
 .platform-launch-mark{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:#1e1e22;font:9px var(--mono)}
 @media(max-width:1120px){.platform-launch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bubble-window-row{flex-wrap:wrap}.bubble-window-copy{min-width:140px}}
+
+.select-setting{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.045)}
+.select-setting>div{display:grid;gap:4px}
+.select-setting b{font-size:10px;font-weight:650}
+.select-setting small{color:#85858d;font-size:9px}
+.select-setting select{min-width:130px;padding:7px 9px;border:1px solid var(--line2);border-radius:6px;background:#151517;color:#dedee1;font-size:9px}
+.select-setting select:disabled{opacity:.35}

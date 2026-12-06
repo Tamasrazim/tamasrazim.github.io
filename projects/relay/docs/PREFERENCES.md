@@ -10,6 +10,7 @@ Status: bubble preferences are persisted by the native Rust layer. Other general
 | Edge tuck amount | 75% | 50–90% | Portion of the bubble window moved outside the screen edge |
 | Automatic edge tuck | Enabled | On / off | Delayed tuck runs only when a bubble is within one bubble diameter of a screen edge |
 | Auto-tuck delay | 850 ms | 300–3000 ms | Delay after pointer leave before the native edge check |
+| Default spawn side | Right | Left / right | Initial placement preference; the opposite edge is fallback |
 
 The manual Dock command always tucks a bubble even when automatic tuck is disabled. Pointer entry reveals a bubble only if it is actually tucked. A free-floating bubble in the middle of the screen is not repositioned when the user hovers it or leaves it.
 
@@ -35,4 +36,5 @@ Preferences are not credentials. Provider access tokens, refresh tokens, TDLib e
 - Quiet mode and launch-at-startup controls are still UI-only.
 - Per-platform and per-account bubble overrides are not implemented.
 - Existing bubble positions are not persisted yet.
+- The `preferredEdge` field uses a struct default, so existing schema-version-1 files load with the original right-edge preference.
 - Settings migrations beyond schema version 1 are not implemented.
