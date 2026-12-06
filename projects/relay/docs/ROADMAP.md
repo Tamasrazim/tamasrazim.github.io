@@ -21,6 +21,7 @@ This roadmap separates code that exists from features that still need implementa
 - [x] Hover reveals only an actually tucked bubble; pointer exit auto-tucks near-edge bubbles without snapping free-floating bubbles
 - [x] Bubble can focus the dashboard and close independently
 - [x] Duplicate account requests reuse the existing native window
+- [x] Dashboard inventory can inspect, dock, and close open native bubble windows
 - [ ] Windows 11 manual smoke test: transparency, z-order, dragging, auto-tuck, taskbar, focus (not yet verified)
 
 ## M2 — Bubble engine

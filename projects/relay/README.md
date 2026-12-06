@@ -2,7 +2,7 @@
 
 RELAY is a native, local-first desktop messaging workspace. Conversations from different services share one calm interface, while every service keeps its own adapter, authentication flow, permissions, and data boundary.
 
-**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, hover reveal, delayed edge tuck, and native-window documentation are in place. The inbox and launched Telegram bubble still use preview/sample context; no messaging provider is connected yet.
+**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, hover reveal, configurable edge tuck, live native-window inventory, and persisted bubble preferences are in place. The inbox and launched Telegram bubble still use preview/sample context; no messaging provider is connected yet.
 
 ## Project layout
 
@@ -44,7 +44,7 @@ npm install
 npm run tauri dev
 ```
 
-The Inbox view can launch a preview bubble for the selected platform, and each platform card can launch its own independent preview bubble. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
+The Inbox view can launch a preview bubble for the selected platform, each platform card can launch its own independent preview bubble, and the Accounts view can inspect, dock, and close live native windows. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for the configured delay before a near-edge bubble tucks. A free-floating bubble in the middle stays put. A free-floating bubble in the middle stays put. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
 
 Browser preview is UI-only. The native bubble command is not available there.
 

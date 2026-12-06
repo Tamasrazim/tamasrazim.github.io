@@ -74,3 +74,15 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 4. Verify new bubbles use open vertical slots and do not overlap existing bubble rectangles when enough screen space is available.
 5. Drag a bubble to another monitor and launch another preview. Verify layout checks only bubbles on the selected monitor.
 6. Change the bubble diameter in Preferences, save, and verify all open bubbles resize.
+
+
+## Native bubble inventory and controls
+
+1. Open RELAY as a Tauri desktop app and navigate to Accounts.
+2. Launch Telegram, Slack, Messenger, and WhatsApp preview bubbles from the Preview Directory.
+3. Verify each native window appears exactly once in the inventory with the correct platform marker and account label.
+4. Move one bubble to an edge and verify its state changes to TUCKED after the inventory refresh.
+5. Use Dock in the inventory to snap a selected bubble to its nearest edge.
+6. Use Close in the inventory and verify only that bubble disappears.
+7. Leave Accounts and return to it. Verify the list refreshes and still reflects the current native windows.
+8. Confirm the cards identify these windows as PREVIEW, not connected accounts.
