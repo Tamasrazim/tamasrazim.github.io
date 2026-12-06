@@ -48,10 +48,10 @@ The pipeline produces desktop and mobile WebM/VP9 files, MP4/H.264 fallbacks, ma
 
 ## Notes
 
-The script streams each PNG frame directly to desktop WebM/VP9 and MP4/H.264 encoders. It then derives the mobile WebM/MP4 variants and poster from the desktop master, avoiding a second software-3D pass and keeping the same motion timing. It also writes the opening frame as a poster for the matching desktop or mobile composition. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
+The script streams each PNG frame directly to desktop WebM/VP9 and MP4/H.264 encoders. It then derives the mobile WebM/MP4 variants and poster from the desktop master, avoiding a second software-3D pass and keeping the same motion timing. It also writes the desktop opening frame as a poster, then derives the mobile poster from the same portrait crop used by the mobile videos. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
 
 Before promoting the video, inspect the desktop and mobile posters, verify the loop in a player, and check the JSON manifests and encoded durations. Rendering performance depends on the local CPU, browser, and FFmpeg build.
 
 ## Current scene
 
-The first hero pass is an architectural T monolith: twenty-three thin extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark is positioned to the right in the desktop composition and centered for the mobile composition. The animation is deliberately slow so the HTML text remains the primary message.
+The first hero pass is an architectural T monolith: twenty-three thin extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark sits slightly right of center in the master; the mobile variant uses a vertical crop centered around the mark. The animation is deliberately slow so the HTML text remains the primary message.
