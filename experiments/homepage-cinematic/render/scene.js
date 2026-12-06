@@ -78,7 +78,7 @@ plateGeometry.computeVertexNormals();
 
 const plates = new THREE.Group();
 rig.add(plates);
-const layerCount = 17;
+const layerCount = 23;
 
 for (let index = 0; index < layerCount; index += 1) {
   const progress = index / (layerCount - 1);
@@ -93,13 +93,13 @@ for (let index = 0; index < layerCount; index += 1) {
   plate.position.set(
     (progress - 0.5) * 0.25,
     (progress - 0.5) * 0.07,
-    (index - (layerCount - 1) / 2) * 0.105
+    (index - (layerCount - 1) / 2) * 0.078
   );
   plate.castShadow = true;
   plate.receiveShadow = true;
   plates.add(plate);
 
-  if (index % 2 === 0) {
+  if (index % 3 === 0) {
     const edgeGeometry = new THREE.EdgesGeometry(plateGeometry, 28);
     const edgeMaterial = new THREE.LineBasicMaterial({
       color: 0xc4c6bd,
@@ -179,7 +179,7 @@ scene.add(new THREE.LineSegments(wallEdges, wallEdgeMaterial));
 function renderFrame(frameIndex, totalFrames) {
   const count = Math.max(2, Number(totalFrames) || 300);
   const frame = Math.max(0, Math.min(count - 1, Number(frameIndex) || 0));
-  const phase = (frame / (count - 1)) * Math.PI * 2;
+  const phase = (frame / count) * Math.PI * 2;
   const slow = Math.sin(phase);
   const drift = Math.cos(phase);
 
@@ -192,8 +192,8 @@ function renderFrame(frameIndex, totalFrames) {
   camera.position.y = (mobile ? 0.28 : 0.22) + Math.cos(phase) * 0.045;
   camera.lookAt(mobile ? 0 : 0.72, 0, 0);
 
-  sweepLight.position.set(-3.5 + slow * 4.6, 1.4 + drift * 0.7, 5.2);
-  sweepLight.intensity = 82 + (0.5 + 0.5 * drift) * 20;
+  sweepLight.position.set(0.5 + slow * 4.0, 1.5 + drift * 0.55, 5.2);
+  sweepLight.intensity = 66 + (0.5 + 0.5 * drift) * 16;
   keyLight.position.x = -4.5 + slow * 1.1;
 
   renderer.render(scene, camera);
