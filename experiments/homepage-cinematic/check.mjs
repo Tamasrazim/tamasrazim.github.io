@@ -71,6 +71,7 @@ const posterPath = path.join(here, "assets", "media", "home-hero", "hero-poster.
 assert(await exists(posterPath), "Static hero poster is missing.");
 assert(scene.includes("window.renderFrame") && scene.includes("new THREE.WebGLRenderer"), "Three.js frame renderer contract is missing.");
 assert(renderScript.includes("libvpx-vp9") && renderScript.includes("libx264"), "WebM and MP4 encoders must both be configured.");
+assert(renderScript.includes("ffprobe") && renderScript.includes("nb_read_frames"), "Encoded outputs must be checked for actual frame counts and dimensions.");
 assert(renderScript.includes("window.renderFrame"), "Render script must drive the scene by frame index.");
 assert(!/\brequestAnimationFrame\s*\(/.test(scene), "Offline scene must not animate from wall-clock requestAnimationFrame.");
 
