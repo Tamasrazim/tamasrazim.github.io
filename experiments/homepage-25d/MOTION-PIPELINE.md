@@ -9,9 +9,9 @@ Create one signature monochrome hero environment in Three.js, render it as a det
 
 ## Scene concept: the layered mark
 
-A large, architectural T/R typographic structure sits in a deep black void. Its body is made from many thin, precisely aligned planes with small depth offsets. The surfaces are matte graphite; the edges catch controlled white light. The object should feel engineered and physical.
+A large, architectural layered T typographic structure sits in a deep black void. Its body is made from many thin, precisely aligned planes with small depth offsets. The surfaces are matte graphite; the edges catch controlled white light. The object should feel engineered and physical.
 
-The scene must not become a random collection of 3D objects. Every plane should belong to the same construction and help reveal the T/R form.
+The scene must not become a random collection of 3D objects. Every plane should belong to the same construction and help reveal the T mark.
 
 ### Materials and lighting
 
