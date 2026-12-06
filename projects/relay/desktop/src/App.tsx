@@ -48,9 +48,19 @@ export default function App() {
   const [savedBubblePreferences, setSavedBubblePreferences] = useState<BubblePreferences>({ ...DEFAULT_BUBBLE_PREFERENCES });
   const [preferencesLoading, setPreferencesLoading] = useState(false);
   const [preferencesSaving, setPreferencesSaving] = useState(false);
+  const [nativeBubbles, setNativeBubbles] = useState<BubbleWindowInfo[]>([]);
+  const [bubblesLoading, setBubblesLoading] = useState(false);
+  const [bubbleAction, setBubbleAction] = useState("");
 
   const isDesktop = Boolean(window.__TAURI_INTERNALS__);
   const preferencesDirty = JSON.stringify(bubblePreferences) !== JSON.stringify(savedBubblePreferences);
+
+  useEffect(() => {
+    if (view !== "accounts" || !isDesktop) return;
+    void refreshNativeBubbles();
+    const timer = window.setInterval(() => void refreshNativeBubbles(), 2000);
+    return () => window.clearInterval(timer);
+  }, [view, isDesktop]);
 
   useEffect(() => {
     if (!isDesktop) return;
@@ -89,6 +99,46 @@ export default function App() {
     notify("Added to the integration queue. No account was connected.");
   }
 
+  async function refreshNativeBubbles() {
+    if (!isDesktop) {
+      setNativeBubbles([]);
+      return;
+    }
+    setBubblesLoading(true);
+    try {
+      const bubbles = await invoke<BubbleWindowInfo[]>("list_bubbles");
+      setNativeBubbles(bubbles);
+    } catch (error) {
+      notify(`Could not inspect native bubbles: ${String(error)}`);
+    } finally {
+      setBubblesLoading(false);
+    }
+  }
+
+  async function closeManagedBubble(accountId: string) {
+    setBubbleAction(accountId);
+    try {
+      await invoke("close_bubble", { accountId });
+      await refreshNativeBubbles();
+    } catch (error) {
+      notify(`Could not close bubble: ${String(error)}`);
+    } finally {
+      setBubbleAction("");
+    }
+  }
+
+  async function dockManagedBubble(accountId: string) {
+    setBubbleAction(accountId);
+    try {
+      await invoke("dock_bubble", { accountId });
+      await refreshNativeBubbles();
+    } catch (error) {
+      notify(`Could not dock bubble: ${String(error)}`);
+    } finally {
+      setBubbleAction("");
+    }
+  }
+
   async function launchTestBubble(platformId: PlatformId) {
     if (!window.__TAURI_INTERNALS__) {
       notify("Native bubbles run in the desktop build. Start RELAY with npm run tauri dev.");
@@ -98,6 +148,7 @@ export default function App() {
     try {
       const label = await invoke<string>("create_bubble", { accountId: `${platformId}-preview` });
       notify(`Floating preview bubble opened: ${label}`);
+      await refreshNativeBubbles();
     } catch (error) {
       notify(`Could not create bubble: ${String(error)}`);
     }
@@ -193,7 +244,7 @@ export default function App() {
 
       {view === "platforms" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SERVICE ADAPTERS</div><h1>Platforms<span>.</span></h1><p>Each service gets its own adapter, permissions and session boundary.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div><div className="platform-grid">{platformCatalog.map((platform) => <article key={platform.id} className={selectedPlatform === platform.id ? "platform-card selected" : "platform-card"}><div className="platform-top"><Mark platform={platform} large /><em className={`readiness ${platform.readiness}`}>{readinessLabel(platform.readiness)}</em></div><h3>{platform.name}</h3><p>{platform.description}</p><div className="route"><small>INTEGRATION ROUTE</small><b>{platform.route}</b></div><div className="platform-bottom"><span><i /> Not connected</span><div className="platform-actions"><button onClick={() => launchTestBubble(platform.id)}>Preview bubble</button><button onClick={() => { setSelectedPlatform(platform.id); setDialog(true); }}>Review <ArrowUpRight size={14} /></button></div></div></article>)}</div><div className="policy-note"><ShieldCheck size={16} /> A platform appearing here does not mean an integration is already available. RELAY will only enable account flows supported by each provider.</div></section>}
 
-      {view === "accounts" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SESSION MANAGEMENT</div><h1>Accounts<span>.</span></h1><p>Keep every account isolated, identifiable and under your control.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Connect account</button></div><div className="empty-state"><div className="orbit"><i /><i /><i /></div><div className="eyebrow">NO ACTIVE SESSIONS</div><h2>Your accounts will live here.</h2><p>Connect a supported platform to create its first isolated account profile. Credentials will be handled by the native layer, not stored in the web interface.</p><button className="secondary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Explore platforms</button></div></section>}
+      {view === "accounts" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SESSION MANAGEMENT</div><h1>Accounts<span>.</span></h1><p>Manage native floating windows independently from provider login sessions.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Connect account</button></div><section className="settings-card bubble-manager"><div className="settings-card-heading"><div><div className="settings-title">NATIVE WINDOWS <small>01</small></div><h2>Floating bubbles</h2><p>These are local preview windows. No messaging service is authenticated yet.</p></div><div className="bubble-manager-actions"><span className="save-state">{nativeBubbles.length} OPEN</span><button className="icon-btn muted" onClick={refreshNativeBubbles} disabled={!isDesktop || bubblesLoading} aria-label="Refresh bubbles"><Activity size={15} /></button></div></div>{!isDesktop && <div className="preview-settings-note"><ShieldCheck size={15} /> Open RELAY as a Tauri desktop app to inspect and control real native bubble windows.</div>}{isDesktop && nativeBubbles.length === 0 && <div className="bubble-empty"><div className="orbit"><i /><i /><i /></div><strong>{bubblesLoading ? "Checking native windows…" : "No floating bubbles are open."}</strong><span>Launch a platform preview to test the native window manager.</span><button className="secondary-btn" onClick={() => launchTestBubble("telegram")} disabled={bubblesLoading}><Plus size={15} /> Launch Telegram preview</button></div>}{nativeBubbles.length > 0 && <div className="bubble-window-list">{nativeBubbles.map((bubble) => { const platform = platformCatalog.find((item) => item.id === bubble.platformId); const busy = bubbleAction === bubble.accountId; return <article className="bubble-window-row" key={bubble.accountId}><span className="bubble-window-mark">{platform?.mark ?? "?"}</span><div className="bubble-window-copy"><strong>{platform?.name ?? bubble.platformId} <span>{bubble.accountId.endsWith("-preview") ? "PREVIEW" : "ACCOUNT"}</span></strong><small>{bubble.accountId} · {bubble.width} × {bubble.height} px · {bubble.x}, {bubble.y}</small></div><span className={bubble.tucked ? "bubble-window-state tucked" : bubble.visible ? "bubble-window-state" : "bubble-window-state hidden"}>{bubble.tucked ? "TUCKED" : bubble.visible ? "VISIBLE" : "HIDDEN"}</span><div className="bubble-window-actions"><button onClick={() => dockManagedBubble(bubble.accountId)} disabled={busy} title="Dock to nearest screen edge">Dock</button><button onClick={() => closeManagedBubble(bubble.accountId)} disabled={busy} title="Close floating window"><X size={14} /></button></div></article>; })}</div>}</section><section className="settings-card platform-launcher"><div className="settings-card-heading"><div><div className="settings-title">PREVIEW DIRECTORY <small>02</small></div><h2>Launch a platform bubble</h2><p>Creates a separate native window with a platform marker. It is not a provider login.</p></div></div><div className="platform-launch-grid">{platformCatalog.map((platform) => <button key={platform.id} onClick={() => launchTestBubble(platform.id)} disabled={!isDesktop}><span className={`platform-launch-mark platform-${platform.id}`}>{platform.mark}</span><span>{platform.name}</span><Plus size={14} /></button>)}</div></section></section>}
 
       {view === "settings" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> APPLICATION CONTROL</div><h1>Preferences<span>.</span></h1><p>Bubble behavior is stored locally by the native application.</p></div></div><div className="settings-layout"><section className="settings-card"><div className="settings-card-heading"><div><div className="settings-title">FLOATING BUBBLES <small>01</small></div><h2>Movement and size</h2><p>Changes apply to open bubbles and are saved in your local RELAY config.</p></div><span className={preferencesLoading ? "save-state pending" : preferencesDirty ? "save-state unsaved" : "save-state"}>{preferencesLoading ? "LOADING" : preferencesDirty ? "UNSAVED CHANGES" : "SAVED"}</span></div><div className="range-setting"><div><b>Bubble diameter</b><small>Native window size in logical pixels.</small></div><output>{bubblePreferences.bubbleSizeLogicalPx}px</output><input type="range" min="64" max="112" step="4" value={bubblePreferences.bubbleSizeLogicalPx} onChange={(event) => updateBubblePreference("bubbleSizeLogicalPx", Number(event.target.value))} disabled={!isDesktop || preferencesLoading} /></div><div className="range-setting"><div><b>Edge tuck amount</b><small>How much of the bubble moves beyond the screen edge.</small></div><output>{Math.round(bubblePreferences.tuckRatio * 100)}%</output><input type="range" min="0.5" max="0.9" step="0.05" value={bubblePreferences.tuckRatio} onChange={(event) => updateBubblePreference("tuckRatio", Number(event.target.value))} disabled={!isDesktop || preferencesLoading} /></div><Setting icon={<Activity size={17} />} title="Automatic edge tuck" description="Tuck a bubble after the pointer leaves it, but only when it is near a screen edge." checked={bubblePreferences.autoTuckEnabled} onChange={(value) => updateBubblePreference("autoTuckEnabled", value)} /><div className="range-setting"><div><b>Auto-tuck delay</b><small>Wait before moving a near-edge bubble out of the way.</small></div><output>{(bubblePreferences.autoTuckDelayMs / 1000).toFixed(2)}s</output><input type="range" min="300" max="3000" step="50" value={bubblePreferences.autoTuckDelayMs} onChange={(event) => updateBubblePreference("autoTuckDelayMs", Number(event.target.value))} disabled={!isDesktop || preferencesLoading || !bubblePreferences.autoTuckEnabled} /></div><div className="settings-actions"><button className="text-btn" onClick={resetBubblePreferences} disabled={!isDesktop || preferencesLoading || preferencesSaving}>Reset defaults</button><button className="primary-btn" onClick={saveBubblePreferences} disabled={!isDesktop || preferencesLoading || preferencesSaving || !preferencesDirty}>{preferencesSaving ? "Saving…" : "Save preferences"}</button></div>{!isDesktop && <div className="preview-settings-note"><ShieldCheck size={15} /> Open RELAY as a Tauri desktop app to load and persist bubble settings. Browser preview cannot change native window behavior.</div>}</section><section className="settings-card"><div className="settings-card-heading"><div><div className="settings-title">GENERAL <small>02</small></div><h2>Application behavior</h2><p>Additional desktop controls will be connected as their native services are implemented.</p></div></div><Setting icon={<Bell size={17} />} title="Quiet mode" description="Pause all RELAY notification surfaces." checked={quiet} onChange={setQuiet} /><Setting icon={<Activity size={17} />} title="Launch at startup" description="Start RELAY when you sign in to your desktop." checked={startup} onChange={setStartup} /></section><section className="settings-card"><div className="settings-card-heading"><div><div className="settings-title">PRIVACY & STORAGE <small>03</small></div><h2>Local-first by design</h2><p>No RELAY cloud service is configured.</p></div></div><div className="setting-info"><ShieldCheck size={17} /><span><b>Preferences</b><small>Non-secret bubble preferences are stored in the operating system's application config directory.</small></span><em>LOCAL</em></div><div className="setting-info"><Settings2 size={17} /><span><b>Credentials</b><small>Provider tokens and account keys will use an OS-backed credential vault. That integration is not implemented yet.</small></span><em>PLANNED</em></div></section></div></section>}
 
@@ -207,6 +258,17 @@ export default function App() {
 
 function Setting({ icon, title, description, checked, onChange }: { icon: ReactNode; title: string; description: string; checked: boolean; onChange: (value: boolean) => void }) {
   return <div className="setting-row"><span>{icon}</span><div><b>{title}</b><small>{description}</small></div><button className={checked ? "toggle on" : "toggle"} role="switch" aria-checked={checked} onClick={() => onChange(!checked)}><i /></button></div>;
+}
+
+interface BubbleWindowInfo {
+  accountId: string;
+  platformId: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  visible: boolean;
+  tucked: boolean;
 }
 
 declare global {

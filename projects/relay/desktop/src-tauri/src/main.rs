@@ -674,6 +674,73 @@ fn close_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Re
     Ok(())
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BubbleWindowInfo {
+    account_id: String,
+    platform_id: String,
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+    visible: bool,
+    tucked: bool,
+}
+
+fn platform_id_from_account_id(account_id: &str) -> &str {
+    account_id.split('-').next().filter(|part| !part.is_empty()).unwrap_or("unknown")
+}
+
+#[tauri::command]
+fn list_bubbles(app: AppHandle, caller: WebviewWindow) -> Result<Vec<BubbleWindowInfo>, String> {
+    if caller.label() != "main" {
+        return Err("Only the RELAY dashboard can inspect all bubble windows.".into());
+    }
+
+    let mut bubbles = Vec::new();
+    for (label, bubble) in app.webview_windows() {
+        let Some(account_id) = label.strip_prefix("bubble-") else {
+            continue;
+        };
+
+        let (Ok(position), Ok(size)) = (bubble.outer_position(), bubble.outer_size()) else {
+            continue;
+        };
+
+        let monitor = bubble.current_monitor().ok().flatten();
+        let tucked = monitor
+            .as_ref()
+            .map(|monitor| {
+                let work_area = monitor.work_area();
+                is_tucked_position(
+                    position.x,
+                    work_area.position.x,
+                    work_area.size.width as i32,
+                    size.width.max(size.height) as i32,
+                )
+            })
+            .unwrap_or(false);
+
+        bubbles.push(BubbleWindowInfo {
+            account_id: account_id.to_string(),
+            platform_id: platform_id_from_account_id(account_id).to_string(),
+            x: position.x,
+            y: position.y,
+            width: size.width,
+            height: size.height,
+            visible: bubble.is_visible().unwrap_or(false),
+            tucked,
+        });
+    }
+
+    bubbles.sort_by(|left, right| {
+        left.platform_id
+            .cmp(&right.platform_id)
+            .then_with(|| left.account_id.cmp(&right.account_id))
+    });
+    Ok(bubbles)
+}
+
 #[tauri::command]
 fn focus_dashboard(app: AppHandle, caller: WebviewWindow) -> Result<(), String> {
     if caller.label() != "main" && !caller.label().starts_with("bubble-") {
@@ -699,6 +766,7 @@ fn main() {
             get_bubble_preferences,
             save_bubble_preferences,
             close_bubble,
+            list_bubbles,
             focus_dashboard
         ])
         .run(tauri::generate_context!())
@@ -849,6 +917,13 @@ mod tests {
         .normalized();
 
         assert_eq!(preferences.tuck_ratio, BubblePreferences::default().tuck_ratio);
+    }
+
+    #[test]
+    fn platform_id_is_derived_from_the_relay_account_id_prefix() {
+        assert_eq!(platform_id_from_account_id("telegram-preview"), "telegram");
+        assert_eq!(platform_id_from_account_id("whatsapp-work-2"), "whatsapp");
+        assert_eq!(platform_id_from_account_id(""), "unknown");
     }
 
     #[test]
