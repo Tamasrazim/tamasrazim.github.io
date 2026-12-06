@@ -1,6 +1,6 @@
 # RELAY TDLib Actor
 
-Status: Rust process-wide actor implemented and passing the Windows CI compile/test job. The actual TDLib runtime binary is not bundled yet.
+Status: Rust process-wide actor and dashboard-only runtime status/load/stop commands are implemented and passing Windows CI. The actual TDLib runtime binary is not bundled yet.
 
 ## Why one process-wide actor
 
@@ -44,6 +44,10 @@ Shutdown is explicit and also initiated when the last runtime handle is dropped:
 6. The runtime handle joins the worker thread. Only then is the dynamic library unloaded.
 
 The shutdown caller drains the bounded event queue while waiting so it cannot deadlock when the UI is not actively reading events.
+
+## Tauri runtime controls
+
+The dashboard can check whether the expected TDLib library exists in the app resource directory, load the process-wide actor, and stop it. Only the main dashboard window can invoke these commands. Loading the runtime does not create a client ID, submit credentials, or connect an account. The webview is not given a raw JSON-send command.
 
 ## Rust API
 

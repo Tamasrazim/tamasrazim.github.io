@@ -114,3 +114,16 @@ The Rust suite includes TDLib wrapper/actor tests that do not require a real TDL
 - The C ABI export symbol names are verified to be NUL-terminated.
 
 These tests validate the Rust boundary only. They do not exercise the actual TDLib binary, network access, Telegram login, or provider messaging. Those require the pinned Windows build and an explicitly configured test account.
+
+
+## Telegram runtime controls
+
+1. Open the Platforms view in the native desktop app.
+2. Verify the TDLib runtime card reports whether the expected library file is present.
+3. With the library absent, verify **Load runtime** is disabled and the message identifies the expected platform filename.
+4. With a correctly packaged library present, load the runtime and verify the state changes to **RUNTIME LOADED**.
+5. Stop the runtime and verify it returns to the available state.
+6. Verify loading the library alone does not create an account, request login credentials, or display Telegram as connected.
+7. Verify a floating bubble cannot invoke the dashboard-only runtime commands.
+
+The current repository does not include the TDLib binary, so the unavailable-runtime path is the expected current behavior. This test does not cover a real Telegram login.

@@ -17,6 +17,7 @@ The older `td_json_client_create/send/receive/destroy` interface is not the sele
 src-tauri/src/telegram/
 ├── mod.rs
 ├── authorization.rs
+├── runtime.rs
 └── tdjson/
     ├── mod.rs
     └── ffi.rs
@@ -34,7 +35,7 @@ TDLib's newer interface is process-wide:
 - all returned updates must be applied in receive order;
 - only one thread may call `td_receive` at a time.
 
-The eventual actor owns the library wrapper and the client-ID map. UI commands enqueue work into a bounded channel; they do not call the C interface directly.
+The process-wide actor owns the library wrapper and client-ID map. The dashboard can load or stop the actor, but no webview command can send arbitrary TDLib JSON or create an authenticated account.
 
 ## Dynamic library location
 
@@ -64,7 +65,7 @@ It does not search the process PATH, current working directory, or arbitrary use
 
 - TDLib source pin and reproducible Windows x64 build.
 - Runtime DLL and OpenSSL/zlib dependency packaging.
-- Native Tauri command integration and account/session ownership.
+- Account/session ownership, OS credential vault, and typed authorization commands.
 - App-owned `api_id` / `api_hash` build configuration.
 - Per-account database directories and OS-protected encryption keys.
 - Authorization UI and account persistence.
