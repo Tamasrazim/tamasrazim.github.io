@@ -52,6 +52,7 @@ assert(html.includes("Content-Security-Policy"), "The prototype should retain a 
 assert(html.includes('rel="icon"'), "The prototype favicon is missing.");
 assert(html.includes('property="og:title"') && html.includes('name="twitter:card"'), "Social preview metadata is missing.");
 assert(html.includes("linkedin.com/in/Tamasrazim"), "LinkedIn profile link is missing from Elsewhere.");
+assert(html.includes("facebook.com/trilyva") && html.includes('href="/licences/"'), "Footer links to TRILYVA and Licences must be retained.");
 
 const projectRoutes = [
   "/projects/trilyva/", "/projects/bncagrocare/", "/projects/trss/",
