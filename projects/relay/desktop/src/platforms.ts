@@ -76,10 +76,10 @@ export const platformCatalog: PlatformDescriptor[] = [
   },
   {
     id: "instagram", name: "Instagram", mark: "IG",
-    description: "Professional-account messaging where Meta's requirements are met.",
-    route: "Instagram Messaging API", readiness: "official-api",
-    boundary: "Professional account, linked Page, permissions, and app review requirements apply.",
-    documentation: "https://developers.facebook.com/docs/graph-api/reference/page/conversations",
+    description: "Professional-account messaging through Instagram's dedicated login/API route.",
+    route: "Instagram API with Instagram Login", readiness: "official-api",
+    boundary: "Professional accounts and granted business messaging permissions; this is not full consumer-inbox parity. A linked Facebook Page is not required for the Instagram Login route.",
+    documentation: "https://developers.facebook.com/docs/instagram/platform/instagram-api/changelog/",
     capabilities: { listConversations: true, receiveMessages: true, sendMessages: true, attachments: true, personalAccounts: false }
   },
   {

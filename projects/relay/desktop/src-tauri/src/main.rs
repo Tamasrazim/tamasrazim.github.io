@@ -1,6 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::Serialize;
+use tauri::{
+    webview::WebviewWindowBuilder, AppHandle, Manager, PhysicalPosition, Position, WebviewUrl,
+};
+
+const BUBBLE_DIAMETER_LOGICAL: f64 = 84.0;
+const BUBBLE_TUCK_RATIO: f64 = 0.75;
+const BUBBLE_VERTICAL_MARGIN_LOGICAL: f64 = 12.0;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -37,7 +44,6 @@ struct BubbleSnapTarget {
     tucked: bool,
 }
 
-#[tauri::command]
 fn calculate_bubble_snap(
     x: i32,
     y: i32,
@@ -63,7 +69,10 @@ fn calculate_bubble_snap(
     let offset = (size as f64 * ratio).round() as i32;
     let target_x = match edge {
         ScreenEdge::Left => screen_x.saturating_sub(offset),
-        ScreenEdge::Right => screen_x.saturating_add(width).saturating_sub(size).saturating_add(offset),
+        ScreenEdge::Right => screen_x
+            .saturating_add(width)
+            .saturating_sub(size)
+            .saturating_add(offset),
     };
 
     let min_y = screen_y;
@@ -81,9 +90,167 @@ fn calculate_bubble_snap(
     }
 }
 
+fn bubble_window_label(account_id: &str) -> Result<String, String> {
+    if account_id.is_empty()
+        || account_id.len() > 48
+        || !account_id
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || character == '-' || character == '_')
+    {
+        return Err("Account ID must be 1–48 ASCII letters, numbers, hyphens, or underscores.".into());
+    }
+
+    Ok(format!("bubble-{account_id}"))
+}
+
+#[tauri::command]
+async fn create_bubble(app: AppHandle, account_id: String) -> Result<String, String> {
+    let label = bubble_window_label(&account_id)?;
+
+    if let Some(existing) = app.get_webview_window(&label) {
+        existing.show().map_err(|error| format!("Could not show existing bubble: {error}"))?;
+        return Ok(label);
+    }
+
+    let primary_monitor = app
+        .primary_monitor()
+        .map_err(|error| format!("Could not read primary monitor: {error}"))?;
+    let monitor = match primary_monitor {
+        Some(monitor) => Some(monitor),
+        None => app
+            .available_monitors()
+            .map_err(|error| format!("Could not enumerate monitors: {error}"))?
+            .into_iter()
+            .next(),
+    };
+
+    let builder = WebviewWindowBuilder::new(
+        &app,
+        &label,
+        WebviewUrl::App("bubble.html".into()),
+    )
+    .title("RELAY Chat Head")
+    .inner_size(84.0, 84.0)
+    .resizable(false)
+    .decorations(false)
+    .transparent(true)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .focusable(true)
+    .focused(false)
+    .shadow(false)
+    .visible(false);
+
+    let builder = if cfg!(target_os = "windows") {
+        builder.no_redirection_bitmap(true)
+    } else {
+        builder
+    };
+
+    let window = builder
+        .build()
+        .map_err(|error| format!("Could not create bubble window: {error}"))?;
+
+    if let Some(monitor) = monitor {
+        let work_area = monitor.work_area();
+        let scale = monitor.scale_factor().max(0.5);
+        let diameter = (BUBBLE_DIAMETER_LOGICAL * scale).round() as i32;
+        let margin = (22.0 * scale).round() as i32;
+        let bottom_offset = (180.0 * scale).round() as i32;
+
+        let x = work_area.position.x
+            .saturating_add(work_area.size.width as i32)
+            .saturating_sub(diameter)
+            .saturating_sub(margin);
+        let y = work_area.position.y
+            .saturating_add(work_area.size.height as i32)
+            .saturating_sub(diameter)
+            .saturating_sub(bottom_offset);
+
+        window
+            .set_position(Position::Physical(PhysicalPosition::new(x, y)))
+            .map_err(|error| format!("Could not position bubble: {error}"))?;
+    } else {
+        window.center().map_err(|error| format!("Could not center bubble: {error}"))?;
+    }
+
+    window.show().map_err(|error| format!("Could not show bubble: {error}"))?;
+    Ok(label)
+}
+
+#[tauri::command]
+fn dock_bubble(app: AppHandle, account_id: String) -> Result<BubbleSnapTarget, String> {
+    let label = bubble_window_label(&account_id)?;
+    let window = app
+        .get_webview_window(&label)
+        .ok_or_else(|| "Bubble window is not open.".to_string())?;
+
+    let primary_monitor = window
+        .primary_monitor()
+        .map_err(|error| format!("Could not read primary monitor: {error}"))?;
+    let monitor = window
+        .current_monitor()
+        .map_err(|error| format!("Could not read bubble monitor: {error}"))?
+        .or(primary_monitor)
+        .ok_or_else(|| "No monitor is available for bubble docking.".to_string())?;
+
+    let position = window
+        .outer_position()
+        .map_err(|error| format!("Could not read bubble position: {error}"))?;
+    let size = window
+        .outer_size()
+        .map_err(|error| format!("Could not read bubble size: {error}"))?;
+    let work_area = monitor.work_area();
+    let bottom_margin = (BUBBLE_VERTICAL_MARGIN_LOGICAL * monitor.scale_factor()).round() as i32;
+
+    let target = calculate_bubble_snap(
+        position.x,
+        position.y,
+        work_area.position.x,
+        work_area.position.y,
+        work_area.size.width as i32,
+        work_area.size.height as i32,
+        size.width.max(size.height) as i32,
+        BUBBLE_TUCK_RATIO,
+        bottom_margin,
+    );
+
+    window
+        .set_position(Position::Physical(PhysicalPosition::new(target.x, target.y)))
+        .map_err(|error| format!("Could not dock bubble: {error}"))?;
+
+    Ok(target)
+}
+
+#[tauri::command]
+fn close_bubble(app: AppHandle, account_id: String) -> Result<(), String> {
+    let label = bubble_window_label(&account_id)?;
+    if let Some(window) = app.get_webview_window(&label) {
+        window.close().map_err(|error| format!("Could not close bubble: {error}"))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn focus_dashboard(app: AppHandle) -> Result<(), String> {
+    let window = app
+        .get_webview_window("main")
+        .ok_or_else(|| "The RELAY dashboard window is not available.".to_string())?;
+
+    window.show().map_err(|error| format!("Could not show dashboard: {error}"))?;
+    window.set_focus().map_err(|error| format!("Could not focus dashboard: {error}"))?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![runtime_info, calculate_bubble_snap])
+        .invoke_handler(tauri::generate_handler![
+            runtime_info,
+            create_bubble,
+            dock_bubble,
+            close_bubble,
+            focus_dashboard
+        ])
         .run(tauri::generate_context!())
         .expect("failed to run RELAY");
 }
@@ -117,5 +284,13 @@ mod tests {
     fn clamps_tuck_ratio() {
         let target = calculate_bubble_snap(40, 100, 0, 0, 1920, 1080, 56, 2.0, 40);
         assert_eq!(target.x, -53);
+    }
+
+    #[test]
+    fn rejects_unsafe_window_labels() {
+        assert!(bubble_window_label("telegram-primary").is_ok());
+        assert!(bubble_window_label("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").is_err());
+        assert!(bubble_window_label("telegram/primary").is_err());
+        assert!(bubble_window_label("").is_err());
     }
 }

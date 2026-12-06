@@ -4,6 +4,7 @@ import {
   MoreHorizontal, Plus, Search, Send, Settings2, ShieldCheck, SlidersHorizontal,
   Sparkles, X, ArrowUpRight
 } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
 import { platformCatalog, type PlatformDescriptor, type PlatformId } from "./platforms";
 
 type View = "inbox" | "platforms" | "accounts" | "settings";
@@ -60,6 +61,20 @@ export default function App() {
     notify("Added to the integration queue. No account was connected.");
   }
 
+  async function launchTestBubble() {
+    if (!window.__TAURI_INTERNALS__) {
+      notify("Native bubbles run in the desktop build. Start RELAY with npm run tauri dev.");
+      return;
+    }
+
+    try {
+      const label = await invoke<string>("create_bubble", { accountId: "telegram-primary" });
+      notify(`Floating preview bubble opened: ${label}`);
+    } catch (error) {
+      notify(`Could not create bubble: ${String(error)}`);
+    }
+  }
+
   function addPreviewMessage() {
     const text = draft.trim();
     if (!text) return;
@@ -92,7 +107,7 @@ export default function App() {
       </header>
 
       {view === "inbox" && <section className="page inbox-page">
-        <div className="page-heading"><div><div className="eyebrow"><i /> UNIFIED MESSAGING WORKSPACE</div><h1>All conversations<span>.</span></h1><p>Every conversation, one place. Your platform sessions stay separate.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div>
+        <div className="page-heading"><div><div className="eyebrow"><i /> UNIFIED MESSAGING WORKSPACE</div><h1>All conversations<span>.</span></h1><p>Every conversation, one place. Your platform sessions stay separate.</p></div><div className="heading-actions"><button className="secondary-btn" onClick={launchTestBubble}><Command size={15} /> Launch bubble</button><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div></div>
         <div className="preview-banner"><span><Sparkles size={15} /></span><div><b>Preview environment</b><small>Sample conversations only. No messaging accounts are connected and no data is leaving this device.</small></div><em>LOCAL DEMO</em></div>
         <div className="inbox-grid">
           <section className="thread-panel">
