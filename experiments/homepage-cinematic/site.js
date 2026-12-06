@@ -18,6 +18,20 @@
   root.classList.remove("no-js");
   root.classList.add("js");
 
+  const siteHeader = doc.querySelector(".site-header");
+  if (siteHeader) {
+    let headerFrame = 0;
+    function syncHeader() {
+      if (headerFrame) return;
+      headerFrame = win.requestAnimationFrame(function () {
+        headerFrame = 0;
+        siteHeader.classList.toggle("is-scrolled", win.scrollY > 48);
+      });
+    }
+    win.addEventListener("scroll", syncHeader, { passive: true });
+    syncHeader();
+  }
+
   function closeMenu() {
     if (!menuButton || !nav) return;
     menuButton.setAttribute("aria-expanded", "false");
