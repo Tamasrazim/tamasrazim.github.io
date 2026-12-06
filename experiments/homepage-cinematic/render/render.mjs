@@ -163,14 +163,14 @@ try {
     "-hide_banner", "-loglevel", "error", "-y",
     "-f", "image2pipe", "-vcodec", "png", "-framerate", String(fps), "-i", "pipe:0",
     "-an", "-c:v", "libvpx-vp9", "-crf", "22", "-b:v", "0",
-    "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good",
+    "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "4",
     "-g", String(fps * 2), webmPath
   ], { stdio: ["pipe", "ignore", "inherit"] });
 
   mp4Encoder = spawn("ffmpeg", [
     "-hide_banner", "-loglevel", "error", "-y",
     "-f", "image2pipe", "-vcodec", "png", "-framerate", String(fps), "-i", "pipe:0",
-    "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "20",
+    "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
     "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", String(fps * 2),
     "-keyint_min", String(fps * 2), "-sc_threshold", "0", mp4Path
   ], { stdio: ["pipe", "ignore", "inherit"] });
