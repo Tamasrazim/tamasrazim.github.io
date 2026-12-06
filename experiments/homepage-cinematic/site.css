@@ -437,7 +437,7 @@ button { font: inherit; }
 }
 .browser-window > i {
   display: inline-block; width: 5px; height: 5px; margin: 13px 0 0 12px;
-  border-radius: 50%; background: #aaa ba3; background: #a4a59d;
+  border-radius: 50%; background: #a4a59d;
 }
 .browser-window > b {
   display: block; margin: 18px 22px 0; color: #e5e6de; font: 500 17px var(--display); letter-spacing: -.07em;
