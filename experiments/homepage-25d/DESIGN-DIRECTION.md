@@ -22,6 +22,7 @@ The working visual idea is a **layered typographic structure in a black architec
 - Use real project names, accurate project states, and working existing project routes.
 - Keep the public title **Developer and technical experimenter**.
 - Use animation with a purpose. Motion should reveal depth or guide attention.
+- Allow a restrained cursor-following light in the hero on fine-pointer devices; it must remain CSS-only and never require pointer input.
 - Maintain a clean static state when video, JavaScript, or motion is unavailable.
 
 ## Avoid
