@@ -80,7 +80,12 @@
 
     function syncPlayback() {
       const motionAllowed = !reducedMotion?.matches && !connection?.saveData;
-      if (!motionAllowed || !inView || !pageVisible || !video.isConnected || video.error) {
+      if (!motionAllowed) {
+        video.pause();
+        video.classList.remove("is-ready");
+        return;
+      }
+      if (!inView || !pageVisible || !video.isConnected || video.error) {
         video.pause();
         return;
       }
