@@ -74,7 +74,7 @@ Initial visual priority to evaluate: TRILYVA, BNC AgroCare, NEO, TrSS, KYNESTRA,
 
 - A direct introduction to Robiul Rumman Razim / Tamasrazim.
 - Explain the range of work without inflating experience or credentials.
-- Keep the existing identity-card and hidden-origin implementation untouched during the first design pass. Review that separate experience later.
+- Keep the existing production identity-card and hidden-origin implementation untouched during this design pass. The new prototype uses a text-led About section; the constellation/ASCII portrait and secret-footer treatment remain postponed for separate review.
 
 ### 4. Approach
 
