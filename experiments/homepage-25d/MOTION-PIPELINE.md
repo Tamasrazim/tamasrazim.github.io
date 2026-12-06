@@ -67,7 +67,7 @@ Preferred production path:
 1. Render the Three.js scene at a fixed frame rate into a numbered frame sequence or deterministic capture stream.
 2. Encode with a local video encoder to constant-frame-rate WebM/VP9.
 3. Generate an MP4/H.264 fallback from the same master frames.
-4. Export a high-quality still poster from the opening composition.
+4. Export a high-quality still poster from the opening composition for each output layout.
 5. Verify frame count, duration, loop seam, dimensions, and file size.
 
 A browser `MediaRecorder` capture is useful for quick previews, but it should not be assumed to provide frame-perfect timing for the final master. The final encode must be checked for dropped/duplicated frames and variable frame timing.
@@ -80,7 +80,8 @@ Create these only after the first approved scene render:
 - `assets/media/home-hero/hero-desktop.mp4`
 - `assets/media/home-hero/hero-mobile.webm`
 - `assets/media/home-hero/hero-mobile.mp4`
-- `assets/media/home-hero/hero-poster.webp`
+- `assets/media/home-hero/hero-poster-desktop.png`
+- `assets/media/home-hero/hero-poster-mobile.png`
 
 Use the actual file budget after testing visual quality and browser decode. Keep the video short, grayscale, and low in unnecessary motion so compression does not destroy the subtle surfaces.
 
