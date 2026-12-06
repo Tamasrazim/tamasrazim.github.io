@@ -1,0 +1,25 @@
+name: Homepage Cinematic Prototype Check
+
+on:
+  push:
+    paths:
+      - "experiments/homepage-cinematic/**"
+      - ".github/workflows/homepage-cinematic-check.yml"
+  pull_request:
+    paths:
+      - "experiments/homepage-cinematic/**"
+      - ".github/workflows/homepage-cinematic-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check HTML references, accessibility hooks, and JavaScript syntax
+        run: node experiments/homepage-cinematic/check.mjs
