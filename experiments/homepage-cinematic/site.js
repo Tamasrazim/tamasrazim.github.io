@@ -11,7 +11,7 @@
   const copyStatus = doc.getElementById("copyStatus");
   const reducedMotion = win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
   const finePointer = win.matchMedia ? win.matchMedia("(pointer: fine)") : null;
-  const saveData = Boolean(win.navigator.connection && win.navigator.connection.saveData);
+  const connection = win.navigator.connection || win.navigator.mozConnection || win.navigator.webkitConnection;
 
   root.classList.remove("no-js");
   root.classList.add("js");
@@ -65,33 +65,42 @@
     });
   }
 
-  /* Use the poster rendered from the same Three.js scene as the selected video crop. */
+  /* The poster and video crop stay paired. Video playback is strictly optional. */
   if (video) {
     const mobileLayout = win.matchMedia ? win.matchMedia("(max-width: 720px)") : null;
+    let inView = !("IntersectionObserver" in win);
+    let pageVisible = doc.visibilityState !== "hidden";
+    let loadRequested = false;
+
     function syncPoster() {
       video.poster = mobileLayout && mobileLayout.matches
         ? "./assets/media/home-hero/hero-poster-mobile.png"
         : "./assets/media/home-hero/hero-poster-desktop.png";
     }
-    syncPoster();
-    if (mobileLayout && typeof mobileLayout.addEventListener === "function") {
-      mobileLayout.addEventListener("change", syncPoster);
-    }
-    const motionAllowed = !reducedMotion?.matches && !saveData;
-    let inView = true;
-    let pageVisible = doc.visibilityState !== "hidden";
 
     function syncPlayback() {
+      const motionAllowed = !reducedMotion?.matches && !connection?.saveData;
       if (!motionAllowed || !inView || !pageVisible || !video.isConnected || video.error) {
         video.pause();
         return;
       }
+
+      if (!loadRequested) {
+        loadRequested = true;
+        video.load();
+      }
+
       const playResult = video.play();
       if (playResult && typeof playResult.catch === "function") {
         playResult.catch(function () {
           video.classList.remove("is-ready");
         });
       }
+    }
+
+    syncPoster();
+    if (mobileLayout && typeof mobileLayout.addEventListener === "function") {
+      mobileLayout.addEventListener("change", syncPoster);
     }
 
     video.addEventListener("playing", function () {
@@ -111,15 +120,20 @@
       }, { threshold: 0.08 });
       videoObserver.observe(video);
     }
+
     doc.addEventListener("visibilitychange", function () {
       pageVisible = doc.visibilityState !== "hidden";
       syncPlayback();
     });
 
-    if (motionAllowed) {
-      video.load();
-      syncPlayback();
+    if (reducedMotion && typeof reducedMotion.addEventListener === "function") {
+      reducedMotion.addEventListener("change", syncPlayback);
     }
+    if (connection && typeof connection.addEventListener === "function") {
+      connection.addEventListener("change", syncPlayback);
+    }
+
+    syncPlayback();
   }
 
   /* A very small tilt is a desktop-only detail; touch cards remain stable. */
