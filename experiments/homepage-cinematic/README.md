@@ -2,7 +2,7 @@
 
 A complete, isolated redesign prototype for the Tamasrazim homepage.
 
-**Preview route after publishing this branch:**  
+**Local preview route when serving the repository root:**  
 `/experiments/homepage-cinematic/`
 
 The live root homepage is not changed by this experiment.
