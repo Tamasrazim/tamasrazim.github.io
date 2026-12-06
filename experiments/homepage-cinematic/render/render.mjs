@@ -225,7 +225,9 @@ try {
   }
 
   /* Derive the vertical mobile framing from the same master video.
-     This keeps the camera motion and frame timing identical without a second 3D render. */
+     This keeps the camera motion and frame timing identical without a second 3D render.
+     The generated files are committed only after rebasing their media-only commit onto
+     the latest redesign branch, so page-copy edits made during a render are preserved. */
   const mobileWebmPath = path.join(OUTPUT_DIR, "hero-mobile.webm");
   const mobileMp4Path = path.join(OUTPUT_DIR, "hero-mobile.mp4");
   const mobilePosterPath = path.join(OUTPUT_DIR, "hero-poster-mobile.png");
