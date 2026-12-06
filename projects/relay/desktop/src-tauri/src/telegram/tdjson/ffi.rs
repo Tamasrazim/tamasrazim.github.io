@@ -7,6 +7,10 @@ use std::{
     time::Duration,
 };
 
+const CREATE_CLIENT_ID_SYMBOL: &[u8] = b"td_create_client_id\0";
+const SEND_SYMBOL: &[u8] = b"td_send\0";
+const RECEIVE_SYMBOL: &[u8] = b"td_receive\0";
+
 type CreateClientId = unsafe extern "C" fn() -> i32;
 type SendRequest = unsafe extern "C" fn(i32, *const c_char);
 type ReceiveUpdate = unsafe extern "C" fn(f64) -> *const c_char;
@@ -29,19 +33,19 @@ impl Api {
             .map_err(|error| format!("Could not load TDLib runtime: {error}"))?;
 
         let create_client_id = unsafe {
-            library.get::<CreateClientId>(b"td_create_client_id\\0")
+            library.get::<CreateClientId>(CREATE_CLIENT_ID_SYMBOL)
         }
         .map(|symbol| *symbol)
         .map_err(|error| format!("TDLib runtime is missing td_create_client_id: {error}"))?;
 
         let send_request = unsafe {
-            library.get::<SendRequest>(b"td_send\\0")
+            library.get::<SendRequest>(SEND_SYMBOL)
         }
         .map(|symbol| *symbol)
         .map_err(|error| format!("TDLib runtime is missing td_send: {error}"))?;
 
         let receive_update = unsafe {
-            library.get::<ReceiveUpdate>(b"td_receive\\0")
+            library.get::<ReceiveUpdate>(RECEIVE_SYMBOL)
         }
         .map(|symbol| *symbol)
         .map_err(|error| format!("TDLib runtime is missing td_receive: {error}"))?;
@@ -76,5 +80,17 @@ impl Api {
             .to_string_lossy()
             .into_owned();
         Ok(Some(owned))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exported_symbol_names_are_nul_terminated() {
+        for symbol in [CREATE_CLIENT_ID_SYMBOL, SEND_SYMBOL, RECEIVE_SYMBOL] {
+            assert_eq!(symbol.last(), Some(&0));
+        }
     }
 }
