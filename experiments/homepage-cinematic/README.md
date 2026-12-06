@@ -27,9 +27,15 @@ Read [the design direction](../homepage-25d/DESIGN-DIRECTION.md) and [the motion
 
 ## Run the page
 
-Serve the repository root with any static HTTP server and open:
+From the repository root on Windows, open PowerShell and run:
 
-`/experiments/homepage-cinematic/`
+```powershell
+python -m http.server 8000
+```
+
+Then open:
+
+`http://localhost:8000/experiments/homepage-cinematic/`
 
 The hero poster works before the video assets exist. After rendering, the page automatically uses the generated media paths:
 
@@ -40,7 +46,7 @@ The hero poster works before the video assets exist. After rendering, the page a
 
 ## Render the hero
 
-See [render/README.md](./render/README.md). The renderer is a separate local tool; Three.js and Playwright are not loaded by the public page.
+The automated GitHub Actions job **Render Cinematic Homepage Hero** builds the desktop and mobile media. Locally, see [render/README.md](./render/README.md) for the exact commands and requirements. The renderer is a separate local tool; Three.js and Playwright are not loaded by the public page.
 
 ## Content and compatibility
 
