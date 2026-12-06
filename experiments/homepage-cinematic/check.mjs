@@ -79,6 +79,7 @@ assert(scene.includes("window.renderFrame") && scene.includes("new THREE.WebGLRe
 assert(renderScript.includes("libvpx-vp9") && renderScript.includes("libx264"), "WebM and MP4 encoders must both be configured.");
 assert(renderScript.includes("ffprobe") && renderScript.includes("nb_read_frames"), "Encoded outputs must be checked for actual frame counts and dimensions.");
 assert(renderScript.includes("window.renderFrame"), "Render script must drive the scene by frame index.");
+assert(renderScript.includes("mobileFilter") && renderScript.includes("crop=") && renderScript.includes("scale="), "Mobile media must be derived from the master render.");
 assert(!/\brequestAnimationFrame\s*\(/.test(scene), "Offline scene must not animate from wall-clock requestAnimationFrame.");
 
 const siteCheck = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
