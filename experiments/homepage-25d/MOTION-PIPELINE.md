@@ -1,6 +1,6 @@
 # Three.js → WebM — Hero Motion Plan
 
-Status: production plan, before scene implementation  
+Status: first implementation complete; visual review pending  
 Parent direction: [DESIGN-DIRECTION.md](./DESIGN-DIRECTION.md)
 
 ## Purpose
@@ -47,28 +47,28 @@ Sample the periodic motion at frameIndex / totalFrames. Do not duplicate the ope
 
 ## Deterministic render contract
 
-The scene must expose a time-based render function, for example:
+The scene exposes this deterministic render contract:
 
-`renderFrame(timeSeconds, frameIndex, fps, renderer, scene, camera, width, height)`
+`window.renderFrame(frameIndex, totalFrames)`
+
+The render job fixes FPS, duration, resolution, and layout. Every animated property is derived from the frame index; wall-clock time is never used.
 
 Requirements:
 
-- Every frame is derived from `frameIndex / fps`, not wall-clock time.
-- Fixed random seed for any procedural variation.
-- No frame depends on previous animation state.
-- Render the same frame twice and get the same pixels.
-- Keep the render resolution and frame rate explicit in the render manifest.
+- No frame depends on the previous frame.
+- Render the same frame index twice and get the same pixels.
+- Keep resolution, frame rate, duration, and decoded frame count explicit in the manifests.
 - Validate the first, middle, and last frames before encoding.
 
 ## Encoding path
 
 Preferred production path:
 
-1. Render the Three.js scene at a fixed frame rate into a numbered frame sequence or deterministic capture stream.
-2. Encode with a local video encoder to constant-frame-rate WebM/VP9.
-3. Generate an MP4/H.264 fallback from the same master frames.
-4. Export a high-quality still poster from the opening composition for each output layout.
-5. Verify frame count, duration, loop seam, dimensions, and file size.
+1. Render the Three.js scene once at a fixed frame rate into a deterministic capture stream.
+2. Encode the master frame stream directly to desktop WebM/VP9 and MP4/H.264.
+3. Derive the mobile WebM/MP4 variants from a portrait crop around the master T mark; do not run a second 3D render.
+4. Export the desktop poster from the opening frame and derive the mobile poster from the same crop.
+5. Verify codecs, decoded frame counts, duration, loop timing, dimensions, and file sizes for all outputs.
 
 A browser `MediaRecorder` capture is useful for quick previews, but it should not be assumed to provide frame-perfect timing for the final master. The final encode must be checked for dropped/duplicated frames and variable frame timing.
 
@@ -92,17 +92,15 @@ Example structure:
 ```html
 <video
   class="hero-video"
-  autoplay
   muted
   loop
   playsinline
-  preload="metadata"
-  poster="/assets/media/home-hero/hero-poster.webp"
+  preload="none"
+  poster="/assets/media/home-hero/hero-poster-desktop.png"
   aria-hidden="true"
->
-  <source src="/assets/media/home-hero/hero-desktop.webm" type="video/webm">
-  <source src="/assets/media/home-hero/hero-desktop.mp4" type="video/mp4">
-</video>
+></video>
+
+The site script selects the desktop or mobile file and checks WebM/MP4 codec support before setting the video source.
 ```
 
 Implementation requirements:
