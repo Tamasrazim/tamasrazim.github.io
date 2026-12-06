@@ -33,11 +33,13 @@ The application icon is stored at `src-tauri/icons/icon.ico` and is required by 
 3. Verify a transparent round bubble appears above normal windows without stealing keyboard focus.
 4. Verify it is absent from the taskbar.
 5. Drag it across the desktop and between monitors if available.
-6. Hover the bubble and click the edge-dock control. Verify it tucks to the nearest edge and remains partly visible.
-7. Hover and click close. Verify only the bubble window closes; RELAY remains open.
-8. Launch the same bubble again. Verify it creates one window, not duplicates.
-9. Click the bubble face. Verify the dashboard receives focus.
-10. Test with different display scaling, a secondary monitor to the left of the primary, and the taskbar on a non-default edge.
+6. Move the pointer over a tucked bubble. Verify it reveals fully on the same edge.
+7. Move the pointer away and wait about 850 ms. Verify it automatically tucks to the nearest edge and remains partly visible.
+8. Hover and click the edge-dock control to force an immediate tuck.
+9. Hover and click close. Verify only the bubble window closes; RELAY remains open.
+10. Launch the same bubble again. Verify it creates one window, not duplicates.
+11. Click the bubble face. Verify the dashboard receives focus.
+12. Test with different display scaling, a secondary monitor to the left of the primary, and the taskbar on a non-default edge.
 
 Record the Windows build, screen resolutions, scale factors, and observed results before setting `native_bubbles_ready` to true.
 
@@ -45,6 +47,6 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 
 - The bubble is a visual native-window proof, not a connected chat head.
 - Clicking the bubble returns to the dashboard preview rather than opening a platform conversation.
-- Docking is explicit; automatic tuck timers and spring animation are not implemented.
+- Pointer-leave tuck/reveal is implemented with an 850 ms UI timer. A native background idle timer and spring animation are not implemented.
 - Native drag and transparent composition still require manual Windows testing.
 - macOS and Linux behavior is not yet validated.

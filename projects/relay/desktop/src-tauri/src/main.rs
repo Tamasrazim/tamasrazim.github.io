@@ -107,6 +107,52 @@ fn bubble_window_label(account_id: &str) -> Result<String, String> {
     Ok(format!("bubble-{account_id}"))
 }
 
+fn move_bubble_to_edge(
+    app: &AppHandle,
+    label: &str,
+    tuck_ratio: f64,
+) -> Result<BubbleSnapTarget, String> {
+    let bubble_window = app
+        .get_webview_window(label)
+        .ok_or_else(|| "Bubble window is not open.".to_string())?;
+
+    let primary_monitor = bubble_window
+        .primary_monitor()
+        .map_err(|error| format!("Could not read primary monitor: {error}"))?;
+    let monitor = bubble_window
+        .current_monitor()
+        .map_err(|error| format!("Could not read bubble monitor: {error}"))?
+        .or(primary_monitor)
+        .ok_or_else(|| "No monitor is available for bubble positioning.".to_string())?;
+
+    let position = bubble_window
+        .outer_position()
+        .map_err(|error| format!("Could not read bubble position: {error}"))?;
+    let size = bubble_window
+        .outer_size()
+        .map_err(|error| format!("Could not read bubble size: {error}"))?;
+    let work_area = monitor.work_area();
+    let bottom_margin = (BUBBLE_VERTICAL_MARGIN_LOGICAL * monitor.scale_factor()).round() as i32;
+
+    let target = calculate_bubble_snap(
+        position.x,
+        position.y,
+        work_area.position.x,
+        work_area.position.y,
+        work_area.size.width as i32,
+        work_area.size.height as i32,
+        size.width.max(size.height) as i32,
+        tuck_ratio,
+        bottom_margin,
+    );
+
+    bubble_window
+        .set_position(Position::Physical(PhysicalPosition::new(target.x, target.y)))
+        .map_err(|error| format!("Could not reposition bubble: {error}"))?;
+
+    Ok(target)
+}
+
 #[tauri::command]
 async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<String, String> {
     if window.label() != "main" {
@@ -137,7 +183,7 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
         WebviewUrl::App("bubble.html".into()),
     )
     .title("RELAY Chat Head")
-    .inner_size(84.0, 84.0)
+    .inner_size(BUBBLE_DIAMETER_LOGICAL, BUBBLE_DIAMETER_LOGICAL)
     .resizable(false)
     .decorations(false)
     .transparent(true)
@@ -191,45 +237,18 @@ fn dock_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Res
     if !can_control_bubble(window.label(), &label) {
         return Err("A bubble can only dock itself; the dashboard can manage all bubbles.".into());
     }
-    let window = app
-        .get_webview_window(&label)
-        .ok_or_else(|| "Bubble window is not open.".to_string())?;
 
-    let primary_monitor = window
-        .primary_monitor()
-        .map_err(|error| format!("Could not read primary monitor: {error}"))?;
-    let monitor = window
-        .current_monitor()
-        .map_err(|error| format!("Could not read bubble monitor: {error}"))?
-        .or(primary_monitor)
-        .ok_or_else(|| "No monitor is available for bubble docking.".to_string())?;
+    move_bubble_to_edge(&app, &label, BUBBLE_TUCK_RATIO)
+}
 
-    let position = window
-        .outer_position()
-        .map_err(|error| format!("Could not read bubble position: {error}"))?;
-    let size = window
-        .outer_size()
-        .map_err(|error| format!("Could not read bubble size: {error}"))?;
-    let work_area = monitor.work_area();
-    let bottom_margin = (BUBBLE_VERTICAL_MARGIN_LOGICAL * monitor.scale_factor()).round() as i32;
+#[tauri::command]
+fn reveal_bubble(app: AppHandle, window: WebviewWindow, account_id: String) -> Result<BubbleSnapTarget, String> {
+    let label = bubble_window_label(&account_id)?;
+    if !can_control_bubble(window.label(), &label) {
+        return Err("A bubble can only reveal itself; the dashboard can manage all bubbles.".into());
+    }
 
-    let target = calculate_bubble_snap(
-        position.x,
-        position.y,
-        work_area.position.x,
-        work_area.position.y,
-        work_area.size.width as i32,
-        work_area.size.height as i32,
-        size.width.max(size.height) as i32,
-        BUBBLE_TUCK_RATIO,
-        bottom_margin,
-    );
-
-    window
-        .set_position(Position::Physical(PhysicalPosition::new(target.x, target.y)))
-        .map_err(|error| format!("Could not dock bubble: {error}"))?;
-
-    Ok(target)
+    move_bubble_to_edge(&app, &label, 0.0)
 }
 
 #[tauri::command]
@@ -264,6 +283,7 @@ fn main() {
             runtime_info,
             create_bubble,
             dock_bubble,
+            reveal_bubble,
             close_bubble,
             focus_dashboard
         ])
@@ -281,6 +301,7 @@ mod tests {
         assert_eq!(target.edge, ScreenEdge::Left);
         assert_eq!(target.x, -42);
         assert_eq!(target.y, 420);
+        assert!(target.tucked);
     }
 
     #[test]
@@ -288,18 +309,39 @@ mod tests {
         let target = calculate_bubble_snap(1800, 420, 0, 0, 1920, 1080, 56, 0.75, 40);
         assert_eq!(target.edge, ScreenEdge::Right);
         assert_eq!(target.x, 1906);
+        assert!(target.tucked);
     }
 
     #[test]
-    fn clamps_bubble_to_vertical_work_area() {
-        let target = calculate_bubble_snap(40, 1040, 0, 0, 1920, 1080, 56, 0.0, 40);
-        assert_eq!(target.y, 984);
+    fn reveal_positions_bubble_fully_on_its_existing_edge() {
+        let left = calculate_bubble_snap(-40, 420, 0, 0, 1920, 1080, 56, 0.0, 40);
+        let right = calculate_bubble_snap(1900, 420, 0, 0, 1920, 1080, 56, 0.0, 40);
+
+        assert_eq!(left.edge, ScreenEdge::Left);
+        assert_eq!(left.x, 0);
+        assert!(!left.tucked);
+        assert_eq!(right.edge, ScreenEdge::Right);
+        assert_eq!(right.x, 1864);
+        assert!(!right.tucked);
     }
 
     #[test]
-    fn clamps_tuck_ratio() {
+    fn respects_negative_monitor_origins_and_work_area_bounds() {
+        let target = calculate_bubble_snap(-1900, 900, -1920, -100, 1920, 900, 56, 0.75, 40);
+        assert_eq!(target.edge, ScreenEdge::Left);
+        assert_eq!(target.x, -1962);
+        assert_eq!(target.y, 704);
+    }
+
+    #[test]
+    fn clamps_tuck_ratio_and_rejects_invalid_window_labels() {
         let target = calculate_bubble_snap(40, 100, 0, 0, 1920, 1080, 56, 2.0, 40);
         assert_eq!(target.x, -53);
+
+        assert!(bubble_window_label("telegram-primary").is_ok());
+        assert!(bubble_window_label("a".repeat(49).as_str()).is_err());
+        assert!(bubble_window_label("telegram/primary").is_err());
+        assert!(bubble_window_label("").is_err());
     }
 
     #[test]
@@ -308,13 +350,5 @@ mod tests {
         assert!(can_control_bubble("bubble-telegram-primary", "bubble-telegram-primary"));
         assert!(!can_control_bubble("bubble-whatsapp-primary", "bubble-telegram-primary"));
         assert!(!can_control_bubble("unknown-window", "bubble-telegram-primary"));
-    }
-
-    #[test]
-    fn rejects_unsafe_window_labels() {
-        assert!(bubble_window_label("telegram-primary").is_ok());
-        assert!(bubble_window_label("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").is_err());
-        assert!(bubble_window_label("telegram/primary").is_err());
-        assert!(bubble_window_label("").is_err());
     }
 }

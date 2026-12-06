@@ -68,7 +68,7 @@ export default function App() {
     }
 
     try {
-      const label = await invoke<string>("create_bubble", { accountId: "telegram-primary" });
+      const label = await invoke<string>("create_bubble", { accountId: "telegram-preview" });
       notify(`Floating preview bubble opened: ${label}`);
     } catch (error) {
       notify(`Could not create bubble: ${String(error)}`);
@@ -107,7 +107,7 @@ export default function App() {
       </header>
 
       {view === "inbox" && <section className="page inbox-page">
-        <div className="page-heading"><div><div className="eyebrow"><i /> UNIFIED MESSAGING WORKSPACE</div><h1>All conversations<span>.</span></h1><p>Every conversation, one place. Your platform sessions stay separate.</p></div><div className="heading-actions"><button className="secondary-btn" onClick={launchTestBubble}><Command size={15} /> Launch bubble</button><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div></div>
+        <div className="page-heading"><div><div className="eyebrow"><i /> UNIFIED MESSAGING WORKSPACE</div><h1>All conversations<span>.</span></h1><p>Every conversation, one place. Your platform sessions stay separate.</p></div><div className="heading-actions"><button className="secondary-btn" onClick={launchTestBubble}><Command size={15} /> Launch preview bubble</button><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div></div>
         <div className="preview-banner"><span><Sparkles size={15} /></span><div><b>Preview environment</b><small>Sample conversations only. No messaging accounts are connected and no data is leaving this device.</small></div><em>LOCAL DEMO</em></div>
         <div className="inbox-grid">
           <section className="thread-panel">

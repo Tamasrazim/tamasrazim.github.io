@@ -18,7 +18,7 @@ A bubble is a real native desktop window, not an HTML element positioned over th
 
 | Setting | Initial value | Notes |
 | --- | ---: | --- |
-| Diameter | 64 logical px | User preference later |
+| Window size | 84 × 84 logical px | CSS avatar face is 62 × 62 px inside the transparent window |
 | Edge tuck ratio | 0.75 | Leaves approximately one quarter visible |
 | Edge margin | 0 px | Edge alignment |
 | Vertical work-area margin | 12 logical px | Avoid taskbar / panel overlap |
@@ -61,9 +61,11 @@ References:
 - macOS: skip-taskbar is not supported by the Tauri API. Use native behavior appropriate to macOS rather than assuming Windows parity.
 - Linux: window managers and compositors vary; transparency and always-on-top must be tested on supported X11 and Wayland sessions. Tauri documents shadow as unsupported on Linux.
 
+The current auto-tuck delay is a front-end pointer-leave timer that invokes native positioning. A native background idle timer and a user-configurable delay are not implemented.
+
 ## What is not done by this milestone
 
-- automatic tuck after inactivity;
+- native background idle timer with user-configurable auto-tuck delay;
 - spring animation and inertia;
 - collision resolution between many bubbles;
 - monitor hot-plug restoration;

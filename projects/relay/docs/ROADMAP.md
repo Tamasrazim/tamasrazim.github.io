@@ -18,13 +18,14 @@ This roadmap separates code that exists from features that still need implementa
 - [x] Rust command creates one transparent native bubble window
 - [x] Bubble is draggable through the native OS window API
 - [x] Explicit Dock action snaps to the nearest monitor edge
+- [x] Pointer entry reveals a tucked bubble; pointer exit schedules a delayed native tuck
 - [x] Bubble can focus the dashboard and close independently
 - [x] Duplicate account requests reuse the existing native window
-- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, taskbar, focus (not yet verified)
+- [ ] Windows 11 manual smoke test: transparency, z-order, dragging, auto-tuck, taskbar, focus (not yet verified)
 
 ## M2 — Bubble engine
 
-- [ ] Native auto-tuck timer with user-configurable delay
+- [ ] Native background idle timer with user-configurable delay
 - [ ] Spring animation and velocity constraints
 - [ ] Multiple bubble collision and column layout
 - [ ] Monitor selection and hot-plug recovery

@@ -2,7 +2,7 @@
 
 RELAY is a native, local-first desktop messaging workspace. Conversations from different services share one calm interface, while every service keeps its own adapter, authentication flow, permissions, and data boundary.
 
-**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, edge docking action, and native-window documentation are in place. The inbox and launched Telegram bubble still use preview/sample context; no messaging provider is connected yet.
+**Current milestone:** native bubble prototype. The dashboard, multi-platform adapter contract, provider compatibility catalogue, Tauri bubble-window command, draggable bubble surface, hover reveal, delayed edge tuck, and native-window documentation are in place. The inbox and launched Telegram bubble still use preview/sample context; no messaging provider is connected yet.
 
 ## Project layout
 
@@ -40,7 +40,7 @@ npm install
 npm run tauri dev
 ```
 
-The Inbox view has a **Launch bubble** action. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; hover to reveal the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
+The Inbox view has a **Launch bubble** action. In the desktop runtime it opens a real transparent native preview window. Drag the bubble by its face; move the pointer over a tucked bubble to reveal it, then move away for an automatic 850 ms tuck. Hover also reveals the edge-dock and close actions. The bubble click currently returns focus to the dashboard — it does not open a connected conversation yet.
 
 Browser preview is UI-only. The native bubble command is not available there.
 

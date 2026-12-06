@@ -1,4 +1,4 @@
-import React from "react";
+import { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -20,6 +20,33 @@ const platformMarks: Record<string, string> = {
 const platformMark = platformMarks[platformKey] ?? platformKey.slice(0, 2).toUpperCase();
 
 function Bubble() {
+  const tuckTimer = useRef<number | null>(null);
+
+  function clearTuckTimer() {
+    if (tuckTimer.current !== null) {
+      window.clearTimeout(tuckTimer.current);
+      tuckTimer.current = null;
+    }
+  }
+
+  useEffect(() => clearTuckTimer, []);
+
+  async function reveal() {
+    clearTuckTimer();
+    try {
+      await invoke("reveal_bubble", { accountId });
+    } catch (error) {
+      console.error("RELAY bubble reveal failed", error);
+    }
+  }
+
+  function scheduleTuck() {
+    clearTuckTimer();
+    tuckTimer.current = window.setTimeout(() => {
+      void dock();
+    }, 850);
+  }
+
   async function startDrag() {
     try {
       await nativeWindow.startDragging();
@@ -53,7 +80,12 @@ function Bubble() {
   }
 
   return (
-    <main className="bubble-stage" aria-label="RELAY floating chat head">
+    <main
+      className="bubble-stage"
+      aria-label="RELAY floating chat head"
+      onMouseEnter={() => void reveal()}
+      onMouseLeave={scheduleTuck}
+    >
       <button
         className="bubble-avatar"
         type="button"
