@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: relay-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows-build-and-test:
     name: Windows build and Rust tests
@@ -33,6 +37,17 @@ jobs:
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            projects/relay/desktop/src-tauri/target
+          key: ${{ runner.os }}-relay-cargo-${{ hashFiles('projects/relay/desktop/src-tauri/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-relay-cargo-
 
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
