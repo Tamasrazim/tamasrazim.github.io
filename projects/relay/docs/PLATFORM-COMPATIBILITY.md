@@ -9,7 +9,7 @@ Status: research baseline, checked 2026-12-06. This is a capability and policy m
 | Telegram | TDLib | Personal and bot accounts according to Telegram's supported authorization flows | Best first adapter candidate | Native dependency, API credentials, authorization states, and local encrypted database |
 | Messenger | Meta Messenger Platform | Facebook Pages | Supported API route | Does not provide unrestricted personal Messenger inbox access |
 | WhatsApp | WhatsApp Business Platform Cloud API | Business phone numbers | Supported API route | Business onboarding, templates, policy rules, webhooks, and pricing |
-| Instagram | Instagram API with Instagram Login | Professional accounts | Supported API route | Professional-account permissions and API capability limits; feature set differs from consumer app |
+| Instagram | Instagram API with Instagram Login | Eligible professional accounts | Supported API route | Professional-account messaging permissions and feature limits; a linked Facebook Page is not required for this login route |
 | Slack | Slack OAuth v2 + Web API | Workspace installations and appropriately scoped user access | Supported API route | Workspace approval, scopes, token rotation, and granular access |
 | Discord | OAuth2 and bot/application APIs | Bots and supported app integrations | Restricted | Do not automate normal user accounts or use user tokens |
 | Signal | No adapter selected | Not promised | Research only | No supported, documented general-purpose consumer-client API has been selected |
@@ -54,7 +54,7 @@ References:
 
 ## Instagram
 
-Preferred research path: Instagram API with Instagram Login. Meta's changelog says this API route removed the requirement for a linked Facebook Page and introduced Instagram-specific business permissions, including `instagram_business_manage_messages`. This differs from the older Facebook Login / Messenger API route, which uses a linked Page and Page access token.
+Preferred integration path: Instagram API with Instagram Login. Meta's changelog says this API route removed the requirement for a linked Facebook Page and introduced Instagram-specific business permissions, including `instagram_business_manage_messages`. This differs from the older Facebook Login / Messenger API route, which uses a linked Page and Page access token.
 
 The integration must target eligible professional accounts and the supported messaging features. It must not claim full parity with the Instagram mobile inbox.
 

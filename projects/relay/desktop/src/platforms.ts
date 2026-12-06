@@ -1,5 +1,17 @@
-export type PlatformId = "telegram" | "messenger" | "whatsapp" | "instagram" | "slack" | "discord" | "signal";
+export type PlatformId =
+  | "telegram"
+  | "messenger"
+  | "whatsapp"
+  | "instagram"
+  | "slack"
+  | "discord"
+  | "signal";
+
 export type Readiness = "client-api" | "official-api" | "restricted" | "research";
+export type AccountConnectionState = "disconnected" | "authorizing" | "connected" | "needs-attention";
+export type ConversationKind = "direct" | "group" | "channel";
+export type MessageDirection = "incoming" | "outgoing";
+export type MessageDelivery = "pending" | "sent" | "delivered" | "read" | "failed";
 
 export interface PlatformCapabilities {
   listConversations: boolean;
@@ -25,28 +37,138 @@ export interface PlatformDescriptor {
 }
 
 export interface AccountProfile {
+  /** RELAY-generated identifier. Never use provider IDs as global primary keys. */
   id: string;
   platformId: PlatformId;
+  /** Identifier assigned by the provider, scoped to this service. */
+  externalId: string;
   displayName: string;
-  state: "disconnected" | "authorizing" | "connected" | "needs-attention";
+  username?: string;
+  avatarUrl?: string;
+  state: AccountConnectionState;
+  connectedAt?: string;
+  lastSynchronizedAt?: string;
 }
 
 export interface Conversation {
+  /** RELAY-generated ID, unique within an account. */
   id: string;
+  /** Provider conversation ID, scoped to the connected account. */
+  externalId: string;
   accountId: string;
   platformId: PlatformId;
   title: string;
-  kind: "direct" | "group" | "channel";
+  subtitle?: string;
+  avatarUrl?: string;
+  kind: ConversationKind;
   unreadCount: number;
+  lastMessageAt?: string;
+  lastMessagePreview?: string;
+  isMuted?: boolean;
+  isPinned?: boolean;
+}
+
+export interface MessageAttachment {
+  id: string;
+  kind: "image" | "video" | "audio" | "file";
+  fileName: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  /** A provider URL may be short-lived. Resolve it in the adapter/native layer. */
+  remoteUrl?: string;
+  downloadState?: "remote" | "downloading" | "local" | "failed";
+}
+
+export interface MessageRecord {
+  /** RELAY-generated ID, unique within an account/conversation. */
+  id: string;
+  externalId: string;
+  conversationId: string;
+  accountId: string;
+  platformId: PlatformId;
+  senderId: string;
+  senderName: string;
+  text?: string;
+  sentAt: string;
+  direction: MessageDirection;
+  delivery?: MessageDelivery;
+  attachments: MessageAttachment[];
+  replyToMessageId?: string;
+  editedAt?: string;
+}
+
+export interface MessagePage {
+  items: MessageRecord[];
+  nextCursor?: string;
+  hasMore: boolean;
+}
+
+export interface SendMessageInput {
+  text?: string;
+  attachmentIds?: string[];
+  replyToMessageId?: string;
+}
+
+export interface AuthorizationRequest {
+  /** Opaque local transaction ID; never a provider token. */
+  transactionId: string;
+  authorizationUrl?: string;
+  expiresAt: string;
+}
+
+export interface DisconnectOptions {
+  revokeProviderAccess: boolean;
+  removeLocalHistory: boolean;
+}
+
+export type PlatformErrorCode =
+  | "authorization-required"
+  | "authorization-expired"
+  | "permission-missing"
+  | "rate-limited"
+  | "network-unavailable"
+  | "provider-unavailable"
+  | "unsupported-operation"
+  | "account-restricted"
+  | "invalid-payload";
+
+export interface PlatformErrorDetails {
+  code: PlatformErrorCode;
+  message: string;
+  retryable: boolean;
+  retryAfterMs?: number;
+  providerCode?: string;
+}
+
+/** Safe error shape returned to the UI. Never attach tokens, headers, or raw provider payloads. */
+export class PlatformError extends Error {
+  readonly code: PlatformErrorCode;
+  readonly retryable: boolean;
+  readonly retryAfterMs?: number;
+  readonly providerCode?: string;
+
+  constructor(details: PlatformErrorDetails) {
+    super(details.message);
+    this.name = "PlatformError";
+    this.code = details.code;
+    this.retryable = details.retryable;
+    this.retryAfterMs = details.retryAfterMs;
+    this.providerCode = details.providerCode;
+  }
 }
 
 export interface PlatformAdapter {
   readonly descriptor: PlatformDescriptor;
-  beginAuthorization(accountHint?: string): Promise<{ authorizationUrl?: string; state: string }>;
-  completeAuthorization(payload: unknown): Promise<AccountProfile>;
-  disconnect(accountId: string): Promise<void>;
-  listConversations(accountId: string): Promise<Conversation[]>;
-  sendMessage(conversationId: string, text: string): Promise<void>;
+
+  beginAuthorization(accountHint?: string): Promise<AuthorizationRequest>;
+  completeAuthorization(transactionId: string, callbackPayload: unknown): Promise<AccountProfile>;
+  disconnect(accountId: string, options: DisconnectOptions): Promise<void>;
+
+  getAccountCapabilities(accountId: string): Promise<Partial<PlatformCapabilities>>;
+  listConversations(accountId: string, cursor?: string): Promise<Conversation[]>;
+  listMessages(conversationId: string, cursor?: string): Promise<MessagePage>;
+  sendMessage(conversationId: string, input: SendMessageInput): Promise<MessageRecord>;
+  markConversationRead(conversationId: string): Promise<void>;
 }
 
 export const platformCatalog: PlatformDescriptor[] = [
@@ -113,7 +235,9 @@ export class PlatformRegistry {
 
   register(adapter: PlatformAdapter): void {
     const id = adapter.descriptor.id;
-    if (this.adapters.has(id)) throw new Error(`Adapter already registered: ${id}`);
+    if (this.adapters.has(id)) {
+      throw new Error(`Adapter already registered: ${id}`);
+    }
     this.adapters.set(id, adapter);
   }
 
@@ -121,8 +245,16 @@ export class PlatformRegistry {
     return this.adapters.get(id);
   }
 
+  has(id: PlatformId): boolean {
+    return this.adapters.has(id);
+  }
+
   list(): PlatformAdapter[] {
     return [...this.adapters.values()];
+  }
+
+  descriptors(): PlatformDescriptor[] {
+    return this.list().map((adapter) => adapter.descriptor);
   }
 }
 

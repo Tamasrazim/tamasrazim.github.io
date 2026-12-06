@@ -13,6 +13,7 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/ROADMAP.md` — implementation status.
 - `docs/BUILD-TESTING.md` — build and manual test procedure.
 - `docs/ADAPTER-CONTRACT.md` — provider adapter and account contract.
+- `docs/PLATFORM-DATA-MODEL.md` — normalized account, conversation, and message contracts.
 - `docs/SECURITY.md` — native IPC and credential security rules.
 
 ## Platform map
