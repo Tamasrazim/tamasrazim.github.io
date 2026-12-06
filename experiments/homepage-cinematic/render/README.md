@@ -26,7 +26,7 @@ npx playwright install chromium
 npm run render:all
 ```
 
-The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 600×800 image centered inside a black portrait canvas. This leaves enough side margin for tall phone viewports, which crop slightly when using CSS cover. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
+The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 750×1000 image centered inside a black portrait canvas. This leaves enough side margin for tall phone viewports, which crop slightly when using CSS cover. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
 
 You can override the master size and timing:
 
@@ -57,4 +57,4 @@ Before promoting the video, inspect the desktop and mobile posters, verify the l
 
 ## Current scene
 
-The first hero pass is an architectural T monolith: twenty-three thin extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark sits slightly right of center in the master; the mobile variant uses a vertical crop centered around the mark. The animation is deliberately slow so the HTML text remains the primary message.
+The first hero pass is an architectural T monolith: twenty-three thin, visibly separated extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark sits slightly right of center in the master; the mobile variant uses a vertical crop centered around the mark. The animation is deliberately slow so the HTML text remains the primary message.

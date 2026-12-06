@@ -26,7 +26,7 @@ scene.background = new THREE.Color(0x050605);
 scene.fog = new THREE.FogExp2(0x050605, 0.032);
 
 const camera = new THREE.PerspectiveCamera(mobile ? 37 : 34, width / height, 0.1, 80);
-camera.position.set(mobile ? 0 : 0.35, mobile ? 0.28 : 0.22, mobile ? 10.8 : 10.2);
+camera.position.set(mobile ? 0 : 2.2, mobile ? 0.28 : 0.38, mobile ? 10.8 : 10.4);
 camera.lookAt(mobile ? 0 : 0.72, 0, 0);
 
 const ambient = new THREE.HemisphereLight(0xd9dbd3, 0x11120f, 0.82);
@@ -70,12 +70,12 @@ tShape.lineTo(-1.92, 0.88);
 tShape.closePath();
 
 const plateGeometry = new THREE.ExtrudeGeometry(tShape, {
-  depth: 0.09,
+  depth: 0.035,
   bevelEnabled: true,
   bevelSegments: 2,
   steps: 1,
-  bevelSize: 0.035,
-  bevelThickness: 0.035,
+  bevelSize: 0.012,
+  bevelThickness: 0.009,
   curveSegments: 8
 });
 plateGeometry.computeVertexNormals();
@@ -87,7 +87,7 @@ const layerCount = 23;
 
 for (let index = 0; index < layerCount; index += 1) {
   const progress = index / (layerCount - 1);
-  const lightness = 0.095 + progress * 0.36;
+  const lightness = 0.095 + progress * 0.29;
   const material = new THREE.MeshStandardMaterial({
     color: new THREE.Color().setHSL(0.16, 0.018, lightness),
     metalness: 0.38 + progress * 0.12,
@@ -111,9 +111,9 @@ for (let index = 0; index < layerCount; index += 1) {
     layerGroup.add(edges);
   }
 
-  const baseX = (progress - 0.5) * 0.25;
-  const baseY = (progress - 0.5) * 0.07;
-  const baseZ = (index - (layerCount - 1) / 2) * 0.078;
+  const baseX = (progress - 0.5) * 0.32;
+  const baseY = (progress - 0.5) * 0.06;
+  const baseZ = (index - (layerCount - 1) / 2) * 0.11;
   layerGroup.position.set(baseX, baseY, baseZ);
   plates.add(layerGroup);
   layerRecords.push({ group: layerGroup, progress, baseX, baseY, baseZ });
@@ -195,12 +195,12 @@ function renderFrame(frameIndex, totalFrames) {
   for (const layer of layerRecords) {
     const offset = layer.progress - 0.5;
     const wave = Math.sin(phase + layer.progress * Math.PI * 2);
-    layer.group.position.x = layer.baseX + offset * 0.24 * assembly;
-    layer.group.position.y = layer.baseY + wave * 0.035 * assembly;
-    layer.group.position.z = layer.baseZ + offset * 0.34 * assembly;
+    layer.group.position.x = layer.baseX + offset * 0.5 * assembly;
+    layer.group.position.y = layer.baseY + wave * 0.055 * assembly;
+    layer.group.position.z = layer.baseZ + offset * 0.7 * assembly;
   }
 
-  rig.rotation.y = 0.12 + slow * 0.12;
+  rig.rotation.y = 0.23 + slow * 0.15;
   rig.rotation.x = -0.035 + drift * 0.045;
   rig.rotation.z = drift * 0.022;
   rig.position.y = 0.12 + slow * 0.065;

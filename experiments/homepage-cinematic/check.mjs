@@ -95,6 +95,8 @@ assert(renderScript.includes("ffprobe") && renderScript.includes("nb_read_frames
 assert(renderScript.includes("window.renderFrame"), "Render script must drive the scene by frame index.");
 assert(renderScript.includes("mobileFilter") && renderScript.includes("crop=") && renderScript.includes("scale="), "Mobile media must be derived from the master render.");
 assert(renderScript.includes("height * mobileContentWidth / mobileContentHeight"), "The mobile source crop must preserve the inner image aspect ratio before portrait padding.");
+assert(renderScript.includes('mobile-content-width", "750"') && renderScript.includes('mobile-content-height", "1000"'), "The mobile T mark must use the larger portrait safe area.");
+assert(scene.includes("const baseZ = (index - (layerCount - 1) / 2) * 0.11;") && scene.includes("depth: 0.035"), "The typographic plates must remain visibly separated.");
 assert(!/\brequestAnimationFrame\s*\(/.test(scene), "Offline scene must not animate from wall-clock requestAnimationFrame.");
 
 const siteCheck = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
