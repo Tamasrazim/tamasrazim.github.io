@@ -89,14 +89,14 @@ export default function App() {
     notify("Added to the integration queue. No account was connected.");
   }
 
-  async function launchTestBubble() {
+  async function launchTestBubble(platformId: PlatformId) {
     if (!window.__TAURI_INTERNALS__) {
       notify("Native bubbles run in the desktop build. Start RELAY with npm run tauri dev.");
       return;
     }
 
     try {
-      const label = await invoke<string>("create_bubble", { accountId: "telegram-preview" });
+      const label = await invoke<string>("create_bubble", { accountId: `${platformId}-preview` });
       notify(`Floating preview bubble opened: ${label}`);
     } catch (error) {
       notify(`Could not create bubble: ${String(error)}`);
@@ -163,7 +163,7 @@ export default function App() {
       </header>
 
       {view === "inbox" && <section className="page inbox-page">
-        <div className="page-heading"><div><div className="eyebrow"><i /> UNIFIED MESSAGING WORKSPACE</div><h1>All conversations<span>.</span></h1><p>Every conversation, one place. Your platform sessions stay separate.</p></div><div className="heading-actions"><button className="secondary-btn" onClick={launchTestBubble}><Command size={15} /> Launch preview bubble</button><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div></div>
+        <div className="page-heading"><div><div className="eyebrow"><i /> UNIFIED MESSAGING WORKSPACE</div><h1>All conversations<span>.</span></h1><p>Every conversation, one place. Your platform sessions stay separate.</p></div><div className="heading-actions"><button className="secondary-btn" onClick={() => launchTestBubble(active.platformId)}><Command size={15} /> Launch ${descriptor.name} bubble</button><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div></div>
         <div className="preview-banner"><span><Sparkles size={15} /></span><div><b>Preview environment</b><small>Sample conversations only. No messaging accounts are connected and no data is leaving this device.</small></div><em>LOCAL DEMO</em></div>
         <div className="inbox-grid">
           <section className="thread-panel">
@@ -191,7 +191,7 @@ export default function App() {
         </div>
       </section>}
 
-      {view === "platforms" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SERVICE ADAPTERS</div><h1>Platforms<span>.</span></h1><p>Each service gets its own adapter, permissions and session boundary.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div><div className="platform-grid">{platformCatalog.map((platform) => <article key={platform.id} className={selectedPlatform === platform.id ? "platform-card selected" : "platform-card"}><div className="platform-top"><Mark platform={platform} large /><em className={`readiness ${platform.readiness}`}>{readinessLabel(platform.readiness)}</em></div><h3>{platform.name}</h3><p>{platform.description}</p><div className="route"><small>INTEGRATION ROUTE</small><b>{platform.route}</b></div><div className="platform-bottom"><span><i /> Not connected</span><button onClick={() => { setSelectedPlatform(platform.id); setDialog(true); }}>Review <ArrowUpRight size={14} /></button></div></article>)}</div><div className="policy-note"><ShieldCheck size={16} /> A platform appearing here does not mean an integration is already available. RELAY will only enable account flows supported by each provider.</div></section>}
+      {view === "platforms" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SERVICE ADAPTERS</div><h1>Platforms<span>.</span></h1><p>Each service gets its own adapter, permissions and session boundary.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Add platform</button></div><div className="platform-grid">{platformCatalog.map((platform) => <article key={platform.id} className={selectedPlatform === platform.id ? "platform-card selected" : "platform-card"}><div className="platform-top"><Mark platform={platform} large /><em className={`readiness ${platform.readiness}`}>{readinessLabel(platform.readiness)}</em></div><h3>{platform.name}</h3><p>{platform.description}</p><div className="route"><small>INTEGRATION ROUTE</small><b>{platform.route}</b></div><div className="platform-bottom"><span><i /> Not connected</span><div className="platform-actions"><button onClick={() => launchTestBubble(platform.id)}>Preview bubble</button><button onClick={() => { setSelectedPlatform(platform.id); setDialog(true); }}>Review <ArrowUpRight size={14} /></button></div></div></article>)}</div><div className="policy-note"><ShieldCheck size={16} /> A platform appearing here does not mean an integration is already available. RELAY will only enable account flows supported by each provider.</div></section>}
 
       {view === "accounts" && <section className="page standard-page"><div className="page-heading"><div><div className="eyebrow"><i /> SESSION MANAGEMENT</div><h1>Accounts<span>.</span></h1><p>Keep every account isolated, identifiable and under your control.</p></div><button className="primary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Connect account</button></div><div className="empty-state"><div className="orbit"><i /><i /><i /></div><div className="eyebrow">NO ACTIVE SESSIONS</div><h2>Your accounts will live here.</h2><p>Connect a supported platform to create its first isolated account profile. Credentials will be handled by the native layer, not stored in the web interface.</p><button className="secondary-btn" onClick={() => setDialog(true)}><Plus size={16} /> Explore platforms</button></div></section>}
 
