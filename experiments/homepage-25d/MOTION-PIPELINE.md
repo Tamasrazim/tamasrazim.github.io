@@ -43,7 +43,7 @@ Proposed first pass: 10 seconds at 30 fps (300 frames). Final duration may chang
 | 7–9 s | The camera eases back toward its opening position; the light recedes. |
 | 9–10 s | Composition and lighting settle exactly onto the first frame for a seamless loop. |
 
-The exact first/last frame must match in camera, object transforms, materials, and light state. Do not hide a loop mismatch with a hard cut.
+Sample the periodic motion at frameIndex / totalFrames. Do not duplicate the opening frame as the final frame: the transition from the last sample back to frame zero must be one ordinary frame-sized step. Camera, object transforms, materials, and light state must all be periodic over the same duration.
 
 ## Deterministic render contract
 
