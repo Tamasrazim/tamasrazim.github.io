@@ -9,13 +9,21 @@ use tauri::{
 const BUBBLE_VERTICAL_MARGIN_LOGICAL: f64 = 12.0;
 const PREFERENCES_SCHEMA_VERSION: u32 = 1;
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
+enum ScreenEdge {
+    Left,
+    Right,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
 struct BubblePreferences {
     bubble_size_logical_px: u16,
     tuck_ratio: f64,
     auto_tuck_enabled: bool,
     auto_tuck_delay_ms: u16,
+    preferred_edge: ScreenEdge,
 }
 
 impl Default for BubblePreferences {
@@ -25,6 +33,7 @@ impl Default for BubblePreferences {
             tuck_ratio: 0.75,
             auto_tuck_enabled: true,
             auto_tuck_delay_ms: 850,
+            preferred_edge: ScreenEdge::Right,
         }
     }
 }
@@ -41,6 +50,7 @@ impl BubblePreferences {
             },
             auto_tuck_enabled: self.auto_tuck_enabled,
             auto_tuck_delay_ms: self.auto_tuck_delay_ms.clamp(300, 3000),
+            preferred_edge: self.preferred_edge,
         }
     }
 }
@@ -159,12 +169,6 @@ fn runtime_info() -> RuntimeInfo {
     }
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-enum ScreenEdge {
-    Left,
-    Right,
-}
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -449,6 +453,7 @@ fn choose_bubble_spawn_position(
     screen_height: i32,
     bubble_size: i32,
     scale_factor: f64,
+    preferred_edge: ScreenEdge,
     occupied: &[BubbleOccupancy],
 ) -> Option<PhysicalPosition<i32>> {
     let scale = scale_factor.max(0.5);
@@ -473,7 +478,12 @@ fn choose_bubble_spawn_position(
         .saturating_sub(side_margin);
     let left_x = screen_x.saturating_add(side_margin);
 
-    for x in [right_x, left_x] {
+    let edge_order = match preferred_edge {
+        ScreenEdge::Right => [right_x, left_x],
+        ScreenEdge::Left => [left_x, right_x],
+    };
+
+    for x in edge_order {
         if let Some(y) = find_free_bubble_y(x, preferred_y, min_y, max_y, size, gap, occupied) {
             return Some(PhysicalPosition::new(x, y));
         }
@@ -523,6 +533,7 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
             work_area.size.height as i32,
             diameter,
             scale,
+            preferences.preferred_edge,
             &occupied,
         )
         .ok_or_else(|| "No free bubble slot is available on this monitor. Move or close an existing bubble, or use another display.".to_string())?;
@@ -866,7 +877,7 @@ mod tests {
             height: 84,
         }];
 
-        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied).unwrap();
+        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, ScreenEdge::Right, &occupied).unwrap();
 
         assert_eq!(spawn.x, 694);
         assert_eq!(spawn.y, 240);
@@ -885,10 +896,19 @@ mod tests {
             })
             .collect::<Vec<_>>();
 
-        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied).unwrap();
+        let spawn = choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, ScreenEdge::Right, &occupied).unwrap();
 
         assert_eq!(spawn.x, 22);
         assert!(!bubble_rectangles_overlap(spawn.x, spawn.y, 84, 12, &occupied));
+    }
+
+    #[test]
+    fn layout_honors_preferred_left_edge_when_both_sides_are_free() {
+        let spawn = choose_bubble_spawn_position(
+            0, 0, 800, 600, 84, 1.0, ScreenEdge::Left, &[]
+        ).unwrap();
+
+        assert_eq!(spawn.x, 22);
     }
 
     #[test]
@@ -905,7 +925,7 @@ mod tests {
             })
             .collect::<Vec<_>>();
 
-        assert!(choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, &occupied).is_none());
+        assert!(choose_bubble_spawn_position(0, 0, 800, 600, 84, 1.0, ScreenEdge::Right, &occupied).is_none());
     }
 
     #[test]
@@ -947,6 +967,7 @@ mod tests {
             tuck_ratio: 1.4,
             auto_tuck_enabled: false,
             auto_tuck_delay_ms: 9000,
+            preferred_edge: ScreenEdge::Left,
         }
         .normalized();
 
@@ -954,6 +975,7 @@ mod tests {
         assert_eq!(preferences.tuck_ratio, 0.9);
         assert!(!preferences.auto_tuck_enabled);
         assert_eq!(preferences.auto_tuck_delay_ms, 3000);
+        assert_eq!(preferences.preferred_edge, ScreenEdge::Left);
     }
 
     #[test]
