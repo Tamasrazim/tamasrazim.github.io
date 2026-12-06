@@ -75,7 +75,6 @@ button { font: inherit; }
 .hero-video.is-ready { opacity: 1; }
 .hero-shade {
   position: absolute; inset: 0; z-index: 1;
-  position: absolute; inset: 0;
   background:
     linear-gradient(90deg, #050505 0%, rgba(5,5,5,.97) 22%, rgba(5,5,5,.84) 39%, rgba(5,5,5,.32) 68%, rgba(5,5,5,.08) 100%),
     linear-gradient(0deg, #050505 0%, rgba(5,5,5,.5) 13%, transparent 42%),
