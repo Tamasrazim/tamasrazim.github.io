@@ -38,9 +38,16 @@ button { font: inherit; }
 }
 .page-shell, .section-shell { width: var(--shell); max-width: 1440px; margin-inline: auto; }
 .site-header {
-  position: absolute; z-index: 20; inset: 0 0 auto;
+  position: fixed; z-index: 20; inset: 0 0 auto;
   border-bottom: 1px solid rgba(255,255,255,.09);
-  background: linear-gradient(180deg, rgba(3,3,3,.72), rgba(3,3,3,0));
+  background: linear-gradient(180deg, rgba(3,3,3,.78), rgba(3,3,3,0));
+  transition: background .25s ease, border-color .25s ease, backdrop-filter .25s ease;
+}
+.site-header.is-scrolled {
+  border-color: rgba(255,255,255,.13);
+  background: rgba(5,5,5,.88);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .header-inner {
   display: grid; width: var(--shell); max-width: 1440px; min-height: 82px;
