@@ -42,13 +42,13 @@ Each layout produces a WebM/VP9 file, MP4/H.264 fallback, PNG poster, and JSON r
 - The scene is created once in `scene.js`.
 - `window.renderFrame(frameIndex, totalFrames)` computes every animated property from the frame index.
 - There is no wall-clock animation loop and no dependence on the previous frame.
-- The same frame index and render settings produce the same scene state.
+- The same frame index and render settings produce the same scene state. The frame sequence samples one full period without duplicating the first frame at the end.
 - Camera, object, and light animation use periodic functions for a continuous loop.
 - The public page receives only encoded media and its poster; it never loads Three.js.
 
 ## Notes
 
-The script streams PNG frames directly into FFmpeg instead of writing thousands of temporary images to disk. It also writes the opening frame as a poster. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
+The script streams each PNG frame directly to both WebM/VP9 and MP4/H.264 encoders, using the same captured frame sequence instead of transcoding one lossy output into the other or writing thousands of temporary images to disk. It also writes the opening frame as a poster for the matching desktop or mobile composition. Chromium uses its SwiftShader WebGL implementation so the render does not depend on an interactive desktop session.
 
 Before promoting the video, inspect the desktop and mobile posters, verify the loop in a player, and check the JSON manifests and encoded durations. Rendering performance depends on the local CPU, browser, and FFmpeg build.
 
