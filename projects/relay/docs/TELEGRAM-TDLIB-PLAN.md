@@ -1,6 +1,6 @@
 # Telegram Adapter Plan — TDLib
 
-Status: research and implementation plan, checked 2026-12-06. No TDLib library is bundled and no Telegram account is connected by this plan.
+Status: implementation foundation and packaging plan, checked 2026-12-06. No TDLib binary is bundled and no Telegram account is connected.
 
 ## Why TDLib
 
@@ -75,7 +75,7 @@ TDLib's documented build requirements include a C++17-compatible compiler, OpenS
 
 Proposed Windows build pipeline:
 
-1. Pin an exact upstream TDLib release or commit. Do not build from an unpinned moving branch.
+1. Use the initial source pin recorded in `../desktop/src-tauri/tdlib-source.lock`. It is an exact upstream commit, not a release tag; review and update it deliberately rather than building a moving branch.
 2. Verify the upstream source and its Boost Software License notice.
 3. Build the JSON target through TDLib's CMake project.
 4. Produce a controlled x64 build and record the source revision, compiler, CMake options, and artifact hashes.

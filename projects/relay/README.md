@@ -15,7 +15,8 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/ADAPTER-CONTRACT.md` — provider adapter and account contract.
 - `docs/PLATFORM-DATA-MODEL.md` — normalized account, conversation, and message contracts.
 - `docs/TELEGRAM-TDLIB-PLAN.md` — Telegram API policy, account isolation, and packaging plan.
-- `docs/TELEGRAM-TDLIB-IMPLEMENTATION.md` — Rust runtime loader and authorization-state foundation.
+- `docs/TELEGRAM-TDLIB-IMPLEMENTATION.md` — Rust runtime loader, actor, and authorization-state foundation.
+- `docs/TELEGRAM-TDLIB-ACTOR.md` — bounded process-wide TDLib actor, update ordering, routing, and shutdown.
 - `docs/PREFERENCES.md` — persisted bubble settings and ranges.
 - `docs/BUBBLE-LAYOUT.md` — multi-window spawn layout, monitor isolation, and overlap rules.
 - `docs/BUBBLE-MANAGER.md` — native window inventory, dock/close controls, and preview-account separation.

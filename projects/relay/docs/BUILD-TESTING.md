@@ -99,3 +99,18 @@ Record the Windows build, screen resolutions, scale factors, and observed result
 7. Click the minus control. Verify the panel collapses to the saved bubble diameter and returns to its docked edge.
 8. Reopen it and verify local preview messages remain for the lifetime of that bubble window.
 9. Close the bubble and reopen it. Verify it starts as a compact bubble again; persistence of preview history is not implemented.
+
+
+## Telegram TDLib foundation checks
+
+The Rust suite includes TDLib wrapper/actor tests that do not require a real TDLib binary or Telegram credentials:
+
+- JSON request encoding preserves the caller's `@extra` correlation value.
+- Runtime resource paths resolve to the platform-specific `telegram/tdjson` file.
+- Authorization updates map to the typed state enum.
+- Process-wide actor updates route by `@client_id`.
+- Payloads without a usable client ID are retained as unroutable events instead of silently discarded.
+- The actor recognizes `authorizationStateClosed` for its shutdown handshake.
+- The C ABI export symbol names are verified to be NUL-terminated.
+
+These tests validate the Rust boundary only. They do not exercise the actual TDLib binary, network access, Telegram login, or provider messaging. Those require the pinned Windows build and an explicitly configured test account.

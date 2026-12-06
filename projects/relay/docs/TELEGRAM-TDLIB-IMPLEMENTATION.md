@@ -1,6 +1,6 @@
 # Telegram TDLib Runtime Foundation
 
-Status: initial Rust loader and authorization mapper implemented. The TDLib binary is not bundled, no API credentials are configured, and no Telegram account can be connected yet.
+Status: Rust dynamic loader, authorization mapper, and bounded process-wide actor implemented and passing Windows CI. The TDLib binary is not bundled, no API credentials are configured, and no Telegram account can be connected yet.
 
 ## Chosen native interface
 
@@ -47,10 +47,16 @@ It does not search the process PATH, current working directory, or arbitrary use
 
 ## Current implementation
 
+- Process-wide bounded actor thread owns the TDLib library and all account client IDs.
+- Exactly one thread calls `td_receive`; every response/update is routed by `@client_id` and placed into a bounded event queue in receive order.
+- Actor shutdown sends `close` to each active client and waits for the corresponding `authorizationStateClosed` update before unloading the library.
+
 - Dynamic library loader using `libloading`.
 - Symbol checks for `td_create_client_id`, `td_send`, and `td_receive`.
 - Safe request encoding and owned response parsing.
 - Runtime resource path resolver.
+- Bounded actor command queue and event queue with backpressure.
+- Client-ID allocation, JSON request queueing, ordered event routing, and clean-close handshake.
 - Typed mapping for TDLib authorization states, including phone, email, code, registration, password, ready, closing, and closed.
 - Unit tests for request correlation data, runtime path construction, and authorization-state mapping.
 
@@ -58,11 +64,15 @@ It does not search the process PATH, current working directory, or arbitrary use
 
 - TDLib source pin and reproducible Windows x64 build.
 - Runtime DLL and OpenSSL/zlib dependency packaging.
-- Process-wide actor queue and receive thread.
+- Native Tauri command integration and account/session ownership.
 - App-owned `api_id` / `api_hash` build configuration.
 - Per-account database directories and OS-protected encryption keys.
 - Authorization UI and account persistence.
 - Chat/message synchronization, message sending, attachments, and read state.
+
+## Upstream source pin
+
+The initial reproducible source pin is recorded in `../desktop/src-tauri/tdlib-source.lock`. It points to the upstream `master` commit observed on 2026-12-06, not a release tag. The Windows packaging spike must build that exact commit, capture the compiler/CMake inputs and binary hashes, and retain the upstream Boost Software License notice.
 
 ## References
 

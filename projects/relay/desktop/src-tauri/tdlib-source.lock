@@ -1,0 +1,11 @@
+# RELAY TDLib source pin
+repository=https://github.com/tdlib/td.git
+revision=d18edaa2992e9caf2968d44b5fb8bec52ebd1e66
+branch_observed=master
+revision_date=2026-12-01
+observed_at=2026-12-06
+kind=source-commit-not-release-tag
+license=Boost-Software-License-1.0
+interface=td_create_client_id;td_send;td_receive
+
+Do not replace this with an unpinned branch head. Updating the pin requires a Windows x64 rebuild, API/ABI test, dependency/license review, runtime hash capture, and an explicit source-lock update.
