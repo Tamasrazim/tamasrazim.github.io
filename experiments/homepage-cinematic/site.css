@@ -265,6 +265,9 @@ button { font: inherit; }
 }
 .footer-brand { color: #deded8; font: 500 9px var(--mono); letter-spacing: .14em; }
 .footer-brand span { margin-left: 4px; color: var(--dim); font-size: 7px; vertical-align: top; }
+.footer-link { color: var(--muted); transition: color .2s ease; }
+.footer-link:hover { color: var(--ink); }
+.footer-link span { margin-left: 4px; color: var(--dim); }
 
 /* Motion is progressively enabled; content remains visible without JavaScript. */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .75s var(--ease), transform .75s var(--ease); }
