@@ -20,7 +20,8 @@ Read [the design direction](../homepage-25d/DESIGN-DIRECTION.md) and [the motion
 - `index.html` — semantic homepage prototype.
 - `site.css` — responsive monochrome layout and visual system.
 - `site.js` — navigation, reveal, video lifecycle, project tilt, and contact-copy behavior.
-- `assets/media/home-hero/hero-poster.svg` — first-paint fallback before video generation.
+- `assets/media/home-hero/hero-poster.svg` — desktop first-paint fallback before video generation.
+- `assets/media/home-hero/hero-poster-mobile.svg` — portrait fallback for narrow screens before video generation.
 - Generated desktop and mobile PNG posters — matching poster frames from the Three.js render.
 - `render/` — local Three.js scene and deterministic frame-to-video export tool.
 - `render/README.md` — render setup and commands.
