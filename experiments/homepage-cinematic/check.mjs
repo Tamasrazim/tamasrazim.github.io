@@ -32,7 +32,7 @@ const missingAnchors = [...html.matchAll(/href="#([^"]+)"/g)]
   .filter(id => !idSet.has(id));
 assert(missingAnchors.length === 0, "Missing in-page anchor target(s): " + [...new Set(missingAnchors)].join(", "));
 
-for (const required of ["heroTitle", "heroVideo", "menuToggle", "siteNav", "work", "about", "approach", "elsewhere", "contact", "copyEmail", "copyStatus"]) {
+for (const required of ["heroTitle", "heroVideo", "menuToggle", "siteNav", "work", "about", "approach", "elsewhere", "contact", "copyEmail", "copyStatus", "motionToggle", "motionToggleLabel"]) {
   assert(idSet.has(required), "Required DOM id is missing: " + required);
 }
 assert(/<video\b[^>]*id="heroVideo"/s.test(html), "Hero video element is missing.");
@@ -42,6 +42,7 @@ assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poste
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
+assert(js.includes("userPaused") && js.includes("syncMotionControl"), "The decorative hero animation must have a working pause/resume control.");
 assert(!/<source\b/.test(html), "Hero source choice should be controlled by the responsive media controller.");
 assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
