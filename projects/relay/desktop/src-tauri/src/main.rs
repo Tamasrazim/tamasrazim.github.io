@@ -509,6 +509,28 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
     let preferences = load_bubble_preferences(&app)?;
     let bubble_size = preferences.bubble_size_logical_px as f64;
 
+    // Resolve monitor placement before allocating a native window. If no slot is
+    // available, fail without leaving a hidden, registered WebView behind.
+    let spawn_position = if let Some(target_monitor) = monitor.as_ref() {
+        let work_area = target_monitor.work_area();
+        let scale = target_monitor.scale_factor().max(0.5);
+        let diameter = (bubble_size * scale).round() as i32;
+        let occupied = collect_occupied_bubbles(&app, target_monitor, &label);
+        let spawn = choose_bubble_spawn_position(
+            work_area.position.x,
+            work_area.position.y,
+            work_area.size.width as i32,
+            work_area.size.height as i32,
+            diameter,
+            scale,
+            &occupied,
+        )
+        .ok_or_else(|| "No free bubble slot is available on this monitor. Move or close an existing bubble, or use another display.".to_string())?;
+        Some(spawn)
+    } else {
+        None
+    };
+
     let builder = WebviewWindowBuilder::new(
         &app,
         &label,
@@ -536,30 +558,21 @@ async fn create_bubble(app: AppHandle, window: WebviewWindow, account_id: String
         .build()
         .map_err(|error| format!("Could not create bubble window: {error}"))?;
 
-    if let Some(monitor) = monitor {
-        let work_area = monitor.work_area();
-        let scale = monitor.scale_factor().max(0.5);
-        let diameter = (bubble_size * scale).round() as i32;
-        let occupied = collect_occupied_bubbles(&app, &monitor, &label);
-        let spawn = choose_bubble_spawn_position(
-            work_area.position.x,
-            work_area.position.y,
-            work_area.size.width as i32,
-            work_area.size.height as i32,
-            diameter,
-            scale,
-            &occupied,
-        )
-        .ok_or_else(|| "No free bubble slot is available on this monitor. Move or close an existing bubble, or use another display.".to_string())?;
-
-        bubble_window
-            .set_position(Position::Physical(spawn))
-            .map_err(|error| format!("Could not position bubble: {error}"))?;
+    let position_result = if let Some(position) = spawn_position {
+        bubble_window.set_position(Position::Physical(position))
     } else {
-        bubble_window.center().map_err(|error| format!("Could not center bubble: {error}"))?;
+        bubble_window.center()
+    };
+    if let Err(error) = position_result {
+        let _ = bubble_window.close();
+        return Err(format!("Could not position bubble: {error}"));
     }
 
-    bubble_window.show().map_err(|error| format!("Could not show bubble: {error}"))?;
+    if let Err(error) = bubble_window.show() {
+        let _ = bubble_window.close();
+        return Err(format!("Could not show bubble: {error}"));
+    }
+
     Ok(label)
 }
 

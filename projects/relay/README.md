@@ -18,6 +18,7 @@ RELAY is a native, local-first desktop messaging workspace. Conversations from d
 - `docs/PREFERENCES.md` — persisted bubble settings and ranges.
 - `docs/BUBBLE-LAYOUT.md` — multi-window spawn layout, monitor isolation, and overlap rules.
 - `docs/BUBBLE-MANAGER.md` — native window inventory, dock/close controls, and preview-account separation.
+- `docs/WINDOW-LIFECYCLE.md` — transactional bubble creation, reuse, failure cleanup, and capacity checks.
 - `docs/LOCAL-STORAGE.md` — account, cache, and credential storage boundaries.
 - `docs/SECURITY.md` — native IPC and credential security rules.
 
