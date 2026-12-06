@@ -1,0 +1,71 @@
+name: Render Cinematic Homepage Hero
+
+on:
+  push:
+    paths:
+      - "experiments/homepage-cinematic/render/**"
+      - ".github/workflows/homepage-cinematic-render.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: homepage-cinematic-render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out redesign branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install render dependencies
+        working-directory: experiments/homepage-cinematic/render
+        run: npm install --no-audit --no-fund
+
+      - name: Install headless Chromium
+        working-directory: experiments/homepage-cinematic/render
+        run: npx playwright install --with-deps chromium
+
+      - name: Render desktop and mobile hero videos
+        working-directory: experiments/homepage-cinematic/render
+        run: npm run render:all
+
+      - name: Upload render outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamasrazim-cinematic-hero-media
+          path: experiments/homepage-cinematic/assets/media/home-hero/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit generated video assets to the current branch
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/homepage-cinematic/assets/media/home-hero/hero-desktop.webm \
+                  experiments/homepage-cinematic/assets/media/home-hero/hero-desktop.mp4 \
+                  experiments/homepage-cinematic/assets/media/home-hero/hero-mobile.webm \
+                  experiments/homepage-cinematic/assets/media/home-hero/hero-mobile.mp4 \
+                  experiments/homepage-cinematic/assets/media/home-hero/hero-poster-desktop.png \
+                  experiments/homepage-cinematic/assets/media/home-hero/hero-poster-mobile.png \
+                  experiments/homepage-cinematic/assets/media/home-hero/render-desktop.json \
+                  experiments/homepage-cinematic/assets/media/home-hero/render-mobile.json
+          if git diff --cached --quiet; then
+            echo "No generated media changes to commit."
+            exit 0
+          fi
+          git commit -m "Add rendered cinematic homepage hero media"
+          git push origin "HEAD:${BRANCH_NAME}"
