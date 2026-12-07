@@ -141,7 +141,7 @@ try {
       const motionButton = page.locator("#motionToggle");
       await motionButton.click();
       assert(await motionButton.getAttribute("aria-pressed") === "true", "Desktop motion control did not pause.");
-      assert(await motionButton.innerText() === "Play motion", "Desktop motion control label did not update.");
+      assert((await page.locator("#motionToggleLabel").textContent()).trim() === "Play motion", "Desktop motion control label did not update.");
       await motionButton.click();
       assert(await motionButton.getAttribute("aria-pressed") === "false", "Desktop motion control did not resume.");
     } else {
