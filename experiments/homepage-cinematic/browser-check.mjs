@@ -206,6 +206,55 @@ async function inspectResponsiveMediaSwitch() {
   return { desktop, mobile };
 }
 
+async function inspectOffscreenLazyLoad() {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    colorScheme: "dark"
+  });
+  const videoRequests = [];
+  page.on("request", request => {
+    if (/hero-(desktop|mobile)\.(webm|mp4)(?:$|\?)/.test(request.url())) {
+      videoRequests.push(request.url());
+    }
+  });
+  page.on("pageerror", error => errors.push("lazy-video: " + error.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/#contact", {
+    waitUntil: "domcontentloaded"
+  });
+  await page.waitForFunction(() => {
+    const hero = document.getElementById("top");
+    const contact = document.getElementById("contact");
+    return hero && contact && hero.getBoundingClientRect().bottom <= 0 &&
+      contact.getBoundingClientRect().top < innerHeight;
+  }, null, { timeout: 10000 });
+  await page.waitForTimeout(700);
+
+  const offscreen = await page.evaluate(() => {
+    const video = document.getElementById("heroVideo");
+    return {
+      scrollY: window.scrollY,
+      source: video.getAttribute("src"),
+      paused: video.paused,
+      readyClass: video.classList.contains("is-ready"),
+      heroVisible: document.getElementById("top").getBoundingClientRect().bottom > 0
+    };
+  });
+  assert(offscreen.paused && !offscreen.readyClass && !offscreen.heroVisible,
+    "Offscreen hero video must stay paused and visually inactive: " + JSON.stringify(offscreen));
+  assert(videoRequests.length === 0,
+    "Offscreen hero video must not start downloading: " + videoRequests.join(", "));
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForFunction(() => {
+    const video = document.getElementById("heroVideo");
+    return video && !video.paused && video.classList.contains("is-ready");
+  }, null, { timeout: 15000 });
+  assert(videoRequests.length > 0, "Hero video did not start loading when it entered the viewport.");
+  await page.close();
+  return { offscreen, requestsBeforeEntry: 0, requestsAfterEntry: videoRequests.length };
+}
+
 async function inspectUnsupportedMedia() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
@@ -725,10 +774,11 @@ async function inspectResponsiveLayouts() {
   const reducedMotion = await inspectReducedMotion();
   const dataSaver = await inspectDataSaver();
   const unsupportedMedia = await inspectUnsupportedMedia();
+  const offscreenLazyLoad = await inspectOffscreenLazyLoad();
   const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsiveMediaSwitch, responsive, reducedMotion, dataSaver, unsupportedMedia, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsiveMediaSwitch, responsive, reducedMotion, dataSaver, unsupportedMedia, offscreenLazyLoad, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
