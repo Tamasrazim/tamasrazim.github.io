@@ -95,7 +95,7 @@ for (const route of projectRoutes) {
 const mediaDir = path.join(here, "assets", "media", "home-hero");
 const desktopManifest = JSON.parse(await readFile(path.join(mediaDir, "render-desktop.json"), "utf8"));
 const mobileManifest = JSON.parse(await readFile(path.join(mediaDir, "render-mobile.json"), "utf8"));
-assert(desktopManifest.width === 1920 && desktopManifest.height === 1080, "Desktop render dimensions are incorrect.");
+assert(desktopManifest.width === 3840 && desktopManifest.height === 2160, "Desktop render must be native 4K UHD (3840 × 2160).");
 assert(mobileManifest.width === 900 && mobileManifest.height === 1600, "Mobile render dimensions are incorrect.");
 assert(desktopManifest.fps === 60 && mobileManifest.fps === 60, "Render frame rate must be 60 fps.");
 assert(desktopManifest.frameCount === 600 && mobileManifest.frameCount === 600, "Both hero videos must contain 600 verified frames.");

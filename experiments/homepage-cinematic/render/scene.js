@@ -2,8 +2,8 @@ import * as THREE from "three";
 
 const canvas = document.getElementById("renderCanvas");
 const query = new URLSearchParams(window.location.search);
-const width = Number(query.get("width")) || 1920;
-const height = Number(query.get("height")) || 1080;
+const width = Number(query.get("width")) || 3840;
+const height = Number(query.get("height")) || 2160;
 const mobile = query.get("layout") === "mobile";
 
 const renderer = new THREE.WebGLRenderer({

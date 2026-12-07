@@ -29,8 +29,8 @@ if (requestedLayout !== "desktop") {
   throw new Error("Render the desktop master once; the mobile video is derived from the same frames.");
 }
 const layout = "desktop";
-const width = Number(argument("--width", "1920"));
-const height = Number(argument("--height", "1080"));
+const width = Number(argument("--width", "3840"));
+const height = Number(argument("--height", "2160"));
 const mobileWidth = Number(argument("--mobile-width", "900"));
 const mobileHeight = Number(argument("--mobile-height", "1600"));
 const mobileContentWidth = Number(argument("--mobile-content-width", "750"));

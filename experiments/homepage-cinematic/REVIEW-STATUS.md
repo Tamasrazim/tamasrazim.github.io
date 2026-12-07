@@ -1,6 +1,6 @@
 # Cinematic Homepage — Review Status
 
-**Status:** isolated prototype, ready for design review  
+**Status:** isolated prototype — native 4K / 60 FPS media regeneration  
 **Branch:** `design/tamasrazim-cinematic-homepage`  
 **Last verified:** 7 December 2026
 
@@ -27,15 +27,15 @@ The renderer builds one desktop master sequence and derives the mobile sequence 
 
 | Output | Desktop | Mobile |
 | --- | ---: | ---: |
-| Resolution | 1920 × 1080 | 900 × 1600 |
+| Resolution | 3840 × 2160 (4K UHD) | 900 × 1600 |
 | Frame rate | 60 fps | 60 fps |
 | Duration | 10 seconds | 10 seconds |
 | Decoded frames | 600 | 600 |
 | WebM | VP9 | VP9 |
 | MP4 fallback | H.264 | H.264 |
-| Poster | 1920 × 1080 PNG | 900 × 1600 PNG |
+| Poster | 3840 × 2160 PNG | 900 × 1600 PNG |
 
-The mobile variant uses a crop of the desktop master and a 750 × 1000 content area, padded to 900 × 1600 with the scene's near-black background colour (#050605). It does not run a second Three.js render.
+The mobile variant is derived from the 4K desktop master using a 1620 × 2160 source crop and a 750 × 1000 content area, padded to 900 × 1600 with the scene's near-black background colour (#050605). It does not run a second Three.js render.
 
 The JSON manifests in `assets/media/home-hero/` record the actual codec, dimensions, frame rate, decoded frame count, duration, crop, and output file sizes. The render job verifies these values with FFprobe before committing the generated assets.
 
@@ -53,11 +53,11 @@ The browser test uses headless Chromium with SwiftShader and checks:
 
 The final committed media was checked in Chromium by **browser run #107**, which passed. The successful browser run recorded zero console errors and uploaded the desktop/mobile section screenshots and smoke-test evidence as a [GitHub Actions artifact](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47744947759/artifacts/16027421843) (available until 14 December 2026).
 
-The final desktop/mobile media was generated and committed by **render run #20**, which passed all FFprobe codec, size, frame-count, and duration checks: [render workflow](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47743780512).
+The previous render was Full HD. A fresh 4K / 60 FPS render is now required; the media table above describes the new target, not a completed export.
 
 ## Human review still required
 
-Automated tests do not replace a visual review on real devices. Before considering a production merge, review:
+Automated tests do not replace a visual review on real devices. After the 4K render and browser checks pass, review:
 
 1. Desktop and phone appearance at normal browser zoom, including short and tall screens.
 2. The 10-second loop seam and perceived motion on real hardware.

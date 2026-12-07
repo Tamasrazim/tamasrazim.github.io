@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "render:all": "node render.mjs --layout desktop --fps 60 --seconds 10"
+    "render:all": "node render.mjs --layout desktop --width 3840 --height 2160 --fps 60 --seconds 10"
   },
   "dependencies": {
     "playwright": "1.65.2",
