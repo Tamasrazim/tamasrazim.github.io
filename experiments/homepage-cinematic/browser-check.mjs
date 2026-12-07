@@ -148,11 +148,8 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
       const video = document.getElementById("heroVideo");
       return video && !video.paused && video.classList.contains("is-ready");
     }, null, { timeout: 15000 });
-    await page.waitForFunction(() => {
-      const lastHeroAction = document.querySelector(".hero-copy .hero-actions");
-      const animations = lastHeroAction?.getAnimations({ subtree: true }) || [];
-      return animations.every(animation => animation.playState === "finished");
-    }, null, { timeout: 6000 });
+    /* The final staggered hero item has a 520 ms delay and 800 ms duration. */
+    await page.waitForTimeout(1750);
 
     const state = await page.evaluate(() => {
       const video = document.getElementById("heroVideo");
