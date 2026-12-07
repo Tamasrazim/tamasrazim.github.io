@@ -1,45 +1,45 @@
 {
   "layout": "desktop",
-  "width": 1920,
-  "height": 1080,
-  "fps": 30,
+  "width": 3840,
+  "height": 2160,
+  "fps": 60,
   "durationSeconds": 10,
-  "frameCount": 300,
+  "frameCount": 600,
   "loop": "Periodic camera, rig, and light motion; one full period sampled without a duplicated endpoint.",
   "verification": {
     "webm": {
       "codec": "vp9",
-      "width": 1920,
-      "height": 1080,
-      "fps": 30,
-      "frameCount": 300,
+      "width": 3840,
+      "height": 2160,
+      "fps": 60,
+      "frameCount": 600,
       "durationSeconds": 10
     },
     "mp4": {
       "codec": "h264",
-      "width": 1920,
-      "height": 1080,
-      "fps": 30,
-      "frameCount": 300,
+      "width": 3840,
+      "height": 2160,
+      "fps": 60,
+      "frameCount": 600,
       "durationSeconds": 10
     },
     "poster": {
-      "width": 1920,
-      "height": 1080
+      "width": 3840,
+      "height": 2160
     }
   },
   "files": {
     "webm": {
       "path": "hero-desktop.webm",
-      "bytes": 3452846
+      "bytes": 11272671
     },
     "mp4": {
       "path": "hero-desktop.mp4",
-      "bytes": 2443764
+      "bytes": 7826807
     },
     "poster": {
       "path": "hero-poster-desktop.png",
-      "bytes": 174933
+      "bytes": 421318
     }
   }
 }
