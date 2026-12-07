@@ -206,6 +206,49 @@ async function inspectResponsiveMediaSwitch() {
   return { desktop, mobile };
 }
 
+async function inspectUnsupportedMedia() {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    colorScheme: "dark"
+  });
+  const videoRequests = [];
+  page.on("request", request => {
+    if (/hero-(desktop|mobile)\.(webm|mp4)(?:$|\?)/.test(request.url())) {
+      videoRequests.push(request.url());
+    }
+  });
+  page.on("pageerror", error => errors.push("unsupported-media: " + error.message));
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.canPlayType = function () { return ""; };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(500);
+
+  const state = await page.evaluate(() => {
+    const video = document.getElementById("heroVideo");
+    const motion = document.getElementById("motionToggle");
+    return {
+      source: video.getAttribute("src"),
+      poster: video.poster,
+      unsupported: video.dataset.mediaUnsupported === "true",
+      paused: video.paused,
+      buttonDisabled: motion.disabled,
+      buttonLabel: document.getElementById("motionToggleLabel").textContent.trim()
+    };
+  });
+  assert(state.source === null && state.unsupported && state.paused,
+    "Unsupported video codecs must leave the image poster as the fallback: " + JSON.stringify(state));
+  assert(state.buttonDisabled && state.buttonLabel === "Video unavailable",
+    "The hero motion control must explain that no supported video codec is available.");
+  assert(state.poster.includes("hero-poster-desktop.png"),
+    "The desktop poster must remain selected when video playback is unsupported.");
+  assert(videoRequests.length === 0,
+    "Unsupported codecs must not trigger encoded video downloads: " + videoRequests.join(", "));
+  await page.close();
+  return { ...state, encodedVideoRequests: videoRequests.length };
+}
+
 async function inspectDataSaver() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
@@ -681,10 +724,11 @@ async function inspectResponsiveLayouts() {
   const responsive = await inspectResponsiveLayouts();
   const reducedMotion = await inspectReducedMotion();
   const dataSaver = await inspectDataSaver();
+  const unsupportedMedia = await inspectUnsupportedMedia();
   const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsiveMediaSwitch, responsive, reducedMotion, dataSaver, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsiveMediaSwitch, responsive, reducedMotion, dataSaver, unsupportedMedia, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
