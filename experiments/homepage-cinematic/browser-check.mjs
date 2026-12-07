@@ -301,12 +301,27 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     assert((await page.locator("#identityCardName").textContent()).trim() === "Robiul Rumman Razim", name + " identity-card name is missing.");
     await identityCard.screenshot({ path: path.join(output, name + "-identity-card.png") });
     if (name === "mobile") {
-      const touchState = await page.evaluate(() => ({
-        coarsePointer: matchMedia("(pointer: coarse)").matches,
-        transform: getComputedStyle(document.querySelector(".identity-card")).transform
-      }));
-      assert(touchState.coarsePointer && touchState.transform === "none",
-        "Touch identity cards should stay static without pointer tilt.");
+      const touchState = await identityCard.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        element.dispatchEvent(new PointerEvent("pointermove", {
+          bubbles: true,
+          clientX: rect.left + rect.width * 0.9,
+          clientY: rect.top + rect.height * 0.1,
+          pointerType: "touch",
+          isPrimary: true
+        }));
+        return {
+          maxTouchPoints: navigator.maxTouchPoints,
+          coarsePointer: matchMedia("(pointer: coarse)").matches,
+          noHover: matchMedia("(hover: none)").matches,
+          rx: element.style.getPropertyValue("--rx"),
+          ry: element.style.getPropertyValue("--ry")
+        };
+      });
+      assert(touchState.maxTouchPoints > 0,
+        "Mobile browser did not expose touch input: " + JSON.stringify(touchState));
+      assert(touchState.rx === "" && touchState.ry === "",
+        "Touch input must not tilt the identity card: " + JSON.stringify(touchState));
     }
     if (name === "desktop") {
       await identityCard.evaluate(element => {
