@@ -64,6 +64,7 @@ assert(!/<source\b/.test(html), "Hero source choice should be controlled by the 
 assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
 assert(css.includes("rgba(5,5,5,.985)") && css.includes(".scroll-cue { white-space: nowrap; }"), "Mobile hero copy and controls must remain legible over the portrait artwork.");
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
+assert(html.includes('class="skip-link" href="#main"') && css.includes(":focus-visible"), "Keyboard skip navigation and visible focus styling are required.");
 assert(html.includes('rel="icon"'), "The prototype favicon is missing.");
 assert(html.includes('property="og:title"') && html.includes('name="twitter:card"'), "Social preview metadata is missing.");
 assert(html.includes("linkedin.com/in/Tamasrazim"), "LinkedIn profile link is missing from Elsewhere.");

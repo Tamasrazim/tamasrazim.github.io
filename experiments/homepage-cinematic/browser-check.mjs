@@ -91,7 +91,31 @@ try {
     args: ["--enable-webgl", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--use-angle=swiftshader", "--disable-dev-shm-usage"]
   });
 
-  async function inspectReducedMotion() {
+  async function inspectKeyboardAccess() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+  await page.keyboard.press("Tab");
+
+  const state = await page.evaluate(() => {
+    const active = document.activeElement;
+    const rect = active?.getBoundingClientRect();
+    return {
+      isSkipLink: active?.classList.contains("skip-link") || false,
+      focusVisible: Boolean(rect && rect.width > 0 && rect.height > 0 && rect.top >= 0),
+      href: active?.getAttribute("href") || null,
+      outlineStyle: active ? getComputedStyle(active).outlineStyle : "none"
+    };
+  });
+  assert(state.isSkipLink && state.focusVisible, "The first keyboard stop must reveal the Skip to content link.");
+  assert(state.href === "#main" && state.outlineStyle !== "none", "Skip link target or keyboard focus styling is missing.");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => location.hash === "#main");
+  await page.close();
+  return state;
+}
+
+async function inspectReducedMotion() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
@@ -257,9 +281,10 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
   const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster-desktop.png");
   const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.png");
   const reducedMotion = await inspectReducedMotion();
+  const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, reducedMotion, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, reducedMotion, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
