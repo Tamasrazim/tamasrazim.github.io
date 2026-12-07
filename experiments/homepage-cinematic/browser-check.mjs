@@ -285,13 +285,113 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     return state;
   }
 
+
+async function inspectResponsiveLayouts() {
+  const matrix = [
+    { width: 320, height: 740 },
+    { width: 360, height: 780 },
+    { width: 375, height: 812 },
+    { width: 680, height: 900 },
+    { width: 681, height: 900 },
+    { width: 768, height: 900 },
+    { width: 820, height: 900 },
+    { width: 1024, height: 900 },
+    { width: 1040, height: 900 },
+    { width: 1041, height: 960 },
+    { width: 1280, height: 960 },
+    { width: 1920, height: 1080 }
+  ];
+  const screenshotWidths = new Set([320, 768, 1024, 1920]);
+  const results = [];
+
+  for (const viewport of matrix) {
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 1, colorScheme: "dark" });
+    page.on("pageerror", error => errors.push("responsive-" + viewport.width + ": " + error.message));
+    page.on("console", message => {
+      if (message.type() === "error" && message.location().url.startsWith("http://127.0.0.1:" + port + "/")) {
+        errors.push("responsive-" + viewport.width + ": " + message.text());
+      }
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts?.ready);
+    await page.waitForTimeout(100);
+
+    const state = await page.evaluate(() => {
+      const box = selector => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const visible = getComputedStyle(element).display !== "none" && rect.width > 0 && rect.height > 0;
+        return { visible, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+      };
+      const grid = document.querySelector(".project-grid");
+      return {
+        viewportWidth: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
+        mobileMenuExpected: innerWidth <= 680,
+        mobileMenuVisible: box("#menuToggle")?.visible || false,
+        navVisible: box("#siteNav")?.visible || false,
+        boxes: {
+          brand: box(".brand"),
+          nav: box("#siteNav"),
+          contact: box(".header-contact"),
+          menu: box("#menuToggle"),
+          heroTitle: box("#heroTitle")
+        },
+        projectGrid: grid ? { clientWidth: grid.clientWidth, scrollWidth: grid.scrollWidth } : null
+      };
+    });
+
+    assert(state.documentWidth <= viewport.width + 1, viewport.width + "px layout overflows document: " + state.documentWidth + "px.");
+    assert(state.bodyWidth <= viewport.width + 1, viewport.width + "px layout overflows body: " + state.bodyWidth + "px.");
+    assert(state.mobileMenuVisible === state.mobileMenuExpected, viewport.width + "px mobile-menu breakpoint is incorrect.");
+    assert(state.navVisible === !state.mobileMenuExpected, viewport.width + "px navigation visibility is incorrect.");
+    assert(state.boxes.brand?.visible && state.boxes.heroTitle?.visible, viewport.width + "px brand or hero title is missing.");
+    assert(state.boxes.heroTitle.right <= viewport.width + 1, viewport.width + "px hero title extends beyond the viewport.");
+    assert(state.projectGrid && state.projectGrid.scrollWidth <= state.projectGrid.clientWidth + 1, viewport.width + "px project grid has internal horizontal overflow.");
+
+    const visibleHeaderBoxes = Object.entries({
+      brand: state.boxes.brand,
+      nav: state.boxes.nav,
+      contact: state.boxes.contact,
+      menu: state.boxes.menu
+    }).filter(([, value]) => value?.visible);
+    for (let left = 0; left < visibleHeaderBoxes.length; left += 1) {
+      for (let right = left + 1; right < visibleHeaderBoxes.length; right += 1) {
+        const [leftName, leftBox] = visibleHeaderBoxes[left];
+        const [rightName, rightBox] = visibleHeaderBoxes[right];
+        const horizontalOverlap = Math.min(leftBox.right, rightBox.right) - Math.max(leftBox.left, rightBox.left);
+        const verticalOverlap = Math.min(leftBox.bottom, rightBox.bottom) - Math.max(leftBox.top, rightBox.top);
+        assert(horizontalOverlap <= 1 || verticalOverlap <= 1,
+          viewport.width + "px header elements overlap: " + leftName + " / " + rightName + ".");
+      }
+    }
+
+    if (screenshotWidths.has(viewport.width)) {
+      await page.screenshot({ path: path.join(output, "responsive-" + viewport.width + ".png"), fullPage: false });
+    }
+    results.push({
+      width: viewport.width,
+      height: viewport.height,
+      documentWidth: state.documentWidth,
+      mobileMenu: state.mobileMenuVisible,
+      navigation: state.navVisible
+    });
+    await page.close();
+  }
+  return results;
+}
+
   const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster-desktop.png");
   const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.png");
+  const responsive = await inspectResponsiveLayouts();
   const reducedMotion = await inspectReducedMotion();
   const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, reducedMotion, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, responsive, reducedMotion, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
