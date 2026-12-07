@@ -1,6 +1,6 @@
 # Cinematic Homepage — Review Status
 
-**Status:** isolated prototype — responsive and identity-card browser checks passed; native 4K / 60 FPS media regeneration in progress  
+**Status:** isolated prototype — native 4K / 60 FPS media committed; responsive, touch, identity-card, and reduced-motion browser checks passed  
 **Branch:** `design/tamasrazim-cinematic-homepage`  
 **Last verified:** 7 December 2026
 
@@ -58,11 +58,17 @@ The run uploaded the desktop/mobile section screenshots and responsive samples a
 
 The About identity card was then added as a separate local vector component and checked by **browser run #125**. Chromium loaded the SVG at its expected 1000 × 1000 intrinsic size on desktop and phone, verified the live name text, and captured both card views. The same run repeated all twelve responsive widths, reduced-motion checks, and keyboard skip navigation; it passed with zero browser console or local asset request errors. Its [desktop/mobile browser screenshots and identity-card captures](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47750810067/artifacts/16028789840) are available until 14 December 2026.
 
-The currently committed hero media is still the previous Full HD build. A fresh 4K / 60 FPS export is running as **render workflow #22**; the table above describes its verified target, not a completed export. The render job will use FFprobe to validate codecs, dimensions, frame rate, decoded frame count, and duration before committing new media.
+The 4K / 60 FPS export completed successfully in **render workflow #22** and committed the generated desktop and mobile media to this redesign branch. The job rendered 600 deterministic frames at 60 fps, encoded VP9 WebM and H.264 MP4 variants, derived the phone crop from the same desktop sequence, and validated the outputs with FFprobe before committing. I also decoded both WebM files locally with FFprobe: desktop and mobile each contain exactly 600 frames at 60 fps. The MP4 files independently report 10.000 seconds and 600 frames. The [render workflow and output artifact](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47745687095) are available for review.
+
+## Latest browser verification
+
+**Browser run #133** passed against the rendered 4K media. It verified desktop and mobile video selection/playback, all twelve responsive widths, the desktop mouse tilt and touch-input guard on the identity card, reduced-motion behavior, keyboard skip navigation, section tracking, mobile navigation, and zero browser-console or local-asset request errors. The [desktop/mobile and responsive screenshots](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47751874259/artifacts/16029873262) are available until 14 December 2026.
+
+The touch test now checks `navigator.maxTouchPoints` and dispatches a touch-typed pointer event rather than assuming every hybrid or emulated phone has a coarse primary pointer. The card tilt handler only accepts mouse pointer events.
 
 ## Human review still required
 
-Automated tests do not replace a visual review on real devices. After the 4K render finishes, review:
+Automated tests do not replace a visual review on real devices. Before merge or deployment, review:
 
 1. Desktop and phone appearance at normal browser zoom, including short and tall screens.
 2. The 10-second loop seam and perceived motion on real hardware.
