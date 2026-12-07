@@ -153,6 +153,59 @@ async function inspectReducedMotion() {
   return state;
 }
 
+async function inspectResponsiveMediaSwitch() {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    colorScheme: "dark"
+  });
+  page.on("pageerror", error => errors.push("media-switch: " + error.message));
+  page.on("console", message => {
+    if (message.type() === "error" && message.location().url.startsWith("http://127.0.0.1:" + port + "/")) {
+      errors.push("media-switch: " + message.text());
+    }
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+
+  async function waitForVariant(variant, poster) {
+    await page.waitForFunction(({ expectedSource, expectedPoster }) => {
+      const video = document.getElementById("heroVideo");
+      return video &&
+        (video.getAttribute("src") || "").includes(expectedSource) &&
+        video.poster.includes(expectedPoster) &&
+        video.readyState >= 1 &&
+        !video.paused &&
+        video.classList.contains("is-ready");
+    }, { expectedSource: variant, expectedPoster: poster }, { timeout: 15000 });
+  }
+
+  await waitForVariant("hero-desktop", "hero-poster-desktop.png");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitForVariant("hero-mobile", "hero-poster-mobile.png");
+  const mobile = await page.evaluate(() => ({
+    width: innerWidth,
+    source: document.getElementById("heroVideo").getAttribute("src"),
+    poster: document.getElementById("heroVideo").poster
+  }));
+
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await waitForVariant("hero-desktop", "hero-poster-desktop.png");
+  const desktop = await page.evaluate(() => ({
+    width: innerWidth,
+    source: document.getElementById("heroVideo").getAttribute("src"),
+    poster: document.getElementById("heroVideo").poster
+  }));
+
+  assert(mobile.width === 390 && mobile.source.includes("hero-mobile") &&
+    mobile.poster.includes("hero-poster-mobile.png"),
+    "Narrow viewport did not switch the hero to mobile media: " + JSON.stringify(mobile));
+  assert(desktop.width === 1440 && desktop.source.includes("hero-desktop") &&
+    desktop.poster.includes("hero-poster-desktop.png"),
+    "Wide viewport did not restore desktop media: " + JSON.stringify(desktop));
+  await page.close();
+  return { desktop, mobile };
+}
+
 async function inspectDataSaver() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
@@ -624,13 +677,14 @@ async function inspectResponsiveLayouts() {
   const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster-desktop.png");
   const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.png");
   const h264Fallback = await inspectH264Selection();
+  const responsiveMediaSwitch = await inspectResponsiveMediaSwitch();
   const responsive = await inspectResponsiveLayouts();
   const reducedMotion = await inspectReducedMotion();
   const dataSaver = await inspectDataSaver();
   const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsive, reducedMotion, dataSaver, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsiveMediaSwitch, responsive, reducedMotion, dataSaver, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
