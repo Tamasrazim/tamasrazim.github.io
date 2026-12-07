@@ -154,7 +154,13 @@ async function inspectReducedMotion() {
 }
 
 async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
-    const page = await browser.newPage({ viewport, deviceScaleFactor: 1, colorScheme: "dark" });
+    const page = await browser.newPage({
+      viewport,
+      deviceScaleFactor: 1,
+      colorScheme: "dark",
+      isMobile: name === "mobile",
+      hasTouch: name === "mobile"
+    });
     page.on("pageerror", error => errors.push(name + ": " + error.message));
     page.on("console", message => {
       if (message.type() === "error" && message.location().url.startsWith("http://127.0.0.1:" + port + "/")) {
@@ -294,6 +300,14 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     assert(identityBox && identityBox.width <= viewport.width + 1, name + " identity card exceeds the viewport.");
     assert((await page.locator("#identityCardName").textContent()).trim() === "Robiul Rumman Razim", name + " identity-card name is missing.");
     await identityCard.screenshot({ path: path.join(output, name + "-identity-card.png") });
+    if (name === "mobile") {
+      const touchState = await page.evaluate(() => ({
+        coarsePointer: matchMedia("(pointer: coarse)").matches,
+        transform: getComputedStyle(document.querySelector(".identity-card")).transform
+      }));
+      assert(touchState.coarsePointer && touchState.transform === "none",
+        "Touch identity cards should stay static without pointer tilt.");
+    }
     if (name === "desktop") {
       await identityCard.evaluate(element => {
         const rect = element.getBoundingClientRect();
