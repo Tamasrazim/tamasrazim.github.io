@@ -72,6 +72,7 @@ assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poste
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
+assert(js.includes('doc.readyState === "complete"') && js.includes('win.addEventListener("load"') && js.includes("intersectsViewport"), "Hero video must wait for final fragment navigation and a real viewport intersection before starting.");
 assert(js.includes('siteHeader.classList.toggle("is-scrolled"'), "The navigation should remain usable after the hero scrolls away.");
 assert(js.includes("--scroll-progress") && js.includes('setAttribute("aria-current", "location")'), "Scroll progress and active navigation state are missing.");
 assert(js.includes("atPageEnd") && js.includes("sectionLinks[sectionLinks.length - 1]"), "The final contact section must become active at the bottom of the page.");
