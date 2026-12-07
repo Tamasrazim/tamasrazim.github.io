@@ -153,6 +153,50 @@ async function inspectReducedMotion() {
   return state;
 }
 
+async function inspectDataSaver() {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    colorScheme: "dark"
+  });
+  const videoRequests = [];
+  page.on("request", request => {
+    if (/hero-(desktop|mobile)\\.(webm|mp4)(?:$|\\?)/.test(request.url())) {
+      videoRequests.push(request.url());
+    }
+  });
+  page.on("pageerror", error => errors.push("data-saver: " + error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: {
+        saveData: true,
+        addEventListener() {},
+        removeEventListener() {}
+      }
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(450);
+
+  const state = await page.evaluate(() => ({
+    saveData: navigator.connection?.saveData === true,
+    buttonDisabled: document.getElementById("motionToggle").disabled,
+    buttonLabel: document.getElementById("motionToggleLabel").textContent.trim(),
+    videoPaused: document.getElementById("heroVideo").paused,
+    readyClass: document.getElementById("heroVideo").classList.contains("is-ready"),
+    source: document.getElementById("heroVideo").getAttribute("src")
+  }));
+  assert(state.saveData && state.buttonDisabled && state.buttonLabel === "Data saver",
+    "Data Saver mode must disable the hero motion control.");
+  assert(state.videoPaused && !state.readyClass,
+    "Data Saver mode must keep the hero video stopped.");
+  assert(videoRequests.length === 0,
+    "Data Saver mode must not download an encoded hero video: " + videoRequests.join(", "));
+  await page.close();
+  return { ...state, encodedVideoRequests: videoRequests.length };
+}
+
 async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     const page = await browser.newPage({
       viewport,
@@ -296,6 +340,16 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
       const image = document.getElementById("identityConstellation");
       return image && image.complete && image.naturalWidth === 1000 && image.naturalHeight === 1000;
     }, null, { timeout: 10000 });
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      const hero = document.getElementById("top");
+      return video && video.paused && hero.getBoundingClientRect().bottom <= 0;
+    }, null, { timeout: 6000 });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      return video && !video.paused && video.classList.contains("is-ready");
+    }, null, { timeout: 15000 });
     const identityBox = await identityCard.boundingBox();
     assert(identityBox && identityBox.width <= viewport.width + 1, name + " identity card exceeds the viewport.");
     assert((await page.locator("#identityCardName").textContent()).trim() === "Robiul Rumman Razim", name + " identity-card name is missing.");
@@ -572,10 +626,11 @@ async function inspectResponsiveLayouts() {
   const h264Fallback = await inspectH264Selection();
   const responsive = await inspectResponsiveLayouts();
   const reducedMotion = await inspectReducedMotion();
+  const dataSaver = await inspectDataSaver();
   const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsive, reducedMotion, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsive, reducedMotion, dataSaver, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
