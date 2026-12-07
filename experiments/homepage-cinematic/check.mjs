@@ -54,7 +54,7 @@ assert(identityNodes === 425 && identityBrightNodes === 39 && identityLinks === 
 assert(html.includes('class="identity-card reveal"') && html.includes('src="./assets/media/identity-constellation.svg"'), "The local vector identity card is missing from About.");
 assert(!html.includes("d2ol7oe51mr4n9.cloudfront.net"), "The identity card must not depend on the remote production portrait.");
 assert(/<video\b[^>]*id="heroVideo"/s.test(html), "Hero video element is missing.");
-assert(html.includes('poster="./assets/media/home-hero/hero-poster.svg"') && js.includes('hero-poster-mobile.svg') && js.includes("hero-mobile"), "Hero must use the lightweight matching desktop/mobile SVG posters.");
+assert(html.includes('poster="./assets/media/home-hero/hero-poster.svg"') && js.includes('const poster = "./assets/media/home-hero/hero-poster"') && js.includes('? "-mobile" : ""') && js.includes('".svg"'), "Hero must use the lightweight matching desktop/mobile SVG posters.");
 assert(js.includes("canPlayType") && js.includes('source.replace(/\\.webm$/, ".mp4")'), "Hero playback must fall back from WebM to MP4 when needed.");
 assert(js.includes('video.dataset.mediaUnsupported === "true"') && js.includes('video.removeAttribute("src")') && js.includes('"Video unavailable"'), "Unsupported codecs must leave the poster visible without downloading an unusable video.");
 assert(js.includes("avc1.640034") && js.includes("avc1.64002A"), "H.264 capability checks must match the desktop and mobile encoded profile levels.");
