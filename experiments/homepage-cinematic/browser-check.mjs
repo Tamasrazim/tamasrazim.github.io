@@ -167,6 +167,18 @@ try {
       assert(await menuButton.getAttribute("aria-expanded") === "false", "Mobile menu did not close.");
     }
 
+    const pageMetrics = await page.evaluate(() => ({
+      height: document.documentElement.scrollHeight,
+      viewport: innerHeight
+    }));
+    for (let y = 0; y < pageMetrics.height; y += Math.max(1, Math.floor(pageMetrics.viewport * 0.8))) {
+      await page.evaluate(scrollY => window.scrollTo(0, scrollY), y);
+      await page.waitForTimeout(80);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(180);
+    await page.screenshot({ path: path.join(output, name + "-full.png"), fullPage: true });
+
     await page.close();
     return state;
   }
