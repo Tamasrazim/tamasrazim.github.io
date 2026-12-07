@@ -204,18 +204,35 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
       assert(await menuButton.getAttribute("aria-expanded") === "false", "Mobile menu did not close.");
     }
 
-    const pageMetrics = await page.evaluate(() => ({
-      height: document.documentElement.scrollHeight,
-      viewport: innerHeight
-    }));
-    for (let y = 0; y < pageMetrics.height; y += Math.max(1, Math.floor(pageMetrics.viewport * 0.8))) {
-      await page.evaluate(scrollY => window.scrollTo(0, scrollY), y);
-      await page.waitForTimeout(80);
+    const capturePoints = await page.evaluate(() => {
+      const viewport = innerHeight;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - viewport);
+      const point = (id, fraction = 0) => {
+        const element = document.getElementById(id);
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        const available = Math.max(0, element.scrollHeight - viewport);
+        return {
+          name: id + (fraction === 0 ? "" : "-" + Math.round(fraction * 100)),
+          top: Math.min(maxScroll, Math.max(0, Math.round(top + available * fraction)))
+        };
+      };
+      return [
+        point("work"),
+        point("work", 0.5),
+        point("work", 1),
+        point("about"),
+        point("approach"),
+        point("elsewhere"),
+        point("contact")
+      ];
+    });
+    for (const capture of capturePoints) {
+      await page.evaluate(top => window.scrollTo({ top, behavior: "instant" }), capture.top);
+      await page.waitForFunction(top => Math.abs(window.scrollY - top) <= 2, capture.top);
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(output, name + "-" + capture.name + ".png"), fullPage: false });
     }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(180);
-    await page.screenshot({ path: path.join(output, name + "-full.png"), fullPage: true });
-
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.close();
     return state;
   }
