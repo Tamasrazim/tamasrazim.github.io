@@ -38,7 +38,7 @@ const server = createServer(async (request, response) => {
     const body = await readFile(filePath);
     const contentType = mime.get(path.extname(filePath)) || "application/octet-stream";
     const range = request.headers.range;
-    if (range && /^bytes=\\d*-\\d*$/.test(range)) {
+    if (range && /^bytes=\d*-\d*$/.test(range)) {
       const [startText, endText] = range.slice(6).split("-");
       const start = startText ? Number(startText) : Math.max(0, body.length - Number(endText));
       const end = endText && startText ? Math.min(body.length - 1, Number(endText)) : body.length - 1;
@@ -78,6 +78,14 @@ try {
     server.once("error", reject);
     server.listen(port, "127.0.0.1", resolve);
   });
+
+  const rangeProbe = await fetch("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/assets/media/home-hero/hero-desktop.webm", {
+    headers: { Range: "bytes=0-15" }
+  });
+  assert(rangeProbe.status === 206, "The static test server must support HTTP byte-range responses.");
+  assert((rangeProbe.headers.get("content-range") || "").startsWith("bytes 0-15/"), "The video byte-range response header is invalid.");
+  await rangeProbe.arrayBuffer();
+
   browser = await chromium.launch({
     headless: true,
     args: ["--enable-webgl", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--use-angle=swiftshader", "--disable-dev-shm-usage"]
