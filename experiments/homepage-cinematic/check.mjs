@@ -72,7 +72,7 @@ assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poste
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
-assert(js.includes('doc.readyState === "complete"') && js.includes('win.addEventListener("load"') && js.includes("intersectsViewport"), "Hero video must wait for final fragment navigation and a real viewport intersection before starting.");
+assert(js.includes("initialHashTarget") && js.includes('doc.addEventListener("DOMContentLoaded", finalizeInitialLayout') && js.includes("win.setTimeout(finalizeInitialLayout, 50)") && js.includes("intersectsViewport"), "Hero video must wait for initial fragment navigation and a real viewport intersection before starting.");
 const syncLayoutSource = js.slice(js.indexOf("function syncLayout()"), js.indexOf("function syncMotionControl()"));
 assert(syncLayoutSource.includes("pendingSource =") && !syncLayoutSource.includes('setAttribute("src"'),
   "Responsive layout selection must not assign or fetch the encoded video until playback is allowed.");
