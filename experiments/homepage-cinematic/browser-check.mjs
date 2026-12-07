@@ -87,9 +87,17 @@ try {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1, colorScheme: "dark" });
     page.on("pageerror", error => errors.push(name + ": " + error.message));
     page.on("console", message => {
-      if (message.type() === "error") errors.push(name + ": " + message.text());
+      if (message.type() === "error" && message.location().url.startsWith("http://127.0.0.1:" + port + "/")) {
+        errors.push(name + ": " + message.text());
+      }
+    });
+    page.on("requestfailed", request => {
+      if (request.url().startsWith("http://127.0.0.1:" + port + "/")) {
+        errors.push(name + " request failed: " + request.url() + " — " + request.failure()?.errorText);
+      }
     });
 
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(source => {
       const video = document.getElementById("heroVideo");
@@ -127,6 +135,8 @@ try {
     assert(state.poster.includes(expectedPoster), name + " chose the wrong hero poster.");
     assert(state.navigationLinks >= 4, name + " navigation links are missing.");
 
+    await page.screenshot({ path: path.join(output, name + ".png"), fullPage: false });
+
     if (name === "desktop") {
       const motionButton = page.locator("#motionToggle");
       await motionButton.click();
@@ -143,7 +153,6 @@ try {
       assert(await menuButton.getAttribute("aria-expanded") === "false", "Mobile menu did not close.");
     }
 
-    await page.screenshot({ path: path.join(output, name + ".png"), fullPage: false });
     await page.close();
     return state;
   }
