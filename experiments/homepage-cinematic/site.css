@@ -316,6 +316,10 @@ button { font: inherit; }
 .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
 :focus-visible { outline: 2px solid #f3f3ed; outline-offset: 4px; }
 
+@media (max-width: 1050px) {
+  .project-card .project-art { min-height: 290px; }
+}
+
 @media (max-width: 1040px) {
   :root { --shell: calc(100% - 72px); }
   .hero-copy { width: min(680px,68%); }
