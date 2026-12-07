@@ -321,6 +321,7 @@ button { font: inherit; }
   .hero-copy { width: min(680px,68%); }
   .hero-shade { background: linear-gradient(90deg,#050505 0%,rgba(5,5,5,.96) 30%,rgba(5,5,5,.72) 58%,rgba(5,5,5,.15) 100%), linear-gradient(0deg,#050505 0%,transparent 45%); }
   .feature-project { grid-template-columns: minmax(0,1.1fr) minmax(250px,.9fr); }
+  .project-card .project-art { min-height: 230px; }
 }
 @media (max-width: 820px) {
   :root { --shell: calc(100% - 48px); }
@@ -338,7 +339,7 @@ button { font: inherit; }
   .feature-copy h3 { margin-top: 18px; }
   .feature-copy .project-bottom { margin-top: 25px; }
   .project-grid { gap: 34px 22px; }
-  .project-card .project-art { min-height: 250px; }
+  .project-card .project-art { min-height: 250px; aspect-ratio: auto; }
   .about-layout, .contact-layout { grid-template-columns: 1fr; gap: 30px; }
   .about-copy { max-width: 650px; }
 }
