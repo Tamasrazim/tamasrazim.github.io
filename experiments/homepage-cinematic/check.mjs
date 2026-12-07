@@ -56,6 +56,7 @@ assert(!html.includes("d2ol7oe51mr4n9.cloudfront.net"), "The identity card must 
 assert(/<video\b[^>]*id="heroVideo"/s.test(html), "Hero video element is missing.");
 assert(html.includes("hero-poster-desktop.png") && js.includes("hero-poster-") && js.includes("hero-mobile"), "Hero must select the matching rendered poster.");
 assert(js.includes("canPlayType") && js.includes('source.replace(/\\.webm$/, ".mp4")'), "Hero playback must fall back from WebM to MP4 when needed.");
+assert(js.includes("avc1.640034") && js.includes("avc1.64002A"), "H.264 capability checks must match the desktop and mobile encoded profile levels.");
 assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poster.svg"))), "Desktop vector poster fallback is missing.");
 assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poster-mobile.svg"))), "Mobile vector poster fallback is missing.");
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
