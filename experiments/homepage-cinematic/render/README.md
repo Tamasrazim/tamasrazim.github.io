@@ -26,19 +26,19 @@ npx playwright install chromium
 npm run render:all
 ```
 
-The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 750×1000 image centered inside a black portrait canvas. This leaves enough side margin for tall phone viewports, which crop slightly when using CSS cover. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
+The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 750×1000 crop centered inside a near-black portrait canvas. The pad colour matches the Three.js scene background (#050605), so the letterbox area blends into the composition. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
 
 You can override the master size and timing:
 
 ```sh
-node render.mjs --layout desktop --width 1920 --height 1080 --mobile-width 900 --mobile-height 1200 --fps 30 --seconds 10
+node render.mjs --layout desktop --width 1920 --height 1080 --mobile-width 900 --mobile-height 1600 --fps 30 --seconds 10
 ```
 
 Outputs are written to:
 
 `../assets/media/home-hero/`
 
-The pipeline produces desktop and mobile WebM/VP9 files, MP4/H.264 fallbacks, matching PNG posters, and one JSON verification manifest per layout.
+The pipeline produces desktop and mobile WebM/VP9 files, MP4/H.264 fallbacks, matching PNG posters, and one JSON verification manifest per layout. The final WebM/MP4 files and PNG posters are committed alongside the prototype.
 
 ## Scene contract
 
@@ -57,4 +57,4 @@ Before promoting the video, inspect the desktop and mobile posters, verify the l
 
 ## Current scene
 
-The first hero pass is an architectural T monolith: twenty-three thin, visibly separated extruded plates, graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark sits slightly right of center in the master; the mobile variant uses a vertical crop centered around the mark. The animation is deliberately slow so the HTML text remains the primary message.
+The hero is an architectural T monolith: twenty-three animated extruded plates with graphite-to-silver material variation, measured frame rails, low-contrast floor geometry, and a controlled moving light pass. The mark sits slightly right of center in the master; the mobile variant uses a vertical crop centered around the mark. The animation is deliberately slow so the HTML text remains the primary message.

@@ -57,6 +57,6 @@ The existing production identity card and hidden-origin experience are left unto
 
 All project cards point to existing project pages. Work states are stated conservatively. The page uses the established Unbounded and JetBrains Mono typography direction, preserves the monochrome identity, and keeps navigation, reduced motion, and mobile layouts functional. Video source selection is performed by a small script so desktop/mobile crops and WebM/MP4 codec fallbacks remain reliable.
 
-## Current limitation
+## Current media
 
-The repository includes the scene source, renderer, poster artwork, and export pipeline. The binary WebM/MP4 outputs are created by running the local render command; they are not committed as empty or placeholder video files.
+The desktop and mobile WebM/MP4 files and their PNG posters are rendered outputs committed to this branch. Both manifests record 300 decoded frames at 30 fps over 10 seconds, and the CI render verifies their codecs and dimensions. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.

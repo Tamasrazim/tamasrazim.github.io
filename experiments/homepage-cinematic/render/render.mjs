@@ -234,7 +234,7 @@ try {
   const mobileManifestPath = path.join(OUTPUT_DIR, "render-mobile.json");
   const mobileFilter = "crop=" + mobileCropWidth + ":" + height + ":" + mobileCropX + ":0" +
     ",scale=" + mobileContentWidth + ":" + mobileContentHeight + ":flags=lanczos" +
-    ",pad=" + mobileWidth + ":" + mobileHeight + ":(ow-iw)/2:(oh-ih)/2:black,setsar=1";
+    ",pad=" + mobileWidth + ":" + mobileHeight + ":(ow-iw)/2:(oh-ih)/2:0x050605,setsar=1";
 
   function runFfmpeg(args, label) {
     const result = spawnSync("ffmpeg", args, { stdio: "inherit" });

@@ -87,6 +87,24 @@ for (const route of projectRoutes) {
   assert(file && (!directory || index), "Local route is not present in the repository: " + route);
 }
 
+const mediaDir = path.join(here, "assets", "media", "home-hero");
+const desktopManifest = JSON.parse(await readFile(path.join(mediaDir, "render-desktop.json"), "utf8"));
+const mobileManifest = JSON.parse(await readFile(path.join(mediaDir, "render-mobile.json"), "utf8"));
+assert(desktopManifest.width === 1920 && desktopManifest.height === 1080, "Desktop render dimensions are incorrect.");
+assert(mobileManifest.width === 900 && mobileManifest.height === 1600, "Mobile render dimensions are incorrect.");
+assert(desktopManifest.fps === 30 && mobileManifest.fps === 30, "Render frame rate must be 30 fps.");
+assert(desktopManifest.frameCount === 300 && mobileManifest.frameCount === 300, "Both hero videos must contain 300 verified frames.");
+assert(mobileManifest.content?.padColor === "black" || mobileManifest.content?.padColor === "0x050605", "Mobile render manifest is missing its pad colour.");
+for (const file of [
+  "hero-desktop.webm", "hero-desktop.mp4", "hero-mobile.webm", "hero-mobile.mp4",
+  "hero-poster-desktop.png", "hero-poster-mobile.png"
+]) {
+  const assetPath = path.join(mediaDir, file);
+  assert(await exists(assetPath), "Generated hero media is missing: " + file);
+  const assetInfo = await stat(assetPath);
+  assert(assetInfo.size > 100000, "Generated hero media is unexpectedly small: " + file);
+}
+
 const posterPath = path.join(here, "assets", "media", "home-hero", "hero-poster.svg");
 assert(await exists(posterPath), "Static hero poster is missing.");
 assert(scene.includes("window.renderFrame") && scene.includes("new THREE.WebGLRenderer"), "Three.js frame renderer contract is missing.");

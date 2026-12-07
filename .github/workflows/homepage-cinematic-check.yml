@@ -21,5 +21,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check HTML references, accessibility hooks, and JavaScript syntax
+      - name: Install browser-test dependencies
+        working-directory: experiments/homepage-cinematic/render
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx --prefix experiments/homepage-cinematic/render playwright install chromium
+      - name: Check HTML references, media manifests, and JavaScript syntax
         run: node experiments/homepage-cinematic/check.mjs
+      - name: Test real desktop and mobile browser behavior
+        run: node experiments/homepage-cinematic/browser-check.mjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-homepage-browser-check
+          path: /tmp/homepage-cinematic-qa/
+          if-no-files-found: ignore
+          retention-days: 7
