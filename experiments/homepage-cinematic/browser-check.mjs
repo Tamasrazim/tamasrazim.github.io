@@ -333,6 +333,22 @@ async function inspectResponsiveLayouts() {
         mobileMenuExpected: innerWidth <= 680,
         mobileMenuVisible: box("#menuToggle")?.visible || false,
         navVisible: box("#siteNav")?.visible || false,
+        overflowingElements: [...document.querySelectorAll("body *")].map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || null,
+            className: typeof element.className === "string" ? element.className : null,
+            text: (element.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 55),
+            left: Math.round(rect.left * 10) / 10,
+            right: Math.round(rect.right * 10) / 10,
+            width: Math.round(rect.width * 10) / 10,
+            display: style.display,
+            position: style.position
+          };
+        }).filter(item => item.display !== "none" && (item.left < -1 || item.right > innerWidth + 1))
+          .sort((a, b) => b.right - a.right).slice(0, 12),
         boxes: {
           brand: box(".brand"),
           nav: box("#siteNav"),
@@ -344,7 +360,8 @@ async function inspectResponsiveLayouts() {
       };
     });
 
-    assert(state.documentWidth <= viewport.width + 1, viewport.width + "px layout overflows document: " + state.documentWidth + "px.");
+    assert(state.documentWidth <= viewport.width + 1,
+      viewport.width + "px layout overflows document: " + state.documentWidth + "px. Offenders: " + JSON.stringify(state.overflowingElements));
     assert(state.bodyWidth <= viewport.width + 1, viewport.width + "px layout overflows body: " + state.bodyWidth + "px.");
     assert(state.mobileMenuVisible === state.mobileMenuExpected, viewport.width + "px mobile-menu breakpoint is incorrect.");
     assert(state.navVisible === !state.mobileMenuExpected, viewport.width + "px navigation visibility is incorrect.");
