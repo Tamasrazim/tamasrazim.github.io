@@ -59,10 +59,10 @@ All project cards point to existing project pages. Work states are stated conser
 
 ## Hero render target
 
-The next export targets a native 4K UHD desktop master (3840 × 2160) with 600 decoded frames at 60 fps over 10 seconds. Until that render commits, the previously generated Full HD media remains in place. The CI render verifies codecs, dimensions, frame rate and decoded frame count before replacing those assets. The mobile video is derived from the 4K master.
+The current CI export is targeting a native 4K UHD desktop master (3840 × 2160) with 600 decoded frames at 60 fps over 10 seconds. Until render workflow #22 completes its FFprobe checks and commits the outputs, the previously generated Full HD media remains in place. The mobile video is derived from the same 4K master, not rendered as a second scene.
 
 ## Review and validation
 
 See [REVIEW-STATUS.md](./REVIEW-STATUS.md) for the verified render formats, browser coverage, remaining review items, and production-isolation status.
 
-The browser check opens the page in Chromium at desktop and phone dimensions, verifies the actual media source and metadata, checks horizontal overflow, and exercises the motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. It also uploads viewport screenshots as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
+The browser check opens the page in Chromium at desktop and phone dimensions, then exercises twelve responsive widths from 320 px to 1920 px. It verifies the actual media source and metadata, horizontal overflow, project-grid sizing, header collisions, motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. The latest expanded check is browser run #120; it passed with zero console or local-asset request errors. Viewport screenshots are uploaded as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
