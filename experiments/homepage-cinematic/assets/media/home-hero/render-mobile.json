@@ -15,7 +15,7 @@
   "content": {
     "width": 750,
     "height": 1000,
-    "padColor": "black"
+    "padColor": "0x050605"
   },
   "verification": {
     "webm": {
@@ -42,15 +42,15 @@
   "files": {
     "webm": {
       "path": "hero-mobile.webm",
-      "bytes": 2619075
+      "bytes": 2628083
     },
     "mp4": {
       "path": "hero-mobile.mp4",
-      "bytes": 1540489
+      "bytes": 1541980
     },
     "poster": {
       "path": "hero-poster-mobile.png",
-      "bytes": 196311
+      "bytes": 196324
     }
   }
 }
