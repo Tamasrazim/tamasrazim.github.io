@@ -16,7 +16,7 @@ The existing constellation markup contains **425 positioned star nodes**: **39 b
 
 The card itself is HTML and CSS, not a flattened image. Its title and handle remain selectable and available to assistive technology. All artwork is served locally from the repository; no third-party image host is requested.
 
-Reduced-motion visitors receive a static constellation and card treatment. The vector asset contains its own reduced-motion rule as well as its normal star-pulse animation.
+On fine-pointer desktop devices, the card receives a restrained pointer tilt through the shared card interaction. Touch and coarse-pointer devices stay still. Reduced-motion visitors receive a static constellation and card treatment. The vector asset contains its own reduced-motion rule as well as its normal star-pulse animation.
 
 ## Review checklist
 
