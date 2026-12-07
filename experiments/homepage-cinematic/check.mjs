@@ -68,6 +68,9 @@ assert(css.includes(".site-header::after") && css.includes('.site-nav a[aria-cur
 assert(js.includes("userPaused") && js.includes("syncMotionControl"), "The decorative hero animation must have a working pause/resume control.");
 assert(js.includes("if (userPaused) {") && js.includes("video.pause();\n        return;"), "Pause must preserve the current video frame.");
 assert(!/<source\b/.test(html), "Hero source choice should be controlled by the responsive media controller.");
+assert(/<video\b[^>]*preload="none"/s.test(html), "Hero video must not preload before the viewport-aware media controller requests it.");
+assert(js.includes('if (event.pointerType !== "mouse") return;'),
+  "Identity-card tilt must ignore touch and pen pointer input.");
 assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
 assert(css.includes("rgba(5,5,5,.985)") && css.includes(".scroll-cue { white-space: nowrap; }"), "Mobile hero copy and controls must remain legible over the portrait artwork.");
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
@@ -120,18 +123,53 @@ assert(renderScript.includes('argument("--fps", "60")'), "Render defaults must t
 if (mediaIs4k60) {
   process.stdout.write("Verified generated 4K UHD 60 fps hero media.\\n");
 } else {
-  process.stdout.write("4K60 render is pending; current committed media is the prior Full HD build.\\n");
+  process.stdout.write("Verified the prior Full HD hero media build.\\n");
 }
 assert(renderScript.includes("0x050605,setsar=1"), "Mobile background padding must match the near-black scene background.");
 assert(mobileManifest.content?.padColor === "black" || mobileManifest.content?.padColor === "0x050605", "Mobile render manifest is missing its pad colour.");
-for (const file of [
-  "hero-desktop.webm", "hero-desktop.mp4", "hero-mobile.webm", "hero-mobile.mp4",
-  "hero-poster-desktop.png", "hero-poster-mobile.png"
-]) {
+const mediaAssets = [
+  ["hero-desktop.webm", desktopManifest.files.webm, "desktop"],
+  ["hero-desktop.mp4", desktopManifest.files.mp4, "desktop"],
+  ["hero-poster-desktop.png", desktopManifest.files.poster, "desktop"],
+  ["hero-mobile.webm", mobileManifest.files.webm, "mobile"],
+  ["hero-mobile.mp4", mobileManifest.files.mp4, "mobile"],
+  ["hero-poster-mobile.png", mobileManifest.files.poster, "mobile"]
+];
+for (const [file, manifestEntry, layout] of mediaAssets) {
   const assetPath = path.join(mediaDir, file);
   assert(await exists(assetPath), "Generated hero media is missing: " + file);
   const assetInfo = await stat(assetPath);
   assert(assetInfo.size > 100000, "Generated hero media is unexpectedly small: " + file);
+  assert(manifestEntry?.path === file, layout + " manifest path does not match " + file + ".");
+  assert(manifestEntry.bytes === assetInfo.size,
+    layout + " manifest byte count does not match the committed asset: " + file + ".");
+}
+
+if (mediaIs4k60) {
+  const expectedStreams = [
+    [desktopManifest.verification?.webm, "vp9", 3840, 2160, "desktop WebM"],
+    [desktopManifest.verification?.mp4, "h264", 3840, 2160, "desktop MP4"],
+    [mobileManifest.verification?.webm, "vp9", 900, 1600, "mobile WebM"],
+    [mobileManifest.verification?.mp4, "h264", 900, 1600, "mobile MP4"]
+  ];
+  for (const [stream, codec, width, height, label] of expectedStreams) {
+    assert(stream?.codec === codec, label + " codec is not " + codec + ".");
+    assert(stream.width === width && stream.height === height, label + " dimensions are incorrect.");
+    assert(stream.fps === 60 && stream.frameCount === 600,
+      label + " must contain 600 frames at 60 fps.");
+    assert(Math.abs(stream.durationSeconds - 10) < 1 / 60,
+      label + " duration must be ten seconds.");
+  }
+  assert(desktopManifest.verification?.poster?.width === 3840 &&
+    desktopManifest.verification?.poster?.height === 2160,
+    "Desktop poster verification dimensions are incorrect.");
+  assert(mobileManifest.verification?.poster?.width === 900 &&
+    mobileManifest.verification?.poster?.height === 1600,
+    "Mobile poster verification dimensions are incorrect.");
+  assert(mobileManifest.source?.includes("desktop master"),
+    "Mobile video must be derived from the desktop master.");
+  assert(mobileManifest.crop?.width === 1620 && mobileManifest.crop?.height === 2160,
+    "Mobile crop dimensions do not match the 4K master.");
 }
 
 const posterPath = path.join(here, "assets", "media", "home-hero", "hero-poster.svg");
