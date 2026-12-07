@@ -127,11 +127,17 @@ try {
 
 async function inspectReducedMotion() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  const videoRequests = [];
+  page.on("request", request => {
+    if (/hero-(desktop|mobile)\.(webm|mp4)(?:$|\?)/.test(request.url())) {
+      videoRequests.push(request.url());
+    }
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => {
     const video = document.getElementById("heroVideo");
-    return video && (video.getAttribute("src") || "").includes("hero-desktop");
+    return video && !video.getAttribute("src") && video.poster.includes("hero-poster.svg");
   }, null, { timeout: 12000 });
 
   const state = await page.evaluate(() => {
@@ -149,8 +155,9 @@ async function inspectReducedMotion() {
   assert(state.preference, "Reduced-motion emulation was not applied.");
   assert(state.motionControlDisabled && state.motionLabel === "Reduced motion", "Reduced-motion control state is incorrect.");
   assert(state.videoPaused && state.videoHidden && !state.readyClass, "Hero video must remain paused and hidden for reduced-motion visitors.");
+  assert(videoRequests.length === 0, "Reduced-motion visitors must not download encoded hero video: " + videoRequests.join(", "));
   await page.close();
-  return state;
+  return { ...state, encodedVideoRequests: videoRequests.length };
 }
 
 async function inspectResponsiveMediaSwitch() {
