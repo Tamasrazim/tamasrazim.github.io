@@ -43,7 +43,8 @@ The JSON manifests in `assets/media/home-hero/` record the actual codec, dimensi
 
 The browser test uses headless Chromium with SwiftShader and checks:
 
-- Desktop at 1440 × 960 and mobile at 390 × 844.
+- Desktop at 1440 × 960 and mobile at 390 × 844, plus a responsive layout matrix at 320, 360, 375, 680, 681, 768, 820, 1024, 1040, 1041, 1280, and 1920 CSS pixels wide.
+- Responsive checks verify document/body overflow, mobile-menu breakpoint behavior, visible hero content, project-grid sizing, and header element collisions. Additional screenshots are captured at 320, 768, 1024, and 1920 pixels.
 - Correct media source/poster selection, video metadata and playback, codec support, and no horizontal overflow.
 - Hero pause/resume and mobile menu open/close behavior.
 - Reduced-motion behavior: the decorative video remains paused and hidden.
