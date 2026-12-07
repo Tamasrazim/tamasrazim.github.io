@@ -401,7 +401,7 @@ button { font: inherit; }
   .feature-copy p, .project-card-copy p { font-size: 11px; }
   .project-grid { grid-template-columns: minmax(0, 1fr); gap: 38px; }
   .project-card { width: 100%; max-width: 100%; }
-  .project-card .project-art { min-height: 230px; }
+  .project-card .project-art { min-height: 230px; aspect-ratio: auto; }
   .project-card-copy p { min-height: 0; }
   .project-card-copy h3 { font-size: 21px; }
   .work-note { align-items: flex-start; flex-direction: column; gap: 14px; margin-top: 42px; }
