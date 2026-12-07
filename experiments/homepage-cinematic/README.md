@@ -22,7 +22,7 @@ Read [the design direction](../homepage-25d/DESIGN-DIRECTION.md) and [the motion
 - `site.js` — navigation, reveal, video lifecycle, project tilt, and contact-copy behavior.
 - `assets/media/home-hero/hero-poster.svg` — desktop first-paint fallback before video generation.
 - `assets/media/home-hero/hero-poster-mobile.svg` — portrait fallback for narrow screens before video generation.
-- Generated desktop and mobile PNG posters — matching poster frames from the Three.js render.
+- Generated desktop and mobile PNG posters — full-resolution render references, not live-page downloads.
 - `render/` — local Three.js scene and deterministic frame-to-video export tool.
 - `render/README.md` — render setup and commands.
 
@@ -65,6 +65,6 @@ Render workflow #22 has completed and committed a native 4K UHD desktop master (
 
 See [REVIEW-STATUS.md](./REVIEW-STATUS.md) for the verified render formats, browser coverage, remaining review items, and production-isolation status.
 
-The browser check opens the page in Chromium at desktop and phone dimensions, then exercises twelve responsive widths from 320 px to 1920 px. It verifies the actual media source and metadata, horizontal overflow, project-grid sizing, header collisions, the vector identity card's SVG loading and name text, motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. Browser run #133 passed against the 4K/60 hero media with zero console or local-asset request errors. It also verifies mouse-only identity-card tilt, touch-input stability, and all twelve responsive widths. Its [desktop/mobile and responsive screenshots](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47751874259/artifacts/16029873262) are uploaded as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
+The browser check opens the page in Chromium at desktop and phone dimensions, then exercises twelve responsive widths from 320 px to 1920 px. It verifies compact SVG poster selection, desktop/mobile video and H.264 fallback playback, live source switching at the responsive breakpoint, Data Saver and unsupported-codec behavior, identity-card mouse/touch input, motion controls, mobile navigation, section tracking, reduced motion, and keyboard skip navigation. It also verifies that the full video is not downloaded until the hero enters the viewport. Browser run #151 passed the current playback, codec, and poster checks with zero console or local-asset request errors. Run #152 adds the offscreen lazy-load assertion. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
 
 See [IDENTITY-CARD-REFERENCE.md](./IDENTITY-CARD-REFERENCE.md) for the source audit and implementation notes.
