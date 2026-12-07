@@ -59,6 +59,7 @@ assert(js.includes("userPaused") && js.includes("syncMotionControl"), "The decor
 assert(js.includes("if (userPaused) {") && js.includes("video.pause();\n        return;"), "Pause must preserve the current video frame.");
 assert(!/<source\b/.test(html), "Hero source choice should be controlled by the responsive media controller.");
 assert(css.includes(".hero-media::after") && js.includes("--pointer-x"), "The hero pointer light must remain a lightweight CSS interaction.");
+assert(css.includes("rgba(5,5,5,.985)") && css.includes(".scroll-cue { white-space: nowrap; }"), "Mobile hero copy and controls must remain legible over the portrait artwork.");
 assert(html.includes("Content-Security-Policy"), "The prototype should retain a restrictive content security policy.");
 assert(html.includes('rel="icon"'), "The prototype favicon is missing.");
 assert(html.includes('property="og:title"') && html.includes('name="twitter:card"'), "Social preview metadata is missing.");
