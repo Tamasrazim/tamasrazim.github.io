@@ -399,7 +399,8 @@ button { font: inherit; }
   .feature-copy { padding-top: 2px; }
   .feature-copy h3 { font-size: 26px; }
   .feature-copy p, .project-card-copy p { font-size: 11px; }
-  .project-grid { grid-template-columns: 1fr; gap: 38px; }
+  .project-grid { grid-template-columns: minmax(0, 1fr); gap: 38px; }
+  .project-card { width: 100%; max-width: 100%; }
   .project-card .project-art { min-height: 230px; }
   .project-card-copy p { min-height: 0; }
   .project-card-copy h3 { font-size: 21px; }
@@ -425,7 +426,8 @@ button { font: inherit; }
   .footer-inner { min-height: 0; flex-wrap: wrap; justify-content: flex-start; gap: 15px 22px; padding-block: 23px; font-size: 7px; }
 }
 @media (max-width: 380px) {
-  :root { --shell: calc(100% - 28px); }
+  /* Anchor the narrow-screen shell to the viewport, not a min-content-expanded parent. */
+  :root { --shell: calc(100vw - 28px); }
   .hero h1 { font-size: 42px; }
   .hero-disciplines { gap: 8px 10px; }
   .hero-disciplines span + span::before { margin-right: 10px; }
