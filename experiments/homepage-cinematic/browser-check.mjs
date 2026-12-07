@@ -83,7 +83,35 @@ try {
     args: ["--enable-webgl", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--use-angle=swiftshader", "--disable-dev-shm-usage"]
   });
 
-  async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
+  async function inspectReducedMotion() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => {
+    const video = document.getElementById("heroVideo");
+    return video && (video.getAttribute("src") || "").includes("hero-desktop");
+  }, null, { timeout: 12000 });
+
+  const state = await page.evaluate(() => {
+    const video = document.getElementById("heroVideo");
+    const button = document.getElementById("motionToggle");
+    return {
+      preference: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      motionControlDisabled: button.disabled,
+      motionLabel: document.getElementById("motionToggleLabel").textContent.trim(),
+      videoPaused: video.paused,
+      videoHidden: getComputedStyle(video).display === "none",
+      readyClass: video.classList.contains("is-ready")
+    };
+  });
+  assert(state.preference, "Reduced-motion emulation was not applied.");
+  assert(state.motionControlDisabled && state.motionLabel === "Reduced motion", "Reduced-motion control state is incorrect.");
+  assert(state.videoPaused && state.videoHidden && !state.readyClass, "Hero video must remain paused and hidden for reduced-motion visitors.");
+  await page.close();
+  return state;
+}
+
+async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1, colorScheme: "dark" });
     page.on("pageerror", error => errors.push(name + ": " + error.message));
     page.on("console", message => {
@@ -185,9 +213,10 @@ try {
 
   const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster-desktop.png");
   const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.png");
+  const reducedMotion = await inspectReducedMotion();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, reducedMotion, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
