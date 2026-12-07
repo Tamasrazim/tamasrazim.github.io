@@ -60,6 +60,14 @@ assert(js.includes("canPlayType") && js.includes('source.replace(/\\.webm$/, ".m
 assert(js.includes('video.dataset.mediaUnsupported === "true"') && js.includes('video.removeAttribute("src")') && js.includes('"Video unavailable"'), "Unsupported codecs must leave the poster visible without downloading an unusable video.");
 assert(js.includes("avc1.640034") && js.includes("avc1.64002A"), "H.264 capability checks must match the desktop and mobile encoded profile levels.");
 assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poster.svg"))), "Desktop vector poster fallback is missing.");
+assert(css.includes('hero-poster.svg') && css.includes('hero-poster-mobile.svg') &&
+  !css.includes("hero-poster-desktop.png") && !css.includes("hero-poster-mobile.png"),
+  "The CSS fallback must use the compact SVG posters, not full-resolution PNGs.");
+for (const poster of ["hero-poster.svg", "hero-poster-mobile.svg"]) {
+  const posterInfo = await stat(path.join(here, "assets", "media", "home-hero", poster));
+  assert(posterInfo.size <= 10 * 1024,
+    "The live-page SVG poster must stay below 10 KB: " + poster + " (" + posterInfo.size + " bytes).");
+}
 assert((await exists(path.join(here, "assets", "media", "home-hero", "hero-poster-mobile.svg"))), "Mobile vector poster fallback is missing.");
 assert(!/type="module"[^>]+three|from\s+["']three["']/.test(html + js), "Three.js must not be loaded by the public page.");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion styles are missing.");
