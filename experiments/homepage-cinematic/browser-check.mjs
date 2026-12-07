@@ -240,8 +240,8 @@ async function inspectOffscreenLazyLoad() {
       heroVisible: document.getElementById("top").getBoundingClientRect().bottom > 0
     };
   });
-  assert(offscreen.paused && !offscreen.readyClass && !offscreen.heroVisible,
-    "Offscreen hero video must stay paused and visually inactive: " + JSON.stringify(offscreen));
+  assert(offscreen.source === null && offscreen.paused && !offscreen.readyClass && !offscreen.heroVisible,
+    "Offscreen hero video must stay unassigned, paused, and visually inactive: " + JSON.stringify(offscreen));
   assert(videoRequests.length === 0,
     "Offscreen hero video must not start downloading: " + videoRequests.join(", "));
 
