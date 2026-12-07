@@ -179,9 +179,9 @@ async function inspectResponsiveMediaSwitch() {
     }, { expectedSource: variant, expectedPoster: poster }, { timeout: 15000 });
   }
 
-  await waitForVariant("hero-desktop", "hero-poster-desktop.png");
+  await waitForVariant("hero-desktop", "hero-poster.svg");
   await page.setViewportSize({ width: 390, height: 844 });
-  await waitForVariant("hero-mobile", "hero-poster-mobile.png");
+  await waitForVariant("hero-mobile", "hero-poster-mobile.svg");
   const mobile = await page.evaluate(() => ({
     width: innerWidth,
     source: document.getElementById("heroVideo").getAttribute("src"),
@@ -189,7 +189,7 @@ async function inspectResponsiveMediaSwitch() {
   }));
 
   await page.setViewportSize({ width: 1440, height: 960 });
-  await waitForVariant("hero-desktop", "hero-poster-desktop.png");
+  await waitForVariant("hero-desktop", "hero-poster.svg");
   const desktop = await page.evaluate(() => ({
     width: innerWidth,
     source: document.getElementById("heroVideo").getAttribute("src"),
@@ -197,10 +197,10 @@ async function inspectResponsiveMediaSwitch() {
   }));
 
   assert(mobile.width === 390 && mobile.source.includes("hero-mobile") &&
-    mobile.poster.includes("hero-poster-mobile.png"),
+    mobile.poster.includes("hero-poster-mobile.svg"),
     "Narrow viewport did not switch the hero to mobile media: " + JSON.stringify(mobile));
   assert(desktop.width === 1440 && desktop.source.includes("hero-desktop") &&
-    desktop.poster.includes("hero-poster-desktop.png"),
+    desktop.poster.includes("hero-poster.svg"),
     "Wide viewport did not restore desktop media: " + JSON.stringify(desktop));
   await page.close();
   return { desktop, mobile };
@@ -241,7 +241,7 @@ async function inspectUnsupportedMedia() {
     "Unsupported video codecs must leave the image poster as the fallback: " + JSON.stringify(state));
   assert(state.buttonDisabled && state.buttonLabel === "Video unavailable",
     "The hero motion control must explain that no supported video codec is available.");
-  assert(state.poster.includes("hero-poster-desktop.png"),
+  assert(state.poster.includes("hero-poster.svg"),
     "The desktop poster must remain selected when video playback is unsupported.");
   assert(videoRequests.length === 0,
     "Unsupported codecs must not trigger encoded video downloads: " + videoRequests.join(", "));
@@ -717,8 +717,8 @@ async function inspectResponsiveLayouts() {
   return results;
 }
 
-  const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster-desktop.png");
-  const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.png");
+  const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster.svg");
+  const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.svg");
   const h264Fallback = await inspectH264Selection();
   const responsiveMediaSwitch = await inspectResponsiveMediaSwitch();
   const responsive = await inspectResponsiveLayouts();
