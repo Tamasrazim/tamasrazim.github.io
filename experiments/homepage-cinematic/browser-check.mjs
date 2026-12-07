@@ -94,8 +94,15 @@ try {
   async function inspectKeyboardAccess() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+  await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "load" });
+  await page.bringToFront();
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.body.tabIndex = -1;
+    document.body.focus();
+  });
   await page.keyboard.press("Tab");
+  await page.waitForFunction(() => document.activeElement?.classList.contains("skip-link"), null, { timeout: 3000 });
 
   const state = await page.evaluate(() => {
     const active = document.activeElement;
