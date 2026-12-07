@@ -137,7 +137,7 @@
 
     function syncLayout() {
       const variant = mediaVariant();
-      const poster = "./assets/media/home-hero/hero-poster-" + (variant === "hero-mobile" ? "mobile" : "desktop") + ".png";
+      const poster = "./assets/media/home-hero/hero-poster" + (variant === "hero-mobile" ? "-mobile" : "") + ".svg";
       video.poster = poster;
 
       const supportsWebm = webmSupported();
