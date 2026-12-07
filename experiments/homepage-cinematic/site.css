@@ -353,7 +353,7 @@ button { font: inherit; }
     background-position: center;
   }
   .hero-video { object-position: center; }
-  .hero-shade { background: linear-gradient(90deg,rgba(5,5,5,.97) 0%,rgba(5,5,5,.84) 50%,rgba(5,5,5,.45) 100%), linear-gradient(0deg,#050505 0%,transparent 53%); }
+  .hero-shade { background: linear-gradient(90deg,rgba(5,5,5,.985) 0%,rgba(5,5,5,.92) 56%,rgba(5,5,5,.72) 100%), linear-gradient(0deg,#050505 0%,rgba(5,5,5,.28) 28%,transparent 58%); }
   .hero-edge-light { right: 5%; opacity: .3; }
   .hero-content { padding-top: 124px; padding-bottom: 80px; }
   .hero-copy { width: 100%; max-width: 620px; }
@@ -369,7 +369,8 @@ button { font: inherit; }
   .hero-disciplines { flex-wrap: wrap; gap: 10px 14px; font-size: 7px; }
   .hero-disciplines span + span::before { margin-right: 14px; }
   .hero-utilities { gap: 12px; }
-  .motion-toggle { min-height: 30px; font-size: 6px; gap: 6px; }
+  .motion-toggle { min-height: 30px; font-size: 6px; gap: 6px; white-space: nowrap; }
+  .scroll-cue { white-space: nowrap; }
   .scroll-cue { gap: 8px; font-size: 7px; }
   .scroll-line { width: 20px; }
   .section-shell, .page-shell { width: var(--shell); }
