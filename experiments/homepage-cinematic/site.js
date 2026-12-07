@@ -230,7 +230,6 @@
         video.pause();
         video.classList.remove("is-ready");
         pendingSource = source.replace(/\.webm$/, ".mp4");
-        video.setAttribute("src", pendingSource);
         loadRequested = false;
         syncPlayback();
         return;
