@@ -61,4 +61,8 @@ All project cards point to existing project pages. Work states are stated conser
 
 The desktop and mobile WebM/MP4 files and their PNG posters are rendered outputs committed to this branch. Both manifests record 300 decoded frames at 30 fps over 10 seconds, and the CI render verifies their codecs and dimensions. The mobile padding colour matches the rendered scene so portrait negative space remains visually continuous.
 
-The browser check opens the page in Chromium at desktop and phone dimensions, verifies the actual media source and metadata, checks horizontal overflow, and exercises the motion and mobile navigation controls. It also uploads viewport screenshots as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
+## Review and validation
+
+See [REVIEW-STATUS.md](./REVIEW-STATUS.md) for the verified render formats, browser coverage, remaining review items, and production-isolation status.
+
+The browser check opens the page in Chromium at desktop and phone dimensions, verifies the actual media source and metadata, checks horizontal overflow, and exercises the motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. It also uploads viewport screenshots as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
