@@ -284,6 +284,7 @@
   if (finePointer?.matches && !reducedMotion?.matches) {
     doc.querySelectorAll("[data-card-tilt]").forEach(function (card) {
       card.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse") return;
         const rect = card.getBoundingClientRect();
         const x = (event.clientX - rect.left) / Math.max(1, rect.width);
         const y = (event.clientY - rect.top) / Math.max(1, rect.height);
