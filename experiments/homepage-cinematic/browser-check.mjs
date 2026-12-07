@@ -333,9 +333,41 @@ async function inspectResponsiveLayouts() {
         mobileMenuExpected: innerWidth <= 680,
         mobileMenuVisible: box("#menuToggle")?.visible || false,
         navVisible: box("#siteNav")?.visible || false,
+        projectGridBox: (() => {
+          const element = document.querySelector(".project-grid");
+          if (!element) return null;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            left: rect.left, right: rect.right, width: rect.width,
+            clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+            display: style.display, gridTemplateColumns: style.gridTemplateColumns,
+            parent: element.parentElement ? {
+              className: element.parentElement.className,
+              width: element.parentElement.getBoundingClientRect().width,
+              clientWidth: element.parentElement.clientWidth,
+              scrollWidth: element.parentElement.scrollWidth
+            } : null
+          };
+        })(),
         overflowingElements: [...document.querySelectorAll("body *")].map(element => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
+          const ancestors = [];
+          let parent = element.parentElement;
+          while (parent && ancestors.length < 7) {
+            const box = parent.getBoundingClientRect();
+            ancestors.push({
+              tag: parent.tagName.toLowerCase(),
+              id: parent.id || null,
+              className: typeof parent.className === "string" ? parent.className : null,
+              left: Math.round(box.left * 10) / 10,
+              right: Math.round(box.right * 10) / 10,
+              width: Math.round(box.width * 10) / 10,
+              display: getComputedStyle(parent).display
+            });
+            parent = parent.parentElement;
+          }
           return {
             tag: element.tagName.toLowerCase(),
             id: element.id || null,
@@ -345,10 +377,11 @@ async function inspectResponsiveLayouts() {
             right: Math.round(rect.right * 10) / 10,
             width: Math.round(rect.width * 10) / 10,
             display: style.display,
-            position: style.position
+            position: style.position,
+            ancestors
           };
         }).filter(item => item.display !== "none" && (item.left < -1 || item.right > innerWidth + 1))
-          .sort((a, b) => b.right - a.right).slice(0, 12),
+          .sort((a, b) => b.right - a.right).slice(0, 5),
         boxes: {
           brand: box(".brand"),
           nav: box("#siteNav"),
@@ -361,7 +394,7 @@ async function inspectResponsiveLayouts() {
     });
 
     assert(state.documentWidth <= viewport.width + 1,
-      viewport.width + "px layout overflows document: " + state.documentWidth + "px. Offenders: " + JSON.stringify(state.overflowingElements));
+      viewport.width + "px layout overflows document: " + state.documentWidth + "px. Grid: " + JSON.stringify(state.projectGridBox) + " Offenders: " + JSON.stringify(state.overflowingElements));
     assert(state.bodyWidth <= viewport.width + 1, viewport.width + "px layout overflows body: " + state.bodyWidth + "px.");
     assert(state.mobileMenuVisible === state.mobileMenuExpected, viewport.width + "px mobile-menu breakpoint is incorrect.");
     assert(state.navVisible === !state.mobileMenuExpected, viewport.width + "px navigation visibility is incorrect.");
