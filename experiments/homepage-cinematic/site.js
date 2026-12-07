@@ -140,7 +140,18 @@
       const poster = "./assets/media/home-hero/hero-poster-" + (variant === "hero-mobile" ? "mobile" : "desktop") + ".png";
       video.poster = poster;
 
-      const extension = webmSupported() ? "webm" : (mp4Supported() ? "mp4" : "webm");
+      const supportsWebm = webmSupported();
+      const supportsMp4 = mp4Supported();
+      if (!supportsWebm && !supportsMp4) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        video.dataset.mediaUnsupported = "true";
+        loadRequested = false;
+        return;
+      }
+      delete video.dataset.mediaUnsupported;
+      const extension = supportsWebm ? "webm" : "mp4";
       const nextSource = "./assets/media/home-hero/" + variant + "." + extension;
       if (video.getAttribute("src") !== nextSource) {
         video.pause();
@@ -152,12 +163,13 @@
 
     function syncMotionControl() {
       if (!motionToggle) return;
-      const motionUnavailable = Boolean(reducedMotion?.matches || connection?.saveData);
+      const videoUnsupported = video.dataset.mediaUnsupported === "true";
+      const motionUnavailable = Boolean(reducedMotion?.matches || connection?.saveData || videoUnsupported);
       motionToggle.disabled = motionUnavailable;
       motionToggle.setAttribute("aria-pressed", String(userPaused || motionUnavailable));
       if (motionToggleLabel) {
         motionToggleLabel.textContent = motionUnavailable
-          ? (reducedMotion?.matches ? "Reduced motion" : "Data saver")
+          ? (reducedMotion?.matches ? "Reduced motion" : connection?.saveData ? "Data saver" : "Video unavailable")
           : (userPaused ? "Play motion" : "Pause motion");
       }
     }
@@ -169,6 +181,7 @@
         video.classList.remove("is-ready");
         return;
       }
+      if (!video.getAttribute("src")) return;
       if (userPaused) {
         video.pause();
         return;
