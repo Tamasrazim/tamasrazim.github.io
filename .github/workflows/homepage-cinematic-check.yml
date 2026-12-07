@@ -10,6 +10,11 @@ on:
       - "experiments/homepage-cinematic/**"
       - ".github/workflows/homepage-cinematic-check.yml"
 
+# Keep the newest branch/PR validation; cancel superseded browser runs.
+concurrency:
+  group: cinematic-homepage-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
