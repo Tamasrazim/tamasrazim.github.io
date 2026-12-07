@@ -223,10 +223,30 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
         point("contact")
       ];
     });
+    let lastProgress = 0;
+    const expectedActiveLinks = new Map([
+      ["work", "#work"],
+      ["about", "#about"],
+      ["approach", "#approach"],
+      ["elsewhere", "#elsewhere"],
+      ["contact", "#contact"]
+    ]);
     for (const capture of capturePoints) {
       await page.evaluate(top => window.scrollTo({ top, behavior: "instant" }), capture.top);
       await page.waitForFunction(top => Math.abs(window.scrollY - top) <= 2, capture.top);
       await page.waitForTimeout(450);
+
+      const navigationState = await page.evaluate(() => ({
+        active: document.querySelector('.site-nav a[aria-current="location"], .header-contact[aria-current="location"]')?.getAttribute("href") || null,
+        progress: Number.parseFloat(getComputedStyle(document.querySelector(".site-header")).getPropertyValue("--scroll-progress")) || 0
+      }));
+      assert(navigationState.progress + 0.15 >= lastProgress, name + " scroll progress moved backwards.");
+      lastProgress = navigationState.progress;
+      const expectedActive = expectedActiveLinks.get(capture.name);
+      if (expectedActive) {
+        assert(navigationState.active === expectedActive, name + " active navigation is wrong at " + capture.name + ": " + navigationState.active);
+      }
+
       await page.screenshot({ path: path.join(output, name + "-" + capture.name + ".png"), fullPage: false });
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
