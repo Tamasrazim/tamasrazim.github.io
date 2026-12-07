@@ -49,9 +49,9 @@ The hero poster works before the video assets exist. After rendering, the page a
 
 The automated GitHub Actions job **Render Cinematic Homepage Hero** builds the desktop and mobile media. Locally, see [render/README.md](./render/README.md) for the exact commands and requirements. The renderer is a separate local tool; Three.js and Playwright are not loaded by the public page.
 
-## Identity-card and hidden-origin work
+## Identity card
 
-The existing production identity card and hidden-origin experience are left untouched. This prototype keeps the About section text-led; the constellation/ASCII portrait and any secret-footer treatment are postponed for a separate review, not discarded or silently republished.
+The About section now includes a rebuilt monochrome identity card. Its local SVG contains 425 star points, including 39 brighter anchors, joined by 47 restrained lines. The point positions are reconstructed from the existing public card's star field; the prototype does not load the original raster portrait or call an external image host. The card keeps its name and online-handle information as real, selectable text and respects reduced-motion preferences. The production homepage remains unchanged.
 
 ## Content and compatibility
 
@@ -66,3 +66,5 @@ The current CI export is targeting a native 4K UHD desktop master (3840 × 2160)
 See [REVIEW-STATUS.md](./REVIEW-STATUS.md) for the verified render formats, browser coverage, remaining review items, and production-isolation status.
 
 The browser check opens the page in Chromium at desktop and phone dimensions, then exercises twelve responsive widths from 320 px to 1920 px. It verifies the actual media source and metadata, horizontal overflow, project-grid sizing, header collisions, motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. The latest expanded check is browser run #120; it passed with zero console or local-asset request errors. Viewport screenshots are uploaded as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
+
+See [IDENTITY-CARD-REFERENCE.md](./IDENTITY-CARD-REFERENCE.md) for the source audit and implementation notes.

@@ -43,9 +43,16 @@ const missingAnchors = [...html.matchAll(/href="#([^"]+)"/g)]
   .filter(id => !idSet.has(id));
 assert(missingAnchors.length === 0, "Missing in-page anchor target(s): " + [...new Set(missingAnchors)].join(", "));
 
-for (const required of ["heroTitle", "heroVideo", "menuToggle", "siteNav", "work", "about", "approach", "elsewhere", "contact", "copyEmail", "copyStatus", "motionToggle", "motionToggleLabel"]) {
+for (const required of ["heroTitle", "heroVideo", "menuToggle", "siteNav", "work", "about", "approach", "elsewhere", "contact", "copyEmail", "copyStatus", "motionToggle", "motionToggleLabel", "identityConstellation", "identityCardName"]) {
   assert(idSet.has(required), "Required DOM id is missing: " + required);
 }
+const identitySvg = await readFile(path.join(here, "assets", "media", "identity-constellation.svg"), "utf8");
+const identityNodes = (identitySvg.match(/<circle class="node/g) || []).length;
+const identityBrightNodes = (identitySvg.match(/class="node node--bright"/g) || []).length;
+const identityLinks = (identitySvg.match(/<line /g) || []).length;
+assert(identityNodes === 425 && identityBrightNodes === 39 && identityLinks === 47, "The identity constellation should contain 425 stars, 39 bright points, and 47 connecting lines.");
+assert(html.includes('class="identity-card reveal"') && html.includes('src="./assets/media/identity-constellation.svg"'), "The local vector identity card is missing from About.");
+assert(!html.includes("d2ol7oe51mr4n9.cloudfront.net"), "The identity card must not depend on the remote production portrait.");
 assert(/<video\b[^>]*id="heroVideo"/s.test(html), "Hero video element is missing.");
 assert(html.includes("hero-poster-desktop.png") && js.includes("hero-poster-") && js.includes("hero-mobile"), "Hero must select the matching rendered poster.");
 assert(js.includes("canPlayType") && js.includes('source.replace(/\\.webm$/, ".mp4")'), "Hero playback must fall back from WebM to MP4 when needed.");

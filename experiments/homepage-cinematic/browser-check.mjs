@@ -281,6 +281,16 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
       await page.screenshot({ path: path.join(output, name + "-" + capture.name + ".png"), fullPage: false });
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    const identityCard = page.locator(".identity-card");
+    await identityCard.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const image = document.getElementById("identityConstellation");
+      return image && image.complete && image.naturalWidth === 1000 && image.naturalHeight === 1000;
+    }, null, { timeout: 10000 });
+    const identityBox = await identityCard.boundingBox();
+    assert(identityBox && identityBox.width <= viewport.width + 1, name + " identity card exceeds the viewport.");
+    assert((await page.locator("#identityCardName").textContent()).trim() === "Robiul Rumman Razim", name + " identity-card name is missing.");
+    await identityCard.screenshot({ path: path.join(output, name + "-identity-card.png") });
     await page.close();
     return state;
   }

@@ -8,7 +8,7 @@
 
 This work lives under `experiments/homepage-cinematic/`. The production homepage and its shared identity-card implementation remain unchanged on `main`. No merge, deployment, or production cutover has been performed.
 
-The constellation/ASCII portrait and hidden-origin/secret-footer treatment are intentionally separate review items. The prototype's About section is currently text-led.
+The prototype About section now includes a rebuilt monochrome identity card. Its constellation is a local SVG made from 425 stars and 47 subtle connections; no raster portrait or external image service is loaded. The production card and its shared CSS remain unchanged.
 
 ## Homepage implementation
 
@@ -17,7 +17,7 @@ The page includes:
 - A monochrome, fixed-header layout with Work, About, Approach, Elsewhere, Licences, and Contact navigation.
 - A Three.js architectural T sculpture, assembled from 23 extruded layers with periodic frame-index animation and a moving light sweep.
 - Fourteen selected project presentations, with their existing project-page routes.
-- Text-led About and Approach sections, public profiles, direct email contact, and the TRILYVA footer shortcut.
+- About and Approach sections, a local vector identity card, public profiles, direct email contact, and the TRILYVA footer shortcut.
 - Responsive desktop/mobile composition, a fixed-header scroll-progress line, active-section navigation, and a bottom-of-page Contact state.
 - Reduced-motion and data-saving support, manual hero pause/resume, mobile navigation, keyboard skip navigation, and visible focus styling.
 
@@ -65,7 +65,7 @@ Automated tests do not replace a visual review on real devices. After the 4K ren
 1. Desktop and phone appearance at normal browser zoom, including short and tall screens.
 2. The 10-second loop seam and perceived motion on real hardware.
 3. Whether the T sculpture, hero copy, and project-gallery previews have the right visual weight.
-4. Whether the postponed original identity card and secret-footer experience should return to the About section or remain separate.
+4. The vector identity card's visual balance and readability at normal desktop and phone sizes.
 
 ## Local preview
 
