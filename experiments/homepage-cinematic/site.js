@@ -126,7 +126,9 @@
     }
 
     function mp4Supported() {
-      return Boolean(video.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+      /* Match the actual H.264 High-profile level used by each encoded variant. */
+      const codec = mobileLayout && mobileLayout.matches ? "avc1.64002A" : "avc1.640034";
+      return Boolean(video.canPlayType('video/mp4; codecs="' + codec + '"'));
     }
 
     function webmSupported() {
