@@ -118,6 +118,7 @@
     const mobileLayout = win.matchMedia ? win.matchMedia("(max-width: 720px)") : null;
     let inView = !("IntersectionObserver" in win);
     let pageVisible = doc.visibilityState !== "hidden";
+    let documentLoaded = doc.readyState === "complete";
     let loadRequested = false;
     let userPaused = false;
 
@@ -186,7 +187,9 @@
         video.pause();
         return;
       }
-      if (!inView || !pageVisible || !video.isConnected) {
+      const videoRect = video.getBoundingClientRect();
+      const intersectsViewport = videoRect.bottom > 0 && videoRect.top < win.innerHeight;
+      if (!documentLoaded || !inView || !intersectsViewport || !pageVisible || !video.isConnected) {
         video.pause();
         return;
       }
@@ -235,6 +238,11 @@
       }, { threshold: 0.08 });
       videoObserver.observe(video);
     }
+
+    win.addEventListener("load", function () {
+      documentLoaded = true;
+      syncPlayback();
+    }, { once: true });
 
     doc.addEventListener("visibilitychange", function () {
       pageVisible = doc.visibilityState !== "hidden";
