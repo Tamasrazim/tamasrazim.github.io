@@ -44,6 +44,12 @@
           if (sectionTop <= activationLine) activeLink = item.link;
         });
 
+        /* At the document end, the last section may not reach the activation line. */
+        const atPageEnd = win.scrollY + win.innerHeight >= doc.documentElement.scrollHeight - 2;
+        if (atPageEnd && sectionLinks.length) {
+          activeLink = sectionLinks[sectionLinks.length - 1].link;
+        }
+
         sectionLinks.forEach(function (item) {
           if (item.link === activeLink) {
             item.link.setAttribute("aria-current", "location");

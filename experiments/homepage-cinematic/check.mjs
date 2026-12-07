@@ -56,6 +56,7 @@ assert(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion 
 assert(js.includes("IntersectionObserver"), "Video/reveal lifecycle should be viewport-aware.");
 assert(js.includes('siteHeader.classList.toggle("is-scrolled"'), "The navigation should remain usable after the hero scrolls away.");
 assert(js.includes("--scroll-progress") && js.includes('setAttribute("aria-current", "location")'), "Scroll progress and active navigation state are missing.");
+assert(js.includes("atPageEnd") && js.includes("sectionLinks[sectionLinks.length - 1]"), "The final contact section must become active at the bottom of the page.");
 assert(css.includes(".site-header::after") && css.includes('.site-nav a[aria-current="location"]'), "The scroll indicator and active link styling are missing.");
 assert(js.includes("userPaused") && js.includes("syncMotionControl"), "The decorative hero animation must have a working pause/resume control.");
 assert(js.includes("if (userPaused) {") && js.includes("video.pause();\n        return;"), "Pause must preserve the current video frame.");
