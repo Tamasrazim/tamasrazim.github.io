@@ -317,7 +317,7 @@ try {
     frameCount: frames,
     source: "Derived from the desktop master frames; no second 3D render.",
     crop: { x: mobileCropX, y: 0, width: mobileCropWidth, height },
-    content: { width: mobileContentWidth, height: mobileContentHeight, padColor: "black" },
+    content: { width: mobileContentWidth, height: mobileContentHeight, padColor: "0x050605" },
     verification: {
       webm: mobileWebmVerification,
       mp4: mobileMp4Verification,

@@ -36,8 +36,31 @@ const server = createServer(async (request, response) => {
     const info = await stat(target);
     const filePath = info.isDirectory() ? path.join(target, "index.html") : target;
     const body = await readFile(filePath);
+    const contentType = mime.get(path.extname(filePath)) || "application/octet-stream";
+    const range = request.headers.range;
+    if (range && /^bytes=\\d*-\\d*$/.test(range)) {
+      const [startText, endText] = range.slice(6).split("-");
+      const start = startText ? Number(startText) : Math.max(0, body.length - Number(endText));
+      const end = endText && startText ? Math.min(body.length - 1, Number(endText)) : body.length - 1;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start > end || start >= body.length) {
+        response.writeHead(416, { "content-range": "bytes */" + body.length });
+        response.end();
+        return;
+      }
+      const chunk = body.subarray(start, end + 1);
+      response.writeHead(206, {
+        "content-type": contentType,
+        "content-length": chunk.length,
+        "content-range": "bytes " + start + "-" + end + "/" + body.length,
+        "accept-ranges": "bytes",
+        "cache-control": "no-store"
+      });
+      response.end(chunk);
+      return;
+    }
     response.writeHead(200, {
-      "content-type": mime.get(path.extname(filePath)) || "application/octet-stream",
+      "content-type": contentType,
+      "content-length": body.length,
       "cache-control": "no-store",
       "accept-ranges": "bytes"
     });
@@ -73,6 +96,11 @@ try {
       return video && (video.getAttribute("src") || "").includes(source);
     }, expectedSource, { timeout: 12000 });
 
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      return video && video.readyState >= 1;
+    }, null, { timeout: 15000 });
+
     const state = await page.evaluate(() => {
       const video = document.getElementById("heroVideo");
       const hero = document.querySelector(".hero");
@@ -83,6 +111,8 @@ try {
         bodyWidth: document.body.scrollWidth,
         heroHeight: Math.round(hero.getBoundingClientRect().height),
         videoSource: video.getAttribute("src"),
+        videoReadyState: video.readyState,
+        videoError: video.error ? video.error.code : null,
         poster: video.poster,
         canPlayWebm: Boolean(video.canPlayType('video/webm; codecs="vp9"')),
         canPlayMp4: Boolean(video.canPlayType('video/mp4; codecs="avc1.42E01E"')),
@@ -93,6 +123,7 @@ try {
     assert(state.documentWidth <= state.viewportWidth + 1, name + " layout overflows horizontally: " + state.documentWidth + "px.");
     assert(state.bodyWidth <= state.viewportWidth + 1, name + " body overflows horizontally: " + state.bodyWidth + "px.");
     assert(state.videoSource.includes(expectedSource), name + " chose the wrong hero video.");
+    assert(state.videoReadyState >= 1 && state.videoError === null, name + " video metadata did not load correctly.");
     assert(state.poster.includes(expectedPoster), name + " chose the wrong hero poster.");
     assert(state.navigationLinks >= 4, name + " navigation links are missing.");
 
@@ -112,7 +143,7 @@ try {
       assert(await menuButton.getAttribute("aria-expanded") === "false", "Mobile menu did not close.");
     }
 
-    await page.screenshot({ path: path.join(output, name + ".png"), fullPage: true });
+    await page.screenshot({ path: path.join(output, name + ".png"), fullPage: false });
     await page.close();
     return state;
   }

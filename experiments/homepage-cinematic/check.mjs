@@ -94,6 +94,7 @@ assert(desktopManifest.width === 1920 && desktopManifest.height === 1080, "Deskt
 assert(mobileManifest.width === 900 && mobileManifest.height === 1600, "Mobile render dimensions are incorrect.");
 assert(desktopManifest.fps === 30 && mobileManifest.fps === 30, "Render frame rate must be 30 fps.");
 assert(desktopManifest.frameCount === 300 && mobileManifest.frameCount === 300, "Both hero videos must contain 300 verified frames.");
+assert(renderScript.includes("0x050605,setsar=1"), "Mobile background padding must match the near-black scene background.");
 assert(mobileManifest.content?.padColor === "black" || mobileManifest.content?.padColor === "0x050605", "Mobile render manifest is missing its pad colour.");
 for (const file of [
   "hero-desktop.webm", "hero-desktop.mp4", "hero-mobile.webm", "hero-mobile.mp4",
