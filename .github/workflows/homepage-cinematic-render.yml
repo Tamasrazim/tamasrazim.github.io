@@ -6,6 +6,7 @@ on:
       - "experiments/homepage-cinematic/render/scene.js"
       - "experiments/homepage-cinematic/render/render.mjs"
       - "experiments/homepage-cinematic/render/package.json"
+      - ".github/workflows/homepage-cinematic-render.yml"
   workflow_dispatch:
 
 permissions:
@@ -74,6 +75,21 @@ jobs:
             exit 0
           fi
           git commit -m "Add rendered cinematic homepage hero media"
-          git fetch origin "$BRANCH_NAME"
-          git rebase -X theirs "origin/$BRANCH_NAME"
-          git push origin "HEAD:${BRANCH_NAME}"
+
+          # The redesign branch may advance while the 10-second video is rendering.
+          # Retry if another page/check commit lands between fetch/rebase and push.
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "$BRANCH_NAME"
+            git rebase -X theirs "origin/$BRANCH_NAME"
+            if git push origin "HEAD:${BRANCH_NAME}"; then
+              pushed=true
+              break
+            fi
+            echo "Branch advanced during push (attempt $attempt/5); rebasing again."
+          done
+
+          if [ "$pushed" != "true" ]; then
+            echo "Could not push generated hero media after five attempts."
+            exit 1
+          fi
