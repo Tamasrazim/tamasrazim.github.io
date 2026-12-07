@@ -108,6 +108,17 @@ try {
       const video = document.getElementById("heroVideo");
       return video && video.readyState >= 1;
     }, null, { timeout: 15000 });
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      return video && !video.paused && video.classList.contains("is-ready");
+    }, null, { timeout: 15000 });
+    await page.waitForFunction(() => {
+      const selectors = [".hero-copy .eyebrow", ".hero-copy h1", ".hero-copy .hero-role", ".hero-copy .hero-description", ".hero-copy .hero-actions"];
+      return selectors.every(selector => {
+        const element = document.querySelector(selector);
+        return element && Number(getComputedStyle(element).opacity) >= 0.99;
+      });
+    }, null, { timeout: 6000 });
 
     const state = await page.evaluate(() => {
       const video = document.getElementById("heroVideo");
@@ -120,6 +131,8 @@ try {
         heroHeight: Math.round(hero.getBoundingClientRect().height),
         videoSource: video.getAttribute("src"),
         videoReadyState: video.readyState,
+        videoPlaying: !video.paused,
+        videoReadyClass: video.classList.contains("is-ready"),
         videoError: video.error ? video.error.code : null,
         poster: video.poster,
         canPlayWebm: Boolean(video.canPlayType('video/webm; codecs="vp9"')),
@@ -131,9 +144,10 @@ try {
     assert(state.documentWidth <= state.viewportWidth + 1, name + " layout overflows horizontally: " + state.documentWidth + "px.");
     assert(state.bodyWidth <= state.viewportWidth + 1, name + " body overflows horizontally: " + state.bodyWidth + "px.");
     assert(state.videoSource.includes(expectedSource), name + " chose the wrong hero video.");
-    assert(state.videoReadyState >= 1 && state.videoError === null, name + " video metadata did not load correctly.");
+    assert(state.videoReadyState >= 1 && state.videoPlaying && state.videoReadyClass && state.videoError === null, name + " hero video did not begin playing.");
     assert(state.poster.includes(expectedPoster), name + " chose the wrong hero poster.");
     assert(state.navigationLinks >= 4, name + " navigation links are missing.");
+    assert(await page.locator("#heroTitle").evaluate(element => Number(getComputedStyle(element).opacity) >= 0.99), name + " hero title did not finish its entrance animation.");
 
     await page.screenshot({ path: path.join(output, name + ".png"), fullPage: false });
 
