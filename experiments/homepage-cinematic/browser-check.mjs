@@ -160,7 +160,7 @@ async function inspectDataSaver() {
   });
   const videoRequests = [];
   page.on("request", request => {
-    if (/hero-(desktop|mobile)\\.(webm|mp4)(?:$|\\?)/.test(request.url())) {
+    if (/hero-(desktop|mobile)\.(webm|mp4)(?:$|\?)/.test(request.url())) {
       videoRequests.push(request.url());
     }
   });
