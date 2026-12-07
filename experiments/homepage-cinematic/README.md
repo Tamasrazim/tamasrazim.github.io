@@ -57,9 +57,9 @@ The existing production identity card and hidden-origin experience are left unto
 
 All project cards point to existing project pages. Work states are stated conservatively. The page uses the established Unbounded and JetBrains Mono typography direction, preserves the monochrome identity, and keeps navigation, reduced motion, and mobile layouts functional. Video source selection is performed by a small script so desktop/mobile crops and WebM/MP4 codec fallbacks remain reliable.
 
-## Current media
+## Hero render target
 
-The desktop and mobile WebM/MP4 files and their PNG posters are rendered outputs committed to this branch. The desktop master is native 4K UHD (3840 × 2160); both manifests record 600 decoded frames at 60 fps over 10 seconds, and the CI render verifies their codecs and dimensions. The mobile padding colour matches the rendered scene so portrait negative space remains visually continuous.
+The next export targets a native 4K UHD desktop master (3840 × 2160) with 600 decoded frames at 60 fps over 10 seconds. Until that render commits, the previously generated Full HD media remains in place. The CI render verifies codecs, dimensions, frame rate and decoded frame count before replacing those assets. The mobile video is derived from the 4K master.
 
 ## Review and validation
 

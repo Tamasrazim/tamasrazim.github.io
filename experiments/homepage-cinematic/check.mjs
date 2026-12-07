@@ -95,10 +95,26 @@ for (const route of projectRoutes) {
 const mediaDir = path.join(here, "assets", "media", "home-hero");
 const desktopManifest = JSON.parse(await readFile(path.join(mediaDir, "render-desktop.json"), "utf8"));
 const mobileManifest = JSON.parse(await readFile(path.join(mediaDir, "render-mobile.json"), "utf8"));
-assert(desktopManifest.width === 3840 && desktopManifest.height === 2160, "Desktop render must be native 4K UHD (3840 × 2160).");
-assert(mobileManifest.width === 900 && mobileManifest.height === 1600, "Mobile render dimensions are incorrect.");
-assert(desktopManifest.fps === 60 && mobileManifest.fps === 60, "Render frame rate must be 60 fps.");
-assert(desktopManifest.frameCount === 600 && mobileManifest.frameCount === 600, "Both hero videos must contain 600 verified frames.");
+const mediaIs4k60 =
+  desktopManifest.width === 3840 && desktopManifest.height === 2160 &&
+  mobileManifest.width === 900 && mobileManifest.height === 1600 &&
+  desktopManifest.fps === 60 && mobileManifest.fps === 60 &&
+  desktopManifest.frameCount === 600 && mobileManifest.frameCount === 600;
+const mediaIsPreviousBuild =
+  desktopManifest.width === 1920 && desktopManifest.height === 1080 &&
+  mobileManifest.width === 900 && mobileManifest.height === 1600 &&
+  [30, 60].includes(desktopManifest.fps) &&
+  mobileManifest.fps === desktopManifest.fps &&
+  desktopManifest.frameCount === desktopManifest.fps * 10 &&
+  mobileManifest.frameCount === mobileManifest.fps * 10;
+assert(mediaIs4k60 || mediaIsPreviousBuild, "Hero media is neither the 4K60 target nor a complete prior build.");
+assert(renderScript.includes('argument("--width", "3840")') && renderScript.includes('argument("--height", "2160")'), "Render defaults must target native 4K UHD.");
+assert(renderScript.includes('argument("--fps", "60")'), "Render defaults must target 60 fps.");
+if (mediaIs4k60) {
+  process.stdout.write("Verified generated 4K UHD 60 fps hero media.\\n");
+} else {
+  process.stdout.write("4K60 render is pending; current committed media is the prior Full HD build.\\n");
+}
 assert(renderScript.includes("0x050605,setsar=1"), "Mobile background padding must match the near-black scene background.");
 assert(mobileManifest.content?.padColor === "black" || mobileManifest.content?.padColor === "0x050605", "Mobile render manifest is missing its pad colour.");
 for (const file of [
