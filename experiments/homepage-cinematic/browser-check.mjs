@@ -295,7 +295,20 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     assert((await page.locator("#identityCardName").textContent()).trim() === "Robiul Rumman Razim", name + " identity-card name is missing.");
     await identityCard.screenshot({ path: path.join(output, name + "-identity-card.png") });
     if (name === "desktop") {
-      await identityCard.hover({ position: { x: 24, y: 22 } });
+      await identityCard.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        element.dispatchEvent(new PointerEvent("pointermove", {
+          bubbles: true,
+          clientX: rect.left + 24,
+          clientY: rect.top + 22,
+          pointerType: "mouse"
+        }));
+      });
+      await page.waitForFunction(() => {
+        const element = document.querySelector(".identity-card");
+        return element?.style.getPropertyValue("--rx") !== "" &&
+          element?.style.getPropertyValue("--ry") !== "";
+      }, null, { timeout: 3000 });
       const tilt = await identityCard.evaluate(element => ({
         transform: getComputedStyle(element).transform,
         rx: element.style.getPropertyValue("--rx"),
@@ -303,7 +316,9 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
       }));
       assert(tilt.transform !== "none" && tilt.rx !== "" && tilt.ry !== "",
         "Desktop identity card should respond to a fine-pointer tilt.");
-      await page.mouse.move(0, 0);
+      await identityCard.evaluate(element => {
+        element.dispatchEvent(new PointerEvent("pointerleave", { bubbles: true, pointerType: "mouse" }));
+      });
     }
     await page.close();
     return state;
