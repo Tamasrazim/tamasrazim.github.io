@@ -354,6 +354,71 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
   }
 
 
+async function inspectH264Selection() {
+  const variants = [
+    { name: "desktop", viewport: { width: 1440, height: 960 }, mobile: false, codec: "avc1.640034" },
+    { name: "mobile", viewport: { width: 390, height: 844 }, mobile: true, codec: "avc1.64002A" }
+  ];
+  const results = [];
+
+  for (const variant of variants) {
+    const page = await browser.newPage({
+      viewport: variant.viewport,
+      deviceScaleFactor: 1,
+      colorScheme: "dark",
+      isMobile: variant.mobile,
+      hasTouch: variant.mobile
+    });
+    page.on("pageerror", error => errors.push("h264-" + variant.name + ": " + error.message));
+    page.on("console", message => {
+      if (message.type() === "error" && message.location().url.startsWith("http://127.0.0.1:" + port + "/")) {
+        errors.push("h264-" + variant.name + ": " + message.text());
+      }
+    });
+    await page.addInitScript(() => {
+      const nativeCanPlayType = HTMLMediaElement.prototype.canPlayType;
+      HTMLMediaElement.prototype.canPlayType = function (type) {
+        if (type.startsWith("video/webm")) return "";
+        return nativeCanPlayType.call(this, type);
+      };
+    });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "domcontentloaded" });
+
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      return video && (video.getAttribute("src") || "").endsWith(".mp4");
+    }, null, { timeout: 12000 });
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      return video && video.readyState >= 1;
+    }, null, { timeout: 15000 });
+    await page.waitForFunction(() => {
+      const video = document.getElementById("heroVideo");
+      return video && !video.paused && video.classList.contains("is-ready");
+    }, null, { timeout: 15000 });
+
+    const state = await page.evaluate(codec => {
+      const video = document.getElementById("heroVideo");
+      return {
+        source: video.getAttribute("src"),
+        expectedCodec: codec,
+        codecSupport: video.canPlayType('video/mp4; codecs="' + codec + '"'),
+        readyState: video.readyState,
+        playing: !video.paused && video.classList.contains("is-ready"),
+        error: video.error ? video.error.code : null
+      };
+    }, variant.codec);
+    assert(state.source.endsWith(".mp4"), variant.name + " did not select the H.264 fallback.");
+    assert(state.codecSupport.length > 0, variant.name + " H.264 profile-level capability query failed.");
+    assert(state.readyState >= 1 && state.playing && state.error === null,
+      variant.name + " H.264 fallback failed to start: " + JSON.stringify(state));
+    results.push({ ...state, variant: variant.name });
+    await page.close();
+  }
+  return results;
+}
+
 async function inspectResponsiveLayouts() {
   const matrix = [
     { width: 320, height: 740 },
@@ -504,12 +569,13 @@ async function inspectResponsiveLayouts() {
 
   const desktop = await inspectViewport("desktop", { width: 1440, height: 960 }, "hero-desktop", "hero-poster-desktop.png");
   const mobile = await inspectViewport("mobile", { width: 390, height: 844 }, "hero-mobile", "hero-poster-mobile.png");
+  const h264Fallback = await inspectH264Selection();
   const responsive = await inspectResponsiveLayouts();
   const reducedMotion = await inspectReducedMotion();
   const keyboard = await inspectKeyboardAccess();
   assert(errors.length === 0, "Browser console/page errors: " + errors.join(" | "));
 
-  process.stdout.write(JSON.stringify({ desktop, mobile, responsive, reducedMotion, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ desktop, mobile, h264Fallback, responsive, reducedMotion, keyboard, consoleErrors: errors.length }, null, 2) + "\n");
   process.stdout.write("Homepage cinematic browser smoke tests passed.\n");
 } finally {
   if (browser) await browser.close();
