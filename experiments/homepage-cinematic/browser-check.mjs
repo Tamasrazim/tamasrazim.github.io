@@ -96,11 +96,14 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("http://127.0.0.1:" + port + "/experiments/homepage-cinematic/", { waitUntil: "load" });
   await page.bringToFront();
-  await page.evaluate(() => {
+  const bodyFocused = await page.evaluate(() => {
     window.scrollTo(0, 0);
     document.body.tabIndex = -1;
-    document.body.focus();
+    document.body.focus({ preventScroll: true });
+    return document.activeElement === document.body;
   });
+  assert(bodyFocused, "Keyboard test could not focus the document body before the first Tab.");
+  await page.waitForTimeout(80);
   await page.keyboard.press("Tab");
   await page.waitForFunction(() => document.activeElement?.classList.contains("skip-link"), null, { timeout: 3000 });
 
