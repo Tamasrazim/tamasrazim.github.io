@@ -26,12 +26,12 @@ npx playwright install chromium
 npm run render:all
 ```
 
-The tool renders one 1920×1080 master at 30 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 750×1000 crop centered inside a near-black portrait canvas. The pad colour matches the Three.js scene background (#050605), so the letterbox area blends into the composition. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
+The tool renders one 1920×1080 master at 60 fps for 10 seconds, then derives a 900×1600 mobile video from a safe 750×1000 crop centered inside a near-black portrait canvas. The pad colour matches the Three.js scene background (#050605), so the letterbox area blends into the composition. This avoids rendering the Three.js scene twice and guarantees identical frame timing across both layouts.
 
 You can override the master size and timing:
 
 ```sh
-node render.mjs --layout desktop --width 1920 --height 1080 --mobile-width 900 --mobile-height 1600 --fps 30 --seconds 10
+node render.mjs --layout desktop --width 1920 --height 1080 --mobile-width 900 --mobile-height 1600 --fps 60 --seconds 10
 ```
 
 Outputs are written to:

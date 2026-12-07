@@ -59,7 +59,7 @@ All project cards point to existing project pages. Work states are stated conser
 
 ## Current media
 
-The desktop and mobile WebM/MP4 files and their PNG posters are rendered outputs committed to this branch. Both manifests record 300 decoded frames at 30 fps over 10 seconds, and the CI render verifies their codecs and dimensions. The mobile padding colour matches the rendered scene so portrait negative space remains visually continuous.
+The desktop and mobile WebM/MP4 files and their PNG posters are rendered outputs committed to this branch. Both manifests record 600 decoded frames at 60 fps over 10 seconds, and the CI render verifies their codecs and dimensions. The mobile padding colour matches the rendered scene so portrait negative space remains visually continuous.
 
 ## Review and validation
 

@@ -97,8 +97,8 @@ const desktopManifest = JSON.parse(await readFile(path.join(mediaDir, "render-de
 const mobileManifest = JSON.parse(await readFile(path.join(mediaDir, "render-mobile.json"), "utf8"));
 assert(desktopManifest.width === 1920 && desktopManifest.height === 1080, "Desktop render dimensions are incorrect.");
 assert(mobileManifest.width === 900 && mobileManifest.height === 1600, "Mobile render dimensions are incorrect.");
-assert(desktopManifest.fps === 30 && mobileManifest.fps === 30, "Render frame rate must be 30 fps.");
-assert(desktopManifest.frameCount === 300 && mobileManifest.frameCount === 300, "Both hero videos must contain 300 verified frames.");
+assert(desktopManifest.fps === 60 && mobileManifest.fps === 60, "Render frame rate must be 60 fps.");
+assert(desktopManifest.frameCount === 600 && mobileManifest.frameCount === 600, "Both hero videos must contain 600 verified frames.");
 assert(renderScript.includes("0x050605,setsar=1"), "Mobile background padding must match the near-black scene background.");
 assert(mobileManifest.content?.padColor === "black" || mobileManifest.content?.padColor === "0x050605", "Mobile render manifest is missing its pad colour.");
 for (const file of [

@@ -28,9 +28,9 @@ The renderer builds one desktop master sequence and derives the mobile sequence 
 | Output | Desktop | Mobile |
 | --- | ---: | ---: |
 | Resolution | 1920 × 1080 | 900 × 1600 |
-| Frame rate | 30 fps | 30 fps |
+| Frame rate | 60 fps | 60 fps |
 | Duration | 10 seconds | 10 seconds |
-| Decoded frames | 300 | 300 |
+| Decoded frames | 600 | 600 |
 | WebM | VP9 | VP9 |
 | MP4 fallback | H.264 | H.264 |
 | Poster | 1920 × 1080 PNG | 900 × 1600 PNG |
