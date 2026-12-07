@@ -119,6 +119,7 @@
     let inView = !("IntersectionObserver" in win);
     let pageVisible = doc.visibilityState !== "hidden";
     let documentLoaded = doc.readyState === "complete";
+    let pendingSource = "";
     let loadRequested = false;
     let userPaused = false;
 
@@ -144,20 +145,23 @@
       const supportsWebm = webmSupported();
       const supportsMp4 = mp4Supported();
       if (!supportsWebm && !supportsMp4) {
+        pendingSource = "";
         video.pause();
         video.removeAttribute("src");
         video.load();
+        video.classList.remove("is-ready");
         video.dataset.mediaUnsupported = "true";
         loadRequested = false;
         return;
       }
       delete video.dataset.mediaUnsupported;
       const extension = supportsWebm ? "webm" : "mp4";
-      const nextSource = "./assets/media/home-hero/" + variant + "." + extension;
-      if (video.getAttribute("src") !== nextSource) {
+      pendingSource = "./assets/media/home-hero/" + variant + "." + extension;
+      if (video.getAttribute("src") && video.getAttribute("src") !== pendingSource) {
         video.pause();
+        video.removeAttribute("src");
+        video.load();
         video.classList.remove("is-ready");
-        video.setAttribute("src", nextSource);
         loadRequested = false;
       }
     }
@@ -182,7 +186,7 @@
         video.classList.remove("is-ready");
         return;
       }
-      if (!video.getAttribute("src")) return;
+      if (!pendingSource) return;
       if (userPaused) {
         video.pause();
         return;
@@ -194,6 +198,11 @@
         return;
       }
 
+      if (video.getAttribute("src") !== pendingSource) {
+        video.pause();
+        video.setAttribute("src", pendingSource);
+        loadRequested = false;
+      }
       if (!loadRequested) {
         loadRequested = true;
         video.load();
@@ -220,7 +229,8 @@
       if (source.endsWith(".webm") && mp4Supported()) {
         video.pause();
         video.classList.remove("is-ready");
-        video.setAttribute("src", source.replace(/\.webm$/, ".mp4"));
+        pendingSource = source.replace(/\.webm$/, ".mp4");
+        video.setAttribute("src", pendingSource);
         loadRequested = false;
         syncPlayback();
         return;
