@@ -1,6 +1,6 @@
 # Cinematic Homepage — Review Status
 
-**Status:** isolated prototype — native 4K / 60 FPS media regeneration  
+**Status:** isolated prototype — responsive browser matrix passed; native 4K / 60 FPS media regeneration in progress  
 **Branch:** `design/tamasrazim-cinematic-homepage`  
 **Last verified:** 7 December 2026
 
@@ -52,13 +52,15 @@ The browser test uses headless Chromium with SwiftShader and checks:
 - Scroll progress and active navigation states, including Contact when the visitor reaches the bottom of the page.
 - Browser console and local asset request errors.
 
-The final committed media was checked in Chromium by **browser run #107**, which passed. The successful browser run recorded zero console errors and uploaded the desktop/mobile section screenshots and smoke-test evidence as a [GitHub Actions artifact](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47744947759/artifacts/16027421843) (available until 14 December 2026).
+The expanded checks passed in **browser run #120**. In addition to the desktop and phone walkthroughs, Chromium verified twelve viewport widths from 320 px through 1920 px, including the mobile-menu breakpoint, project-grid sizing, header collisions, and horizontal overflow. The run completed with zero browser console or local-asset request errors.
 
-The previous render was Full HD. A fresh 4K / 60 FPS render is now required; the media table above describes the new target, not a completed export.
+The run uploaded the desktop/mobile section screenshots and responsive samples at 320, 768, 1024, and 1920 px as a [GitHub Actions artifact](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47747144138/artifacts/16027464485) (available until 14 December 2026).
+
+The currently committed hero media is still the previous Full HD build. A fresh 4K / 60 FPS export is running as **render workflow #22**; the table above describes its verified target, not a completed export. The render job will use FFprobe to validate codecs, dimensions, frame rate, decoded frame count, and duration before committing new media.
 
 ## Human review still required
 
-Automated tests do not replace a visual review on real devices. After the 4K render and browser checks pass, review:
+Automated tests do not replace a visual review on real devices. After the 4K render finishes, review:
 
 1. Desktop and phone appearance at normal browser zoom, including short and tall screens.
 2. The 10-second loop seam and perceived motion on real hardware.
