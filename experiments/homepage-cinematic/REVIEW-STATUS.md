@@ -33,9 +33,11 @@ The renderer builds one desktop master sequence and derives the mobile sequence 
 | Decoded frames | 600 | 600 |
 | WebM | VP9 | VP9 |
 | MP4 fallback | H.264 | H.264 |
-| Poster | 3840 × 2160 PNG | 900 × 1600 PNG |
+| Render reference poster | 3840 × 2160 PNG | 900 × 1600 PNG |
 
 The mobile variant is derived from the 4K desktop master using a 1620 × 2160 source crop and a 750 × 1000 content area, padded to 900 × 1600 with the scene's near-black background colour (#050605). It does not run a second Three.js render.
+
+The live homepage does not download the large generated PNG posters. It uses compact local SVG artwork (about 3 KB per layout) as the initial poster and static fallback; the encoded video fades over it only after playback begins. The PNG posters remain committed as full-resolution render references and for visual review.
 
 The JSON manifests in `assets/media/home-hero/` record the actual codec, dimensions, frame rate, decoded frame count, duration, crop, and output file sizes. The render job verifies these values with FFprobe before committing the generated assets.
 
@@ -45,7 +47,9 @@ The browser test uses headless Chromium with SwiftShader and checks:
 
 - Desktop at 1440 × 960 and mobile at 390 × 844, plus a responsive layout matrix at 320, 360, 375, 680, 681, 768, 820, 1024, 1040, 1041, 1280, and 1920 CSS pixels wide.
 - Responsive checks verify document/body overflow, mobile-menu breakpoint behavior, visible hero content, project-grid sizing, and header element collisions. Additional screenshots are captured at 320, 768, 1024, and 1920 pixels.
-- Correct media source/poster selection, video metadata and playback, codec support, and no horizontal overflow.
+- Correct desktop/mobile video and SVG-poster selection, H.264 fallback at both encoded profile levels, video metadata and playback, and no horizontal overflow.
+- Viewport entry/exit: the video must not download while the hero is offscreen, then must load and play when the visitor returns to the top.
+- Data Saver: no encoded video requests; unsupported codecs: no video request and the SVG poster remains visible.
 - Hero pause/resume and mobile menu open/close behavior.
 - Reduced-motion behavior: the decorative video remains paused and hidden.
 - Keyboard access: the first Tab reveals the Skip to content link, with a visible focus outline and working `#main` target.
@@ -62,9 +66,9 @@ The 4K / 60 FPS export completed successfully in **render workflow #22** and com
 
 ## Latest browser verification
 
-**Browser run #133** passed against the rendered 4K media. It verified desktop and mobile video selection/playback, all twelve responsive widths, the desktop mouse tilt and touch-input guard on the identity card, reduced-motion behavior, keyboard skip navigation, section tracking, mobile navigation, and zero browser-console or local-asset request errors. The [desktop/mobile and responsive screenshots](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47751874259/artifacts/16029873262) are available until 14 December 2026.
+**Browser run #151** passed against the current 4K/60 branch. It verified the complete desktop/mobile playback path, H.264 fallback for desktop and mobile profiles, live desktop↔mobile source switching, all twelve responsive widths, mouse-only identity-card tilt, touch stability, reduced motion, Data Saver, unsupported-codec poster fallback, keyboard navigation, and zero browser-console or local-asset request errors. The video tests confirmed that Data Saver and unsupported-codec environments make zero encoded-video requests.
 
-The touch test now checks `navigator.maxTouchPoints` and dispatches a touch-typed pointer event rather than assuming every hybrid or emulated phone has a coarse primary pointer. The card tilt handler only accepts mouse pointer events.
+The latest queued addition, **browser run #152**, verifies lazy video loading: opening directly at Contact must not request either hero video while the hero is offscreen; returning to the top must then load and play the correct source. Its result is pending. The [latest completed browser screenshots](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47756687476) remain available as a workflow artifact.
 
 ## Human review still required
 
