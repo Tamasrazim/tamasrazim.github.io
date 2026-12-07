@@ -281,6 +281,8 @@ button { font: inherit; }
     #030303;
   box-shadow: 0 30px 78px rgba(0,0,0,.34), inset 0 0 0 1px rgba(255,255,255,.035);
   color: var(--ink);
+  transform: perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform .35s var(--ease), box-shadow .35s ease;
 }
 .identity-card::before {
   position: absolute;
@@ -564,7 +566,7 @@ button { font: inherit; }
   .social-link small { display: none; }
 }
 @media (hover: none), (pointer: coarse) {
-  .project-card { transform: none; }
+  .project-card, .identity-card { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -572,7 +574,7 @@ button { font: inherit; }
   .js .reveal { opacity: 1; transform: none; }
   .hero-video { display: none; }
   .identity-card::before, .identity-card-grid, .identity-constellation { animation: none !important; }
-  .project-card { transform: none !important; }
+  .project-card, .identity-card { transform: none !important; }
 }
 
 

@@ -294,6 +294,17 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     assert(identityBox && identityBox.width <= viewport.width + 1, name + " identity card exceeds the viewport.");
     assert((await page.locator("#identityCardName").textContent()).trim() === "Robiul Rumman Razim", name + " identity-card name is missing.");
     await identityCard.screenshot({ path: path.join(output, name + "-identity-card.png") });
+    if (name === "desktop") {
+      await identityCard.hover({ position: { x: 24, y: 22 } });
+      const tilt = await identityCard.evaluate(element => ({
+        transform: getComputedStyle(element).transform,
+        rx: element.style.getPropertyValue("--rx"),
+        ry: element.style.getPropertyValue("--ry")
+      }));
+      assert(tilt.transform !== "none" && tilt.rx !== "" && tilt.ry !== "",
+        "Desktop identity card should respond to a fine-pointer tilt.");
+      await page.mouse.move(0, 0);
+    }
     await page.close();
     return state;
   }
