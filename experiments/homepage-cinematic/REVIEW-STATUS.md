@@ -51,7 +51,9 @@ The browser test uses headless Chromium with SwiftShader and checks:
 - Scroll progress and active navigation states, including Contact when the visitor reaches the bottom of the page.
 - Browser console and local asset request errors.
 
-The most recent completed browser run before the final media refresh passed these checks. The latest render job also completed successfully and committed its outputs. A fresh browser run is being triggered against the final committed media by this review-document update.
+The final committed media was checked in Chromium by **browser run #107**, which passed. The successful browser run recorded zero console errors and uploaded the desktop/mobile section screenshots and smoke-test evidence as a [GitHub Actions artifact](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47744947759/artifacts/16027421843) (available until 14 December 2026).
+
+The final desktop/mobile media was generated and committed by **render run #20**, which passed all FFprobe codec, size, frame-count, and duration checks: [render workflow](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47743780512).
 
 ## Human review still required
 
