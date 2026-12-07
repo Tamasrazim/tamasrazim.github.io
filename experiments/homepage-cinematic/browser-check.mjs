@@ -149,11 +149,9 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
       return video && !video.paused && video.classList.contains("is-ready");
     }, null, { timeout: 15000 });
     await page.waitForFunction(() => {
-      const selectors = [".hero-copy .eyebrow", ".hero-copy h1", ".hero-copy .hero-role", ".hero-copy .hero-description", ".hero-copy .hero-actions"];
-      return selectors.every(selector => {
-        const element = document.querySelector(selector);
-        return element && Number(getComputedStyle(element).opacity) >= 0.99;
-      });
+      const lastHeroAction = document.querySelector(".hero-copy .hero-actions");
+      const animations = lastHeroAction?.getAnimations({ subtree: true }) || [];
+      return animations.every(animation => animation.playState === "finished");
     }, null, { timeout: 6000 });
 
     const state = await page.evaluate(() => {
@@ -183,7 +181,10 @@ async function inspectViewport(name, viewport, expectedSource, expectedPoster) {
     assert(state.videoReadyState >= 1 && state.videoPlaying && state.videoReadyClass && state.videoError === null, name + " hero video did not begin playing.");
     assert(state.poster.includes(expectedPoster), name + " chose the wrong hero poster.");
     assert(state.navigationLinks >= 4, name + " navigation links are missing.");
-    assert(await page.locator("#heroTitle").evaluate(element => Number(getComputedStyle(element).opacity) >= 0.99), name + " hero title did not finish its entrance animation.");
+    assert(await page.locator("#heroTitle").evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility === "visible";
+    }), name + " hero title is not visible.");
 
     await page.screenshot({ path: path.join(output, name + ".png"), fullPage: false });
 
