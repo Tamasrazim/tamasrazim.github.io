@@ -59,12 +59,12 @@ All project cards point to existing project pages. Work states are stated conser
 
 ## Hero render target
 
-The current CI export is targeting a native 4K UHD desktop master (3840 × 2160) with 600 decoded frames at 60 fps over 10 seconds. Until render workflow #22 completes its FFprobe checks and commits the outputs, the previously generated Full HD media remains in place. The mobile video is derived from the same 4K master, not rendered as a second scene.
+Render workflow #22 has completed and committed a native 4K UHD desktop master (3840 × 2160, 60 fps, 600 frames, 10 seconds) plus a 900 × 1600 mobile version derived from the same desktop frames. Both layouts include VP9 WebM and H.264 MP4 outputs, with matching PNG posters. The render job validates the codecs, dimensions, frame rate, frame count, and duration with FFprobe before committing the media. See the [successful render workflow](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47745687095).
 
 ## Review and validation
 
 See [REVIEW-STATUS.md](./REVIEW-STATUS.md) for the verified render formats, browser coverage, remaining review items, and production-isolation status.
 
-The browser check opens the page in Chromium at desktop and phone dimensions, then exercises twelve responsive widths from 320 px to 1920 px. It verifies the actual media source and metadata, horizontal overflow, project-grid sizing, header collisions, the vector identity card's SVG loading and name text, motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. Browser run #125 passed with zero console or local-asset request errors and captured the identity card on desktop and phone. Viewport screenshots are uploaded as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
+The browser check opens the page in Chromium at desktop and phone dimensions, then exercises twelve responsive widths from 320 px to 1920 px. It verifies the actual media source and metadata, horizontal overflow, project-grid sizing, header collisions, the vector identity card's SVG loading and name text, motion controls, mobile menu, section tracking, reduced-motion behavior, and keyboard skip navigation. Browser run #133 passed against the 4K/60 hero media with zero console or local-asset request errors. It also verifies mouse-only identity-card tilt, touch-input stability, and all twelve responsive widths. Its [desktop/mobile and responsive screenshots](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47751874259/artifacts/16029873262) are uploaded as a short-lived workflow artifact. The root production site remains unchanged; the prototype can be previewed locally using the instructions above.
 
 See [IDENTITY-CARD-REFERENCE.md](./IDENTITY-CARD-REFERENCE.md) for the source audit and implementation notes.
