@@ -1,6 +1,6 @@
 # Cinematic Homepage — Review Status
 
-**Status:** isolated prototype — responsive browser matrix passed; native 4K / 60 FPS media regeneration in progress  
+**Status:** isolated prototype — responsive and identity-card browser checks passed; native 4K / 60 FPS media regeneration in progress  
 **Branch:** `design/tamasrazim-cinematic-homepage`  
 **Last verified:** 7 December 2026
 
@@ -55,6 +55,8 @@ The browser test uses headless Chromium with SwiftShader and checks:
 The expanded checks passed in **browser run #120**. In addition to the desktop and phone walkthroughs, Chromium verified twelve viewport widths from 320 px through 1920 px, including the mobile-menu breakpoint, project-grid sizing, header collisions, and horizontal overflow. The run completed with zero browser console or local-asset request errors.
 
 The run uploaded the desktop/mobile section screenshots and responsive samples at 320, 768, 1024, and 1920 px as a [GitHub Actions artifact](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47747144138/artifacts/16027464485) (available until 14 December 2026).
+
+The About identity card was then added as a separate local vector component and checked by **browser run #125**. Chromium loaded the SVG at its expected 1000 × 1000 intrinsic size on desktop and phone, verified the live name text, and captured both card views. The same run repeated all twelve responsive widths, reduced-motion checks, and keyboard skip navigation; it passed with zero browser console or local asset request errors. Its [desktop/mobile browser screenshots and identity-card captures](https://github.com/Tamasrazim/tamasrazim.github.io/actions/runs/47750810067/artifacts/16028789840) are available until 14 December 2026.
 
 The currently committed hero media is still the previous Full HD build. A fresh 4K / 60 FPS export is running as **render workflow #22**; the table above describes its verified target, not a completed export. The render job will use FFprobe to validate codecs, dimensions, frame rate, decoded frame count, and duration before committing new media.
 
