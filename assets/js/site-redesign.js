@@ -366,7 +366,7 @@
     startOrbit();
   }
 
-  if (d.body.classList.contains('project-index-v2')) {
+  if (d.body.classList.contains('project-index-v2') || d.getElementById('project-directory')) {
     var cards = qa('.pi-card');
     var search = q('#piSearch');
     var buttons = qa('[data-filter]');
