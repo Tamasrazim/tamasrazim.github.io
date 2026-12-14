@@ -252,6 +252,7 @@ for(const [page,anchor] of Object.entries(legacySections)) {
   must(pageHtml.includes('rel="canonical" href="https://tamasrazim.github.io'+target+'"'),'legacy '+page+' URL has the canonical single-page destination');
   must(pageHtml.includes('http-equiv="refresh" content="0;url='+target+'"')&&pageHtml.includes('window.location.replace("'+target+'")'),'legacy '+page+' URL redirects to the matching homepage section');
 }
+// The former navigation pages now redirect to sections within the root document.
 const hub=site;
 must(hub.includes('id="project-directory"'),'project directory is embedded in the single homepage');
 must(!hub.includes('PRO_TOOL_MANIFEST')&&!hub.includes('tool-suite-health-console/'),'project directory omits generated catalogue');
