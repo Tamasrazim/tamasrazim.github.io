@@ -200,6 +200,8 @@ must(!site.includes('homepage-v5.css')&&!site.includes('homepage-v5.js')&&!site.
 must(site.includes('id="field"')&&site.includes('id="kineticStage"')&&site.includes('class="id-card tilt reveal"')&&site.includes('class="id-constellation"'),'homepage contains its animated hero, identity card, and constellation image');
 must(site.includes('id="secretReveal"')&&site.includes('id="secretNode"'),'homepage retains the hidden footer story');
 must(site.includes('id="work"')&&site.includes('id="about"')&&site.includes('id="elsewhere"')&&site.includes('id="contact"'),'homepage retains all primary section anchors');
+const singlePageIds=[...site.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+must(['project-directory','work','about','about-details','approach','elsewhere','licences','contact'].every(id=>singlePageIds.filter(value=>value===id).length===1),'single-page sections have unique anchor IDs');
 const schemaOpen='<script type="application/ld+json">',schemaStart=site.indexOf(schemaOpen),schemaEnd=site.indexOf('</script>',schemaStart);
 must(schemaStart>=0&&schemaEnd>schemaStart,'homepage contains JSON-LD schema');
 const rootSchema=JSON.parse(site.slice(schemaStart+schemaOpen.length,schemaEnd));
@@ -240,25 +242,31 @@ must(siteJs.includes('reduceQuery.addEventListener("change"')&&siteJs.includes('
 must(siteJs.includes('requestAnimationFrame(tick)')&&siteJs.includes('document.hidden'),'homepage animation is frame-driven and checks page visibility');
 must(siteJs.includes('menu.getAttribute("aria-expanded")')&&siteJs.includes('e.key==="Escape"')&&siteJs.includes('menu.focus()'),'homepage navigation supports Escape and focus restoration');
 must(siteCss.includes('@media(max-width:900px)')&&siteCss.includes('@media(max-width:560px)'),'homepage layout has tablet and phone breakpoints');
-for(const route of ['href="/work/"','href="/about/"','href="/approach/"','href="/elsewere/"','href="/licences/"']) must(site.includes(route),'main header links to '+route);
-for(const page of ['work','about','approach']) {
-  const pageHtml=read(page+'/index.html');
-  must(pageHtml.includes('href="/'+page+'/" aria-current="page"'),'dedicated '+page+' page marks its current navigation route');
-  for(const route of ['/projects/','/work/','/about/','/approach/','/elsewere/','/licences/']) must(pageHtml.includes('href="'+route+'"'),'dedicated '+page+' page links to '+route);
+for(const [label,anchor] of [['Projects','project-directory'],['Work','work'],['About','about'],['Approach','approach'],['Elsewhere','elsewhere'],['Licences','licences']]) {
+  must(site.includes('href="#'+anchor+'"'),'main header links to the '+label+' section');
 }
-const hub=read('projects/index.html');
-must(hub.includes('<title>Projects — Tamasrazim</title>'),'project directory uses simple title');
+const legacySections={projects:'project-directory',work:'work',about:'about',approach:'approach',elsewere:'elsewhere',licences:'licences'};
+for(const [page,anchor] of Object.entries(legacySections)) {
+  const pageHtml=read(page+'/index.html');
+  const target='/#'+anchor;
+  must(pageHtml.includes('rel="canonical" href="https://tamasrazim.github.io'+target+'"'),'legacy '+page+' URL has the canonical single-page destination');
+  must(pageHtml.includes('http-equiv="refresh" content="0;url='+target+'"')&&pageHtml.includes('window.location.replace("'+target+'")'),'legacy '+page+' URL redirects to the matching homepage section');
+}
+const hub=site;
+must(hub.includes('id="project-directory"'),'project directory is embedded in the single homepage');
 must(!hub.includes('PRO_TOOL_MANIFEST')&&!hub.includes('tool-suite-health-console/'),'project directory omits generated catalogue');
-must((hub.match(/class="pi-card v3-index-card"/g)||[]) .length===23,'project directory has twenty-three curated cards');
-
+must((hub.match(/class="pi-card v3-index-card"/g)||[]).length===23,'single-page project directory has twenty-three curated cards');
 const hubCategories=[...hub.matchAll(/<article\b[^>]*class="[^"]*\bpi-card\b[^"]*"[^>]*data-category="([^"]+)"/g)].map(match=>match[1]);
 const hubFilters=new Set([...hub.matchAll(/data-filter="([^"]+)"/g)].map(match=>match[1]));
 must(hubCategories.every(category=>hubFilters.has(category)),'every project category has a matching filter control');
 
 const sitemap=read('sitemap.xml');
 const sitemapUrls=new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].trim()));
-for(const route of ['/', '/work/', '/about/', '/approach/', '/projects/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/','/projects/kageframe/']) {
+for(const route of ['/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/','/projects/kageframe/']) {
   must(sitemapUrls.has('https://tamasrazim.github.io'+route),'sitemap includes '+route);
+}
+for(const route of ['/work/','/about/','/approach/','/projects/','/elsewere/','/licences/']) {
+  must(!sitemapUrls.has('https://tamasrazim.github.io'+route),'sitemap omits consolidated navigation route '+route);
 }
 must(!sitemapUrls.has('https://tamasrazim.github.io/renderer/')&&!sitemapUrls.has('https://tamasrazim.github.io/projects/code-motion/'),'sitemap excludes legacy redirect-only routes');
 must(read('renderer/index.html').includes('location.replace("../projects/trilyva/renderer/"+location.search+location.hash)'),'legacy renderer route redirects directly to the canonical workspace and preserves query/hash');
@@ -274,7 +282,13 @@ for(const route of readmeSiteRoutes) {
   must(fs.existsSync(target),'README website route '+route+' resolves');
 }
 
-must(hub.includes('type="application/ld+json"'),'project directory exposes CollectionPage schema');
+const hubSchemas=[...hub.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(match=>JSON.parse(match[1]));
+const hubSchema=hubSchemas.find(schema=>schema['@type']==='CollectionPage');
+must(Boolean(hubSchema),'single-page project directory exposes CollectionPage schema');
+const hubItems=hubSchema&&hubSchema.mainEntity&&hubSchema.mainEntity.itemListElement||[];
+must(hubSchema&&hubSchema.url==='https://tamasrazim.github.io/#project-directory'&&hubItems.length===23,'project directory schema describes twenty-three curated projects at the homepage anchor');
+must(hubItems.every(item=>knownSchemaIds.has(item.item&&item.item['@id'])),'project directory items reference defined project entities');
+
 const pyeePage=read('projects/pyee/index.html');
 const pyeeGame=read('projects/pyee/game3d.js');
 const pyeeScene=read('projects/pyee/scene-core.js');
