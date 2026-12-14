@@ -47,7 +47,7 @@
 <div class="stage-column">
 <div class="stage-frame">
 <canvas id="stage" aria-label="Interactive 3D anime fighter preview"></canvas>
-<div class="stage-overlay stage-top"><span>SCENE / K-001</span><span id="sceneReadout">IDLE / WAITING</span></div>
+<div class="stage-overlay stage-top"><span>DUEL / K-001</span><span id="sceneReadout">IDLE / WAITING</span></div>
 <div class="stage-overlay stage-bottom"><span>DRAG TO ORBIT</span><span>WHEEL TO ZOOM</span><span>REALTIME PREVIEW</span></div>
 <div class="stage-crosshair" aria-hidden="true"></div>
 <div class="stage-loading" id="stageLoading"><span class="loader"></span><span>INITIALIZING THREE.JS STAGE</span></div>
@@ -59,15 +59,17 @@
 <button class="action-button" id="resetBtn" type="button">RESET</button>
 <button class="action-button record" id="recordBtn" type="button">● RECORD WEBM</button>
 </div>
-<div class="timeline"><div class="timeline-top"><span>SEQUENCE TIMELINE</span><span id="timeReadout">00:00 / 00:08</span></div><input id="timeline" type="range" min="0" max="8" step="0.01" value="0" aria-label="Fight sequence position"><div class="timeline-marks"><span>READY</span><span>APPROACH</span><span>CLASH</span><span>IMPACT</span><span>FINISH</span></div></div>
+<div class="timeline"><div class="timeline-top"><span>SEQUENCE TIMELINE</span><span id="timeReadout">00:00 / 00:08</span></div><input id="timeline" type="range" min="0" max="8" step="0.01" value="0" aria-label="Fight sequence position"><div class="timeline-marks"><span>STANDOFF</span><span>RUSH</span><span>CLASH</span><span>COUNTER</span><span>ARCANE FINISH</span></div></div>
 </div>
 <aside class="control-column">
 <section class="control-panel">
 <div class="panel-head"><span>01 / CHARACTER</span><span class="panel-dot"></span></div>
-<div class="character-card"><div class="character-symbol">K</div><div><strong>SHADOW RUNNER</strong><small>PROCEDURAL PREVIEW RIG</small></div></div>
-<label class="file-control" for="modelInput"><span>LOAD YOUR CHARACTER</span><b>IMPORT .GLB ↗</b></label>
+<div class="character-card"><div class="character-symbol">K</div><div><strong>SHADOW RUNNER</strong><small>PROCEDURAL DUEL RIG / PLAYER 01</small></div></div>
+<div class="character-card rival-card"><div class="character-symbol rival-symbol">R</div><div><strong>CRIMSON WRAITH</strong><small>PROCEDURAL DUEL RIG / RIVAL 02</small></div></div>
+<label class="file-control" for="modelInput"><span>REPLACE PLAYER CHARACTER</span><b>IMPORT .GLB ↗</b></label>
 <input id="modelInput" type="file" accept=".glb,model/gltf-binary">
-<p class="panel-note" id="modelStatus">Using the built-in stylized fighter. Import a rigged GLB to preview a custom character and its animation clips.</p>
+<label class="clip-control" for="clipSelect"><span>ANIMATION CLIP</span><select id="clipSelect" disabled><option value="">Built-in procedural motion</option></select></label>
+<p class="panel-note" id="modelStatus">Two built-in fighters are ready. Import a rigged, animated GLB to replace Player 01; embedded clips can be switched here.</p>
 </section>
 <section class="control-panel">
 <div class="panel-head"><span>02 / ABILITY</span><span class="panel-muted">PROCEDURAL</span></div>
@@ -83,7 +85,7 @@
 <section class="control-panel">
 <div class="panel-head"><span>03 / SOUND DESIGN</span><span class="panel-muted">WEB AUDIO</span></div>
 <div class="sound-row"><div><strong>PROCEDURAL SFX</strong><small>Generated in real time · no audio files</small></div><button id="soundToggle" class="toggle is-on" type="button" aria-pressed="true"><span></span></button></div>
-<div class="sound-buttons"><button id="previewSlash" type="button">SLASH</button><button id="previewImpact" type="button">IMPACT</button><button id="previewMagic" type="button">MAGIC CHARGE</button></div>
+<div class="sound-buttons"><button id="previewSlash" type="button">SLASH</button><button id="previewImpact" type="button">IMPACT</button><button id="previewMagic" type="button">MAGIC CHARGE</button><button id="previewDash" type="button">DASH</button><button id="previewThunder" type="button">THUNDER</button></div>
 </section>
 <section class="control-panel compact">
 <div class="panel-head"><span>RENDER STATUS</span><span class="panel-muted">LIVE</span></div>

@@ -4,3 +4,12 @@
 @media(max-width:760px){.topbar{height:60px}.topbar nav{display:none}.hero{min-height:330px;padding-top:65px}.hero-mark{width:112px;height:112px;margin-right:0}.mark-core{width:50px;height:50px;font-size:25px}.hero-mark>span{font-size:6px}.hero-meta{flex-direction:column;gap:8px}.studio-grid{grid-template-columns:1fr}.stage-frame{height:62vw;min-height:330px;max-height:520px}.control-column{display:grid;grid-template-columns:1fr 1fr}.control-panel.compact{grid-column:span 2}.section-head{align-items:start;flex-direction:column}.stage-state{align-self:flex-start}.action-button.record{margin-left:0}.pipeline-intro{max-width:100%}.footnote{flex-wrap:wrap}.footnote span:nth-child(2){order:3;width:100%}}
 @media(max-width:480px){.hero{padding-left:20px;padding-right:20px}.hero-mark{display:none}.hero h1{font-size:43px}.lab-shell,.pipeline{padding-left:14px;padding-right:14px}.stage-frame{min-height:300px}.stage-overlay{left:10px;right:10px;font-size:6px}.transport{display:grid;grid-template-columns:1fr 1fr}.action-button{padding:0 7px;font-size:8px}.action-button.record{grid-column:span 2}.control-column{grid-template-columns:1fr}.control-panel.compact{grid-column:auto}.pipeline-grid{grid-template-columns:1fr}.pipeline-grid article{border-right:0;border-bottom:1px solid var(--line);min-height:145px}.pipeline-grid article:last-child{border-bottom:0}.top-meta{font-size:7px}.top-meta a{margin-left:3px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* KAGEFRAME duel controls */
+.rival-card{margin-top:2px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.rival-symbol{background:linear-gradient(145deg,#48202d,#1d1118);border-color:rgba(255,96,126,.42);color:#ffb3bf}
+.clip-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding:10px 11px;border:1px solid rgba(255,255,255,.1);color:#aaa5b1;font-size:8px;letter-spacing:.09em}
+.clip-control select{min-width:0;max-width:58%;border:0;background:#17141d;color:#e2d8ef;padding:6px 8px;outline:1px solid rgba(167,139,250,.2);font:8px var(--mono)}
+.clip-control select:disabled{opacity:.45}
+.sound-buttons{flex-wrap:wrap}
+.sound-buttons button{min-width:calc(33.333% - 5px)}
+@media(max-width:760px){.rival-card{margin-top:5px}}
