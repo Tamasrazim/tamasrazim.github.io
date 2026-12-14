@@ -450,7 +450,8 @@ const standaloneProjectPages = new Set([
   'projects/splytie/index.html',
   'projects/typing-lesson/index.html',
   'projects/vectyz/index.html',
-  'projects/thrilyva/index.html'
+  'projects/thrilyva/index.html',
+  'projects/kageframe/index.html'
 ]);
 const customExperienceProjectPages = new Set([
   'projects/bncagrocare/index.html'
