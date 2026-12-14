@@ -185,7 +185,7 @@ function makeFighter(config = {}) {
   const glow = new THREE.MeshBasicMaterial({ color: config.glow ?? 0xbda9ff });
 
   const hips = new THREE.Group();
-  hips.position.y = 1.2;
+  hips.position.y = 1.3;
   root.add(hips);
 
   const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.34), cloth);
@@ -386,7 +386,7 @@ function makeFighter(config = {}) {
     shinR: shinR.pivot,
     coatTail,
     weapon,
-    baseHipY: 1.2
+    baseHipY: 1.3
   };
 
   root.traverse((object) => {
@@ -455,7 +455,7 @@ function fitPrimaryModel(object) {
   const scale = 2.45 / height;
 
   object.scale.setScalar(scale);
-  object.position.set(-1.58 - center.x * scale, -bounds.min.y * scale, -center.z * scale);
+  object.position.set(-1.58 - center.x * scale, 0.085 - bounds.min.y * scale, -center.z * scale);
 }
 
 function installModel(object, animations = []) {
