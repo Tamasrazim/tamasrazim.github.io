@@ -71,6 +71,7 @@ const htmlFiles=[
   'projects/kynestra/download/index.html',
   'projects/asset-vault/index.html',
   'projects/trilyva/index.html',
+  'projects/kageframe/index.html',
   'asset-vault/index.html',
   'projects/code-motion/index.html',
   'projects/trilyva/renderer/index.html',
@@ -175,6 +176,7 @@ for(const file of [
   'projects/pyee/pwa.js',
   'projects/pyee/sw.js',
   'projects/trilyva/renderer/media-stack.js',
+  'projects/kageframe/studio.js',
   'asset-vault/js/app.js',
   'projects/bncagrocare/invoice/js/app.js'
 ]) checkScript(file);
@@ -203,7 +205,7 @@ must(schemaStart>=0&&schemaEnd>schemaStart,'homepage contains JSON-LD schema');
 const rootSchema=JSON.parse(site.slice(schemaStart+schemaOpen.length,schemaEnd));
 must(rootSchema['@context']==='https://schema.org'&&Array.isArray(rootSchema['@graph']),'homepage schema graph parses');
 must(rootSchema['@graph'].some(n=>n['@type']==='Person'&&n['@id']==='https://tamasrazim.github.io/#person'),'schema identifies person');
-must(rootSchema['@graph'].filter(n=>n['@type']==='SoftwareApplication').length===19,'schema includes nineteen documented software applications');
+must(rootSchema['@graph'].filter(n=>n['@type']==='SoftwareApplication') .length===20,'schema includes twenty documented software applications');
 must(rootSchema['@graph'].some(n=>n['@id']==='https://tamasrazim.github.io/projects/trilyva/renderer/#application'&&n.name==='TRILYVA Renderer'),'schema identifies renderer as a separate tool route');
 must(rootSchema['@graph'].some(n=>n['@id']==='https://tamasrazim.github.io/#trilyva'&&n.url==='https://tamasrazim.github.io/projects/trilyva/'),'TRILYVA schema points to the project overview, not the renderer');
 must(rootSchema['@graph'].some(n=>n['@type']==='SoftwareApplication'&&n.name==='KYNESTRA'&&/Windows/.test(n.operatingSystem)),'schema identifies KYNESTRA as Windows desktop software');
@@ -214,13 +216,13 @@ const knownSchemaIds=new Set(rootSchema['@graph'].map(n=>n['@id']));
 const rootPerson=rootSchema['@graph'].find(n=>n['@type']==='Person');
 must(rootPerson.subjectOf.every(ref=>knownSchemaIds.has(ref['@id'])),'person schema references defined project entities');
 must(!site.includes('BOGURA')&&!site.includes('BANGLADESH'),'homepage omits unwanted location text');
-must((site.match(/<article\b[^>]*class="[^"]*\bv3-project-card\b[^"]*"/g)||[]).length===12,'homepage presents twelve curated project cards');
+must((site.match(/<article\b[^>]*class="[^"]*\bv3-project-card\b[^"]*"/g)||[]) .length===13,'homepage presents thirteen curated project cards');
 must(!site.includes('PRO_TOOL_MANIFEST'),'homepage omits the generated micro-tool catalogue');
 for(const ref of [
   'href="/projects/trilyva/"','href="/projects/asset-vault/"','href="/projects/bncagrocare/"',
   'href="/projects/bncagrocare/invoice/"','href="/projects/repo-token-meter/"',
   'href="/projects/code-to-eps/"','href="/projects/code-to-svg/"','href="/projects/webedyts/"',
-  'href="/projects/qalyvyron/"'
+  'href="/projects/qalyvyron/"','href="/projects/kageframe/"'
 ]) must(site.includes(ref),'homepage exposes '+ref);
 must(!site.includes('href="/projects/trilyva/renderer/">Open workspace'),'homepage does not send the TRILYVA card straight to the renderer');
 const visibleHomeMarkup=schemaStart>=0&&schemaEnd>schemaStart?site.slice(0,schemaStart)+site.slice(schemaEnd+'</script>'.length):site;
@@ -247,7 +249,7 @@ for(const page of ['work','about','approach']) {
 const hub=read('projects/index.html');
 must(hub.includes('<title>Projects — Tamasrazim</title>'),'project directory uses simple title');
 must(!hub.includes('PRO_TOOL_MANIFEST')&&!hub.includes('tool-suite-health-console/'),'project directory omits generated catalogue');
-must((hub.match(/class="pi-card v3-index-card"/g)||[]).length===22,'project directory has twenty-two curated cards');
+must((hub.match(/class="pi-card v3-index-card"/g)||[]) .length===23,'project directory has twenty-three curated cards');
 
 const hubCategories=[...hub.matchAll(/<article\b[^>]*class="[^"]*\bpi-card\b[^"]*"[^>]*data-category="([^"]+)"/g)].map(match=>match[1]);
 const hubFilters=new Set([...hub.matchAll(/data-filter="([^"]+)"/g)].map(match=>match[1]));
@@ -255,7 +257,7 @@ must(hubCategories.every(category=>hubFilters.has(category)),'every project cate
 
 const sitemap=read('sitemap.xml');
 const sitemapUrls=new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].trim()));
-for(const route of ['/', '/work/', '/about/', '/approach/', '/projects/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/']) {
+for(const route of ['/', '/work/', '/about/', '/approach/', '/projects/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/','/projects/kageframe/']) {
   must(sitemapUrls.has('https://tamasrazim.github.io'+route),'sitemap includes '+route);
 }
 must(!sitemapUrls.has('https://tamasrazim.github.io/renderer/')&&!sitemapUrls.has('https://tamasrazim.github.io/projects/code-motion/'),'sitemap excludes legacy redirect-only routes');
@@ -303,7 +305,7 @@ const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.ind
 must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
 const hubSchema=JSON.parse(hub.slice(hubSchemaStart+hubSchemaOpen.length,hubSchemaEnd));
 const hubItems=hubSchema.mainEntity&&hubSchema.mainEntity.itemListElement||[];
-must(hubSchema['@type']==='CollectionPage'&&hubItems.length===22,'project directory schema describes twenty-two curated projects');
+must(hubSchema['@type']==='CollectionPage'&&hubItems.length===23,'project directory schema describes twenty-three curated projects');
 must(hubItems.every(item=>knownSchemaIds.has(item.item&&item.item['@id'])),'project directory items reference defined project entities');
 const recorderPage=read('projects/trss-sample-recorder/index.html');
 must(recorderPage.includes('TrSS Sample')&&recorderPage.includes('120-second')&&recorderPage.includes('23 MiB'),'TrSS Sample Recorder page documents warm-up and bounded JSON chunks');

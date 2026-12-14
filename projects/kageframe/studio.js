@@ -44,7 +44,7 @@ platformRing.rotation.x=Math.PI/2;platformRing.position.y=.09;scene.add(platform
 
 const stageRoot = new THREE.Group();scene.add(stageRoot);
 const clock = new THREE.Clock();
-const state = {time:0,playing:false,sequenceStart:0,selectedSpell:"lightning",power:.72,model:null,mixer:null,clipAction:null,external:false,drag:false,lastX:0,lastY:0,yaw:.35,pitch:.12,distance:8.2,shake:0,shakePower:0,spellPulse:0,recording:false,frameCount:0,fpsTime:0,fps:0,soundEnabled:true,audio:null,mediaRecorder:null,recordChunks:[]};
+const state = {time:0,idleTime:0,sequencePreview:false,playing:false,sequenceStart:0,selectedSpell:"lightning",power:.72,model:null,mixer:null,clipAction:null,external:false,drag:false,lastX:0,lastY:0,yaw:.35,pitch:.12,distance:8.2,shake:0,shakePower:0,spellPulse:0,recording:false,frameCount:0,fpsTime:0,fps:0,soundEnabled:true,audio:null,mediaRecorder:null,recordChunks:[]};
 const effects = [];
 const tempV = new THREE.Vector3();
 
@@ -97,7 +97,7 @@ function makeFighter(){
 
 function disposeObject(obj){obj.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){const mats=Array.isArray(child.material)?child.material:[child.material];mats.forEach(m=>m.dispose());}});}
 function installModel(object,animations=[]){
- if(state.model){stageRoot.remove(state.model);if(state.external)disposeObject(state.model);}
+ if(state.model){stageRoot.remove(state.model);disposeObject(state.model);}
  state.model=object;state.external=object.userData.external===true;state.mixer=null;state.clipAction=null;
  object.position.set(0,0,0);object.scale.setScalar(1);stageRoot.add(object);
  if(animations.length){state.mixer=new THREE.AnimationMixer(object);state.clipAction=state.mixer.clipAction(animations[0]);state.clipAction.play();modelStatus.textContent="Loaded "+animations.length+" animation clip(s). First clip is playing; the fight controls still trigger the stage effects.";modelMetric.textContent="GLB / "+animations.length+" CLIPS";}
@@ -109,16 +109,17 @@ function installModel(object,animations=[]){
 const defaultFighter=makeFighter();installModel(defaultFighter);
 
 function makeCircle(color,opacity=.8){const group=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false});const outer=new THREE.Mesh(new THREE.TorusGeometry(1,.012,6,96),mat);outer.rotation.x=Math.PI/2;group.add(outer);const inner=new THREE.Mesh(new THREE.TorusGeometry(.72,.006,4,80),mat.clone());inner.rotation.x=Math.PI/2;group.add(inner);for(let i=0;i<12;i++){const mark=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,.18),mat.clone());const a=i*Math.PI/6;mark.position.set(Math.cos(a)*.86,.008,Math.sin(a)*.86);mark.rotation.y=-a;group.add(mark);}return group;}
-const spellCircle=makeCircle(0xa78bfa,.75);spellCircle.position.y=.12;spellCircle.visible=false;scene.add(spellCircle);
+const spellCircle=makeCircle(0xa78bfa,.75);spellCircle.position.y=.12;spellCircle.visible=true;
 const effectsRoot=new THREE.Group();scene.add(effectsRoot);
 function addEffect(object,duration,update){effectsRoot.add(object);effects.push({object,life:0,duration,update});}
 function makeBurst(color,count=36,spread=1.2,speed=2.2){
+ count=Math.max(8,Math.round(count*(.55+state.power*.75)));speed*=.7+state.power*.65;
  const group=new THREE.Group();const particles=[];
  for(let i=0;i<count;i++){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.025+Math.random()*.035,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));mesh.position.set((Math.random()-.5)*.18,(Math.random()-.5)*.18,(Math.random()-.5)*.18);group.add(mesh);const d=new THREE.Vector3(Math.random()-.5,Math.random()-.15,Math.random()-.5).normalize();particles.push({mesh,velocity:d.multiplyScalar(speed*(.45+Math.random()*.8)),spin:(Math.random()-.5)*8});}
  addEffect(group,1.15,(e,dt)=>{for(const p of particles){p.mesh.position.addScaledVector(p.velocity,dt);p.velocity.y-=2.8*dt;p.mesh.rotation.x+=p.spin*dt;p.mesh.scale.multiplyScalar(Math.max(.1,1-dt*1.6));}group.scale.setScalar(1+e.life*.2);});
 }
 function makeShockwave(color=0xbca6ff){
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,8,64),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.set(0,.15,.25);addEffect(ring,.8,(e)=>{const t=e.life/e.duration;ring.scale.setScalar(.5+t*5);ring.material.opacity=1-t;ring.position.y=.15+t*.25;});
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,8,64),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.set(0,.15,.25);addEffect(ring,.8,(e)=>{const t=e.life/e.duration;ring.scale.setScalar(.5+t*(3.2+state.power*2.5));ring.material.opacity=1-t;ring.position.y=.15+t*.25;});
 }
 function makeLightning(color=0xc6b5ff){
  const group=new THREE.Group();const lines=[];
@@ -128,9 +129,8 @@ function makeLightning(color=0xc6b5ff){
 function castSpell(){
  const colorMap={lightning:0xbda9ff,fire:0xff5a38,arcane:0x75d8ff,void:0x9a5aff};
  const color=colorMap[state.selectedSpell]||0xbda9ff;
- spellCircle.materialColor=color;spellCircle.children.forEach(child=>{child.material.color.setHex(color);});
- spellCircle.visible=true;spellCircle.rotation.y=0;spellCircle.scale.setScalar(.1);
- addEffect(spellCircle.clone(),1.8,(e)=>{const t=e.life/e.duration;e.object.scale.setScalar(.5+t*1.7);e.object.rotation.y=t*5;e.object.children.forEach(c=>c.material.opacity=.85*(1-t));});
+ const sigil=spellCircle.clone();sigil.position.y=.12;sigil.scale.setScalar(.45);sigil.children.forEach(child=>child.material.color.setHex(color));
+ addEffect(sigil,1.8,(e)=>{const t=e.life/e.duration;e.object.scale.setScalar(.45+t*(1.1+state.power*.9));e.object.rotation.y=t*5;e.object.children.forEach(c=>c.material.opacity=.85*(1-t));});
  if(state.selectedSpell==="lightning"){makeLightning(color);makeBurst(color,48,1.2,3.2);}
  if(state.selectedSpell==="fire"){makeBurst(color,70,1.5,2.5);makeShockwave(color);}
  if(state.selectedSpell==="arcane"){makeBurst(color,55,1.4,2.0);makeShockwave(color);}
@@ -172,7 +172,7 @@ function updateFighter(t){
  u.armL.rotation.x=-.28+Math.sin(t*2.1)*.06;u.armL.rotation.z=.13+Math.sin(t*1.7)*.05;
  u.armR.rotation.x=-.42+Math.sin(t*1.8+.8)*.07;u.armR.rotation.z=-.18+Math.sin(t*1.9)*.05;
  u.legL.rotation.x=Math.sin(t*1.9)*.025;u.legR.rotation.x=-Math.sin(t*1.9)*.025;
- if(state.playing){
+ if(state.sequencePreview){
   const p=Math.min(1,Math.max(0,(state.time-state.sequenceStart)/8));
   const attack=Math.max(0,Math.min(1,(p-.22)/.16));
   const recovery=Math.max(0,Math.min(1,(p-.58)/.18));
@@ -184,9 +184,9 @@ function updateFighter(t){
   u.armL.rotation.x=-.2+attack*1.1;
   u.legR.rotation.x=-attack*.9+recovery*.3;
   u.legL.rotation.x=attack*.45;
-  if(p>.36&&p<.42&&!state.sequenceSlash){state.sequenceSlash=true;swordClash();}
-  if(p>.63&&p<.69&&!state.sequenceSpell){state.sequenceSpell=true;castSpell();}
-  if(p>.82&&p<.88&&!state.sequenceImpact){state.sequenceImpact=true;hitImpact();}
+  if(state.playing&&p>.36&&p<.42&&!state.sequenceSlash){state.sequenceSlash=true;swordClash();}
+  if(state.playing&&p>.63&&p<.69&&!state.sequenceSpell){state.sequenceSpell=true;castSpell();}
+  if(state.playing&&p>.82&&p<.88&&!state.sequenceImpact){state.sequenceImpact=true;hitImpact();}
  }
 }
 function updateEffects(dt){for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life+=dt;e.update(e,dt);if(e.life>=e.duration){effectsRoot.remove(e.object);disposeObject(e.object);effects.splice(i,1);}}}
@@ -205,13 +205,13 @@ canvas.addEventListener("wheel",e=>{e.preventDefault();state.distance=Math.max(4
 
 function setStatus(text){statusNode.textContent=text;sceneReadout.textContent=text;}
 function playSequence(){
- state.time=0;state.sequenceStart=0;state.playing=true;state.sequenceSlash=false;state.sequenceSpell=false;state.sequenceImpact=false;timeline.value=0;setStatus("SEQUENCE / PLAYING");playSound("magic");
+ state.time=0;state.sequenceStart=0;state.sequencePreview=true;state.playing=true;state.sequenceSlash=false;state.sequenceSpell=false;state.sequenceImpact=false;timeline.value=0;setStatus("SEQUENCE / PLAYING");playSound("magic");
 }
 document.getElementById("sequenceBtn").addEventListener("click",playSequence);
 document.getElementById("slashBtn").addEventListener("click",()=>{swordClash();setStatus("SWORD / CLASH");});
 document.getElementById("spellBtn").addEventListener("click",()=>{castSpell();setStatus("ABILITY / "+state.selectedSpell.toUpperCase());});
-document.getElementById("resetBtn").addEventListener("click",()=>{state.playing=false;state.time=0;timeline.value=0;state.yaw=.35;state.pitch=.12;state.distance=8.2;state.sequenceSlash=state.sequenceSpell=state.sequenceImpact=false;setStatus("SCENE READY");});
-timeline.addEventListener("input",()=>{state.playing=false;state.time=Number(timeline.value);timeReadout.textContent="00:"+String(Math.floor(state.time)).padStart(2,"0")+" / 00:08";setStatus("TIMELINE / SCRUB");});
+document.getElementById("resetBtn").addEventListener("click",()=>{state.playing=false;state.sequencePreview=false;state.time=0;timeline.value=0;state.yaw=.35;state.pitch=.12;state.distance=8.2;state.sequenceSlash=state.sequenceSpell=state.sequenceImpact=false;setStatus("SCENE READY");});
+timeline.addEventListener("input",()=>{state.playing=false;state.sequencePreview=true;state.time=Number(timeline.value);timeReadout.textContent="00:"+String(Math.floor(state.time)).padStart(2,"0")+" / 00:08";setStatus("TIMELINE / SCRUB");});
 document.querySelectorAll("[data-spell]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-spell]").forEach(b=>b.classList.remove("is-selected"));button.classList.add("is-selected");state.selectedSpell=button.dataset.spell;}));
 powerInput.addEventListener("input",()=>{state.power=Number(powerInput.value)/100;powerValue.textContent=powerInput.value+"%";});
 document.getElementById("soundToggle").addEventListener("click",e=>{state.soundEnabled=!state.soundEnabled;e.currentTarget.classList.toggle("is-on",state.soundEnabled);e.currentTarget.setAttribute("aria-pressed",String(state.soundEnabled));});
@@ -241,14 +241,12 @@ let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min(.05,(now-previous)/1000||0);previous=now;
- if(!reducedMotion||state.playing)state.time+=state.playing?dt:dt*.25;
+ state.idleTime+=dt;if(state.playing)state.time+=dt;
  if(state.playing&&state.time>=8){state.time=8;state.playing=false;setStatus("SEQUENCE / COMPLETE");}
  if(state.mixer)state.mixer.update(dt);
- updateFighter(state.time);updateEffects(dt);updateCamera(dt);
+ updateFighter(state.playing||state.sequencePreview?state.time:state.idleTime);updateEffects(dt);updateCamera(dt);
  platformRing.rotation.z+=dt*.08;
  spellCircle.rotation.y+=dt*.18;
- const elapsed=clock.getElapsedTime();
- if(!state.playing&&state.model&&!state.external)updateFighter(elapsed);
  renderer.render(scene,camera);
  state.frameCount++;state.fpsTime+=dt;
  if(state.fpsTime>=.5){state.fps=Math.round(state.frameCount/state.fpsTime);fpsReadout.textContent=state.fps+" FPS";state.frameCount=0;state.fpsTime=0;}
