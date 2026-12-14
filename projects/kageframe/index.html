@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Robiul Rumman Razim">
+<meta name="description" content="KAGEFRAME is an experimental browser-based anime action lab for character animation, choreographed combat, procedural magic, cinematic VFX, and generated sound.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://tamasrazim.github.io/projects/kageframe/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KAGEFRAME — Anime Action Lab">
+<meta property="og:description" content="Character animation, choreographed combat, procedural magic, cinematic VFX, and generated sound.">
+<meta property="og:url" content="https://tamasrazim.github.io/projects/kageframe/">
+<meta property="og:image" content="https://tamasrazim.github.io/og-image.jpg">
+<title>KAGEFRAME — Anime Action Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./studio.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://tamasrazim.github.io/projects/kageframe/#application","name":"KAGEFRAME","url":"https://tamasrazim.github.io/projects/kageframe/","applicationCategory":"MultimediaApplication","operatingSystem":"Modern web browser","description":"An experimental browser-based anime action studio for Three.js character playback, choreographed combat previews, procedural magic and visual effects, and Web Audio sound design.","creator":{"@type":"Person","name":"Robiul Rumman Razim","url":"https://tamasrazim.github.io/"}}</script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="/" aria-label="Tamasrazim home"><span class="brand-mark">T</span><span>tamasrazim</span></a>
+<nav><a href="/projects/">Projects</a><a href="#lab">Studio</a><a href="#pipeline">Pipeline</a></nav>
+<div class="top-meta"><span class="live-dot"></span><span>EXPERIMENT 001</span><a href="/projects/">EXIT ↗</a></div>
+</header>
+<main>
+<section class="hero">
+<div class="hero-copy">
+<p class="eyebrow">INDEPENDENT ANIMATION EXPERIMENT / 001</p>
+<h1>KAGE<span>FRAME</span></h1>
+<p class="hero-lead">A small anime action lab. Character motion, impact choreography, supernatural effects, and sound — built in the browser.</p>
+<div class="hero-meta"><span>THREE.JS / TYPESCRIPT DIRECTION</span><span>NO BLENDER PIPELINE</span></div>
+</div>
+<div class="hero-mark" aria-hidden="true"><div class="mark-orbit"></div><div class="mark-core">K</div><span>影 / MOTION STUDY</span></div>
+</section>
+<section class="lab-shell" id="lab">
+<div class="section-head"><div><p class="eyebrow">01 / LIVE STAGE</p><h2>Combat <i>preview</i></h2></div><div class="stage-state"><span class="live-dot"></span><span id="stageStatus">SCENE READY</span><span class="stage-fps" id="fpsReadout">-- FPS</span></div></div>
+<div class="studio-grid">
+<div class="stage-column">
+<div class="stage-frame">
+<canvas id="stage" aria-label="Interactive 3D anime fighter preview"></canvas>
+<div class="stage-overlay stage-top"><span>SCENE / K-001</span><span id="sceneReadout">IDLE / WAITING</span></div>
+<div class="stage-overlay stage-bottom"><span>DRAG TO ORBIT</span><span>WHEEL TO ZOOM</span><span>REALTIME PREVIEW</span></div>
+<div class="stage-crosshair" aria-hidden="true"></div>
+<div class="stage-loading" id="stageLoading"><span class="loader"></span><span>INITIALIZING THREE.JS STAGE</span></div>
+</div>
+<div class="transport">
+<button class="action-button primary" id="sequenceBtn" type="button"><span>▶</span> PLAY FIGHT</button>
+<button class="action-button" id="slashBtn" type="button">SWORD CLASH</button>
+<button class="action-button" id="spellBtn" type="button">CAST SPELL</button>
+<button class="action-button" id="resetBtn" type="button">RESET</button>
+<button class="action-button record" id="recordBtn" type="button">● RECORD WEBM</button>
+</div>
+<div class="timeline"><div class="timeline-top"><span>SEQUENCE TIMELINE</span><span id="timeReadout">00:00 / 00:08</span></div><input id="timeline" type="range" min="0" max="8" step="0.01" value="0" aria-label="Fight sequence position"><div class="timeline-marks"><span>READY</span><span>APPROACH</span><span>CLASH</span><span>IMPACT</span><span>FINISH</span></div></div>
+</div>
+<aside class="control-column">
+<section class="control-panel">
+<div class="panel-head"><span>01 / CHARACTER</span><span class="panel-dot"></span></div>
+<div class="character-card"><div class="character-symbol">K</div><div><strong>SHADOW RUNNER</strong><small>PROCEDURAL PREVIEW RIG</small></div></div>
+<label class="file-control" for="modelInput"><span>LOAD YOUR CHARACTER</span><b>IMPORT .GLB ↗</b></label>
+<input id="modelInput" type="file" accept=".glb,model/gltf-binary">
+<p class="panel-note" id="modelStatus">Using the built-in stylized fighter. Import a rigged GLB to preview a custom character and its animation clips.</p>
+</section>
+<section class="control-panel">
+<div class="panel-head"><span>02 / ABILITY</span><span class="panel-muted">PROCEDURAL</span></div>
+<div class="ability-grid">
+<button class="ability is-selected" data-spell="lightning" type="button"><i class="ability-icon lightning"></i><span>LIGHTNING</span></button>
+<button class="ability" data-spell="fire" type="button"><i class="ability-icon fire"></i><span>EMBER</span></button>
+<button class="ability" data-spell="arcane" type="button"><i class="ability-icon arcane"></i><span>ARCANE</span></button>
+<button class="ability" data-spell="void" type="button"><i class="ability-icon void"></i><span>VOID</span></button>
+</div>
+<div class="slider-row"><label for="power">EFFECT INTENSITY</label><output id="powerValue">72%</output></div>
+<input id="power" type="range" min="20" max="100" value="72">
+</section>
+<section class="control-panel">
+<div class="panel-head"><span>03 / SOUND DESIGN</span><span class="panel-muted">WEB AUDIO</span></div>
+<div class="sound-row"><div><strong>PROCEDURAL SFX</strong><small>Generated in real time · no audio files</small></div><button id="soundToggle" class="toggle is-on" type="button" aria-pressed="true"><span></span></button></div>
+<div class="sound-buttons"><button id="previewSlash" type="button">SLASH</button><button id="previewImpact" type="button">IMPACT</button><button id="previewMagic" type="button">MAGIC CHARGE</button></div>
+</section>
+<section class="control-panel compact">
+<div class="panel-head"><span>RENDER STATUS</span><span class="panel-muted">LIVE</span></div>
+<div class="metric-row"><span>ENGINE</span><b>THREE.JS</b></div>
+<div class="metric-row"><span>MODEL</span><b id="modelMetric">BUILT-IN</b></div>
+<div class="metric-row"><span>OUTPUT</span><b>WEBM / REALTIME</b></div>
+</section>
+</aside>
+</div>
+</section>
+<section class="pipeline" id="pipeline">
+<div class="section-head"><div><p class="eyebrow">02 / THE BUILD</p><h2>Made for <i>impact.</i></h2></div><p class="pipeline-intro">The first pass is deliberately focused: prove the character, motion, effects, and sound loop before building a larger production interface.</p></div>
+<div class="pipeline-grid">
+<article><span>01</span><h3>CHARACTERS</h3><p>Built-in procedural stand-in plus direct GLB import for real rigged character assets. No Blender dependency in the browser workflow.</p></article>
+<article><span>02</span><h3>CHOREOGRAPHY</h3><p>Timed movement beats, pose changes, lunges, weapon arcs, hit reactions, and camera response.</p></article>
+<article><span>03</span><h3>SUPERNATURAL FX</h3><p>Shader-ready effects, spell circles, lightning paths, particles, energy bursts, and impact shockwaves.</p></article>
+<article><span>04</span><h3>PROCEDURAL AUDIO</h3><p>Web Audio synthesis for whooshes, impacts, charged tones, and layered spell sounds.</p></article>
+</div>
+<div class="footnote"><span>KAGEFRAME / PROTOTYPE BUILD 001</span><span>ANIMATION IS THE POINT. EVERYTHING ELSE SERVES THE FRAME.</span><a href="https://github.com/Tamasrazim/tamasrazim.github.io/tree/main/projects/kageframe">SOURCE ↗</a></div>
+</section>
+</main>
+<script type="module" src="./studio.js"></script>
+</body>
+</html>
