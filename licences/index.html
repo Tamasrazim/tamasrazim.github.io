@@ -1,15 +1,243 @@
 <!doctype html>
+<!--
+  What this does:
+  Presents the website's license information and explains where project-specific terms apply.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="https://tamasrazim.github.io/#licences">
-<meta http-equiv="refresh" content="0;url=/#licences">
-<title>Licences — Tamasrazim</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Robiul Rumman Razim">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>Licences & Permissions for Tamasrazim Projects</title>
+<meta name="description" content="Review licensing terms and permissions for software, source code, graphics, vector assets, and creative work published by Tamasrazim.">
+<link rel="canonical" href="https://tamasrazim.github.io/licences/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tamasrazim">
+<meta property="og:title" content="Licences & Permissions for Tamasrazim Projects">
+<meta property="og:description" content="Review licensing terms and permissions for software, source code, graphics, vector assets, and creative work published by Tamasrazim.">
+<meta property="og:url" content="https://tamasrazim.github.io/licences/">
+<meta property="og:image" content="https://tamasrazim.github.io/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Licences & Permissions for Tamasrazim Projects">
+<meta name="twitter:description" content="Review licensing terms and permissions for software, source code, graphics, vector assets, and creative work published by Tamasrazim.">
+<meta name="twitter:image" content="https://tamasrazim.github.io/og-image.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050505'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' fill='%23f2f2ee' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site-v3.css?v=20261010-3">
+<style>
+:root{color-scheme:dark;--lic-bg:#050505;--lic-ink:#f1f1ed;--lic-muted:#aaa9a2;--lic-line:rgba(241,241,237,.17);--lic-panel:#0b0b0b;--lic-mono:"JetBrains Mono",ui-monospace,monospace;--lic-display:"Unbounded",system-ui,sans-serif}
+html{background:var(--lic-bg);scroll-behavior:smooth}
+body.licence-page{margin:0;background:radial-gradient(ellipse at 78% 3%,rgba(204,204,188,.07),transparent 33rem),var(--lic-bg);color:var(--lic-ink);font:14px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+body.licence-page a{color:inherit}
+.lic-shell{width:min(1120px,calc(100% - clamp(28px,6vw,80px)));margin-inline:auto}
+.lic-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid var(--lic-line)}
+.lic-brand{display:flex;align-items:center;gap:11px;text-decoration:none;font:700 11px var(--lic-mono);letter-spacing:.12em;text-transform:lowercase}
+.lic-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #888;border-radius:50%;font:800 14px var(--lic-display)}
+.lic-header-links{display:flex;align-items:center;gap:20px;font:10px var(--lic-mono);color:var(--lic-muted)}
+.lic-header-links a{text-decoration:none}.lic-header-links a:hover{color:var(--lic-ink)}
+.lic-hero{padding:clamp(66px,11vw,132px) 0 clamp(52px,8vw,82px);border-bottom:1px solid var(--lic-line)}
+.lic-eyebrow,.lic-index,.lic-small{font:10px/1.7 var(--lic-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lic-muted)}
+.lic-hero h1{font:700 clamp(42px,8.7vw,100px)/.99 var(--lic-display);letter-spacing:-.08em;margin:24px 0 25px;max-width:1000px}
+.lic-hero h1 span{display:block;color:#85857f}
+.lic-lead{max-width:740px;color:#cbc9c2;font-size:clamp(17px,2vw,22px);line-height:1.7;letter-spacing:-.02em}
+.lic-note{max-width:760px;margin-top:27px;border-left:2px solid var(--lic-ink);padding:4px 0 4px 16px;color:var(--lic-muted);font:12px/1.9 var(--lic-mono)}
+.lic-section{padding:clamp(52px,7vw,82px) 0;border-bottom:1px solid var(--lic-line)}
+.lic-section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+.lic-section h2{font:600 clamp(27px,4.8vw,48px)/1.1 var(--lic-display);letter-spacing:-.065em;margin:0;max-width:650px}
+.lic-section-head p{max-width:430px;margin:0;color:var(--lic-muted);font-size:12px;line-height:1.8}
+.lic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lic-card{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid var(--lic-line);background:linear-gradient(140deg,rgba(255,255,255,.025),transparent 55%),var(--lic-panel)}
+.lic-card-top{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#aaa;font:9px var(--lic-mono);letter-spacing:.1em;text-transform:uppercase}
+.lic-card h3{font:600 clamp(16px,2vw,22px)/1.35 var(--lic-display);letter-spacing:-.04em;margin:22px 0 12px}
+.lic-card p{margin:0 0 18px;color:var(--lic-muted);font-size:13px;line-height:1.85}
+.lic-file{display:inline-flex;align-items:center;gap:12px;margin-top:4px;padding:10px 12px;border:1px solid var(--lic-line);text-decoration:none;font:10px/1.6 var(--lic-mono);transition:background .2s,color .2s,border-color .2s}
+.lic-file:hover,.lic-file:focus-visible{background:var(--lic-ink);color:var(--lic-bg)!important;border-color:var(--lic-ink);outline:none}
+.lic-file span{font-size:17px}
+
+.lic-fulltext{padding:clamp(22px,4vw,42px);margin-top:12px;border:1px solid var(--lic-line);background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 60%),var(--lic-panel)}
+.lic-fulltext h3{font:600 clamp(20px,3vw,30px)/1.25 var(--lic-display);letter-spacing:-.045em;margin:8px 0 22px}
+.lic-fulltext h4{font:600 13px/1.6 var(--lic-mono);letter-spacing:.035em;margin:27px 0 7px;color:#f1f1ed}
+.lic-fulltext p,.lic-fulltext li{color:#bebdb6;font-size:13px;line-height:1.9}
+.lic-fulltext p{margin:10px 0}
+.lic-fulltext ul{padding-left:22px;margin:8px 0 18px}
+.lic-fulltext li{padding:3px 0 3px 4px}
+.lic-fulltext strong{color:#f1f1ed}
+.lic-fulltext a{color:#f1f1ed;text-decoration-thickness:1px;text-underline-offset:3px}
+.lic-fulltext a:hover{opacity:.72}
+.lic-faq{display:grid;gap:8px}
+.lic-faq details{border:1px solid var(--lic-line);background:var(--lic-panel)}
+.lic-faq summary{display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;list-style:none;padding:19px 22px;font:600 13px/1.65 var(--lic-display)}
+.lic-faq summary::-webkit-details-marker{display:none}
+.lic-faq summary::after{content:"+";font:400 22px/1 var(--lic-mono);color:var(--lic-muted);flex:0 0 auto}
+.lic-faq details[open] summary::after{content:"−"}
+.lic-faq details[open] summary{border-bottom:1px solid var(--lic-line)}
+.lic-faq details p{color:var(--lic-muted);padding:3px 22px 18px;margin:12px 0 0;font-size:13px;line-height:1.9;max-width:900px}
+.lic-faq details a{color:var(--lic-ink);text-underline-offset:3px}
+@media(max-width:480px){.lic-fulltext{padding:20px 17px}.lic-faq summary{padding:17px;font-size:12px}.lic-faq details p{padding-inline:17px}}
+
+.lic-terms{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,7vw,88px);align-items:start}
+.lic-terms-copy{max-width:570px;color:var(--lic-muted);font-size:13px;line-height:1.9}
+.lic-terms-copy p{margin:0 0 16px}
+.lic-list{display:grid;gap:0;border-top:1px solid var(--lic-line)}
+.lic-list article{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:19px 0;border-bottom:1px solid var(--lic-line)}
+.lic-list .lic-number{color:#777;font:10px var(--lic-mono);padding-top:4px}
+.lic-list h3{font:600 14px/1.5 var(--lic-display);margin:0 0 6px}
+.lic-list p{color:var(--lic-muted);font-size:12px;line-height:1.8;margin:0}
+.lic-contact{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,38px);border:1px solid var(--lic-line);background:#0b0b0b}
+.lic-contact h2{font:600 clamp(22px,3.6vw,36px)/1.2 var(--lic-display);letter-spacing:-.06em;margin:0 0 8px}
+.lic-contact p{margin:0;color:var(--lic-muted);font-size:12px;line-height:1.8;max-width:560px}
+.lic-footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px 0 32px;color:#888780;font:9px/1.8 var(--lic-mono);letter-spacing:.07em;text-transform:uppercase}
+.lic-footer a{text-decoration:none}.lic-footer a:hover{color:var(--lic-ink)}
+@media(max-width:720px){.lic-section-head{align-items:start;flex-direction:column}.lic-grid{grid-template-columns:1fr}.lic-terms{grid-template-columns:1fr;gap:24px}.lic-contact{align-items:start;flex-direction:column}}
+@media(max-width:480px){.lic-shell{width:calc(100% - 28px)}.lic-header{align-items:flex-start}.lic-header-links{gap:10px;font-size:9px;flex-wrap:wrap;justify-content:flex-end}.lic-mark{width:30px;height:30px}.lic-hero{padding-top:66px}.lic-hero h1{font-size:clamp(38px,12vw,58px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lic-file{transition:none}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","@id":"https://tamasrazim.github.io/licences/#page","url":"https://tamasrazim.github.io/licences/","name":"Licences & Permissions — Tamasrazim","description":"Licensing terms for original software, code, graphics and creative works published by Robiul Rumman Razim.","isPartOf":{"@id":"https://tamasrazim.github.io/#website"},"about":{"@id":"https://tamasrazim.github.io/#person"},"inLanguage":"en"}
+</script>
+<link rel="stylesheet" href="/assets/css/monochrome.css?v=20261010-1">
 </head>
-<body>
-<p>Licences is now part of the single-page Tamasrazim site. <a href="/#licences">Open the licences section</a>.</p>
-<script>window.location.replace("/#licences");</script>
+<body class="licence-page">
+<header class="lic-shell lic-header">
+  <a class="lic-brand" href="/" aria-label="Tamasrazim home"><span class="lic-mark" aria-hidden="true">T</span><span>tamasrazim</span></a>
+  <nav class="lic-header-links" aria-label="Page navigation"><a href="/projects/">Projects</a><a href="/work/">Work</a><a href="/about/">About</a><a href="/approach/">Approach</a><a href="/elsewere/">Elsewhere</a><a href="/licences/" aria-current="page">Licences</a></nav>
+</header>
+<main>
+<section class="lic-shell lic-hero">
+  <p class="lic-eyebrow">RIGHTS / LICENCES / PERMISSIONS</p>
+  <h1>Made by me.<span>Used by permission.</span></h1>
+  <p class="lic-lead">This page explains the default licensing terms for original software and creative work published as Tamasrazim, and points to the applicable project notices.</p>
+  <p class="lic-note">Default rule: original work in this repository is proprietary and all rights are reserved, unless a specific file or directory explicitly states otherwise. Public access is not the same as permission to reuse.</p>
+</section>
+
+<section class="lic-shell lic-section" aria-labelledby="licence-text">
+  <div class="lic-section-head"><h2 id="licence-text">The licence text.</h2><p>The terms are published here in full, so you do not need to leave this website to read them. Read the default terms and any project-specific notice that applies.</p></div>
+
+  <article class="lic-fulltext" id="general-licence">
+    <p class="lic-index">00 / DEFAULT TERMS · VERSION 1.0 · 2026-10-05</p>
+    <h3>Tamasrazim Proprietary Software and Content Licence</h3>
+    <p><strong>Copyright © 2026 Robiul Rumman Razim, known online as Tamasrazim. All rights reserved.</strong></p>
+
+    <h4>1. Ownership</h4>
+    <p>The source code, application code, documentation, original graphics, vector assets, datasets, generated libraries, templates, project files, and other original material published with Tamasrazim are proprietary works owned by Robiul Rumman Razim (Tamasrazim), unless a file or directory states otherwise.</p>
+
+    <h4>2. Limited permission</h4>
+    <p>You may view publicly accessible material and use published website experiences through their normal browser functionality. This limited permission does not grant a general licence to reuse, copy, modify, republish, redistribute, or incorporate the original work elsewhere.</p>
+
+    <h4>3. Uses that require prior written permission</h4>
+    <p>Without prior written permission from the copyright owner, you may not:</p>
+    <ul>
+      <li>copy, reproduce, republish, mirror, or redistribute this repository or substantial portions of its contents;</li>
+      <li>copy, extract, reuse, adapt, modify, translate, or create derivative works from the original source code;</li>
+      <li>incorporate original code or assets into another product, website, library, template, service, dataset, or commercial work;</li>
+      <li>sell, sublicense, rent, lease, or provide the original source code or assets to another party;</li>
+      <li>remove, alter, or obscure copyright, attribution, licence, or proprietary notices; or</li>
+      <li>present the original work or a derivative as your own work.</li>
+    </ul>
+
+    <h4>4. No open-source or public-domain grant</h4>
+    <p>This material is not released under MIT, Apache-2.0, GPL, BSD, CC0, or another open-source or public-domain licence unless a specific file or directory expressly says otherwise. Public visibility of source code does not, by itself, grant permission to reuse it.</p>
+
+    <h4>5. Third-party material</h4>
+    <p>Third-party software, fonts, libraries, services, trademarks, and other externally owned material remain governed by their own applicable licences and terms. This licence does not relicense third-party material.</p>
+
+    <h4>6. Hosting-platform terms</h4>
+    <p>This licence does not attempt to restrict permissions that the hosting platform's terms of service require for hosting, displaying, indexing, backing up, or providing public-repository and forking functionality.</p>
+
+    <h4>7. Exceptions and separate permission</h4>
+    <p>A separate written permission, contract, or licence granted by Robiul Rumman Razim may provide additional rights for a specified project, file, or use. Permission must be interpreted within its stated scope and does not automatically apply to other material.</p>
+
+    <h4>8. No warranty</h4>
+    <p>Original material is provided as published, without warranties or guarantees to the maximum extent permitted by applicable law.</p>
+
+    <h4>9. Licensing contact</h4>
+    <p>Send licensing requests to <a href="mailto:tamasrazim.public@gmail.com?subject=Licensing%20request">tamasrazim.public@gmail.com</a>. Describe the exact work, intended use, distribution plans, and whether the use is commercial.</p>
+  </article>
+
+  <article class="lic-fulltext" id="trilyva-licence">
+    <p class="lic-index">01 / PROJECT-SPECIFIC NOTICE</p>
+    <h3>TRILYVA Proprietary Licence</h3>
+    <p><strong>Copyright © 2026 Robiul Rumman Razim (Tamasrazim). All rights reserved.</strong></p>
+    <p>TRILYVA source code, renderer logic, editor logic, procedural libraries, datasets, icons, vector definitions, templates, sample systems, metadata logic, and related original assets are proprietary.</p>
+    <p>TRILYVA material is provided for viewing and normal browser use of the published application only. Without separate written permission, you may not:</p>
+    <ul>
+      <li>copy or redistribute the source;</li>
+      <li>publish mirrors or repackaged copies;</li>
+      <li>modify and publish derivative versions;</li>
+      <li>extract libraries, datasets, icon packs, or code for reuse elsewhere;</li>
+      <li>embed substantial TRILYVA source or assets into another product or service; or</li>
+      <li>remove proprietary notices.</li>
+    </ul>
+    <p>The general Tamasrazim Proprietary Software and Content Licence also applies unless a narrower file-level notice says otherwise. Third-party material remains under its own terms.</p>
+  </article>
+
+  <article class="lic-fulltext" id="kynestra-licence">
+    <p class="lic-index">02 / PROJECT-SPECIFIC NOTICE</p>
+    <h3>KYNESTRA Proprietary Licence</h3>
+    <p><strong>Copyright © 2026 Robiul Rumman Razim (Tamasrazim). All rights reserved.</strong></p>
+    <p>KYNESTRA architecture, Core, Forge, TRILYVA integration, Stock Vault logic, project-package formats, module contracts, desktop shell code, database schemas, render pipelines, internal APIs, and associated original documentation are proprietary.</p>
+    <p>No permission is granted to copy, redistribute, mirror, publish, modify, sublicense, or create derivative products from KYNESTRA material outside the rights expressly provided by the hosting platform's service terms or a separate written licence.</p>
+    <p>Third-party components remain under their own licences. The general Tamasrazim Proprietary Software and Content Licence applies unless a specific file states a different licence.</p>
+  </article>
+
+  <article class="lic-fulltext" id="website-content-licence">
+    <p class="lic-index">03 / WEBSITE AND CREATIVE WORK</p>
+    <h3>Website and Creative Content Rights</h3>
+    <p><strong>Copyright © 2026 Robiul Rumman Razim (Tamasrazim). All rights reserved, to the extent of rights held.</strong></p>
+    <p>This notice covers original website copy, layouts, styling, diagrams, project presentation material, source files, original graphics, SVG/EPS artwork, icons, textures, dot-mesh designs, animation frames, media samples, and other original creative content unless another licence is explicitly stated.</p>
+    <p>It also covers the official social-sharing image <code>og-image.jpg</code>, original profile artwork in <code>assets/images/profile/</code>, and <code>tamanna-constellation.webp</code> to the extent the relevant rights are controlled by the copyright holder. Display in a social preview does not grant permission to reuse an image as a profile picture, avatar, banner, or advertisement.</p>
+    <p>No permission is granted to reproduce, republish, mirror, sell, modify for redistribution, extract for reuse, or present covered original content as another site's or product's content without written permission.</p>
+    <p>Copyright ownership in an image is separate from privacy, publicity, or consent rights of a person depicted. Third-party logos, trademarks, fonts, libraries, stock assets, photographs and other externally owned material are excluded and remain subject to their owners' terms. AI-assisted/generated material is covered only to the extent applicable law and service terms permit the rights claimed.</p>
+    <p>For permission, email <a href="mailto:tamasrazim.public@gmail.com?subject=Creative%20asset%20licensing%20request">tamasrazim.public@gmail.com</a> with the exact asset and intended use.</p>
+  </article>
+
+  <article class="lic-fulltext" id="third-party-notice">
+    <p class="lic-index">04 / EXTERNAL MATERIAL</p>
+    <h3>Third-Party Notices</h3>
+    <p>This website and its projects may contain or reference third-party software, services, fonts, browser APIs, libraries, trademarks, and other externally owned material.</p>
+    <p>Those materials are not relicensed by the Tamasrazim proprietary licence. Their respective copyright owners and licence terms continue to apply.</p>
+    <p>Before redistributing any specific dependency, font, icon, logo, or external asset, identify the material and review the licence or terms that apply to it. Original Tamasrazim code and original creative assets remain proprietary unless an explicit file-level licence says otherwise.</p>
+  </article>
+</section>
+
+<section class="lic-shell lic-section" aria-labelledby="licence-meanings">
+  <div class="lic-terms">
+    <div><p class="lic-eyebrow">HOW TO READ THIS</p><h2 id="licence-meanings">What this means in practice.</h2></div>
+    <div class="lic-list">
+      <article><span class="lic-number">01</span><div><h3>Viewing is allowed.</h3><p>You can visit the public website and use the published browser experience through its normal interface. GitHub's own service terms still govern its hosting and repository features.</p></div></article>
+      <article><span class="lic-number">02</span><div><h3>Reuse requires permission.</h3><p>Unless an explicit licence says otherwise, don't copy, republish, redistribute, mirror, modify for republication, extract original libraries or datasets, or incorporate original code and assets into another product without written permission.</p></div></article>
+      <article><span class="lic-number">03</span><div><h3>Third-party material is separate.</h3><p>External fonts, libraries, logos, services and other third-party materials remain subject to their respective owners' licences and terms. A Tamasrazim licence does not change those terms.</p></div></article>
+      <article><span class="lic-number">04</span><div><h3>Exports and user-provided content need context.</h3><p>This page describes the original software and creative material published by Tamasrazim. It does not automatically determine rights to third-party inputs or every output created by a user of a tool. Check relevant project terms, source material rights and any applicable marketplace or contract terms.</p></div></article>
+      <article><span class="lic-number">05</span><div><h3>Ask before using it elsewhere.</h3><p>For adaptations, commercial use, redistribution, embedding or other permissions, get written approval for the specific work and intended use. Permission for one project does not automatically cover another.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="lic-shell lic-section" aria-labelledby="licence-faq-title">
+  <div class="lic-section-head"><h2 id="licence-faq-title">Frequently asked questions.</h2><p>Plain-language answers to common questions about using original Tamasrazim work. The full terms above take precedence over this summary.</p></div>
+  <div class="lic-faq">
+    <details><summary>Can I use your code because it is publicly visible?</summary><p>No. Public visibility lets you view the material; it does not automatically give you permission to copy, adapt, redistribute, or incorporate it into your own project. The limited permission is described in the general licence above.</p></details>
+    <details><summary>Is your work open source?</summary><p>Not by default. Original Tamasrazim software and content are proprietary unless a specific file or project clearly states a different licence. A public repository is not, by itself, an open-source licence.</p></details>
+    <details><summary>Can I copy your design, animations, vectors, icons, or videos?</summary><p>Do not reproduce, republish, sell, or present original creative assets as your own without written permission, unless a specific asset carries a separate licence that allows your intended use. Third-party material is governed by its own terms.</p></details>
+    <details><summary>Can I use a project or asset commercially?</summary><p>Commercial reuse of original code or assets is not granted by default. Contact me with the work you want to use and the intended commercial context to request written permission. Approval must explicitly cover that use.</p></details>
+    <details><summary>Can I modify the source and publish my own version?</summary><p>Not under the default terms. Copying, adapting, publishing modified versions, or distributing derivatives of original source requires prior written permission, unless an applicable file-level licence explicitly allows it.</p></details>
+    <details><summary>What about output I create with TRILYVA or another tool?</summary><p>This page does not claim ownership of every output a user makes. Rights can depend on the original inputs, third-party material, the tool's project-specific terms, and any contract or marketplace rules. You remain responsible for checking that you have rights to the material you use and distribute.</p></details>
+    <details><summary>Can I use the website normally or try a browser tool?</summary><p>Yes. Visiting the public website and using published browser experiences through their normal interface is allowed. That is different from extracting their source, libraries, templates, or assets for reuse elsewhere.</p></details>
+    <details><summary>Do I have to credit Tamasrazim?</summary><p>Attribution alone does not substitute for permission when permission is required. If a separate licence or written approval allows you to use specific material, follow the attribution and notice conditions in that permission.</p></details>
+    <details><summary>Are fonts, libraries, logos, or other external assets covered by your licence?</summary><p>No. Third-party material is excluded from my proprietary licence and remains subject to the owner's licence or terms. A page displaying an external item does not mean I own or can relicense that item.</p></details>
+    <details><summary>How do I request permission or a separate licence?</summary><p>Email <a href="mailto:tamasrazim.public@gmail.com?subject=Licensing%20request">tamasrazim.public@gmail.com</a> with the project or file, the use you have in mind, where it will appear, who will receive it, and whether it is commercial. Wait for explicit written approval before relying on a permission that is not already granted.</p></details>
+  </div>
+</section>
+
+<section class="lic-shell lic-section" aria-labelledby="licence-contact">
+  <div class="lic-contact"><div><h2 id="licence-contact">Need permission for a use?</h2><p>Send the project or file name, your intended use, where it will appear, and whether the use is commercial. Written permission can specify the scope of the licence.</p></div><a class="lic-file" href="mailto:tamasrazim.public@gmail.com?subject=Licensing%20request">Request permission <span aria-hidden="true"></span></a></div>
+</section>
+</main>
+<footer class="lic-shell lic-footer"><span>© 2026 Robiul Rumman Razim — Tamasrazim</span><span><a href="/">MAIN SITE</a> · <a href="/projects/">PROJECTS</a> · <a href="/elsewere/">ELSEWHERE</a></span></footer>
 </body>
 </html>
