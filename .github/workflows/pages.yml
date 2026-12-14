@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -90,8 +91,39 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
+
+      - name: Wait for Pages artifact registration
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts"
+          for attempt in $(seq 1 20); do
+            payload="$(curl --silent --show-error --fail \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "${artifact_url}" || printf '{"artifacts":[]}')"
+            count="$(printf '%s' "${payload}" | jq --arg name "${ARTIFACT_NAME}" '[.artifacts[]? | select(.name == $name and .expired == false)] | length')"
+            if [[ "${count}" == "1" ]]; then
+              echo "Pages artifact is available to the deployment API."
+              exit 0
+            fi
+            if [[ "${count}" -gt 1 ]]; then
+              echo "::error::Multiple Pages artifacts named ${ARTIFACT_NAME} exist for this run."
+              exit 1
+            fi
+            echo "Waiting for Pages artifact registration (${attempt}/20)..."
+            sleep 2
+          done
+          echo "::error::Pages artifact did not become visible after 40 seconds."
+          exit 1
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
