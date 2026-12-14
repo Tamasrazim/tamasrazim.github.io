@@ -99,6 +99,8 @@ const state = {
   selectedSpell: "lightning",
   power: 0.72,
   model: null,
+  modelBaseX: -1.58,
+  modelBaseY: 0,
   rival: null,
   mixer: null,
   actions: [],
@@ -183,7 +185,7 @@ function makeFighter(config = {}) {
   const glow = new THREE.MeshBasicMaterial({ color: config.glow ?? 0xbda9ff });
 
   const hips = new THREE.Group();
-  hips.position.y = 1.02;
+  hips.position.y = 1.2;
   root.add(hips);
 
   const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.34), cloth);
@@ -384,7 +386,7 @@ function makeFighter(config = {}) {
     shinR: shinR.pivot,
     coatTail,
     weapon,
-    baseHipY: 1.02
+    baseHipY: 1.2
   };
 
   root.traverse((object) => {
@@ -469,6 +471,8 @@ function installModel(object, animations = []) {
   state.clipIndex = -1;
 
   fitPrimaryModel(object);
+  state.modelBaseX = object.position.x;
+  state.modelBaseY = object.position.y;
   stageRoot.add(object);
 
   if (animations.length) {
@@ -995,8 +999,8 @@ function updateFighters(time) {
     const playerLeap = pulse(progress, 0.59, 0.69, 0.76, 0.85);
 
     if (state.model) {
-      state.model.position.x = -1.58 + approach * 0.72 - clashPush * 0.22;
-      state.model.position.y = playerLeap * 0.22;
+      state.model.position.x = state.modelBaseX + approach * 0.72 - clashPush * 0.22;
+      state.model.position.y = state.modelBaseY + playerLeap * 0.22;
     }
     if (state.rival) {
       state.rival.position.x = 1.58 - approach * 0.72 + enemyStagger * 0.62;
@@ -1004,8 +1008,8 @@ function updateFighters(time) {
     }
   } else {
     if (state.model) {
-      state.model.position.x = -1.58;
-      state.model.position.y = 0;
+      state.model.position.x = state.modelBaseX;
+      state.model.position.y = state.modelBaseY;
     }
     if (state.rival) {
       state.rival.position.x = 1.58;
