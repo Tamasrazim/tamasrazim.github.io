@@ -126,6 +126,7 @@ must(!/getContext\(["']webgl2?["']\)/i.test(collastationJs)&&!collastationJs.inc
 must(collastationCss.includes('@media (max-width: 560px)')&&collastationCss.includes('@media (prefers-reduced-motion: reduce)'),'Collastation includes mobile and reduced-motion styling');
 must(read('README.md').includes('experiments/collastation-25d/'),'Root documentation links to the Collastation experiment');
 
+checkScript('assets/js/depth-world.js');
 checkScript('experiments/homepage-25d/scene.js');
 const home25dHtml=read('experiments/homepage-25d/index.html');
 const home25dCss=read('experiments/homepage-25d/scene.css');
@@ -202,6 +203,15 @@ must(site.includes('id="secretReveal"')&&site.includes('id="secretNode"'),'homep
 must(site.includes('id="work"')&&site.includes('id="about"')&&site.includes('id="elsewhere"')&&site.includes('id="contact"'),'homepage retains all primary section anchors');
 const singlePageIds=[...site.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
 must(['project-directory','work','about','about-details','approach','elsewhere','licences','contact'].every(id=>singlePageIds.filter(value=>value===id).length===1),'single-page sections have unique anchor IDs');
+const depthWorldCss=read('assets/css/depth-world.css');
+const depthWorldJs=read('assets/js/depth-world.js');
+must(site.includes('id="depthWorld"')&&site.includes('id="depthCanvas"')&&site.includes('id="depthReadout"'),'homepage includes the 3D camera world, canvas and scroll-axis readout');
+must(site.includes('depth-world.css?v=20261214-3d-world1')&&site.includes('depth-world.js?v=20261214-3d-world1'),'homepage loads the local 3D world stylesheet and runtime');
+must(depthWorldJs.includes('function rotatePoint(')&&depthWorldJs.includes('function projectPoint(')&&depthWorldJs.includes('function drawScene('),'3D world includes local perspective projection and scene rendering');
+must(depthWorldJs.includes('prefers-reduced-motion')&&depthWorldJs.includes('visibilitychange'),'3D world respects reduced motion and pauses when the document is hidden');
+must(depthWorldCss.includes('preserve-3d')&&depthWorldCss.includes('perspective:')&&depthWorldCss.includes('rotateX(var(--depth-tilt'),'3D page uses perspective, preserve-3D panels and scroll-driven rotation');
+must(depthWorldCss.includes('@media (max-width: 900px)')&&depthWorldCss.includes('@media (max-width: 560px)'),'3D world includes tablet and phone layouts');
+must(depthWorldCss.includes('@media (prefers-reduced-motion: reduce)'),'3D world includes reduced-motion styling');
 const schemaOpen='<script type="application/ld+json">',schemaStart=site.indexOf(schemaOpen),schemaEnd=site.indexOf('</script>',schemaStart);
 must(schemaStart>=0&&schemaEnd>schemaStart,'homepage contains JSON-LD schema');
 const rootSchema=JSON.parse(site.slice(schemaStart+schemaOpen.length,schemaEnd));
