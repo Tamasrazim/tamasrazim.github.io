@@ -414,6 +414,7 @@
   function updateCameraReadout() {
     root.style.setProperty('--depth-progress', currentProgress.toFixed(4));
     root.style.setProperty('--depth-floor-shift', (-currentProgress * 92).toFixed(2) + 'px');
+    root.style.setProperty('--depth-floor-rotation', (-currentProgress * 7).toFixed(2) + 'deg');
     root.style.setProperty('--depth-perspective-shift', (Math.sin(currentProgress * TAU) * 80).toFixed(2) + 'px');
     root.style.setProperty('--depth-orbit-roll', (currentProgress * 22).toFixed(2) + 'deg');
 
@@ -476,6 +477,7 @@
 
     root.style.setProperty('--depth-progress', '0');
     root.style.setProperty('--depth-floor-shift', '0px');
+    root.style.setProperty('--depth-floor-rotation', '0deg');
     root.style.setProperty('--depth-perspective-shift', '0px');
     root.style.setProperty('--depth-orbit-roll', '0deg');
   }

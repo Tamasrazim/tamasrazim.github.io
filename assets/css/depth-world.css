@@ -44,7 +44,7 @@ body.home-v2 .v3-main {
   right: -26vw;
   bottom: -45vh;
   height: 86vh;
-  transform: perspective(900px) rotateX(67deg) rotateZ(calc(var(--depth-progress) * -7deg)) translateY(var(--depth-floor-shift));
+  transform: perspective(900px) rotateX(67deg) rotateZ(var(--depth-floor-rotation,0deg)) translateY(var(--depth-floor-shift));
   transform-origin: 50% 0%;
   background-image:
     linear-gradient(rgba(235,235,230,.095) 1px, transparent 1px),
