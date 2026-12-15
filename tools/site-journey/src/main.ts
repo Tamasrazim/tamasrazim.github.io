@@ -21,6 +21,7 @@ bindProjectRail();
 function bindCinematicNavigation(mainElement: HTMLElement, sceneElements: HTMLElement[]): void {
   document.body.classList.add("journey-cinematic");
   mainElement.classList.add("journey-camera-stage", "is-initialized");
+  prepareTextAnimations();
 
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const revealSelector = ".unified-about-archive .about-section, .unified-licences .lic-section, .v3-index-card, .v3-approach-item";
@@ -381,6 +382,7 @@ function bootJourney(canvas: HTMLCanvasElement, scenes: HTMLElement[]): void {
     if (frameHandle !== 0) window.cancelAnimationFrame(frameHandle);
     frameHandle = 0;
     activeWorld.dispose();
+    progressObserver.disconnect();
     window.removeEventListener("resize", onResize);
     window.removeEventListener("pointermove", onPointerMove);
     document.removeEventListener("visibilitychange", onVisibilityChange);
