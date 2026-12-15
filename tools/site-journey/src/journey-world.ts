@@ -405,6 +405,10 @@ export function createJourneyWorld(canvas: HTMLCanvasElement): JourneyWorld | nu
     renderer.setSize(width, height, false);
   };
 
+  let previousProgress = -1;
+  let zoomImpulse = 0;
+  const cameraLookTarget = new THREE.Vector3(0, 0, -22);
+
   const render = (
     timeSeconds: number,
     progress: number,
@@ -412,20 +416,34 @@ export function createJourneyWorld(canvas: HTMLCanvasElement): JourneyWorld | nu
     pointerY: number,
     reducedMotion: boolean
   ): void => {
-    const travel = 10 - progress * WORLD_LENGTH;
-    const sway = reducedMotion ? 0 : Math.sin(timeSeconds * 0.18) * 0.72;
-    const desiredX = Math.sin(progress * Math.PI * 5.5) * 2.7 + pointerX * 1.55 + sway;
-    const desiredY = Math.cos(progress * Math.PI * 2.7) * 0.85 + pointerY * 0.9;
+    const safeProgress = THREE.MathUtils.clamp(progress, 0, 1);
+    if (previousProgress < 0 || Math.abs(safeProgress - previousProgress) > 0.0001) {
+      if (previousProgress >= 0) zoomImpulse = 1;
+      previousProgress = safeProgress;
+    }
 
-    const smoothing = reducedMotion ? 1 : 0.075;
+    const travel = 10 - safeProgress * WORLD_LENGTH;
+    const sway = reducedMotion ? 0 : Math.sin(timeSeconds * 0.18) * 0.72;
+    const desiredX = Math.sin(safeProgress * Math.PI * 5.5) * 2.7 + pointerX * 1.55 + sway;
+    const desiredY = Math.cos(safeProgress * Math.PI * 2.7) * 0.85 + pointerY * 0.9;
+    const smoothing = reducedMotion ? 1 : 0.085;
+
     camera.position.x += (desiredX - camera.position.x) * smoothing;
     camera.position.y += (desiredY - camera.position.y) * smoothing;
-    camera.position.z = travel;
-    camera.lookAt(
-      Math.sin((progress + 0.025) * Math.PI * 5.5) * 2.7 + pointerX * 0.35,
-      Math.cos((progress + 0.025) * Math.PI * 2.7) * 0.42,
-      travel - 32
-    );
+    camera.position.z += (travel - camera.position.z) * smoothing;
+
+    const desiredLookX = Math.sin((safeProgress + 0.025) * Math.PI * 5.5) * 2.7 + pointerX * 0.35;
+    const desiredLookY = Math.cos((safeProgress + 0.025) * Math.PI * 2.7) * 0.42;
+    const desiredLookZ = travel - 32;
+    cameraLookTarget.x += (desiredLookX - cameraLookTarget.x) * smoothing;
+    cameraLookTarget.y += (desiredLookY - cameraLookTarget.y) * smoothing;
+    cameraLookTarget.z += (desiredLookZ - cameraLookTarget.z) * smoothing;
+    camera.lookAt(cameraLookTarget);
+
+    const targetFov = 44 - (reducedMotion ? 0 : zoomImpulse * 10);
+    camera.fov += (targetFov - camera.fov) * (reducedMotion ? 1 : 0.14);
+    camera.updateProjectionMatrix();
+    zoomImpulse *= reducedMotion ? 0 : 0.91;
 
     if (!reducedMotion) {
       portals.rotation.z = Math.sin(timeSeconds * 0.12) * 0.025;
