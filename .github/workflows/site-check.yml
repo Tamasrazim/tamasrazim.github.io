@@ -23,6 +23,8 @@ on:
       - 'asset-vault/**'
       - 'assets/**'
       - 'tools/validate_site.mjs'
+      - 'tools/site-journey/**'
+      - 'tools/site-journey/**'
       - 'tools/validate_vectyz.mjs'
       - 'tools/validate_trilyva_availability.mjs'
       - '.github/workflows/site-check.yml'
@@ -79,6 +81,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build and typecheck the main Three.js journey
+        working-directory: tools/site-journey
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --package-lock=false
+          npm run check
+          rm -rf node_modules
       - name: Validate Vectyz browser workspace
         if: steps.scope.outputs.vectyz_only == 'true'
         run: |
