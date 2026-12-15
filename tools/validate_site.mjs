@@ -192,14 +192,14 @@ for(const file of [
 }
 
 const site=read('index.html');
-const siteJs=read('assets/js/homepage-v6.js');
-const siteCss=read('assets/css/homepage-v6.css');
-must(site.includes('<body class="home-v2">')&&site.includes('class="v3-hero v3-shell"')&&site.includes('class="v3-section v3-shell v3-about"'),'homepage retains the restored v2 identity-led layout');
-must(site.includes('site-redesign.css?v=20261121-tamanna-id1')&&site.includes('site-redesign.js?v=20261121-tamanna-id1'),'homepage loads the restored site redesign stylesheet and interaction engine');
+const siteJs=read('assets/js/site-journey.js');
+const siteCss=read('assets/css/site-journey.css');
+must(site.includes('<body class="home-v2 journey-site">')&&site.includes('class="v3-hero v3-shell"')&&site.includes('class="v3-section v3-shell v3-about"'),'homepage is the unified single-page experience');
+must(site.includes('site-redesign.css?v=20261121-tamanna-id1')&&site.includes('site-redesign.js?v=20261121-tamanna-id1')&&site.includes('site-journey.css?v=20261216-1')&&site.includes('site-journey.js?v=20261216-1'),'homepage loads shared design and 3D journey engines');
 must(!site.includes('homepage-v5.css')&&!site.includes('homepage-v5.js')&&!site.includes('homepage-v4.css')&&!site.includes('kinetic-story.css')&&!site.includes('homepage-v4.js'),'homepage does not load retired design systems');
-must(site.includes('id="field"')&&site.includes('id="kineticStage"')&&site.includes('class="id-card tilt reveal"')&&site.includes('class="id-constellation"'),'homepage contains its animated hero, identity card, and constellation image');
+must(site.includes('id="journey-world"')&&site.includes('id="kineticStage"')&&site.includes('class="id-card tilt reveal"')&&site.includes('class="id-constellation"'),'homepage contains its 3D scene, identity card, and constellation image');
 must(site.includes('id="secretReveal"')&&site.includes('id="secretNode"'),'homepage retains the hidden footer story');
-must(site.includes('id="work"')&&site.includes('id="about"')&&site.includes('id="elsewhere"')&&site.includes('id="contact"'),'homepage retains all primary section anchors');
+for(const anchor of ['projects','about','approach','elsewhere','licences','contact']) must(site.includes('id="'+anchor+'"'),'homepage has the '+anchor+' chapter anchor');
 const schemaOpen='<script type="application/ld+json">',schemaStart=site.indexOf(schemaOpen),schemaEnd=site.indexOf('</script>',schemaStart);
 must(schemaStart>=0&&schemaEnd>schemaStart,'homepage contains JSON-LD schema');
 const rootSchema=JSON.parse(site.slice(schemaStart+schemaOpen.length,schemaEnd));
@@ -216,7 +216,7 @@ const knownSchemaIds=new Set(rootSchema['@graph'].map(n=>n['@id']));
 const rootPerson=rootSchema['@graph'].find(n=>n['@type']==='Person');
 must(rootPerson.subjectOf.every(ref=>knownSchemaIds.has(ref['@id'])),'person schema references defined project entities');
 must(!site.includes('BOGURA')&&!site.includes('BANGLADESH'),'homepage omits unwanted location text');
-must((site.match(/<article\b[^>]*class="[^"]*\bv3-project-card\b[^"]*"/g)||[]) .length===13,'homepage presents thirteen curated project cards');
+must((site.match(/<article\b[^>]*class="pi-card v3-index-card[^"]*"/g)||[]).length===23,'homepage contains all twenty-three project entries in one directory');
 must(!site.includes('PRO_TOOL_MANIFEST'),'homepage omits the generated micro-tool catalogue');
 for(const ref of [
   'href="/projects/trilyva/"','href="/projects/asset-vault/"','href="/projects/bncagrocare/"',
@@ -232,24 +232,21 @@ must(site.includes("I'm Robiul Rumman Razim. I use Tamasrazim online.")&&site.in
 must(!site.includes('work on TUNRUN, a C++ game')&&!site.includes('TUNRUN, a C++ game in development'),'homepage metadata and About copy stay focused on the person');
 must(!site.includes('tamasrazim.dev'),'homepage does not claim a .dev domain');
 must(!site.includes('ProfessionalService')&&!site.includes('13650456762875223511'),'homepage schema avoids unsupported business-profile claims');
-must(siteCss.includes('prefers-reduced-motion:reduce'),'homepage stylesheet respects reduced-motion preferences');
-must(siteJs.includes('function drawOrbital(')&&siteJs.includes('function rotatePoint(')&&siteJs.includes('function projectPoint('),'homepage constructs a perspective-projected three-dimensional orbital sculpture');
-must(siteJs.includes('function criticalSpring(state,target,omega,dt)')&&siteJs.includes('Math.exp(-omega*dt)'),'homepage camera response uses an analytically integrated critically damped spring');
-must(siteJs.includes('setPointerCapture')&&siteJs.includes('pointer.dragYaw')&&siteJs.includes('pointer.dragPitch'),'homepage sculpture supports pointer-driven camera and drag interaction');
-must(siteJs.includes('reduceQuery.addEventListener("change"')&&siteJs.includes('setReducedMotion(true)'),'homepage motion respects runtime reduced-motion changes');
-must(siteJs.includes('requestAnimationFrame(tick)')&&siteJs.includes('document.hidden'),'homepage animation is frame-driven and checks page visibility');
-must(siteJs.includes('menu.getAttribute("aria-expanded")')&&siteJs.includes('e.key==="Escape"')&&siteJs.includes('menu.focus()'),'homepage navigation supports Escape and focus restoration');
-must(siteCss.includes('@media(max-width:900px)')&&siteCss.includes('@media(max-width:560px)'),'homepage layout has tablet and phone breakpoints');
-for(const route of ['href="/work/"','href="/about/"','href="/approach/"','href="/elsewere/"','href="/licences/"']) must(site.includes(route),'main header links to '+route);
-for(const page of ['work','about','approach']) {
-  const pageHtml=read(page+'/index.html');
-  must(pageHtml.includes('href="/'+page+'/" aria-current="page"'),'dedicated '+page+' page marks its current navigation route');
-  for(const route of ['/projects/','/work/','/about/','/approach/','/elsewere/','/licences/']) must(pageHtml.includes('href="'+route+'"'),'dedicated '+page+' page links to '+route);
+must(siteCss.includes('prefers-reduced-motion:reduce'),'unified journey stylesheet respects reduced-motion preferences');
+must(siteJs.includes("canvas.getContext('webgl'")&&siteJs.includes('function perspective(')&&siteJs.includes('function lookAt('),'homepage renders a perspective-projected WebGL scene');
+must(siteJs.includes('var travel = 10 - scrollProgress * 620')&&siteJs.includes("window.addEventListener('scroll', updateScroll"),'homepage camera travels through the scene with page scroll');
+must(siteJs.includes('pointerTargetX')&&siteJs.includes('pointerTargetY')&&siteJs.includes("window.addEventListener('pointermove'"),'homepage scene reacts to pointer movement');
+must(siteJs.includes('prefers-reduced-motion: reduce')&&siteJs.includes('document.hidden')&&siteJs.includes('webglcontextlost'),'journey renderer handles reduced motion, hidden tabs and graphics context loss');
+must(siteJs.includes('requestAnimationFrame(draw)')&&siteJs.includes('frameInterval'),'journey renderer uses a bounded animation loop');
+must(siteCss.includes('@media(max-width:680px)')&&siteCss.includes('@media(max-width:960px)'),'unified journey layout has mobile and tablet breakpoints');
+for(const [label,anchor] of Object.entries({projects:'#projects',work:'#projects',about:'#about',approach:'#approach',elsewere:'#elsewhere',licences:'#licences'})) {
+  const legacy=read(label+'/index.html');
+  must(legacy.includes("window.location.replace('/"+anchor+"')")&&legacy.includes('href="/'+anchor+'"'),label+' legacy route redirects to its single-page chapter');
 }
-const hub=read('projects/index.html');
-must(hub.includes('<title>Projects — Tamasrazim</title>'),'project directory uses simple title');
+const hub=site;
+must(hub.includes('id="projects"')&&hub.includes('<title>Robiul Rumman Razim — Tamasrazim</title>'),'project directory is integrated into the main page');
 must(!hub.includes('PRO_TOOL_MANIFEST')&&!hub.includes('tool-suite-health-console/'),'project directory omits generated catalogue');
-must((hub.match(/class="pi-card v3-index-card"/g)||[]) .length===23,'project directory has twenty-three curated cards');
+must((hub.match(/class="pi-card v3-index-card[^"]*"/g)||[]).length===23,'project directory has twenty-three curated cards');
 
 const hubCategories=[...hub.matchAll(/<article\b[^>]*class="[^"]*\bpi-card\b[^"]*"[^>]*data-category="([^"]+)"/g)].map(match=>match[1]);
 const hubFilters=new Set([...hub.matchAll(/data-filter="([^"]+)"/g)].map(match=>match[1]));
@@ -257,10 +254,12 @@ must(hubCategories.every(category=>hubFilters.has(category)),'every project cate
 
 const sitemap=read('sitemap.xml');
 const sitemapUrls=new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1].trim()));
-for(const route of ['/', '/work/', '/about/', '/approach/', '/projects/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/','/projects/kageframe/']) {
+for(const route of ['/', '/projects/phasebreak/', '/projects/hollow-texture-lab/', '/projects/trss-sample-recorder/', '/projects/trss/', '/projects/pyee/','/projects/kageframe/']) {
   must(sitemapUrls.has('https://tamasrazim.github.io'+route),'sitemap includes '+route);
 }
-must(!sitemapUrls.has('https://tamasrazim.github.io/renderer/')&&!sitemapUrls.has('https://tamasrazim.github.io/projects/code-motion/'),'sitemap excludes legacy redirect-only routes');
+for(const route of ['/work/','/about/','/approach/','/projects/','/elsewere/','/licences/','/renderer/','/projects/code-motion/']) {
+  must(!sitemapUrls.has('https://tamasrazim.github.io'+route),'sitemap omits unified or legacy route '+route);
+}
 must(read('renderer/index.html').includes('location.replace("../projects/trilyva/renderer/"+location.search+location.hash)'),'legacy renderer route redirects directly to the canonical workspace and preserves query/hash');
 
 for(const removedPage of ['projects/trilyva/niko-and-the-clockwork-bird.html','projects/trilyva/the-last-star-train.html']) must(!exists(removedPage),removedPage+' removed');
@@ -274,7 +273,7 @@ for(const route of readmeSiteRoutes) {
   must(fs.existsSync(target),'README website route '+route+' resolves');
 }
 
-must(hub.includes('type="application/ld+json"'),'project directory exposes CollectionPage schema');
+must(hub.includes('type="application/ld+json"'),'unified homepage exposes project collection schema');
 const pyeePage=read('projects/pyee/index.html');
 const pyeeGame=read('projects/pyee/game3d.js');
 const pyeeScene=read('projects/pyee/scene-core.js');
@@ -302,11 +301,12 @@ if(pyeeChanged){
   console.log('SKIP PYEE project tests: no projects/pyee/ files changed in this push/PR');
 }
 const hubSchemaOpen='<script type="application/ld+json">',hubSchemaStart=hub.indexOf(hubSchemaOpen),hubSchemaEnd=hub.indexOf('</script>',hubSchemaStart);
-must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'project directory schema script is bounded');
+must(hubSchemaStart>=0&&hubSchemaEnd>hubSchemaStart,'unified homepage schema script is bounded');
 const hubSchema=JSON.parse(hub.slice(hubSchemaStart+hubSchemaOpen.length,hubSchemaEnd));
-const hubItems=hubSchema.mainEntity&&hubSchema.mainEntity.itemListElement||[];
-must(hubSchema['@type']==='CollectionPage'&&hubItems.length===23,'project directory schema describes twenty-three curated projects');
-must(hubItems.every(item=>knownSchemaIds.has(item.item&&item.item['@id'])),'project directory items reference defined project entities');
+const projectCollection=hubSchema['@graph'].find(node=>node['@type']==='CollectionPage'&&node['@id']==='https://tamasrazim.github.io/#projects');
+const hubItems=projectCollection&&projectCollection.mainEntity&&projectCollection.mainEntity.itemListElement||[];
+must(!!projectCollection&&hubItems.length===23,'single-page schema describes all twenty-three curated projects');
+must(hubItems.every(item=>item['@type']==='ListItem'&&item.name&&/^https:\/\/tamasrazim\.github\.io\/projects\//.test(item.url)),'project collection entries have valid names and canonical project URLs');
 const recorderPage=read('projects/trss-sample-recorder/index.html');
 must(recorderPage.includes('TrSS Sample')&&recorderPage.includes('120-second')&&recorderPage.includes('23 MiB'),'TrSS Sample Recorder page documents warm-up and bounded JSON chunks');
 const trssProjectPage=read('projects/trss/index.html');
@@ -379,7 +379,7 @@ must(!site.includes('data-cinematic-intro="home"')&&!site.includes('project-cine
 const hiddenOriginJs=read('assets/js/hidden-origin.js');
 must(hiddenOriginJs.includes('function alignOriginPaths()')&&hiddenOriginJs.includes("pathFrom(leftName, ['hoFlowA', 'hoFlowCoreA']")&&hiddenOriginJs.includes("pathFrom(rightName, ['hoFlowB', 'hoFlowCoreB']"),'hidden-origin flow paths align dynamically to the Razim and Tamanna text');
 must(site.includes('id="hoFlowA"')&&site.includes('id="hoFlowB"')&&site.includes('id="hoFlowCoreA"')&&site.includes('id="hoFlowCoreB"'),'hidden-origin SVG flow paths expose alignment targets');
-must(site.includes('<body class="home-v2">')&&site.includes('class="v3-hero v3-shell"')&&site.includes('class="v3-about-grid"'),'homepage uses the restored hero, selected-work, and about sections');
+must(site.includes('<body class="home-v2 journey-site">')&&site.includes('class="v3-hero v3-shell"')&&site.includes('class="v3-about-grid"'),'homepage keeps its identity-led hero and unified about chapter');
 must(rootSchema['@graph'].some(n=>n['@type']==='SoftwareApplication'&&n.name==='KEYRUN — Typing Lesson')&&hub.includes('href="/projects/typing-lesson/"'),'KEYRUN remains documented in the person schema and project directory');
 must(site.includes('id="secretNode"')&&site.includes('id="secretReveal"'),'homepage still exposes the hidden-origin trigger and dialog');
 must(site.includes('class="id-card tilt reveal"')&&site.includes('id="idAlias"')&&site.includes('class="id-constellation"'),'homepage retains the identity card and its constellation artwork');
