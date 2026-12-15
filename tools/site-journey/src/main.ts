@@ -5,6 +5,7 @@ if (canvas instanceof HTMLCanvasElement && canvas.dataset.ready !== "true") {
   canvas.dataset.ready = "true";
   bootJourney(canvas);
 }
+bindProjectDirectory();
 
 function bootJourney(canvas: HTMLCanvasElement): void {
   const world: JourneyWorld | null = createJourneyWorld(canvas);
@@ -183,54 +184,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
     revealNodes.forEach((node) => node.classList.add("is-journey-visible"));
   }
 
-  const projectCards = Array.from(document.querySelectorAll<HTMLElement>(".v3-index-card"));
-  const searchInput = document.getElementById("piSearch") as HTMLInputElement | null;
-  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".v3-filters [data-filter]"));
-  const result = document.getElementById("piResult");
-  const empty = document.getElementById("piEmpty");
-  let activeFilter = "all";
 
-  function drawProjects(): void {
-    const term = searchInput?.value.trim().toLowerCase() ?? "";
-    let visible = 0;
-
-    projectCards.forEach((card) => {
-      const category = card.dataset.category ?? "";
-      const searchableText = `${card.dataset.search ?? ""} ${card.textContent ?? ""}`.toLowerCase();
-      const matches = (activeFilter === "all" || category === activeFilter)
-        && (!term || searchableText.includes(term));
-      card.hidden = !matches;
-      if (matches) visible += 1;
-    });
-
-    if (result) result.textContent = `Showing ${visible} of ${projectCards.length} projects.`;
-    if (empty) empty.hidden = visible !== 0;
-  }
-
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      activeFilter = button.dataset.filter ?? "all";
-      filterButtons.forEach((item) => {
-        const active = item === button;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-pressed", String(active));
-      });
-      drawProjects();
-    });
-  });
-
-  searchInput?.addEventListener("input", drawProjects);
-  searchInput?.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    searchInput.value = "";
-    activeFilter = "all";
-    filterButtons.forEach((button) => {
-      const active = button.dataset.filter === "all";
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    drawProjects();
-  });
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
@@ -245,6 +199,57 @@ function bootJourney(canvas: HTMLCanvasElement): void {
   world.resize();
   drawProjects();
   requestRender();
+}
+
+function bindProjectDirectory(): void {
+    const projectCards = Array.from(document.querySelectorAll<HTMLElement>(".v3-index-card"));
+    const searchInput = document.getElementById("piSearch") as HTMLInputElement | null;
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".v3-filters [data-filter]"));
+    const result = document.getElementById("piResult");
+    const empty = document.getElementById("piEmpty");
+    let activeFilter = "all";
+  
+    function drawProjects(): void {
+      const term = searchInput?.value.trim().toLowerCase() ?? "";
+      let visible = 0;
+  
+      projectCards.forEach((card) => {
+        const category = card.dataset.category ?? "";
+        const searchableText = `${card.dataset.search ?? ""} ${card.textContent ?? ""}`.toLowerCase();
+        const matches = (activeFilter === "all" || category === activeFilter)
+          && (!term || searchableText.includes(term));
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+  
+      if (result) result.textContent = `Showing ${visible} of ${projectCards.length} projects.`;
+      if (empty) empty.hidden = visible !== 0;
+    }
+  
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter ?? "all";
+        filterButtons.forEach((item) => {
+          const active = item === button;
+          item.classList.toggle("is-active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+        drawProjects();
+      });
+    });
+  
+    searchInput?.addEventListener("input", drawProjects);
+    searchInput?.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      searchInput.value = "";
+      activeFilter = "all";
+      filterButtons.forEach((button) => {
+        const active = button.dataset.filter === "all";
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      drawProjects();
+    });
 }
 
 function THREE_CLAMP(value: number, minimum = 0, maximum = 1): number {
