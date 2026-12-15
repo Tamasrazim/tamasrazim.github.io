@@ -389,6 +389,10 @@ function bindGalaxyJourney(
 }
 
 function prepareTextAnimations(): void {
+  document.querySelectorAll<HTMLElement>(
+    ".unified-about-archive .about-section, .unified-licences .lic-section, .v3-index-card, .v3-approach-item"
+  ).forEach((node) => node.classList.add("journey-reveal"));
+
   const targets = document.querySelectorAll<HTMLElement>(
     ".v3-hero h1, .v3-section-title, .v3-work-intro, .v3-hero-copy > p, .about-section h2, .about-section h3, .v3-approach-item h3, .lic-hero h1, .lic-section h2, .lic-fulltext h3"
   );

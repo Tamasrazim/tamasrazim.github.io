@@ -7,10 +7,15 @@ export interface JourneyWorld {
 }
 
 interface PlanetSystem {
-  group: THREE.Group;
+  orbitPivot: THREE.Group;
+  planetFrame: THREE.Group;
   moonOrbit: THREE.Group;
+  semiMajorAxis: number;
+  eccentricity: number;
+  meanMotion: number;
+  phase: number;
   spin: number;
-  orbit: number;
+  moonRate: number;
 }
 
 interface PointField {
@@ -307,12 +312,78 @@ function buildCore(scene: THREE.Scene): THREE.Group {
   const diskParticles = makePointField(positions, colors, sizes, phases);
   disk.add(diskParticles.points);
   core.add(disk);
-  core.add(diskParticles.points);
   scene.add(core);
   core.userData.disk = disk;
   core.userData.lensRing = lensRing;
   core.userData.dustMaterial = diskParticles.material;
   return core;
+}
+
+function buildSecondaryBlackHole(scene: THREE.Scene, position: THREE.Vector3): THREE.Group {
+  const blackHole = new THREE.Group();
+  blackHole.position.copy(position);
+
+  const horizon = new THREE.Mesh(
+    new THREE.SphereGeometry(3.8, 48, 36),
+    new THREE.MeshBasicMaterial({ color: 0x000000 })
+  );
+  blackHole.add(horizon);
+
+  const lens = new THREE.Mesh(
+    new THREE.TorusGeometry(4.15, 0.085, 8, 112),
+    new THREE.MeshBasicMaterial({
+      color: 0xdce3f0,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  lens.rotation.x = Math.PI * 0.5;
+  blackHole.add(lens);
+
+  const disk = new THREE.Group();
+  disk.rotation.x = -Math.PI * 0.5;
+  const diskMesh = new THREE.Mesh(
+    new THREE.RingGeometry(5.2, 13.5, 120, 8),
+    new THREE.MeshBasicMaterial({
+      color: 0x9caac1,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.2,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  disk.add(diskMesh);
+  [6.2, 8.1, 10.4, 12.8].forEach((radius, index) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, 0.028, 5, 112),
+      new THREE.MeshBasicMaterial({
+        color: index % 2 === 0 ? 0xe2e6ef : 0x8492aa,
+        transparent: true,
+        opacity: 0.36 - index * 0.045,
+        depthWrite: false
+      })
+    );
+    ring.rotation.x = Math.PI * 0.5;
+    disk.add(ring);
+  });
+  blackHole.add(disk);
+  blackHole.userData.disk = disk;
+  blackHole.userData.lens = lens;
+  scene.add(blackHole);
+  return blackHole;
+}
+
+function solveKepler(meanAnomaly: number, eccentricity: number): number {
+  let eccentricAnomaly = meanAnomaly;
+  for (let iteration = 0; iteration < 7; iteration += 1) {
+    const residual = eccentricAnomaly - eccentricity * Math.sin(eccentricAnomaly) - meanAnomaly;
+    const derivative = 1 - eccentricity * Math.cos(eccentricAnomaly);
+    eccentricAnomaly -= residual / Math.max(0.0001, derivative);
+  }
+  return eccentricAnomaly;
 }
 
 function createPlanetSystem(
@@ -331,6 +402,55 @@ function createPlanetSystem(
     .addScaledVector(lateral, index % 2 === 0 ? 18 : -18)
     .add(new THREE.Vector3(0, (index % 3 - 1) * 4, 0));
 
+  const star = new THREE.Mesh(
+    new THREE.SphereGeometry(1.6 + (index % 2) * 0.35, 28, 20),
+    new THREE.MeshBasicMaterial({ color: index % 2 === 0 ? 0xe9edf5 : 0xb8c3d6 })
+  );
+  group.add(star);
+
+  const stellarHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(2.25, 0.025, 4, 72),
+    new THREE.MeshBasicMaterial({
+      color: 0xb7c6e0,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false
+    })
+  );
+  stellarHalo.rotation.x = Math.PI * 0.5;
+  group.add(stellarHalo);
+
+  const orbitPivot = new THREE.Group();
+  group.add(orbitPivot);
+
+  const semiMajorAxis = 13 + (index % 3) * 2.2;
+  const eccentricity = 0.08 + (index % 4) * 0.035;
+  const meanMotion = 0.12 - index * 0.008;
+  const phase = index * 1.17;
+  const orbitPoints: THREE.Vector3[] = [];
+  for (let sample = 0; sample <= 160; sample += 1) {
+    const anomaly = (sample / 160) * Math.PI * 2;
+    const eccentricAnomaly = solveKepler(anomaly, eccentricity);
+    orbitPoints.push(new THREE.Vector3(
+      semiMajorAxis * (Math.cos(eccentricAnomaly) - eccentricity),
+      0,
+      semiMajorAxis * Math.sqrt(1 - eccentricity * eccentricity) * Math.sin(eccentricAnomaly)
+    ));
+  }
+  const orbitGeometry = new THREE.BufferGeometry().setFromPoints(orbitPoints);
+  const orbitLine = new THREE.Line(
+    orbitGeometry,
+    new THREE.LineBasicMaterial({
+      color: 0x9aa8bf,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false
+    })
+  );
+  orbitPivot.add(orbitLine);
+
+  const planetFrame = new THREE.Group();
+  orbitPivot.add(planetFrame);
   const radius = 5.2 + (index % 3) * 1.4;
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(radius, 64, 48),
@@ -340,9 +460,9 @@ function createPlanetSystem(
       metalness: 0.06
     })
   );
-  group.add(planet);
+  planetFrame.add(planet);
 
-  group.add(new THREE.Mesh(
+  planetFrame.add(new THREE.Mesh(
     new THREE.SphereGeometry(radius * 1.025, 48, 32),
     new THREE.MeshBasicMaterial({
       color: 0xc3cad8,
@@ -365,32 +485,20 @@ function createPlanetSystem(
     );
     ring.rotation.x = 1.08 + index * 0.05;
     ring.rotation.y = 0.24;
-    group.add(ring);
+    planetFrame.add(ring);
   }
 
-  const orbitRadius = radius * 1.95;
-  const orbitLine = new THREE.Mesh(
-    new THREE.TorusGeometry(orbitRadius, 0.012, 4, 140),
-    new THREE.MeshBasicMaterial({
-      color: 0x8e9aac,
-      transparent: true,
-      opacity: 0.2,
-      depthWrite: false
-    })
-  );
-  orbitLine.rotation.x = 1.1;
-  group.add(orbitLine);
-
   const moonOrbit = new THREE.Group();
+  const moonDistance = radius * 1.95;
   const moon = new THREE.Mesh(
     new THREE.SphereGeometry(radius * 0.16, 20, 16),
     new THREE.MeshStandardMaterial({ color: 0xc4c8d0, roughness: 0.9, metalness: 0.02 })
   );
-  moon.position.set(orbitRadius, 0, 0);
+  moon.position.set(moonDistance, 0, 0);
   moonOrbit.add(moon);
-  group.add(moonOrbit);
+  planetFrame.add(moonOrbit);
 
-  const halo = new THREE.Mesh(
+  group.add(new THREE.Mesh(
     new THREE.TorusGeometry(radius * 2.2, 0.018, 4, 160),
     new THREE.MeshBasicMaterial({
       color: WHITE,
@@ -398,16 +506,19 @@ function createPlanetSystem(
       opacity: 0.17,
       depthWrite: false
     })
-  );
-  halo.rotation.x = -0.45 + index * 0.13;
-  group.add(halo);
+  ));
 
   scene.add(group);
   return {
-    group,
+    orbitPivot,
+    planetFrame,
     moonOrbit,
+    semiMajorAxis,
+    eccentricity,
+    meanMotion,
+    phase,
     spin: 0.035 + index * 0.009,
-    orbit: 0.12 + index * 0.025
+    moonRate: 0.12 + index * 0.025
   };
 }
 
@@ -487,8 +598,13 @@ export function createJourneyWorld(canvas: HTMLCanvasElement): JourneyWorld | nu
   const nebulaSprites = addNebulae(scene);
   const systems: PlanetSystem[] = [];
   for (let index = 0; index < 6; index += 1) {
-    systems.push(createPlanetSystem(scene, path, index / 7, index));
+    systems.push(createPlanetSystem(scene, path, index / 6, index));
   }
+  const secondaryPathPoint = path.getPointAt(4 / 6);
+  const secondaryBlackHole = buildSecondaryBlackHole(
+    scene,
+    secondaryPathPoint.clone().add(new THREE.Vector3(0, 5, 0))
+  );
   const core = buildCore(scene);
 
   const pathPositions: THREE.Vector3[] = [];
@@ -558,10 +674,17 @@ export function createJourneyWorld(canvas: HTMLCanvasElement): JourneyWorld | nu
 
     if (!reducedMotion) {
       systems.forEach((system) => {
-        system.group.rotation.y = timeSeconds * system.spin;
-        system.moonOrbit.rotation.y = timeSeconds * system.orbit;
+        const meanAnomaly = system.meanMotion * timeSeconds + system.phase;
+        const eccentricAnomaly = solveKepler(meanAnomaly, system.eccentricity);
+        const x = system.semiMajorAxis * (Math.cos(eccentricAnomaly) - system.eccentricity);
+        const z = system.semiMajorAxis * Math.sqrt(1 - system.eccentricity * system.eccentricity) * Math.sin(eccentricAnomaly);
+        system.orbitPivot.position.set(x, 0, z);
+        system.planetFrame.rotation.y = timeSeconds * system.spin;
+        system.moonOrbit.rotation.y = timeSeconds * system.moonRate;
       });
       core.userData.disk.rotation.y = -timeSeconds * 0.16;
+      secondaryBlackHole.userData.disk.rotation.y = timeSeconds * 0.22;
+      secondaryBlackHole.userData.lens.rotation.z = Math.sin(timeSeconds * 0.17) * 0.04;
       core.userData.lensRing.rotation.z = Math.sin(timeSeconds * 0.12) * 0.025;
       nebulaSprites.forEach((sprite, index) => {
         sprite.material.rotation = Math.sin(timeSeconds * (0.025 + index * 0.004)) * 0.035;
