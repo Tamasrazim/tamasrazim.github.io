@@ -600,10 +600,13 @@ export function createJourneyWorld(canvas: HTMLCanvasElement): JourneyWorld | nu
   for (let index = 0; index < 6; index += 1) {
     systems.push(createPlanetSystem(scene, path, index / 6, index));
   }
-  const secondaryPathPoint = path.getPointAt(4 / 6);
+  const secondaryProgress = 4 / 6;
+  const secondaryPathPoint = path.getPointAt(secondaryProgress);
+  const secondaryTangent = path.getTangentAt(secondaryProgress).normalize();
+  const secondaryLateral = new THREE.Vector3(secondaryTangent.z, 0, -secondaryTangent.x).normalize();
   const secondaryBlackHole = buildSecondaryBlackHole(
     scene,
-    secondaryPathPoint.clone().add(new THREE.Vector3(0, 5, 0))
+    secondaryPathPoint.clone().addScaledVector(secondaryLateral, -18).add(new THREE.Vector3(0, 5, 0))
   );
   const core = buildCore(scene);
 

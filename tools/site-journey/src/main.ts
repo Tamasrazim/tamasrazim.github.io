@@ -327,12 +327,27 @@ function bindGalaxyJourney(
     requestFrame();
   }
 
+  function onContextLost(event: Event): void {
+    event.preventDefault();
+    document.body.classList.add("journey-no-webgl");
+  }
+
+  function onContextRestored(): void {
+    document.body.classList.remove("journey-no-webgl");
+    galaxy?.resize();
+    requestFrame();
+  }
+
   function onPageHide(event: PageTransitionEvent): void {
     if (event.persisted) return;
     disposed = true;
     if (frameHandle) window.cancelAnimationFrame(frameHandle);
     frameHandle = 0;
     galaxy?.dispose();
+    if (canvas instanceof HTMLCanvasElement) {
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+    }
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("keydown", onKeyDown);
@@ -361,6 +376,10 @@ function bindGalaxyJourney(
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("touchend", onTouchEnd, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
+  if (canvas instanceof HTMLCanvasElement) {
+    canvas.addEventListener("webglcontextlost", onContextLost, false);
+    canvas.addEventListener("webglcontextrestored", onContextRestored, false);
+  }
   window.addEventListener("popstate", onHistoryChange);
   window.addEventListener("hashchange", onHistoryChange);
   document.addEventListener("click", onDocumentClick);
