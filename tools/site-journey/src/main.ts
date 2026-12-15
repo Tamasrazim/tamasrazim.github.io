@@ -197,7 +197,6 @@ function bootJourney(canvas: HTMLCanvasElement): void {
 
   updateScroll();
   world.resize();
-  drawProjects();
   requestRender();
 }
 
