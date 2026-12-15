@@ -6,7 +6,6 @@ const projectRoot = dirname(fileURLToPath(import.meta.url));
 const outputDirectory = resolve(projectRoot, "../../assets/js");
 
 export default defineConfig({
-  configFile: false,
   build: {
     target: "es2022",
     outDir: outputDirectory,
