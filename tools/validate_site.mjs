@@ -198,7 +198,7 @@ const journeyEntry=read('tools/site-journey/src/main.ts');
 const journeyWorld=read('tools/site-journey/src/journey-world.ts');
 const journeyPackage=JSON.parse(read('tools/site-journey/package.json'));
 must(site.includes('<body class="home-v2 journey-site">')&&site.includes('class="v3-hero v3-shell"')&&site.includes('class="v3-section v3-shell v3-about"'),'homepage is the unified single-page experience');
-must(site.includes('site-redesign.css?v=20261121-tamanna-id1')&&site.includes('site-redesign.js?v=20261121-tamanna-id1')&&site.includes('site-journey.css?v=20261216-1')&&site.includes('site-journey.js?v=20261216-1'),'homepage loads shared design and 3D journey engines');
+must(site.includes('site-redesign.css?v=20261121-tamanna-id1')&&site.includes('site-redesign.js?v=20261121-tamanna-id1')&&site.includes('site-journey.css?v=20261216-1')&&site.includes('site-journey.js?v=20261216-threejs-ts1'),'homepage loads shared design and 3D journey engines');
 must(!site.includes('homepage-v5.css')&&!site.includes('homepage-v5.js')&&!site.includes('homepage-v4.css')&&!site.includes('kinetic-story.css')&&!site.includes('homepage-v4.js'),'homepage does not load retired design systems');
 must(site.includes('id="journey-world"')&&site.includes('id="kineticStage"')&&site.includes('class="id-card tilt reveal"')&&site.includes('class="id-constellation"'),'homepage contains its 3D scene, identity card, and constellation image');
 must(site.includes('id="secretReveal"')&&site.includes('id="secretNode"'),'homepage retains the hidden footer story');
