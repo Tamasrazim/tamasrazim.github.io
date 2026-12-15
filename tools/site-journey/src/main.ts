@@ -504,11 +504,12 @@ function bindProjectDirectory(): void {
 function bindProjectRail(): void {
   const grid = document.querySelector<HTMLElement>(".v3-index-grid");
   if (!grid) return;
+  const projectRail: HTMLElement = grid;
 
-  grid.id = "projectRail";
-  grid.tabIndex = 0;
-  grid.setAttribute("role", "region");
-  grid.setAttribute("aria-label", "Scrollable project cards. Drag horizontally or use the arrow keys.");
+  projectRail.id = "projectRail";
+  projectRail.tabIndex = 0;
+  projectRail.setAttribute("role", "region");
+  projectRail.setAttribute("aria-label", "Scrollable project cards. Drag horizontally or use the arrow keys.");
 
   const controls = document.createElement("div");
   controls.className = "journey-project-controls";
@@ -530,24 +531,24 @@ function bindProjectRail(): void {
   hint.textContent = "DRAG TO EXPLORE";
 
   controls.append(hint, previous, next);
-  grid.insertAdjacentElement("afterend", controls);
+  projectRail.insertAdjacentElement("afterend", controls);
 
   function updateControls(): void {
-    previous.disabled = grid.scrollLeft <= 2;
-    next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 3;
+    previous.disabled = projectRail.scrollLeft <= 2;
+    next.disabled = projectRail.scrollLeft + projectRail.clientWidth >= projectRail.scrollWidth - 3;
   }
 
   function scrollByCard(direction: number): void {
-    const card = grid.querySelector<HTMLElement>(".v3-index-card:not([hidden])");
-    const distance = card ? card.getBoundingClientRect().width + 18 : grid.clientWidth * 0.8;
-    grid.scrollBy({ left: direction * distance, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const card = projectRail.querySelector<HTMLElement>(".v3-index-card:not([hidden])");
+    const distance = card ? card.getBoundingClientRect().width + 18 : projectRail.clientWidth * 0.8;
+    projectRail.scrollBy({ left: direction * distance, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   previous.addEventListener("click", () => scrollByCard(-1));
   next.addEventListener("click", () => scrollByCard(1));
-  grid.addEventListener("scroll", updateControls, { passive: true });
+  projectRail.addEventListener("scroll", updateControls, { passive: true });
   window.addEventListener("resize", updateControls, { passive: true });
-  grid.addEventListener("keydown", (event) => {
+  projectRail.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
       scrollByCard(1);
@@ -563,7 +564,7 @@ function bindProjectRail(): void {
   let moved = false;
   let suppressClickUntil = 0;
 
-  grid.addEventListener("pointerdown", (event) => {
+  projectRail.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest("a, button, input, select, textarea")) return;
@@ -571,21 +572,21 @@ function bindProjectRail(): void {
     dragging = true;
     moved = false;
     startX = event.clientX;
-    startScrollLeft = grid.scrollLeft;
-    grid.classList.add("is-dragging");
+    startScrollLeft = projectRail.scrollLeft;
+    projectRail.classList.add("is-dragging");
     try {
-      grid.setPointerCapture(event.pointerId);
+      projectRail.setPointerCapture(event.pointerId);
     } catch {
       // Pointer capture is optional; native horizontal scrolling still works.
     }
   });
 
-  grid.addEventListener("pointermove", (event) => {
+  projectRail.addEventListener("pointermove", (event) => {
     if (!dragging) return;
     const distance = event.clientX - startX;
     if (Math.abs(distance) > 5) moved = true;
     if (moved) {
-      grid.scrollLeft = startScrollLeft - distance;
+      projectRail.scrollLeft = startScrollLeft - distance;
       event.preventDefault();
     }
   });
@@ -593,32 +594,32 @@ function bindProjectRail(): void {
   function stopDragging(event: PointerEvent): void {
     if (!dragging) return;
     dragging = false;
-    grid.classList.remove("is-dragging");
+    projectRail.classList.remove("is-dragging");
     if (moved) suppressClickUntil = performance.now() + 420;
     try {
-      if (grid.hasPointerCapture(event.pointerId)) grid.releasePointerCapture(event.pointerId);
+      if (projectRail.hasPointerCapture(event.pointerId)) projectRail.releasePointerCapture(event.pointerId);
     } catch {
       // The browser may already have released capture.
     }
     updateControls();
   }
 
-  grid.addEventListener("pointerup", stopDragging);
-  grid.addEventListener("pointercancel", stopDragging);
-  grid.addEventListener("lostpointercapture", () => {
+  projectRail.addEventListener("pointerup", stopDragging);
+  projectRail.addEventListener("pointercancel", stopDragging);
+  projectRail.addEventListener("lostpointercapture", () => {
     dragging = false;
-    grid.classList.remove("is-dragging");
+    projectRail.classList.remove("is-dragging");
   });
-  grid.addEventListener("click", (event) => {
+  projectRail.addEventListener("click", (event) => {
     if (performance.now() < suppressClickUntil) {
       event.preventDefault();
       event.stopPropagation();
     }
   }, true);
 
-  grid.addEventListener("wheel", (event) => {
+  projectRail.addEventListener("wheel", (event) => {
     if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-      grid.scrollLeft += event.deltaY;
+      projectRail.scrollLeft += event.deltaY;
       event.preventDefault();
     }
   }, { passive: false });
