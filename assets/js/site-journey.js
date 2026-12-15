@@ -344,13 +344,6 @@
 
     if (!reduced) frame = window.requestAnimationFrame(draw);
   }
-  function bindAttributes(buffer) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.enableVertexAttribArray(attributes.position);
-    gl.vertexAttribPointer(attributes.position, 3, gl.FLOAT, false, 16, 0);
-    gl.enableVertexAttribArray(attributes.alpha);
-    gl.vertexAttribPointer(attributes.alpha, 1, gl.FLOAT, false, 16, 12);
-  }
   function drawOnce() {
     if (!frame && !document.hidden) frame = window.requestAnimationFrame(draw);
   }
