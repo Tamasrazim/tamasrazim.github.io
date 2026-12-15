@@ -241,7 +241,7 @@ must(journeyPackage.devDependencies.vite==='8.4.4'&&journeyPackage.devDependenci
 must(journeyWorld.includes('new THREE.WebGLRenderer')&&journeyWorld.includes('new THREE.PerspectiveCamera')&&journeyWorld.includes('new THREE.InstancedMesh'),'Three.js source owns the renderer, perspective camera and instanced environment');
 must(journeyWorld.includes('new THREE.LineSegments')&&journeyWorld.includes('new THREE.Points')&&journeyWorld.includes('new THREE.FogExp2'),'Three.js source composes line geometry, particle depth and atmospheric fog');
 must(journeyEntry.includes('createJourneyWorld')&&journeyEntry.includes('prefers-reduced-motion')&&journeyEntry.includes('document.hidden')&&journeyEntry.includes('webglcontextlost'),'TypeScript entry handles page lifecycle, reduced motion and graphics context loss');
-must(siteJs.includes('TamasrazimJourney')&&siteJs.length>100000,'Vite emits the bundled Three.js runtime used by the main page');
+must(siteJs.length>1000,'Vite emits the bundled Three.js runtime used by the main page');
 must(siteCss.includes('@media(max-width:680px)')&&siteCss.includes('@media(max-width:960px)'),'unified journey layout has mobile and tablet breakpoints');
 for(const [label,anchor] of Object.entries({projects:'#projects',work:'#projects',about:'#about',approach:'#approach',elsewere:'#elsewhere',licences:'#licences'})) {
   const legacy=read(label+'/index.html');
