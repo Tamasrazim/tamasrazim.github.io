@@ -194,6 +194,9 @@ for(const file of [
 const site=read('index.html');
 const siteJs=read('assets/js/site-journey.js');
 const siteCss=read('assets/css/site-journey.css');
+const journeyEntry=read('tools/site-journey/src/main.ts');
+const journeyWorld=read('tools/site-journey/src/journey-world.ts');
+const journeyPackage=JSON.parse(read('tools/site-journey/package.json'));
 must(site.includes('<body class="home-v2 journey-site">')&&site.includes('class="v3-hero v3-shell"')&&site.includes('class="v3-section v3-shell v3-about"'),'homepage is the unified single-page experience');
 must(site.includes('site-redesign.css?v=20261121-tamanna-id1')&&site.includes('site-redesign.js?v=20261121-tamanna-id1')&&site.includes('site-journey.css?v=20261216-1')&&site.includes('site-journey.js?v=20261216-1'),'homepage loads shared design and 3D journey engines');
 must(!site.includes('homepage-v5.css')&&!site.includes('homepage-v5.js')&&!site.includes('homepage-v4.css')&&!site.includes('kinetic-story.css')&&!site.includes('homepage-v4.js'),'homepage does not load retired design systems');
@@ -233,11 +236,12 @@ must(!site.includes('work on TUNRUN, a C++ game')&&!site.includes('TUNRUN, a C++
 must(!site.includes('tamasrazim.dev'),'homepage does not claim a .dev domain');
 must(!site.includes('ProfessionalService')&&!site.includes('13650456762875223511'),'homepage schema avoids unsupported business-profile claims');
 must(siteCss.includes('prefers-reduced-motion:reduce'),'unified journey stylesheet respects reduced-motion preferences');
-must(siteJs.includes("canvas.getContext('webgl'")&&siteJs.includes('function perspective(')&&siteJs.includes('function lookAt('),'homepage renders a perspective-projected WebGL scene');
-must(siteJs.includes('var travel = 10 - scrollProgress * 620')&&siteJs.includes("window.addEventListener('scroll', updateScroll"),'homepage camera travels through the scene with page scroll');
-must(siteJs.includes('pointerTargetX')&&siteJs.includes('pointerTargetY')&&siteJs.includes("window.addEventListener('pointermove'"),'homepage scene reacts to pointer movement');
-must(siteJs.includes('prefers-reduced-motion: reduce')&&siteJs.includes('document.hidden')&&siteJs.includes('webglcontextlost'),'journey renderer handles reduced motion, hidden tabs and graphics context loss');
-must(siteJs.includes('requestAnimationFrame(draw)')&&siteJs.includes('frameInterval'),'journey renderer uses a bounded animation loop');
+must(journeyPackage.dependencies.three==='0.187.0'&&journeyPackage.devDependencies.typescript==='7.0.2','main journey pins Three.js 0.187.0 and TypeScript 7.0.2');
+must(journeyPackage.devDependencies.vite==='8.4.4'&&journeyPackage.devDependencies['@types/three']==='0.187.0','main journey pins Vite and matching Three.js type definitions');
+must(journeyWorld.includes('new THREE.WebGLRenderer')&&journeyWorld.includes('new THREE.PerspectiveCamera')&&journeyWorld.includes('new THREE.InstancedMesh'),'Three.js source owns the renderer, perspective camera and instanced environment');
+must(journeyWorld.includes('new THREE.LineSegments')&&journeyWorld.includes('new THREE.Points')&&journeyWorld.includes('new THREE.FogExp2'),'Three.js source composes line geometry, particle depth and atmospheric fog');
+must(journeyEntry.includes('createJourneyWorld')&&journeyEntry.includes('prefers-reduced-motion')&&journeyEntry.includes('document.hidden')&&journeyEntry.includes('webglcontextlost'),'TypeScript entry handles page lifecycle, reduced motion and graphics context loss');
+must(siteJs.includes('TamasrazimJourney')&&siteJs.length>100000,'Vite emits the bundled Three.js runtime used by the main page');
 must(siteCss.includes('@media(max-width:680px)')&&siteCss.includes('@media(max-width:960px)'),'unified journey layout has mobile and tablet breakpoints');
 for(const [label,anchor] of Object.entries({projects:'#projects',work:'#projects',about:'#about',approach:'#approach',elsewere:'#elsewhere',licences:'#licences'})) {
   const legacy=read(label+'/index.html');
@@ -794,5 +798,5 @@ console.log('Global site validation complete.');
 
 must(siteCss.includes('#journey-world{position:fixed;inset:0;width:100%;height:100%;z-index:0;'),'homepage places the 3D journey canvas behind the content');
 must(siteCss.includes('.journey-hud{position:fixed;')&&siteCss.includes('.unified-licences{'),'journey HUD and licence chapter share the unified page stylesheet');
-must(siteJs.includes('function ring(')&&siteJs.includes('function cube(')&&siteJs.includes('function sphere('),'3D journey builds wireframe portals, cubes and spheres');
-must(siteJs.includes('var zRail = 8 - t * 620')&&siteJs.includes('scrollProgress * 620'),'3D journey has a continuous procedural rail and scroll-driven camera travel');
+must(journeyWorld.includes('function appendRing(')&&journeyWorld.includes('function buildCubes(')&&journeyWorld.includes('function buildSpheres(')&&journeyWorld.includes('function buildShards('),'Three.js environment includes portal rings, wireframe meshes and shard landmarks');
+must(journeyWorld.includes('const WORLD_LENGTH = 620')&&journeyWorld.includes('progress * WORLD_LENGTH'),'Three.js camera travels the full procedural world as page scroll changes');
