@@ -6,155 +6,174 @@ const scenes = main
   ? Array.from(main.querySelectorAll<HTMLElement>(":scope > [data-journey]"))
   : [];
 
-if (main && scenes.length > 0) {
-  bindCinematicNavigation(main, scenes);
-}
+const world: JourneyWorld | null = canvas instanceof HTMLCanvasElement
+  ? createJourneyWorld(canvas)
+  : null;
 
-if (canvas instanceof HTMLCanvasElement && canvas.dataset.ready !== "true") {
-  canvas.dataset.ready = "true";
-  bootJourney(canvas, scenes);
-}
+if (!world) document.body.classList.add("journey-no-webgl");
+if (main && scenes.length > 0) bindGalaxyJourney(main, scenes, world);
 
 bindProjectDirectory();
 bindProjectRail();
 
-function bindCinematicNavigation(mainElement: HTMLElement, sceneElements: HTMLElement[]): void {
-  document.body.classList.add("journey-cinematic");
-  mainElement.classList.add("journey-camera-stage", "is-initialized");
+function bindGalaxyJourney(
+  mainElement: HTMLElement,
+  sceneElements: HTMLElement[],
+  galaxy: JourneyWorld | null
+): void {
+  document.body.classList.add("journey-galaxy");
+  mainElement.classList.add("journey-galaxy-stage");
   prepareTextAnimations();
 
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const revealSelector = ".unified-about-archive .about-section, .unified-licences .lic-section, .v3-index-card, .v3-approach-item";
-  const revealNodes = Array.from(mainElement.querySelectorAll<HTMLElement>(revealSelector));
+  let reducedMotion = motionQuery.matches;
+  let targetProgress = 0;
+  let currentProgress = 0;
+  let pointerTargetX = 0;
+  let pointerTargetY = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  let activeIndex = -1;
+  let frameHandle = 0;
+  let lastFrameTime = 0;
+  let touchStartY = 0;
+  let touchStartedInScrollablePanel = false;
+  let pendingDestination: string | null = null;
+  let disposed = false;
+  const sectionCount = sceneElements.length;
   const chapterNode = document.getElementById("journeyChapter");
   const progressNode = document.getElementById("journeyProgress");
   const percentNode = document.getElementById("journeyPercent");
-  const controls = document.createElement("nav");
-  controls.className = "journey-controls";
-  controls.setAttribute("aria-label", "Chapter navigation");
+  const projectRail = document.querySelector<HTMLElement>(".v3-index-grid");
 
-  const previousButton = document.createElement("button");
-  previousButton.type = "button";
-  previousButton.className = "journey-control";
-  previousButton.id = "journeyPrevious";
-  previousButton.textContent = "BACK";
-  previousButton.setAttribute("aria-label", "Previous chapter");
+  const clamp = (value: number, minimum = 0, maximum = 1): number =>
+    Math.max(minimum, Math.min(maximum, value));
 
-  const nextButton = document.createElement("button");
-  nextButton.type = "button";
-  nextButton.className = "journey-control journey-control-next";
-  nextButton.id = "journeyNext";
-  nextButton.textContent = "NEXT";
-  nextButton.setAttribute("aria-label", "Next chapter");
+  const smoothstep = (edge0: number, edge1: number, value: number): number => {
+    const x = clamp((value - edge0) / (edge1 - edge0));
+    return x * x * (3 - 2 * x);
+  };
 
-  controls.append(previousButton, nextButton);
-  document.body.append(controls);
-
-  const hint = document.querySelector<HTMLElement>(".v3-hero-bottom span:last-child");
-  if (hint) hint.textContent = "WHEEL / SWIPE TO TRAVEL";
-
-  let activeIndex = -1;
-  let wheelAccumulator = 0;
-  let lastNavigationAt = 0;
-  let touchStartY = 0;
-  let wheelResetHandle = 0;
-
-  function updateHud(): void {
-    const section = sceneElements[activeIndex];
-    const label = section?.dataset.journey ?? "ARRIVAL";
-    const progress = sceneElements.length > 1 ? activeIndex / (sceneElements.length - 1) : 0;
-    const percentage = Math.round(progress * 100);
-
-    if (chapterNode) {
-      chapterNode.textContent = String(activeIndex).padStart(2, "0") + " / " + label;
-    }
-    if (progressNode) progressNode.style.width = (progress * 100).toFixed(2) + "%";
-    if (percentNode) percentNode.textContent = String(percentage).padStart(2, "0") + "%";
-
-    previousButton.disabled = activeIndex <= 0;
-    nextButton.disabled = activeIndex >= sceneElements.length - 1;
-    document.body.dataset.journeyChapter = String(activeIndex);
+  function activeScene(): HTMLElement {
+    return sceneElements[Math.max(0, activeIndex)];
   }
 
-  function revealScene(scene: HTMLElement): void {
-    scene.querySelectorAll<HTMLElement>(revealSelector).forEach((node) => {
-      node.classList.add("journey-reveal", "is-journey-visible");
-    });
-  }
-
-  function setScene(index: number, pushHistory = true, initial = false): void {
-    const nextIndex = Math.max(0, Math.min(sceneElements.length - 1, index));
-    if (nextIndex === activeIndex) return;
-
-    const previousIndex = activeIndex;
-    const previousScene = previousIndex >= 0 ? sceneElements[previousIndex] : null;
-    const nextScene = sceneElements[nextIndex];
-
-    if (previousScene) {
-      previousScene.classList.remove("is-active", "is-entering");
-      previousScene.classList.add("is-leaving");
-      previousScene.inert = true;
-      previousScene.setAttribute("aria-hidden", "true");
-      window.setTimeout(() => previousScene.classList.remove("is-leaving"), 980);
-    }
-
-    mainElement.classList.toggle("is-moving-forward", nextIndex > previousIndex);
-    mainElement.classList.toggle("is-moving-backward", nextIndex < previousIndex);
-
-    activeIndex = nextIndex;
-    nextScene.classList.remove("is-leaving");
-    nextScene.classList.add("is-active");
-    if (!initial) nextScene.classList.add("is-entering");
-    nextScene.inert = false;
-    nextScene.setAttribute("aria-hidden", "false");
-
-    if (!initial) {
-      window.setTimeout(() => nextScene.classList.remove("is-entering"), 980);
-    }
-
-    revealScene(nextScene);
-    updateHud();
-
-    if (pushHistory) {
-      window.history.pushState({ journey: nextIndex }, "", "#" + nextScene.id);
-    }
-
-    if (initial) {
-      nextScene.scrollTop = 0;
-    }
-  }
-
-  function indexForHash(hash: string): number {
-    if (!hash || hash === "#") return 0;
-    let id = hash.slice(1);
-    try {
-      id = decodeURIComponent(id);
-    } catch {
-      // Keep the raw fragment when it contains malformed escape sequences.
-    }
-
-    const target = document.getElementById(id);
-    const owner = target?.closest<HTMLElement>("[data-journey]");
-    return owner ? sceneElements.indexOf(owner) : -1;
-  }
-
-  function canScrollScene(scene: HTMLElement, direction: number): boolean {
+  function canScrollPanel(scene: HTMLElement, direction: number): boolean {
     const maximum = Math.max(0, scene.scrollHeight - scene.clientHeight);
     if (direction > 0) return scene.scrollTop < maximum - 2;
     return scene.scrollTop > 2;
   }
 
-  function navigate(direction: number): void {
-    const nextIndex = activeIndex + direction;
-    if (nextIndex < 0 || nextIndex >= sceneElements.length) return;
-    setScene(nextIndex, true);
+  function scrollWithinScene(scene: HTMLElement, destination: HTMLElement): void {
+    const sceneRect = scene.getBoundingClientRect();
+    const targetRect = destination.getBoundingClientRect();
+    const nextTop = scene.scrollTop + targetRect.top - sceneRect.top - 24;
+    scene.scrollTo({ top: Math.max(0, nextTop), behavior: reducedMotion ? "auto" : "smooth" });
+  }
+
+  function revealScene(scene: HTMLElement): void {
+    scene.querySelectorAll<HTMLElement>(".journey-reveal").forEach((node) => {
+      node.classList.add("is-journey-visible");
+    });
+  }
+
+  function updateScenePresence(progress: number): void {
+    const position = progress * (sectionCount - 1);
+    const nearest = Math.max(0, Math.min(sectionCount - 1, Math.round(position)));
+
+    if (nearest !== activeIndex) {
+      activeIndex = nearest;
+      const active = sceneElements[activeIndex];
+      document.body.dataset.journeyChapter = String(activeIndex);
+
+      if (chapterNode) {
+        chapterNode.textContent =
+          String(activeIndex).padStart(2, "0") + " / " + (active.dataset.journey ?? "GALAXY");
+      }
+
+      sceneElements.forEach((scene, index) => {
+        const isActive = index === activeIndex;
+        scene.classList.toggle("is-active", isActive);
+        scene.inert = !isActive;
+        scene.setAttribute("aria-hidden", String(!isActive));
+      });
+
+      revealScene(active);
+
+      if (!pendingDestination && active.id && window.location.hash !== "#" + active.id) {
+        window.history.replaceState({ galaxy: activeIndex }, "", "#" + active.id);
+      }
+
+      if (pendingDestination) {
+        const destination = document.getElementById(pendingDestination);
+        pendingDestination = null;
+        if (destination) scrollWithinScene(active, destination);
+      }
+    }
+
+    sceneElements.forEach((scene, index) => {
+      const distance = Math.abs(position - index);
+      const presence = 1 - smoothstep(0.34, 0.68, distance);
+      const depth = 100 * (1 - presence);
+      const scale = 0.955 + presence * 0.045;
+      const verticalOffset = (1 - presence) * 24;
+      const blur = (1 - presence) * 12;
+      scene.style.setProperty("--scene-presence", presence.toFixed(3));
+      scene.style.setProperty("--scene-depth", depth.toFixed(1) + "px");
+      scene.style.setProperty("--scene-scale", scale.toFixed(4));
+      scene.style.setProperty("--scene-y", verticalOffset.toFixed(1) + "px");
+      scene.style.setProperty("--scene-blur", blur.toFixed(2) + "px");
+      scene.classList.toggle("is-nearby", presence > 0.015);
+    });
+
+    if (progressNode) progressNode.style.width = (progress * 100).toFixed(2) + "%";
+    if (percentNode) percentNode.textContent = String(Math.round(progress * 100)).padStart(2, "0") + "%";
+  }
+
+  function requestFrame(): void {
+    if (disposed || document.hidden || frameHandle !== 0) return;
+    frameHandle = window.requestAnimationFrame(renderFrame);
+  }
+
+  function renderFrame(now: number): void {
+    frameHandle = 0;
+    if (disposed || document.hidden) return;
+
+    const elapsed = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 1 / 60;
+    lastFrameTime = now;
+    const smoothing = reducedMotion ? 1 : 1 - Math.exp(-elapsed * 4.6);
+    currentProgress += (targetProgress - currentProgress) * smoothing;
+    if (Math.abs(targetProgress - currentProgress) < 0.00005) currentProgress = targetProgress;
+
+    const pointerSmoothing = reducedMotion ? 1 : 1 - Math.exp(-elapsed * 5.5);
+    pointerX += (pointerTargetX - pointerX) * pointerSmoothing;
+    pointerY += (pointerTargetY - pointerY) * pointerSmoothing;
+
+    updateScenePresence(currentProgress);
+    galaxy?.render(now * 0.001, currentProgress, pointerX, pointerY, reducedMotion);
+
+    if (!reducedMotion || Math.abs(targetProgress - currentProgress) > 0.00005) requestFrame();
+  }
+
+  function setTarget(progress: number, pushHistory = false, destinationId?: string): void {
+    targetProgress = clamp(progress);
+    if (destinationId) pendingDestination = destinationId;
+
+    if (pushHistory) {
+      const destination = destinationId || sceneElements[
+        Math.round(targetProgress * (sectionCount - 1))
+      ].id;
+      if (destination) window.history.pushState({ galaxy: targetProgress }, "", "#" + destination);
+    }
+
+    requestFrame();
   }
 
   function onWheel(event: WheelEvent): void {
     const target = event.target instanceof Element ? event.target : null;
-    const projectRail = target?.closest<HTMLElement>(".v3-index-grid");
+    if (target?.closest("input, textarea, select, button, [contenteditable='true']")) return;
 
-    if (projectRail) {
+    if (projectRail && target && projectRail.contains(target)) {
       if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
         projectRail.scrollLeft += event.deltaY;
         event.preventDefault();
@@ -162,41 +181,49 @@ function bindCinematicNavigation(mainElement: HTMLElement, sceneElements: HTMLEl
       return;
     }
 
-    if (target?.closest("input, textarea, select, button, [contenteditable='true'], .journey-controls")) {
-      return;
-    }
-
     const direction = event.deltaY > 0 ? 1 : -1;
-    if (!event.deltaY || canScrollScene(sceneElements[activeIndex], direction)) return;
-    if (Math.abs(event.deltaY) < 10) return;
+    if (!event.deltaY) return;
+
+    const scene = activeScene();
+    if (target && scene.contains(target) && canScrollPanel(scene, direction)) return;
 
     event.preventDefault();
-    wheelAccumulator += event.deltaY;
-    window.clearTimeout(wheelResetHandle);
-    wheelResetHandle = window.setTimeout(() => {
-      wheelAccumulator = 0;
-    }, 140);
-
-    const now = performance.now();
-    if (Math.abs(wheelAccumulator) >= 58 && now - lastNavigationAt > 760) {
-      navigate(wheelAccumulator > 0 ? 1 : -1);
-      lastNavigationAt = now;
-      wheelAccumulator = 0;
-    }
+    let delta = event.deltaY;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= window.innerHeight;
+    setTarget(targetProgress + delta * 0.00046);
   }
 
   function onTouchStart(event: TouchEvent): void {
-    if (event.touches.length === 1) touchStartY = event.touches[0].clientY;
+    if (event.touches.length !== 1) return;
+    touchStartY = event.touches[0].clientY;
+    const target = event.target instanceof Element ? event.target : null;
+    const scene = activeScene();
+    touchStartedInScrollablePanel = Boolean(
+      target && scene.contains(target) && scene.scrollHeight > scene.clientHeight + 2
+    );
   }
 
   function onTouchEnd(event: TouchEvent): void {
     if (!event.changedTouches.length) return;
     const delta = touchStartY - event.changedTouches[0].clientY;
-    if (Math.abs(delta) < 58) return;
+    if (Math.abs(delta) < 38) return;
 
     const direction = delta > 0 ? 1 : -1;
-    if (canScrollScene(sceneElements[activeIndex], direction)) return;
-    navigate(direction);
+    if (touchStartedInScrollablePanel && canScrollPanel(activeScene(), direction)) {
+      touchStartedInScrollablePanel = false;
+      return;
+    }
+
+    setTarget(targetProgress + delta * 0.00055);
+    touchStartedInScrollablePanel = false;
+  }
+
+  function onPointerMove(event: PointerEvent): void {
+    if (reducedMotion || event.pointerType === "touch") return;
+    pointerTargetX = clamp((event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2, -1, 1);
+    pointerTargetY = clamp((event.clientY / Math.max(1, window.innerHeight) - 0.5) * -2, -1, 1);
+    requestFrame();
   }
 
   function onKeyDown(event: KeyboardEvent): void {
@@ -205,16 +232,16 @@ function bindCinematicNavigation(mainElement: HTMLElement, sceneElements: HTMLEl
 
     if (["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !event.shiftKey)) {
       event.preventDefault();
-      navigate(1);
+      setTarget(targetProgress + (event.key === "PageDown" ? 0.12 : 0.045));
     } else if (["ArrowUp", "PageUp"].includes(event.key) || (event.key === " " && event.shiftKey)) {
       event.preventDefault();
-      navigate(-1);
+      setTarget(targetProgress - (event.key === "PageUp" ? 0.12 : 0.045));
     } else if (event.key === "Home") {
       event.preventDefault();
-      setScene(0);
+      setTarget(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      setScene(sceneElements.length - 1);
+      setTarget(1);
     }
   }
 
@@ -226,188 +253,139 @@ function bindCinematicNavigation(mainElement: HTMLElement, sceneElements: HTMLEl
     const href = anchor.getAttribute("href");
     if (!href?.startsWith("#")) return;
 
-    const nextIndex = indexForHash(href);
-    if (nextIndex < 0) return;
+    let destinationId = href.slice(1);
+    try {
+      destinationId = decodeURIComponent(destinationId);
+    } catch {
+      // Keep malformed fragments unchanged.
+    }
+
+    const destination = document.getElementById(destinationId);
+    if (!destination) return;
+    const index = sceneElements.findIndex((scene) => scene === destination || scene.contains(destination));
+    if (index < 0) return;
 
     event.preventDefault();
-    setScene(nextIndex, true);
-
-    const targetId = href.slice(1);
-    const destination = document.getElementById(decodeSafe(targetId));
-    if (destination && destination !== sceneElements[nextIndex]) {
-      window.setTimeout(() => {
-        destination.scrollIntoView({
-          block: "start",
-          behavior: motionQuery.matches ? "auto" : "smooth"
-        });
-      }, motionQuery.matches ? 0 : 760);
+    const nextProgress = index / Math.max(1, sectionCount - 1);
+    if (index === activeIndex && destination !== sceneElements[index]) {
+      scrollWithinScene(sceneElements[index], destination);
+      window.history.pushState({ galaxy: nextProgress }, "", "#" + destinationId);
+    } else {
+      setTarget(nextProgress, true, destination !== sceneElements[index] ? destinationId : undefined);
     }
   }
 
   function onHistoryChange(): void {
-    const nextIndex = indexForHash(window.location.hash);
-    if (nextIndex >= 0) setScene(nextIndex, false);
-  }
-
-  function decodeSafe(value: string): string {
+    const hash = window.location.hash;
+    let id = hash.slice(1);
     try {
-      return decodeURIComponent(value);
+      id = decodeURIComponent(id);
     } catch {
-      return value;
+      // Keep malformed fragments unchanged.
     }
+
+    const destination = id ? document.getElementById(id) : sceneElements[0];
+    if (!destination) return;
+    const index = sceneElements.findIndex((scene) => scene === destination || scene.contains(destination));
+    if (index < 0) return;
+    setTarget(index / Math.max(1, sectionCount - 1), false, destination !== sceneElements[index] ? id : undefined);
   }
 
-  previousButton.addEventListener("click", () => navigate(-1));
-  nextButton.addEventListener("click", () => navigate(1));
-  window.addEventListener("wheel", onWheel, { passive: false });
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("touchstart", onTouchStart, { passive: true });
-  window.addEventListener("touchend", onTouchEnd, { passive: true });
-  document.addEventListener("click", onDocumentClick);
-  window.addEventListener("popstate", onHistoryChange);
-  window.addEventListener("hashchange", onHistoryChange);
+  function onVisibilityChange(): void {
+    if (document.hidden) {
+      if (frameHandle) window.cancelAnimationFrame(frameHandle);
+      frameHandle = 0;
+      return;
+    }
+    lastFrameTime = 0;
+    requestFrame();
+  }
+
+  function onMotionPreferenceChange(event: MediaQueryListEvent): void {
+    reducedMotion = event.matches;
+    if (reducedMotion) {
+      currentProgress = targetProgress;
+      document.querySelectorAll<HTMLElement>(".kinetic-word").forEach((word) => {
+        word.style.animation = "none";
+        word.style.opacity = "1";
+        word.style.transform = "none";
+        word.style.filter = "none";
+      });
+    } else {
+      document.querySelectorAll<HTMLElement>(".kinetic-word").forEach((word) => {
+        word.style.removeProperty("animation");
+        word.style.removeProperty("opacity");
+        word.style.removeProperty("transform");
+        word.style.removeProperty("filter");
+      });
+    }
+    requestFrame();
+  }
+
+  function onResize(): void {
+    galaxy?.resize();
+    requestFrame();
+  }
+
+  function onPageHide(event: PageTransitionEvent): void {
+    if (event.persisted) return;
+    disposed = true;
+    if (frameHandle) window.cancelAnimationFrame(frameHandle);
+    frameHandle = 0;
+    galaxy?.dispose();
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("touchstart", onTouchStart);
+    window.removeEventListener("touchend", onTouchEnd);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("popstate", onHistoryChange);
+    window.removeEventListener("hashchange", onHistoryChange);
+    document.removeEventListener("click", onDocumentClick);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("pagehide", onPageHide);
+    motionQuery.removeEventListener("change", onMotionPreferenceChange);
+  }
+
+  const hint = document.querySelector<HTMLElement>(".v3-hero-bottom span:last-child");
+  if (hint) hint.textContent = "SCROLL TO TRAVEL THROUGH THE GALAXY";
 
   sceneElements.forEach((scene) => {
     scene.inert = true;
     scene.setAttribute("aria-hidden", "true");
   });
 
-  const startingIndex = indexForHash(window.location.hash);
-  setScene(startingIndex >= 0 ? startingIndex : 0, false, true);
-}
-
-function bootJourney(canvas: HTMLCanvasElement, scenes: HTMLElement[]): void {
-  const world: JourneyWorld | null = createJourneyWorld(canvas);
-  if (!world) {
-    document.body.classList.add("journey-no-webgl");
-    return;
-  }
-  const activeWorld: JourneyWorld = world;
-
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let reducedMotion = reducedMotionQuery.matches;
-  let pointerTargetX = 0;
-  let pointerTargetY = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let sceneProgress = 0;
-  let frameHandle = 0;
-  let lastFrameTime = 0;
-  let disposed = false;
-  const frameInterval = (): number => window.innerWidth < 720 ? 1000 / 30 : 1000 / 60;
-
-  function updateProgress(): void {
-    const chapter = Number(document.body.dataset.journeyChapter ?? 0);
-    sceneProgress = scenes.length > 1 ? THREE_CLAMP(chapter / (scenes.length - 1)) : 0;
-    requestRender();
-  }
-
-  function requestRender(): void {
-    if (disposed || document.hidden || frameHandle !== 0) return;
-    frameHandle = window.requestAnimationFrame(renderFrame);
-  }
-
-  function renderFrame(now: number): void {
-    frameHandle = 0;
-    if (disposed || document.hidden) return;
-
-    if (!reducedMotion && now - lastFrameTime < frameInterval() - 1) {
-      requestRender();
-      return;
-    }
-
-    lastFrameTime = now;
-    const smoothing = reducedMotion ? 1 : 0.06;
-    pointerX += (pointerTargetX - pointerX) * smoothing;
-    pointerY += (pointerTargetY - pointerY) * smoothing;
-
-    activeWorld.render(now * 0.001, sceneProgress, pointerX, pointerY, reducedMotion);
-    if (!reducedMotion) requestRender();
-  }
-
-  function onPointerMove(event: PointerEvent): void {
-    if (reducedMotion || event.pointerType === "touch") return;
-    pointerTargetX = THREE_CLAMP((event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2, -1, 1);
-    pointerTargetY = THREE_CLAMP((event.clientY / Math.max(1, window.innerHeight) - 0.5) * -2, -1, 1);
-    requestRender();
-  }
-
-  function onResize(): void {
-    activeWorld.resize();
-    requestRender();
-  }
-
-  function onVisibilityChange(): void {
-    if (document.hidden) {
-      if (frameHandle !== 0) window.cancelAnimationFrame(frameHandle);
-      frameHandle = 0;
-      return;
-    }
-    lastFrameTime = 0;
-    requestRender();
-  }
-
-  function onMotionPreferenceChange(event: MediaQueryListEvent): void {
-    reducedMotion = event.matches;
-    if (reducedMotion && frameHandle !== 0) {
-      window.cancelAnimationFrame(frameHandle);
-      frameHandle = 0;
-    }
-    lastFrameTime = 0;
-    requestRender();
-    if (reducedMotion) {
-      document.querySelectorAll<HTMLElement>(".journey-reveal").forEach((node) => {
-        node.classList.add("is-journey-visible");
-      });
-    }
-  }
-
-  function onContextLost(event: Event): void {
-    event.preventDefault();
-    if (frameHandle !== 0) window.cancelAnimationFrame(frameHandle);
-    frameHandle = 0;
-    document.body.classList.add("journey-no-webgl");
-  }
-
-  function onContextRestored(): void {
-    document.body.classList.remove("journey-no-webgl");
-    activeWorld.resize();
-    lastFrameTime = 0;
-    requestRender();
-  }
-
-  function onPageHide(event: PageTransitionEvent): void {
-    if (event.persisted) return;
-    disposed = true;
-    if (frameHandle !== 0) window.cancelAnimationFrame(frameHandle);
-    frameHandle = 0;
-    activeWorld.dispose();
-    progressObserver.disconnect();
-    window.removeEventListener("resize", onResize);
-    window.removeEventListener("pointermove", onPointerMove);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    canvas.removeEventListener("webglcontextlost", onContextLost);
-    canvas.removeEventListener("webglcontextrestored", onContextRestored);
-    window.removeEventListener("pagehide", onPageHide);
-    reducedMotionQuery.removeEventListener("change", onMotionPreferenceChange);
-  }
-
-  window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("touchstart", onTouchStart, { passive: true });
+  window.addEventListener("touchend", onTouchEnd, { passive: true });
+  window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("popstate", onHistoryChange);
+  window.addEventListener("hashchange", onHistoryChange);
+  document.addEventListener("click", onDocumentClick);
   document.addEventListener("visibilitychange", onVisibilityChange);
-  canvas.addEventListener("webglcontextlost", onContextLost, false);
-  canvas.addEventListener("webglcontextrestored", onContextRestored, false);
   window.addEventListener("pagehide", onPageHide, { once: true });
-  reducedMotionQuery.addEventListener("change", onMotionPreferenceChange);
-  window.addEventListener("popstate", updateProgress);
-  window.addEventListener("hashchange", updateProgress);
+  motionQuery.addEventListener("change", onMotionPreferenceChange);
 
-  const progressObserver = new MutationObserver(updateProgress);
-  progressObserver.observe(document.body, { attributes: true, attributeFilter: ["data-journey-chapter"] });
+  const initialHash = window.location.hash;
+  if (initialHash) {
+    let id = initialHash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      // Keep malformed fragments unchanged.
+    }
+    const initialTarget = document.getElementById(id);
+    const initialIndex = initialTarget
+      ? sceneElements.findIndex((scene) => scene === initialTarget || scene.contains(initialTarget))
+      : 0;
+    if (initialIndex > 0) targetProgress = currentProgress = initialIndex / Math.max(1, sectionCount - 1);
+  }
 
-  updateProgress();
-  activeWorld.resize();
-  requestRender();
+  updateScenePresence(currentProgress);
+  galaxy?.resize();
+  requestFrame();
 }
 
 function prepareTextAnimations(): void {
@@ -504,12 +482,12 @@ function bindProjectDirectory(): void {
 function bindProjectRail(): void {
   const grid = document.querySelector<HTMLElement>(".v3-index-grid");
   if (!grid) return;
-  const projectRail: HTMLElement = grid;
+  const rail: HTMLElement = grid;
 
-  projectRail.id = "projectRail";
-  projectRail.tabIndex = 0;
-  projectRail.setAttribute("role", "region");
-  projectRail.setAttribute("aria-label", "Scrollable project cards. Drag horizontally or use the arrow keys.");
+  rail.id = "projectRail";
+  rail.tabIndex = 0;
+  rail.setAttribute("role", "region");
+  rail.setAttribute("aria-label", "Project gallery. Drag horizontally or use the arrow keys.");
 
   const controls = document.createElement("div");
   controls.className = "journey-project-controls";
@@ -518,37 +496,40 @@ function bindProjectRail(): void {
   previous.type = "button";
   previous.className = "journey-project-arrow";
   previous.textContent = "←";
-  previous.setAttribute("aria-label", "Scroll to previous projects");
+  previous.setAttribute("aria-label", "Previous projects");
 
   const next = document.createElement("button");
   next.type = "button";
   next.className = "journey-project-arrow";
   next.textContent = "→";
-  next.setAttribute("aria-label", "Scroll to next projects");
+  next.setAttribute("aria-label", "Next projects");
 
   const hint = document.createElement("span");
   hint.className = "journey-project-hint";
   hint.textContent = "DRAG TO EXPLORE";
 
   controls.append(hint, previous, next);
-  projectRail.insertAdjacentElement("afterend", controls);
+  rail.insertAdjacentElement("afterend", controls);
 
   function updateControls(): void {
-    previous.disabled = projectRail.scrollLeft <= 2;
-    next.disabled = projectRail.scrollLeft + projectRail.clientWidth >= projectRail.scrollWidth - 3;
+    previous.disabled = rail.scrollLeft <= 2;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 3;
   }
 
   function scrollByCard(direction: number): void {
-    const card = projectRail.querySelector<HTMLElement>(".v3-index-card:not([hidden])");
-    const distance = card ? card.getBoundingClientRect().width + 18 : projectRail.clientWidth * 0.8;
-    projectRail.scrollBy({ left: direction * distance, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const card = rail.querySelector<HTMLElement>(".v3-index-card:not([hidden])");
+    const distance = card ? card.getBoundingClientRect().width + 18 : rail.clientWidth * 0.8;
+    rail.scrollBy({
+      left: direction * distance,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    });
   }
 
   previous.addEventListener("click", () => scrollByCard(-1));
   next.addEventListener("click", () => scrollByCard(1));
-  projectRail.addEventListener("scroll", updateControls, { passive: true });
+  rail.addEventListener("scroll", updateControls, { passive: true });
   window.addEventListener("resize", updateControls, { passive: true });
-  projectRail.addEventListener("keydown", (event) => {
+  rail.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
       scrollByCard(1);
@@ -564,7 +545,7 @@ function bindProjectRail(): void {
   let moved = false;
   let suppressClickUntil = 0;
 
-  projectRail.addEventListener("pointerdown", (event) => {
+  rail.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest("a, button, input, select, textarea")) return;
@@ -572,21 +553,21 @@ function bindProjectRail(): void {
     dragging = true;
     moved = false;
     startX = event.clientX;
-    startScrollLeft = projectRail.scrollLeft;
-    projectRail.classList.add("is-dragging");
+    startScrollLeft = rail.scrollLeft;
+    rail.classList.add("is-dragging");
     try {
-      projectRail.setPointerCapture(event.pointerId);
+      rail.setPointerCapture(event.pointerId);
     } catch {
-      // Pointer capture is optional; native horizontal scrolling still works.
+      // Native horizontal scrolling remains available without capture.
     }
   });
 
-  projectRail.addEventListener("pointermove", (event) => {
+  rail.addEventListener("pointermove", (event) => {
     if (!dragging) return;
     const distance = event.clientX - startX;
     if (Math.abs(distance) > 5) moved = true;
     if (moved) {
-      projectRail.scrollLeft = startScrollLeft - distance;
+      rail.scrollLeft = startScrollLeft - distance;
       event.preventDefault();
     }
   });
@@ -594,39 +575,37 @@ function bindProjectRail(): void {
   function stopDragging(event: PointerEvent): void {
     if (!dragging) return;
     dragging = false;
-    projectRail.classList.remove("is-dragging");
+    rail.classList.remove("is-dragging");
     if (moved) suppressClickUntil = performance.now() + 420;
     try {
-      if (projectRail.hasPointerCapture(event.pointerId)) projectRail.releasePointerCapture(event.pointerId);
+      if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
     } catch {
-      // The browser may already have released capture.
+      // Capture may have been released by the browser already.
     }
     updateControls();
   }
 
-  projectRail.addEventListener("pointerup", stopDragging);
-  projectRail.addEventListener("pointercancel", stopDragging);
-  projectRail.addEventListener("lostpointercapture", () => {
+  rail.addEventListener("pointerup", stopDragging);
+  rail.addEventListener("pointercancel", stopDragging);
+  rail.addEventListener("lostpointercapture", () => {
     dragging = false;
-    projectRail.classList.remove("is-dragging");
+    rail.classList.remove("is-dragging");
   });
-  projectRail.addEventListener("click", (event) => {
+  rail.addEventListener("click", (event) => {
     if (performance.now() < suppressClickUntil) {
       event.preventDefault();
       event.stopPropagation();
     }
   }, true);
-
-  projectRail.addEventListener("wheel", (event) => {
+  rail.addEventListener("wheel", (event) => {
     if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-      projectRail.scrollLeft += event.deltaY;
+      rail.scrollLeft += event.deltaY;
       event.preventDefault();
     }
   }, { passive: false });
 
+  const observer = new MutationObserver(updateControls);
+  observer.observe(rail, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+  window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
   updateControls();
-}
-
-function THREE_CLAMP(value: number, minimum = 0, maximum = 1): number {
-  return Math.max(minimum, Math.min(maximum, value));
 }
