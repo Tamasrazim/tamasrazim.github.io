@@ -13,6 +13,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
     document.body.classList.add("journey-no-webgl");
     return;
   }
+  const activeWorld: JourneyWorld = world;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   let reducedMotion = reducedMotionQuery.matches;
@@ -88,7 +89,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
     pointerX += (pointerTargetX - pointerX) * smoothing;
     pointerY += (pointerTargetY - pointerY) * smoothing;
 
-    world.render(now * 0.001, scrollProgress, pointerX, pointerY, reducedMotion);
+    activeWorld.render(now * 0.001, scrollProgress, pointerX, pointerY, reducedMotion);
     if (!reducedMotion) requestRender();
   }
 
@@ -104,7 +105,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
   }
 
   function onResize(): void {
-    world.resize();
+    activeWorld.resize();
     updateScroll();
   }
 
@@ -140,7 +141,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
 
   function onContextRestored(): void {
     document.body.classList.remove("journey-no-webgl");
-    world.resize();
+    activeWorld.resize();
     lastFrameTime = 0;
     requestRender();
   }
@@ -151,7 +152,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
     if (frameHandle !== 0) window.cancelAnimationFrame(frameHandle);
     frameHandle = 0;
     revealObserver?.disconnect();
-    world.dispose();
+    activeWorld.dispose();
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("pointermove", onPointerMove);
@@ -196,7 +197,7 @@ function bootJourney(canvas: HTMLCanvasElement): void {
   reducedMotionQuery.addEventListener("change", onMotionPreferenceChange);
 
   updateScroll();
-  world.resize();
+  activeWorld.resize();
   requestRender();
 }
 
